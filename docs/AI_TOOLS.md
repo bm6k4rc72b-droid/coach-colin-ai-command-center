@@ -18,6 +18,9 @@ prompt-injection, jailbreak, data-leak, toxicity, encoding and hallucination pro
 reports which ones got through. Use it to test any bot you build before it talks to customers. It is a CLI, not a skill,
 so there was nothing for SkillSpector to scan.
 
+Connected through the project skill `.claude/skills/llm-redteam` (ask Claude to red-team or security-check a bot), and
+installed at the start of every session by `.claude/hooks/install-ai-tools.sh`, in the background because it's a large install.
+
 ```bash
 uv tool install --python 3.12 "git+https://github.com/NVIDIA/garak.git@7aa740fe7412cc9bc33cdc39ca211843223cd3e1"
 garak --list_probes
