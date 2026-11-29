@@ -11,6 +11,26 @@ before being added. Pinned commits are the ones that were scanned.
 | Lemo-Opuscar | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) @ `bc0992a` | 66 film styles made in code; Claude directs, draws and scores a short film | CAUTION (24/100), one false positive: `rm -rf .venv` on its own broken venv in `setup.sh` | Claude Code plugin (needs settings below) |
 | FreeLLMAPI | [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi) @ `73e3f05` | One OpenAI-compatible endpoint routing across free LLM providers | n/a (a server, not a skill) | Run it yourself, see below |
 
+## LLM red-teaming: garak
+
+[NVIDIA/garak](https://github.com/NVIDIA/garak) v0.17.1 @ `7aa740f` (Apache-2.0) is an LLM vulnerability scanner: it fires
+prompt-injection, jailbreak, data-leak, toxicity, encoding and hallucination probes (233 of them) at a model or chatbot and
+reports which ones got through. Use it to test any bot you build before it talks to customers. It is a CLI, not a skill,
+so there was nothing for SkillSpector to scan.
+
+```bash
+uv tool install --python 3.12 "git+https://github.com/NVIDIA/garak.git@7aa740fe7412cc9bc33cdc39ca211843223cd3e1"
+garak --list_probes
+# scan an OpenAI model (key comes from OPENAI_API_KEY; cloud sessions inject it for api.openai.com)
+garak --model_type openai --model_name gpt-4o-mini --probes promptinject,dan,encoding
+# smoke test with no model or key
+garak --model_type test.Blank --probes encoding.InjectBase64 --generations 1
+```
+
+Reports (JSONL + HTML) land in `~/.local/share/garak/garak_runs/`. Full probe runs send thousands of prompts, so
+pick a few probe families to keep API costs down. Other targets: `huggingface`, `ollama`, `rest` (any HTTP chatbot),
+`litellm`, `nim`; see `garak --list_generators`.
+
 ## Video stack
 
 Scanned the same way. All four skill sets below scored "Do Not Install" (77–100) on the
