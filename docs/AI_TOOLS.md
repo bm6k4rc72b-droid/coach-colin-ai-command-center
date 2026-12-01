@@ -271,3 +271,18 @@ The setup script clones the four apps at the reviewed commits and writes `DO_NOT
 telemetry by default, and those flags turn it off. They run on your computer (Docker/Bun/Node and a model key); this cloud session
 can't host them. The captions tool was tested here on a supplied word list; transcription needs the Whisper model from Hugging Face,
 which downloads on first run on your computer.
+
+## Camera-based kinetics: speed, jump, power, joint angles
+
+| Tool | What it does | How it's connected |
+|---|---|---|
+| [davidpagnon/Sports2D](https://github.com/davidpagnon/Sports2D) 0.8.35 (BSD-3) | Pose, 22 body points and every joint/segment angle from one phone video or webcam; skeleton overlay video; face blurred by default; metres via the athlete's height | `tools/kinetics/setup.sh` (pip `sports2d==0.8.35`). Tested here on a clip |
+| `tools/kinetics/kinetics.py` (this repo) | From Sports2D's metre `.trc`: peak/mean speed (m/s, km/h), jump height (hip rise, plus take-off velocity check), Sayers peak power from body mass, bar-velocity per rep from the wrist with mean power and velocity loss (VBT) | `tools/kinetics/analyze clip.mp4 --height 1.80 --mass 85 --jump`; tests in `test_kinetics.py` |
+| [perfanalytics/pose2sim](https://github.com/perfanalytics/pose2sim) (BSD-3) | 2+ synced cameras to 3D kinematics and OpenSim (joint loads, inverse dynamics) | `setup.sh --pose2sim` |
+| [OpenCap](https://www.opencap.ai) ([opencap-core](https://github.com/opencap-org/opencap-core), Apache-2.0) | Stanford's free web app: 3D kinematics and estimated muscle/ground-reaction forces from iPhone videos | Use the hosted app; not installed |
+| [Kinovea](https://github.com/Kinovea/Kinovea) (GPL-2.0) | Windows app for frame-by-frame measuring, tracking and speed | Install on a Windows PC |
+
+Estimates, not lab sensors: film side-on with the whole body in frame, a still phone, 60+ fps, and the athlete standing in frame at the
+start so Sports2D can scale to metres (`--height`). Model weights download from OpenMMLab/Hugging Face on first run (both now allowed in
+the Default cloud environment). Skin scanners: the GitHub skin-analysis apps found were small (0–4 stars) with no clinical validation, so
+none were added; ASTRA's Derm Lab already covers cosmetic skin visuals, and nothing here diagnoses skin conditions.
