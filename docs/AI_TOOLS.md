@@ -238,3 +238,20 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [CoplayDev/unity-mcp](https://github.com/CoplayDev/unity-mcp) @ `19b66ec` (MIT, ~16k★) | MCP server `unityMCP` in `.mcp.json` (enabled in `.claude/settings.json`), started by `uvx` from the pinned commit; tested here: it starts and lists 49 tools. Telemetry to coplay.dev is on by default upstream, so it is turned off with `DISABLE_TELEMETRY`. Its skill is copied to `.claude/skills/unity-mcp`. The other half is a Unity Editor package you add on your computer (git URL in `tools/unity-mcp/README.md`); cloud sessions have no Unity, so the tools only work when you run Claude Code next to an open Unity project |
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
+
+## Browser agent: browser-use web-ui
+
+[browser-use/web-ui](https://github.com/browser-use/web-ui) @ `e5355a0` (MIT): a local web page (Gradio, port 7788) where an AI
+agent drives a real Chrome window: open sites, click, type, upload files. `tools/browser-use-webui/setup.sh [dir]` installs it
+pinned (Python 3.11 venv via uv, Playwright Chromium) and copies `.env`. Tested here: dependencies install and the UI serves on
+:7788; the Playwright browser download is blocked in cloud sessions, so run it on your own computer.
+
+- Point it at your own logged-in Chrome (`BROWSER_PATH`, `BROWSER_USER_DATA` in `.env`, Chrome closed) so the agent never
+  needs your passwords. Needs a model key in `.env` (e.g. `ANTHROPIC_API_KEY`).
+- Start it with `ANONYMIZED_TELEMETRY=false` in front of the command: the `.env` setting alone did not turn browser-use's
+  telemetry off in testing.
+- SkillSpector `--no-llm` scored it 100 on lines that are a Node signing key in the Dockerfile, README `.env` copy steps,
+  a "system prompt" settings box and a chat-history reset; none reach credentials.
+- Posting to Instagram/TikTok/X with a browser bot breaks those platforms' rules on automation and can get an account
+  limited; watch each run, approve the final "Post" click yourself, and prefer official tools (TikTok via Higgsfield's
+  connector, Meta Business Suite or a scheduler such as Buffer/Later/Metricool) for routine posting.
