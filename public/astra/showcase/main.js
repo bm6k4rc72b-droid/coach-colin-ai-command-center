@@ -560,9 +560,9 @@ const dermLab = new DermalLab({
 });
 const scanner = new FaceScanner({
   say, reduced,
-  onDone: ({ report, snapshot, via }) => {
+  onDone: ({ report, snapshot, photo, via }) => {
     Object.assign(state.derm, { scanning: false, entered: true, via, confidence: report?.quality.confidence || null });
-    dermLab.open({ report, snapshot, via });
+    dermLab.open({ report, snapshot, photo, via });
   },
   onCancel: () => { Object.assign(state.derm, { open: false, scanning: false }); },
 });
