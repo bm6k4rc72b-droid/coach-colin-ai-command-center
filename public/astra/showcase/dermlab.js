@@ -20,6 +20,7 @@ import {
   AGEING_FACTS, CONCERNS, GRADES, LAYERS, SC_UM, SKIN_PEPTIDES,
   collagenShare, concentration, erfcInv, lagTime, logKp, mwOf, prettyFormula, rankConcerns, reach, solutionsFor,
 } from './dermal.js';
+import { MAPS, analyse, fileToCanvas, paint } from './selfieview.js';
 
 const LITE = matchMedia('(max-width: 820px)').matches || /Mobi|Android|iPhone|iPad/.test(navigator.userAgent);
 const DPR = Math.min(window.devicePixelRatio || 1, LITE ? 1.25 : 2);
@@ -37,14 +38,18 @@ export const DERM_PLATES = {
 
 export const DERM_PANELS = [
   { id: 'report', plate: 'scan', kicker: '01 · Scan report', colin: 'Here is what the camera noticed. A camera, mind, not a dermatologist. Light and make-up move every number.' },
-  { id: 'pain', plate: 'scan', kicker: '02 · Your pain points', colin: 'Now tell me what actually bothers you. Your answer outranks my camera.' },
-  { id: 'solutions', plate: 'regen', kicker: '03 · What helps', colin: 'What helps, strongest evidence first. You will notice the cheapest thing on this list is also the best studied.' },
-  { id: 'layers', plate: 'lab', kicker: '04 · Skin layers · peptide binding', colin: 'Your skin, in layers. Pick a peptide and watch how far it gets. Spoiler: the barrier is very good at its job.' },
-  { id: 'penetration', plate: 'lab', kicker: '05 · Penetration lab', colin: 'The penetration lab. Size is destiny: every hundred daltons slows diffusion by a factor of four.' },
-  { id: 'dossier', plate: 'regen', kicker: '06 · Peptide dossier', colin: 'The peptide dossier. What each one is, what it does in a dish, and what it did in people.' },
-  { id: 'time', plate: 'regen', kicker: '07 · Collagen, sun & time', colin: 'Collagen falls about one percent a year. The sun does most of the visible damage. Sunscreen is dull, and it works.' },
-  { id: 'exit', plate: 'scan', kicker: '08 · Your summary', colin: 'Your summary. Take it to a dermatologist if anything worries you. I am a hologram; they have a licence.' },
+  { id: 'selfie', plate: 'scan', kicker: '02 · Selfie skin view', colin: 'Your selfie, with what the camera sees drawn on top. Pretty pictures of light and colour, not a diagnosis.' },
+  { id: 'pain', plate: 'scan', kicker: '03 · Your pain points', colin: 'Now tell me what actually bothers you. Your answer outranks my camera.' },
+  { id: 'solutions', plate: 'regen', kicker: '04 · What helps', colin: 'What helps, strongest evidence first. You will notice the cheapest thing on this list is also the best studied.' },
+  { id: 'layers', plate: 'lab', kicker: '05 · Skin layers · peptide binding', colin: 'Your skin, in layers. Pick a peptide and watch how far it gets. Spoiler: the barrier is very good at its job.' },
+  { id: 'penetration', plate: 'lab', kicker: '06 · Penetration lab', colin: 'The penetration lab. Size is destiny: every hundred daltons slows diffusion by a factor of four.' },
+  { id: 'dossier', plate: 'regen', kicker: '07 · Peptide dossier', colin: 'The peptide dossier. What each one is, what it does in a dish, and what it did in people.' },
+  { id: 'time', plate: 'regen', kicker: '08 · Collagen, sun & time', colin: 'Collagen falls about one percent a year. The sun does most of the visible damage. Sunscreen is dull, and it works.' },
+  { id: 'exit', plate: 'scan', kicker: '09 · Your summary', colin: 'Your summary. Take it to a dermatologist if anything worries you. I am a hologram; they have a licence.' },
 ];
+
+/** Panel index by id, so links survive panels being added. */
+const P = (id) => DERM_PANELS.findIndex((p) => p.id === id);
 
 /* ------------------------------------------------------------- helpers */
 
@@ -128,7 +133,7 @@ function reportPanel(ctx) {
     body.push(el('p', { class: 'dl-note', text: `Reading quality: ${report.quality.confidence}${report.quality.issues.length ? ` — ${report.quality.issues.join(', ')}` : ''}. Scores are how much the camera noticed (0–100) on fixed scales, not a diagnosis.` }));
     body.push(el('div', { class: 'dl-meters' }, report.flags.map((f) => el('button', {
       class: `dl-meter${f.score >= 50 ? ' hot' : ''}`, type: 'button', title: f.detail,
-      onclick: () => { ctx.focus(f.concern); ctx.goto(2); },
+      onclick: () => { ctx.focus(f.concern); ctx.goto(P('solutions')); },
     }, [
       el('span', { class: 'dl-meter-label', text: f.label }),
       el('span', { class: 'dl-bar' }, [el('i', { style: `width:${f.score}%` })]),
@@ -140,7 +145,85 @@ function reportPanel(ctx) {
     body.push(el('p', { text: via === 'questionnaire' ? 'You came in by questionnaire, so there is no camera reading — go straight to your pain points.' : 'No reading.' }));
   }
   return [el('h2', { text: report ? 'What the camera noticed' : 'Welcome to the dermal wing' }), ...body,
-    el('button', { class: 'dl-btn', type: 'button', text: 'Next: what bothers you? →', onclick: () => ctx.goto(1) })];
+    el('button', { class: 'dl-btn', type: 'button', text: 'Next: see it on your selfie →', onclick: () => ctx.goto(P('selfie')) })];
+}
+
+function selfiePanel(ctx) {
+  const canvas = el('canvas', { class: 'sv-canvas', 'aria-label': 'Your selfie with the chosen skin map' });
+  const wipe = el('input', { type: 'range', min: '0', max: '100', value: '100', class: 'sv-wipe', 'aria-label': 'Wipe between photo and map' });
+  const legend = el('p', { class: 'dl-note sv-legend' });
+  const tone = el('div', { class: 'sv-tone' });
+  const zones = el('div', { class: 'sv-zones' });
+  const chips = el('div', { class: 'dl-chips small' });
+  const status = el('p', { class: 'dl-note' });
+  const file = el('input', { type: 'file', accept: 'image/*', capture: 'user', class: 'sv-file' });
+  let photo = ctx.entry.photo || ctx.entry.snapshot || null;
+  let A = null, base = null, layers = {}, current = 'redness';
+
+  const load = (c) => {
+    photo = c;
+    const g = c.getContext('2d', { willReadFrequently: true });
+    base = g.getImageData(0, 0, c.width, c.height);
+    A = analyse(base);
+    layers = {};
+    const t = A.tone;
+    tone.replaceChildren(
+      el('span', { class: 'sv-swatch', style: `background: rgb(${base.data.length ? swatch(base, A).join(',') : '128,128,128'})` }),
+      el('div', {}, [
+        el('b', { text: t.ita == null ? t.band : `${t.band} · ITA° ${t.ita}` }),
+        el('small', { text: `L* ${t.L} · a* ${t.a} · b* ${t.b} · undertone ${t.undertone} (a colour description of this photo, not a skin type)` }),
+      ]),
+    );
+    zones.replaceChildren(el('table', {}, [
+      el('tr', {}, ['Zone', 'Redness', 'Uneven', 'Shine', 'Texture'].map((h) => el('th', { text: h }))),
+      ...A.zones.map((z) => el('tr', {}, [el('td', { text: z.name }), ...['redness', 'evenness', 'shine', 'texture'].map((k) => el('td', { text: `${z[k]}%` }))])),
+    ]));
+    status.textContent = `Photo quality: ${A.quality}. Percentages are the share of skin pixels each map marks; light, camera and make-up move them.`;
+    draw();
+  };
+  const swatch = (img, a) => {
+    let r = 0, g = 0, b = 0, k = 0;
+    for (let i = 0; i < a.w * a.h; i += 9) if (a.skin[i] && !a.spec[i]) { r += img.data[i * 4]; g += img.data[i * 4 + 1]; b += img.data[i * 4 + 2]; k += 1; }
+    return k ? [r / k, g / k, b / k].map(Math.round) : [128, 128, 128];
+  };
+  const draw = () => {
+    if (!photo || !A) return;
+    canvas.width = photo.width; canvas.height = photo.height;
+    const g = canvas.getContext('2d');
+    g.putImageData(base, 0, 0);
+    if (current !== 'photo') {
+      if (!layers[current]) layers[current] = new ImageData(paint(base, A, current), A.w, A.h);
+      const cut = Math.round((A.w * Number(wipe.value)) / 100);
+      const tmp = document.createElement('canvas'); tmp.width = A.w; tmp.height = A.h;
+      tmp.getContext('2d').putImageData(layers[current], 0, 0);
+      g.drawImage(tmp, 0, 0, cut, A.h, 0, 0, cut, A.h);
+      g.strokeStyle = CYAN; g.lineWidth = 2; g.beginPath(); g.moveTo(cut, 0); g.lineTo(cut, A.h); g.stroke();
+    }
+    legend.textContent = MAPS.find((m) => m.id === current).legend;
+  };
+  MAPS.forEach((m) => {
+    const b = el('button', { class: 'dl-chip', type: 'button', 'aria-pressed': String(m.id === current), text: m.label });
+    b.addEventListener('click', () => { current = m.id; [...chips.children].forEach((c) => c.setAttribute('aria-pressed', String(c === b))); draw(); });
+    chips.append(b);
+  });
+  wipe.addEventListener('input', draw);
+  file.addEventListener('change', async () => {
+    const f = file.files?.[0];
+    if (!f) return;
+    try { load(await fileToCanvas(f)); } catch (error) { status.textContent = error.message; }
+    file.value = '';
+  });
+  ctx.drawSelfie = () => { if (photo && !A) load(photo); };
+  const empty = el('p', { text: 'No selfie yet. Take or choose one below: it is analysed on this device and never uploaded or saved.' });
+  return [
+    el('h2', { text: 'Selfie skin view' }),
+    el('div', { class: 'sv-stage' }, [canvas]),
+    photo ? null : empty,
+    chips, wipe, legend, tone, zones, status,
+    el('label', { class: 'dl-btn sv-upload' }, ['📷 Use a different selfie', file]),
+    el('p', { class: 'dl-cite', text: 'Cosmetic visuals of a photo, not a medical assessment: they cannot see moles, rashes or disease, and they cannot measure wrinkles or collagen. Anything that worries you belongs with a dermatologist. Maps: erythema index 100·log₁₀(R/G) (after Dawson et al. 1980), local L* deviation, specular share, 3×3 texture, ITA° (Chardon et al. 1991).' }),
+    el('button', { class: 'dl-btn', type: 'button', text: 'Next: what bothers you? →', onclick: () => ctx.goto(P('pain')) }),
+  ];
 }
 
 function painPanel(ctx) {
@@ -150,7 +233,7 @@ function painPanel(ctx) {
     const ranked = rankConcerns([...ctx.chosen], ctx.entry.report?.flags || []);
     list.replaceChildren(...(ranked.length ? ranked.map((id) => {
       const c = concernById(id);
-      return el('li', {}, [el('button', { class: 'dl-link', type: 'button', onclick: () => { ctx.focus(id); ctx.goto(2); } }, [
+      return el('li', {}, [el('button', { class: 'dl-link', type: 'button', onclick: () => { ctx.focus(id); ctx.goto(P('solutions')); } }, [
         el('b', { text: `${c.icon} ${c.name}` }),
         el('span', { text: ctx.chosen.has(id) ? 'you said' : 'camera flagged' }),
       ])]);
@@ -195,7 +278,7 @@ function solutionsPanel(ctx) {
       o.inci ? el('small', { class: 'dl-inci', text: o.inci }) : null,
       el('p', { text: o.how }),
       el('small', { text: o.cite }),
-      o.kind === 'peptide' ? el('button', { class: 'dl-link small', type: 'button', text: 'See it in the skin →', onclick: () => { ctx.pick(o.id); ctx.goto(3); } }) : null,
+      o.kind === 'peptide' ? el('button', { class: 'dl-link small', type: 'button', text: 'See it in the skin →', onclick: () => { ctx.pick(o.id); ctx.goto(P('layers')); } }) : null,
     ])));
   };
   ctx.renderSolutions = render;
@@ -424,7 +507,7 @@ function dossierPanel(ctx) {
     el('p', { class: 'dl-note', text: `Evidence: ${p.evidence}` }),
     el('p', { class: 'dl-cant', text: `What it can't claim: ${p.cant}` }),
     el('small', { class: 'dl-cite', text: p.cite }),
-    el('button', { class: 'dl-link small', type: 'button', text: 'Watch it in the skin →', onclick: () => { ctx.pick(p.id); ctx.goto(3); } }),
+    el('button', { class: 'dl-link small', type: 'button', text: 'Watch it in the skin →', onclick: () => { ctx.pick(p.id); ctx.goto(P('layers')); } }),
   ]));
   return [
     el('h2', { text: 'The peptides, honestly' }),
@@ -501,7 +584,7 @@ function exitPanel(ctx) {
   ];
 }
 
-const BUILDERS = { report: reportPanel, pain: painPanel, solutions: solutionsPanel, layers: layersPanel, penetration: penetrationPanel, dossier: dossierPanel, time: timePanel, exit: exitPanel };
+const BUILDERS = { report: reportPanel, selfie: selfiePanel, pain: painPanel, solutions: solutionsPanel, layers: layersPanel, penetration: penetrationPanel, dossier: dossierPanel, time: timePanel, exit: exitPanel };
 
 /* ------------------------------------------------------------- the room */
 
@@ -580,7 +663,7 @@ export class DermalLab {
     const loop = (now) => {
       if (!this.root) return;
       this.raf = requestAnimationFrame(loop);
-      if (this.panel === 3 && !this.reduced && now - (this.last || 0) > 50) { this.last = now; ctx.drawLayers(now / 1000); }
+      if (this.panel === P('layers') && !this.reduced && now - (this.last || 0) > 50) { this.last = now; ctx.drawLayers(now / 1000); }
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -619,9 +702,10 @@ export class DermalLab {
   redraw() {
     const c = this.ctx;
     if (!c) return;
-    if (this.panel === 3) c.drawLayers(performance.now() / 1000);
-    if (this.panel === 4) c.drawPenetration();
-    if (this.panel === 6) c.drawTime();
+    if (this.panel === P('layers')) c.drawLayers(performance.now() / 1000);
+    if (this.panel === P('penetration')) c.drawPenetration();
+    if (this.panel === P('time')) c.drawTime();
+    if (this.panel === P('selfie')) c.drawSelfie?.();
   }
 
   close() {

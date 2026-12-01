@@ -551,3 +551,13 @@ It renders only while the courtroom is the current station, and honours reduced 
 (the voice named "Colin", or `--voice <id>`), saves them to `public/astra/assets/voice/el/` and lists them in
 `showcase/voicebank-el.js`. Those recordings win over the older Higgsfield ones; anything unrecorded (names, numbers,
 other languages) stays on the device voice. Needs `ELEVENLABS_API_KEY` (starts with `sk_`); the key is never shipped to the site.
+
+## Derm Lab: selfie skin view
+
+Panel 02 of COLIN Dermal Technologies (`showcase/selfieview.js`) shows the visitor's own selfie with switchable maps: redness (erythema
+index vs the face's own median), tone evenness (L* vs a local mean ~10% of the face wide; darker patches blue, lighter amber), shine
+(near-specular pixels surrounded by skin, so white caps and shirts don't count), fine texture (|L* − 3×3 mean|), and skin tone as ITA°
+(Chardon et al. 1991), reported as "not readable" when a blue/grey cast makes b* ≤ 4. A wipe slider compares photo and map, a zone table
+gives the share of skin pixels each map marks (forehead / mid-face / lower face), and "Use a different selfie" analyses an uploaded photo.
+The face scan now also keeps a sharper 3:4 photo (≤ 640 px) in memory for this view; nothing is stored or uploaded. Cosmetic visuals only:
+the panel says it cannot see moles, rashes or disease and cannot measure wrinkles or collagen. Tests: `tests/astra/selfieview.test.mjs`.

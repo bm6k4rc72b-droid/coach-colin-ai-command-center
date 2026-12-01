@@ -446,6 +446,7 @@ export class FaceScanner {
       this.frames += 1;
       if (this.frames === 1) this.snapshot = this.copyFrame();
       if (this.frames === Math.round(NEEDED_FRAMES / 2)) this.snapshot = this.copyFrame();
+      if (this.frames === Math.round(NEEDED_FRAMES / 2)) this.photo = this.copyPhoto();
     }
     const k = Math.min(1, this.frames / NEEDED_FRAMES);
     this.progress.setAttribute('stroke-dasharray', `${(k * 100).toFixed(1)} 100`);
@@ -457,6 +458,25 @@ export class FaceScanner {
     const status = ready ? (k < 1 ? `Scanning ${['forehead', 'eye area', 'nose and T-zone', 'cheeks', 'cheeks', 'chin'][Math.min(5, Math.floor(k * 6))]}…` : 'Scan complete') : hint;
     if (status !== this.hint) { this.hint = status; this.status.textContent = status; }
     if (this.frames >= NEEDED_FRAMES) this.complete();
+  }
+
+  /** A sharper copy for the selfie skin view: mirrored, 3:4, up to 640 px tall, memory only. */
+  copyPhoto() {
+    const v = this.video;
+    if (!v?.videoWidth) return null;
+    const vw = v.videoWidth;
+    const vh = v.videoHeight;
+    const sw = Math.min(vw, (vh * SIZE.w) / SIZE.h);
+    const sh = (sw * SIZE.h) / SIZE.w;
+    const H = Math.min(640, Math.round(sh));
+    const c = document.createElement('canvas');
+    c.width = Math.round((H * SIZE.w) / SIZE.h);
+    c.height = H;
+    const ctx = c.getContext('2d');
+    ctx.translate(c.width, 0);
+    ctx.scale(-1, 1);
+    ctx.drawImage(v, (vw - sw) / 2, (vh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+    return c;
   }
 
   copyFrame() {
@@ -479,8 +499,10 @@ export class FaceScanner {
 
   finish(result, via) {
     const snapshot = this.snapshot || null;
+    const photo = this.photo || null;
+    this.photo = null;
     this.close();
-    this.onDone?.({ report: result, snapshot, via });
+    this.onDone?.({ report: result, snapshot, photo, via });
   }
 
   stopCamera() {
