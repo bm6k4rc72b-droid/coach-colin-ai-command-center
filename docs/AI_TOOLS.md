@@ -255,3 +255,19 @@ pinned (Python 3.11 venv via uv, Playwright Chromium) and copies `.env`. Tested 
 - Posting to Instagram/TikTok/X with a browser bot breaks those platforms' rules on automation and can get an account
   limited; watch each run, approve the final "Post" click yourself, and prefer official tools (TikTok via Higgsfield's
   connector, Meta Business Suite or a scheduler such as Buffer/Later/Metricool) for routine posting.
+
+## Batch 10: always-on AI coworkers (CopilotKit) and viral captions
+
+| Tool | What it does | How it's connected |
+|---|---|---|
+| [CopilotKit/OpenBot](https://github.com/CopilotKit/OpenBot) @ `1e9ba86` (MIT) | Self-hostable workspace for AI coworkers: pick any model (Claude, OpenAI, Gemini, open models), browser and tools, approvals before it sends, desktop app for Mac/Windows | `tools/copilotkit-agents/setup.sh` |
+| [CopilotKit/OpenDots](https://github.com/CopilotKit/OpenDots) @ `521c8ce` (MIT) | Open alternative to OpenAI "dots": always-on coworkers across text, calls and Slack | same |
+| [CopilotKit/openfuse](https://github.com/CopilotKit/openfuse) @ `34007f1` (MIT) | Was OpenMuse; alternative to Meta "Muse": a personal agent with a browser, terminal and files that keeps working | same |
+| [CopilotKit/OpenDuet](https://github.com/CopilotKit/OpenDuet) @ `55f1ef1` (MIT) | Alternative to Claude "Duet": proactive agent that does the work and keeps you in the loop | same |
+| `tools/captions` (this repo) | Word-by-word captions: faster-whisper word timestamps + ffmpeg/libass burn-in. Styles `pop`, `highlight`, `karaoke`; `--upper`, `--emphasis "nothing,free"` in the accent colour | `tools/captions/setup.sh` then `tools/captions/captions in.mp4 out.mp4 --style pop --upper` |
+
+The setup script clones the four apps at the reviewed commits and writes `DO_NOT_TRACK=1`, `COPILOTKIT_TELEMETRY_DISABLED=1` and
+`OPENBOT_PRODUCT_TELEMETRY=0` into each `.env`: OpenDots and OpenFuse send CopilotKit SDK telemetry and OpenBot Desktop sends product
+telemetry by default, and those flags turn it off. They run on your computer (Docker/Bun/Node and a model key); this cloud session
+can't host them. The captions tool was tested here on a supplied word list; transcription needs the Whisper model from Hugging Face,
+which downloads on first run on your computer.
