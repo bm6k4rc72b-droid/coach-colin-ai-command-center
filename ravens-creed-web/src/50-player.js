@@ -16,7 +16,6 @@ function onKey(e, down) {
   switch (e.code) {
     case 'Space': if (player.mode === 'sit' || player.mode === 'lie') { standUp(); break; } if (player.onGround) { player.mode = 'stand'; player.vy = 7.6; player.onGround = false; sfx('jump'); } break;
     case 'KeyC': if (player.mode === 'sit') standUp(); player.mode = player.mode === 'crouch' ? 'stand' : 'crouch'; break;
-    case 'KeyX': if (player.mode === 'sit') standUp(); player.mode = player.mode === 'lie' ? 'stand' : 'lie'; break;
     case 'KeyE': interact(); break;
     case 'Tab': toggleMap(); break;
     case 'KeyN': setTimeOfDay(isNight() ? 'day' : 'night'); break;

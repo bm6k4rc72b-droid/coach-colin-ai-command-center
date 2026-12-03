@@ -208,7 +208,9 @@ heroHurt = function (dmg, fx, fz) {
   _heroHurtDuel(dmg, fx, fz);
 };
 function brokenTarget() { let best = null, bd = 3.4; for (const e of ENEMIES) { if (e.dead || !e.active || e.state !== 'broken') continue; const d = e.pos.distanceTo(player.pos); if (d < bd) { bd = d; best = e; } } return best; }
+const TAKEDOWN_TEXT = { riposte: 'Riposte', standoff: 'Standoff', special: 'Special takedown', broken: 'Execution' };
 function execute(e, why) {
+  e.trueKill = true;
   ensureDuel(e); if (!COMBAT.drawn) sheathe(false);
   const yaw = Math.atan2(e.pos.x - player.pos.x, e.pos.z - player.pos.z); player.yaw = COMBAT.faceYaw = yaw;
   COMBAT.atk = { name: 'execute', t: 0, hit: true }; COMBAT.queued = null; COMBAT.combo = 0; COMBAT.block = false; COMBAT.drawT = COMBAT.now;
@@ -220,7 +222,7 @@ function resolveExecution() {
   const ev = COMBAT.execEv; if (!ev || COMBAT.now < ev.at) return; COMBAT.execEv = null; const e = ev.e; if (e.dead) return;
   const p = e.pos.clone().add(_v.set(0, e.T.height * 0.7, 0)); bloodBurst(p, ev.dx, ev.dz, 30); sparks(p, 10, [1, 0.5, 0.3]); shake(0.5); hitstop(0.1); slowmo(0.4, 0.3); sfx('execute');
   if (e.T.boss && e.hp > e.maxHp * 0.35) { const dmg = Math.round(e.maxHp * 0.35); e.hp -= dmg; dmgNumber(p, dmg, 'crit'); e.state = 'stagger'; e.timer = 0.9; e.posture = 0; e.ch.play('hurt', 0.8); floatText(p, ev.why === 'riposte' ? 'Riposte' : 'Execution', 'crit'); }
-  else { floatText(p, ev.why === 'riposte' ? 'Riposte' : ev.why === 'standoff' ? 'Standoff' : 'Execution', 'crit'); e.state = 'idle'; e.die(ev.dx, ev.dz); gainXP(12); QSTAT.executions = (QSTAT.executions || 0) + 1; }
+  else { floatText(p, TAKEDOWN_TEXT[ev.why] || 'Execution', 'crit'); e.state = 'idle'; e.die(ev.dx, ev.dz); if (typeof ffTakedown === 'function') ffTakedown(e); gainXP(12); QSTAT.executions = (QSTAT.executions || 0) + 1; }
 }
 const _attackDuel = attack;
 attack = function (kind) {
@@ -347,7 +349,7 @@ function standoffStrike() {
   const dx = Math.sin(player.yaw), dz = Math.cos(player.yaw); e.held = false; e.state = 'idle';
   setTimeout(() => { sfx('execute'); }, 80);
   const p = e.pos.clone().add(_v.set(0, e.T.height * 0.65, 0)); bloodBurst(p, dx, dz, 30); slowmo(0.7, 0.2); shake(0.4); floatText(p, S.kills > 1 ? `Standoff ×${S.kills}` : 'Standoff', 'crit');
-  e.die(dx, dz); gainXP(15); QSTAT.standoffs = (QSTAT.standoffs || 0) + 1;
+  e.trueKill = true; e.die(dx, dz); gainXP(15); QSTAT.standoffs = (QSTAT.standoffs || 0) + 1;
   $('standHint').textContent = S.kills >= 3 ? 'Three in a row.' : 'Next…';
 }
 function standoffFail(msg) {
