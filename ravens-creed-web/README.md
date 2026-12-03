@@ -35,6 +35,24 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
     too early or too late and you take the blow. Chain up to three kills.
   - Enemies: Gullbrand Circle cutthroats, wolf-head raiders, the berserker Hrolf the Red, and Thorvald in the
     holmgang ring.
+- **Free-flow brawling** (layered on top of the duel combat):
+  - Attacks chain toward whichever direction you hold and leap to foes up to about 8 m away. Taps during a swing are
+    buffered, so a rhythm of presses flows from enemy to enemy.
+  - A **hit combo** builds a score multiplier. Taking a hit or pausing too long breaks it.
+  - Warnings over enemy heads:
+    - **Blue ᛉ:** tap block (right click or V) to **counter**, up to three attackers at once.
+    - **Red !:** unblockable. Dodge or jump over it.
+    - **Gold ✦:** thrown knives. Hold block or dodge.
+  - Every third-hit finisher, counter and heavy blow floors the foe. Strike a downed foe for a **ground takedown**.
+  - Jump and attack for a **diving strike** whose shockwave floors everyone close.
+  - **E** in a fight swirls the cloak to **stun**; strike a stunned foe rapidly for a **beatdown**.
+  - At an x8 combo, **X** performs a cinematic **special takedown**. Every x10 earns a **throwing axe** (B), and you
+    can hold up to three; it curves through up to four foes.
+  - The last enemy of every fight goes down in a slow-motion **final blow**.
+  - New foes: the **Circle Huskarl** (armoured, shrugs off light hits and throws red attacks; stun or counter him) and
+    the **Draugr** (dodges plain strikes, throws knives, and rises again unless finished on the ground).
+- **Night Siege:** sound the war-horn beside the oath-stone to fight three watches of the Circle and the draugr in a
+  thunderstorm. The run ends with a rank (S to D), your score, best combo, counters and takedowns.
 - **Traversal:** jump at a ledge to grab and mantle it (up to about 2.9 m), and sprint to vault low obstacles. Landing
   from a high fall while moving turns into a roll; landing standing still costs health.
 - **Characters:** smooth-skinned joints (shoulders, elbows, knees and neck bend without seams), sculpted faces (brow ridge,
@@ -84,7 +102,11 @@ objectives and lets you choose which one the map and compass track.
 | W A S D, Shift | Left-thumb joystick (push far to run) | Move, run |
 | Mouse, wheel | Right-thumb swipe, pinch | Camera, zoom |
 | Left click or F | ⚔ | Axe combo; silent kill from behind an unaware enemy; execution on a broken or deflected foe |
-| Hold right click or V | Block (hold) | Block; tap as the blow lands to deflect |
+| Right click or V | Block | Tap on a blue warning to counter; hold to block knives |
+| E (in a fight) | E | Cloak stun, then strike for a beatdown |
+| X | Special | Special takedown (x8 combo) |
+| B | Axe | Throwing axe (earned every x10) |
+| Jump, then click | Jump, then ⚔ | Diving strike |
 | G or Shift+click | Heavy | Heavy attack (breaks guards) |
 | T or middle click | Lock | Lock on |
 | Z | Stand | Standoff |

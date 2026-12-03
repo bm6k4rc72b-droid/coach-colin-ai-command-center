@@ -174,7 +174,7 @@ function doAssassinate(v) {
   player.ch.play('assassinate', 1.1);
   setTimeout(() => {
     COMBAT.seax.visible = false; sfx('stab'); shake(0.15); hitstop(0.08);
-    if (v.enemy) { const e = v.enemy; e.flash = 1; dmgNumber(e.pos.clone().add(_v.set(0, e.T.height + 0.2, 0)), 'Silent kill', 'crit'); e.die(); for (const o of ENEMIES) if (o !== e && !o.dead && o.active && !o.aggro && o.detectRate(o.pos.distanceTo(player.pos), Math.atan2(player.pos.x - o.pos.x, player.pos.z - o.pos.z)) > 0) o.alertNow(); }
+    if (v.enemy) { const e = v.enemy; e.flash = 1; dmgNumber(e.pos.clone().add(_v.set(0, e.T.height + 0.2, 0)), 'Silent kill', 'crit'); e.trueKill = true; e.die(); for (const o of ENEMIES) if (o !== e && !o.dead && o.active && !o.aggro && o.detectRate(o.pos.distanceTo(player.pos), Math.atan2(player.pos.x - o.pos.x, player.pos.z - o.pos.z)) > 0) o.alertNow(); }
     else npcAssassinated(v.npc);
     alignDelta('Cunning', 1.5);
   }, 420);

@@ -121,7 +121,7 @@ function tick() {
   const rdt = Math.min(clock.getDelta(), 0.05); TIME += rdt;
   if (!window.__game.ready) { renderer.render(scene, camera); return; }
   let dt = rdt; if (FEEL.stop > 0) { FEEL.stop -= rdt; dt = rdt * 0.08; } else if (FEEL.slowT > 0) { FEEL.slowT -= rdt; dt = rdt * FEEL.slowK; }
-  const paused = UI_STATE.saga || UI_STATE.journal;
+  const paused = UI_STATE.saga || UI_STATE.journal || UI_STATE.siegeEnd;
   if (UI_STATE.started && !paused) { updatePlayer(dt); updateHeroCombat(dt); }
   else if (!UI_STATE.started) { player.ch.setState('idle'); player.ch.animate(dt); player.pos.y = groundAt(player.pos.x, player.pos.z, player.pos.y + 1); player.visY = player.pos.y; player.ch.root.position.copy(player.pos); cam.yaw += dt * 0.05; }
   player.ch.updateCloth(dt, groundAt(player.pos.x, player.pos.z, player.pos.y), ENV.wind);
@@ -197,5 +197,6 @@ async function boot() {
   $('loadBar').style.width = '100%'; $('loading').hidden = true; $('startBtn').hidden = false;
   window.__game.ready = true;
 }
+window.__ff = () => FF; window.__ff2 = () => SIEGE;
 tick();
 boot().catch((e) => { console.error(e); $('loadText').textContent = 'Something went wrong while building Valdrheim: ' + e.message; });
