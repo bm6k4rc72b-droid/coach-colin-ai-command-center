@@ -147,6 +147,7 @@ function simStep(dt, hook) {
 }
 window.__game = {
   ready: false, fps: 0,
+  portrait(id, yaw = 0, dist = 1.6, h = 1.55) { if (id === null) { PORTRAIT.on = false; $('hud').hidden = false; return; } const t = id === 'hero' ? { pos: player.pos, visY: player.visY, ch: player.ch } : typeof id === 'number' ? ENEMIES[id] : PEOPLE[id]; Object.assign(PORTRAIT, { on: true, target: t, yaw: (t.yaw ?? player.yaw) + yaw, dist, h }); $('hud').hidden = true; },
   sim(sec, hook) { const n = Math.round(sec * 30); for (let i = 0; i < n; i++) simStep(1 / 30, hook); updateHud(0.05); },
   teleport(x, z, y) { standUp(); player.pos.set(x, y ?? groundAt(x, z, terrainH(x, z) + 40), z); player.visY = player.pos.y; player.vy = 0; cam.target.set(x, player.pos.y + 1.5, z); for (let i = 0; i < 30; i++) updateGrass(x, z); },
   look(yaw, pitch, dist) { cam.yaw = yaw; if (pitch !== undefined) cam.pitch = pitch; if (dist !== undefined) { cam.dist = dist; cam.cur = dist; } player.yaw = yaw + Math.PI; },

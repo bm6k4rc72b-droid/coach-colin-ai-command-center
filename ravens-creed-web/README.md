@@ -37,6 +37,11 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
     holmgang ring.
 - **Traversal:** jump at a ledge to grab and mantle it (up to about 2.9 m), and sprint to vault low obstacles. Landing
   from a high fall while moving turns into a roll; landing standing still costs health.
+- **Characters:** smooth-skinned joints (shoulders, elbows, knees and neck bend without seams), sculpted faces (brow ridge,
+  eye sockets with lids, iris and catch-light, nose bridge, cheekbones, jaw, lips, ears), deltoids, biceps, forearms,
+  thumbs, quadriceps and calves. One shader gives each surface its own material: skin with a warm subsurface tint, hair
+  with strand sheen, woven cloth, grained leather, fur, scratched metal and glossy eyes. Plus rim lighting, rain
+  wetness, soft contact shadows, and a woven normal map on Bjorn's cloak.
 - **Feel and look:** combat stance, block pose, lean into turns, breathing idle, blood and spark particles, rain
   splashes, weapon glints, hit-stop and slow motion, and a colour grade (cool shadows, warm highlights, vignette,
   grain).

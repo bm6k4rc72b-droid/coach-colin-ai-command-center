@@ -2,6 +2,9 @@
 const CHAR_MAT = new THREE.MeshStandardMaterial({ map: TEX.fabric, vertexColors: true, roughness: 0.8 });
 const C = { hipY: 0, hipX: 1, hipYaw: 2, hipRoll: 3, spX: 4, chX: 5, chYaw: 6, nkX: 7, hdX: 8, hdY: 9, sLX: 10, sLZ: 11, eLX: 12, sRX: 13, sRZ: 14, eRX: 15, tLX: 16, tLZ: 17, kLX: 18, fLX: 19, tRX: 20, tRZ: 21, kRX: 22, fRX: 23, hat: 24, smile: 25, sLY: 26, sRY: 27 };
 const NCH = 28;
+const SKIN_CHAIN = new Set(['hips', 'spine', 'chest', 'neck', 'head', 'uaL', 'faL', 'uaR', 'faR', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR']);
+const SKIN_R = { spine: 0.08, chest: 0.08, neck: 0.045, head: 0.04, uaL: 0.07, uaR: 0.07, faL: 0.06, faR: 0.06, thL: 0.085, thR: 0.085, shL: 0.075, shR: 0.075, ftL: 0.05, ftR: 0.05 };
+const mixHex = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t).getHex();
 const col3 = (hex) => { const c = new THREE.Color(hex); return [c.r, c.g, c.b]; };
 
 function partGeo(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
@@ -11,13 +14,13 @@ function partGeo(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1
   g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g;
 }
 const G_ = {
-  sph: new THREE.SphereGeometry(1, 10, 7), sphHi: new THREE.SphereGeometry(1, 18, 14), sphL: new THREE.SphereGeometry(1, 8, 6), cap: (r, l) => new THREE.CapsuleGeometry(r, l, 3, 10), cyl: (a, b, h, s = 12) => new THREE.CylinderGeometry(a, b, h, s), cone: (r, h, s = 12) => new THREE.ConeGeometry(r, h, s), box: (a, b, c) => new THREE.BoxGeometry(a, b, c),
-  hairCap: new THREE.SphereGeometry(1, 18, 10, 0, TAU, 0, Math.PI * 0.56), torus: new THREE.TorusGeometry(1, 0.22, 6, 12, Math.PI),
+  sph: new THREE.SphereGeometry(1, 16, 12), sphHi: new THREE.SphereGeometry(1, 28, 20), sphL: new THREE.SphereGeometry(1, 10, 8), cap: (r, l) => new THREE.CapsuleGeometry(r, l, 6, 16), cyl: (a, b, h, s = 12) => new THREE.CylinderGeometry(a, b, h, Math.max(s, 16)), cone: (r, h, s = 12) => new THREE.ConeGeometry(r, h, s), box: (a, b, c) => new THREE.BoxGeometry(a, b, c),
+  hairCap: new THREE.SphereGeometry(1, 28, 14, 0, TAU, 0, Math.PI * 0.56), torus: new THREE.TorusGeometry(1, 0.22, 6, 12, Math.PI),
 };
 
 class Char {
   constructor(o) {
-    this.o = o; this.name = o.name || '';
+    this.o = o; this.name = o.name || ''; PG_CTX.set(o);
     const k = (o.height || 1.72) / 1.75; this.k = k;
     this.root = new THREE.Group(); this.root.scale.setScalar(k);
     const J = (this.J = {}), BK = {}, bones = [], holder = new THREE.Group();
@@ -35,21 +38,33 @@ class Char {
     BK.chest.push(partGeo(G_.cyl(0.07, 0.11, 0.06, 12), o.trim || top, 0, 0.27, 0, 0, 0, 0, 1, 1, 0.9));
     if (o.tabard) { BK.chest.push(partGeo(G_.box(0.26, 0.42, 0.02), o.tabard, 0, 0.06, 0.122)); BK.chest.push(partGeo(G_.box(0.08, 0.08, 0.01), 0xd9a640, 0, 0.12, 0.135)); }
     if (o.apron) BK.chest.push(partGeo(G_.box(0.24, 0.3, 0.015), o.apron, 0, -0.02, 0.122));
-    BK.neck.push(partGeo(G_.cyl(0.05, 0.055, 0.12, 10), skin, 0, 0.03, 0));
-    const H = BK.head;
-    H.push(partGeo(G_.sphHi, skin, 0, 0.07, 0, 0, 0, 0, 0.106, 0.122, 0.112));
-    H.push(partGeo(G_.sph, skin, 0, 0.055, 0.108, 0, 0, 0, 0.018, 0.022, 0.02));
+    BK.neck.push(partGeo(G_.cyl(0.052, 0.06, 0.13, 14), skin, 0, 0.03, 0), partGeo(G_.sph, skin, 0, 0.0, -0.012, 0, 0, 0, 0.068, 0.05, 0.06));
+    BK.chest.push(partGeo(G_.sph, o.trim || top, 0, 0.255, -0.01, 0, 0, 0, 0.15 * slim, 0.055, 0.085));
+    const H = BK.head, lip = mixHex(skin, 0x8a3a38, 0.38), shade = mixHex(skin, 0x5a3428, 0.1); o.__lip = lip; o.__shade = shade;
+    // skull, jaw, chin, cheekbones, brow ridge
+    H.push(partGeo(G_.sphHi, skin, 0, 0.078, -0.006, 0, 0, 0, 0.1, 0.116, 0.108));
+    H.push(partGeo(G_.sphHi, skin, 0, 0.03, 0.022, 0, 0, 0, 0.084, 0.064, 0.084));
+    H.push(partGeo(G_.sph, skin, 0, -0.002, 0.07, 0, 0, 0, 0.03, 0.026, 0.026));
+    H.push(partGeo(G_.sph, skin, 0, 0.11, 0.08, 0, 0, 0, 0.074, 0.018, 0.026));
+    // nose: bridge, tip, wings
+    H.push(partGeo(G_.sph, skin, 0, 0.078, 0.1, -0.28, 0, 0, 0.012, 0.032, 0.016), partGeo(G_.sph, skin, 0, 0.054, 0.11, 0, 0, 0, 0.016, 0.014, 0.015));
     for (const s of [1, -1]) {
-      H.push(partGeo(G_.sph, 0xffffff, s * 0.04, 0.086, 0.094, 0, 0, 0, 0.022, 0.02, 0.012));
-      H.push(partGeo(G_.sph, o.eyes || 0x2a1a10, s * 0.04, 0.085, 0.104, 0, 0, 0, 0.012, 0.014, 0.006));
-      H.push(partGeo(G_.sph, 0xffffff, s * 0.037, 0.09, 0.109, 0, 0, 0, 0.003, 0.003, 0.002));
-      H.push(partGeo(G_.box(0.045, 0.01, 0.012), hair || 0x3a2a1a, s * 0.041, 0.118, 0.103, 0, 0, s * -0.12));
-      H.push(partGeo(G_.sph, 0xe8a0a0, s * 0.062, 0.045, 0.088, 0, 0, 0, 0.018, 0.01, 0.006));
+      H.push(partGeo(G_.sph, skin, s * 0.049, 0.064, 0.074, 0, 0, 0, 0.03, 0.022, 0.026));
+      H.push(partGeo(G_.sph, skin, s * 0.011, 0.05, 0.104, 0, 0, 0, 0.01, 0.009, 0.01));
+      // eyes set into sockets: shadowed socket, sclera, iris, pupil, glint, upper and lower lids
+      H.push(partGeo(G_.sph, shade, s * 0.037, 0.089, 0.086, 0, 0, 0, 0.02, 0.013, 0.01));
+      H.push(partGeo(G_.sph, 0xe6ddd2, s * 0.037, 0.087, 0.0905, 0, 0, 0, 0.0135, 0.0095, 0.0085));
+      H.push(partGeo(G_.sph, o.eyes || 0x2a1a10, s * 0.037, 0.087, 0.0985, 0, 0, 0, 0.0078, 0.0078, 0.003));
+      H.push(partGeo(G_.sph, 0x0a0806, s * 0.037, 0.087, 0.1005, 0, 0, 0, 0.0036, 0.0036, 0.0015));
+      H.push(partGeo(G_.sph, 0xffffff, s * 0.034, 0.09, 0.1015, 0, 0, 0, 0.0016, 0.0016, 0.001));
+      H.push(partGeo(G_.sph, skin, s * 0.037, 0.0945, 0.093, -0.35, 0, 0, 0.019, 0.0085, 0.012));
+      H.push(partGeo(G_.sph, skin, s * 0.037, 0.0795, 0.093, 0.3, 0, 0, 0.018, 0.005, 0.01));
+      H.push(partGeo(G_.box(0.036, 0.008, 0.012), hair || 0x3a2a1a, s * 0.039, 0.106, 0.099, 0, s * 0.12, s * -0.1));
       if (o.elf) H.push(partGeo(G_.cone(0.026, 0.13, 8), skin, s * 0.122, 0.1, -0.01, 0, 0, s * -1.1));
-      else H.push(partGeo(G_.sph, skin, s * 0.106, 0.07, -0.005, 0, 0, 0, 0.02, 0.032, 0.022));
+      else H.push(partGeo(G_.sph, skin, s * 0.1, 0.07, -0.008, 0, s * 0.3, 0, 0.012, 0.03, 0.022), partGeo(G_.sph, shade, s * 0.104, 0.07, -0.004, 0, s * 0.3, 0, 0.005, 0.016, 0.012));
     }
     if (hair) {
-      H.push(partGeo(G_.hairCap, hair, 0, 0.082, -0.012, -0.18, 0, 0, 0.118, 0.13, 0.126));
+      H.push(partGeo(G_.hairCap, hair, 0, 0.088, -0.022, -0.5, 0, 0, 0.108, 0.124, 0.118));
       if (o.hairStyle === 'long') H.push(partGeo(G_.cap(0.1, 0.24), hair, 0, -0.04, -0.07, 0.1, 0, 0, 1.15, 1, 0.55));
       if (o.hairStyle === 'bun') H.push(partGeo(G_.sph, hair, 0, 0.16, -0.1, 0, 0, 0, 0.065, 0.06, 0.065));
       if (o.hairStyle === 'kaye') {
@@ -57,19 +72,33 @@ class Char {
         H.push(partGeo(G_.cap(0.085, 0.12), hair, 0, 0.03, -0.075, 0.25, 0, 0, 1.25, 1, 0.6));
       }
     }
-    if (o.beard) H.push(partGeo(G_.sph, o.beard, 0, 0.0, 0.07, 0, 0, 0, 0.085, 0.07, 0.06));
-    BK.mouth.push(partGeo(G_.torus, 0x7a2a2a, 0, 0, 0, 0, 0, Math.PI, 0.022, 0.012, 0.01));
+    if (o.beard) H.push(partGeo(G_.sph, o.beard, 0, 0.004, 0.058, 0, 0, 0, 0.082, 0.064, 0.058), partGeo(G_.sph, o.beard, 0, -0.02, 0.07, 0, 0, 0, 0.05, 0.05, 0.04), partGeo(G_.sph, o.beard, 0, 0.038, 0.104, 0, 0, 0, 0.03, 0.008, 0.01));
+    BK.mouth.push(partGeo(G_.sph, o.__lip, 0, 0.003, -0.002, 0, 0, 0, 0.021, 0.0055, 0.008), partGeo(G_.sph, o.__lip, 0, -0.007, -0.003, 0, 0, 0, 0.019, 0.0065, 0.008), partGeo(G_.box(0.03, 0.0016, 0.004), 0x3a1614, 0, -0.002, 0.004));
     for (const s of [1, -1]) {
       const L = s > 0 ? 'L' : 'R';
-      BK['ua' + L].push(partGeo(G_.sph, sleeve, 0, -0.01, 0, 0, 0, 0, 0.068, 0.068, 0.068));
-      BK['ua' + L].push(partGeo(G_.cap(0.054, 0.2), sleeve, 0, -0.145, 0, 0, 0, 0, o.puff ? 1.15 : 1, 1, o.puff ? 1.15 : 1));
-      BK['fa' + L].push(partGeo(G_.cap(0.044, 0.18), o.bareArms ? skin : sleeve, 0, -0.12, 0));
-      if (o.cuffs) BK['fa' + L].push(partGeo(G_.cyl(0.052, 0.052, 0.05, 10), o.cuffs, 0, -0.2, 0));
-      BK['fa' + L].push(partGeo(G_.sph, o.gloves || skin, 0, -0.275, 0.005, 0, 0, 0, o.gloves ? 0.046 : 0.04, o.gloves ? 0.06 : 0.055, o.gloves ? 0.033 : 0.028));
-      BK['th' + L].push(partGeo(G_.cap(0.075, 0.3), pants, 0, -0.22, 0));
+      // shoulder and arm: deltoid, upper arm with biceps, elbow, tapered forearm
+      const bf = o.dress ? 0.84 : slim < 1 ? 0.9 : 1;
+      BK['ua' + L].push(partGeo(G_.sph, sleeve, 0, -0.025, 0, 0, 0, 0, 0.07 * bf, 0.066, 0.068 * bf));
+      BK['ua' + L].push(partGeo(G_.cap(0.055, 0.19), sleeve, 0, -0.145, 0, 0, 0, 0, (o.puff ? 1.15 : 1) * bf, 1, (o.puff ? 1.15 : 1) * bf));
+      BK['ua' + L].push(partGeo(G_.sph, sleeve, 0, -0.13, 0.012, 0, 0, 0, 0.058 * bf, 0.08, 0.058 * bf));
+      const fa = o.bareArms ? skin : sleeve;
+      BK['fa' + L].push(partGeo(G_.sph, fa, 0, 0, 0, 0, 0, 0, 0.05, 0.05, 0.05));
+      BK['fa' + L].push(partGeo(G_.cyl(0.05, 0.038, 0.22, 16), fa, 0, -0.12, 0));
+      BK['fa' + L].push(partGeo(G_.sph, fa, 0, -0.07, 0.006, 0, 0, 0, 0.051, 0.075, 0.05));
+      if (o.cuffs) BK['fa' + L].push(partGeo(G_.cyl(0.046, 0.046, 0.05, 14), o.cuffs, 0, -0.2, 0));
+      // hand: palm, curled fingers, thumb
+      const hc = o.gloves || skin;
+      BK['fa' + L].push(partGeo(G_.sph, hc, 0, -0.268, 0.004, 0, 0, 0, 0.036, 0.046, 0.022));
+      BK['fa' + L].push(partGeo(G_.sph, hc, 0, -0.31, 0.012, 0.5, 0, 0, 0.034, 0.03, 0.022));
+      BK['fa' + L].push(partGeo(G_.sph, hc, s * -0.026, -0.27, 0.02, 0.3, 0, s * 0.5, 0.012, 0.03, 0.013));
+      // legs: thigh with quadriceps, knee, calf
+      BK['th' + L].push(partGeo(G_.cap(0.077, 0.3), pants, 0, -0.22, 0));
+      BK['th' + L].push(partGeo(G_.sph, pants, 0, -0.17, 0.014, 0, 0, 0, 0.078, 0.15, 0.074));
+      BK['sh' + L].push(partGeo(G_.sph, pants, 0, 0, 0.004, 0, 0, 0, 0.066, 0.06, 0.066));
       BK['sh' + L].push(partGeo(G_.cap(0.058, 0.3), pants, 0, -0.2, 0));
-      BK['sh' + L].push(partGeo(G_.cyl(0.07, 0.064, 0.24, 12), boots, 0, -0.32, 0));
-      BK['ft' + L].push(partGeo(G_.box(0.095, 0.075, 0.22), boots, 0, -0.005, 0.05));
+      BK['sh' + L].push(partGeo(G_.sph, pants, 0, -0.13, -0.014, 0, 0, 0, 0.062, 0.1, 0.064));
+      BK['sh' + L].push(partGeo(G_.cyl(0.072, 0.064, 0.24, 16), boots, 0, -0.32, 0));
+      BK['ft' + L].push(partGeo(G_.box(0.095, 0.075, 0.22), boots, 0, -0.005, 0.05), partGeo(G_.sph, boots, 0, -0.005, 0.15, 0, 0, 0, 0.05, 0.04, 0.05));
     }
     if (o.dress) { const len = o.dressLen || 0.55; BK.hips.push(partGeo(G_.cyl(0.165, o.dressFlare || 0.3, len, 18), o.dress, 0, 0.03 - len / 2, 0, 0, 0, 0, slim, 1, 0.9)); }
     if (o.hat) {
@@ -113,12 +142,28 @@ class Char {
     // bake every part into one skinned mesh (one draw call per character)
     holder.updateMatrixWorld(true);
     const all = [];
+    // smooth skinning: vertices near a joint share weight with the neighbouring bone, so limbs bend without seams
+    const nameOf = new Map(Object.entries(J).map(([k, b]) => [b, k]));
     for (const [name, list] of Object.entries(BK)) {
-      const bi = bones.indexOf(J[name]);
+      const bone = J[name], bi = bones.indexOf(bone), inChain = SKIN_CHAIN.has(name);
+      const par = inChain && bone.parent && bone.parent.isBone && SKIN_CHAIN.has(nameOf.get(bone.parent)) ? bone.parent : null;
+      const kids = inChain ? bone.children.filter((c) => c.isBone && SKIN_CHAIN.has(nameOf.get(c))) : [];
+      const axis = kids.length === 1 ? kids[0].position.clone().normalize() : new THREE.Vector3(0, name.startsWith('th') || name.startsWith('sh') || name.startsWith('ft') || name.startsWith('fa') ? -1 : 1, 0);
+      const R = SKIN_R[name] || 0.07;
       for (const g of list) {
-        g.applyMatrix4(J[name].matrixWorld);
-        const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);
-        for (let i = 0; i < n; i++) { si[i * 4] = bi; sw[i * 4] = 1; }
+        const n = g.attributes.position.count, si = new Uint16Array(n * 4), sw = new Float32Array(n * 4), P = g.attributes.position;
+        for (let i = 0; i < n; i++) {
+          const x = P.getX(i), y = P.getY(i), z = P.getZ(i); let k = 1, own = 1; si[i * 4] = bi;
+          if (par) { const s = -(x * axis.x + y * axis.y + z * axis.z), w = 0.5 * smooth(-R, R * 0.15, s); if (w > 0.002) { si[i * 4 + k] = bones.indexOf(par); sw[i * 4 + k] = w; own -= w; k++; } }
+          for (const c of kids) {
+            if (k > 3) break; const Rk = SKIN_R[nameOf.get(c)] || 0.07; let w;
+            if (kids.length === 1) { const t = (x - c.position.x) * axis.x + (y - c.position.y) * axis.y + (z - c.position.z) * axis.z; w = 0.5 * smooth(-Rk, Rk * 0.15, t); }
+            else w = 0.38 * smooth(Rk * 1.6, 0, Math.hypot(x - c.position.x, y - c.position.y, z - c.position.z));
+            if (w > 0.002) { si[i * 4 + k] = bones.indexOf(c); sw[i * 4 + k] = w; own -= w; k++; }
+          }
+          sw[i * 4] = Math.max(0.2, own);
+        }
+        g.applyMatrix4(bone.matrixWorld);
         g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
         all.push(g);
       }
@@ -126,7 +171,7 @@ class Char {
     const mesh = new THREE.SkinnedMesh(mergeGeometries(all), CHAR_MAT);
     mesh.add(J.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.9);
-    this.root.add(mesh); this.mesh = mesh;
+    this.root.add(mesh); this.mesh = mesh; addCharBlob(this);
     // animation state
     this.v = new Float32Array(NCH); this.tmp = new Float32Array(NCH); this.base = new Float32Array(NCH);
     this.w = { idle: 1 }; this.target = 'idle'; this.phase = 0; this.speed = 0; this.t = rand() * 100; this.action = null; this.look = 0; this.lookW = 0; this.sitH = 0.6;
