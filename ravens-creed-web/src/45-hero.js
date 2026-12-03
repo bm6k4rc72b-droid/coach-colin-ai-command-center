@@ -57,7 +57,7 @@ function makeHero() {
     ch.braid.update(dt, J.head.localToWorld(new THREE.Vector3(0, 0.07, -0.16)), [[hc, 0.13 * ch.k], [cc, 0.2 * ch.k]], 9.8, windV);
     ch.cape.update(dt, ch, ground, windV);
   };
-  ch.extras = [...ch.braid.meshes, ch.cape.mesh];
+  ch.extras = [...ch.braid.meshes, ch.cape.mesh]; upgradeCloak(ch);
   return ch;
 }
 // Ornate Dane axe: long haft, bearded head with gold knotwork, iron butt spike

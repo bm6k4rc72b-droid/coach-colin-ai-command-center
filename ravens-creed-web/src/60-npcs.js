@@ -43,7 +43,7 @@ class Person {
   constructor(id, name, look, pos, opts = {}) {
     Object.assign(this, { id, name, mode: 'stay', anchor: pos.clone(), anchorYaw: opts.yaw ?? 0, graph: opts.graph || null, killable: !!opts.killable, alive: true, gone: false, mem: new Set(), opinion: opts.opinion ?? 0, fear: 0, trust: 0, occ: opts.occ, zone: opts.zone });
     this.ch = new Char(look); scene.add(this.ch.root);
-    this.pos = pos.clone(); this.pos.y = groundAt(pos.x, pos.z, pos.y + 2); this.yaw = this.anchorYaw; this.visY = this.pos.y; this.timer = rr(1, 5); this.state = 'idle'; this.target = null; this.stuck = 0; this.lastPos = this.pos.clone(); this.idleAnim = opts.idle || 'idle';
+    this.pos = pos.clone(); this.pos.y = groundAt(pos.x, pos.z, pos.y + 0.6); this.yaw = this.anchorYaw; this.visY = this.pos.y; this.timer = rr(1, 5); this.state = 'idle'; this.target = null; this.stuck = 0; this.lastPos = this.pos.clone(); this.idleAnim = opts.idle || 'idle';
     NPCS.push(this); PEOPLE[id] = this;
   }
   place(p, yaw) { this.anchor.copy(p); this.anchorYaw = yaw ?? this.anchorYaw; this.mode = 'stay'; this.target = null; this.walkTime = 0; const pd = this.pos.distanceTo(player.pos); if ((pd > 45 && p.distanceTo(player.pos) > 45) || (this.pos.distanceTo(p) > 40 && pd > 20)) { this.pos.copy(p); this.pos.y = groundAt(p.x, p.z, p.y + 2); this.visY = this.pos.y; this.yaw = this.anchorYaw; } else { this.target = p.clone(); this.walkT = 0; } }
@@ -83,12 +83,12 @@ class Person {
     else { this.ch.setState('idle'); this.yaw += angDiff(this.yaw, Math.atan2(player.pos.x - this.pos.x, player.pos.z - this.pos.z)) * Math.min(1, dt * 3); }
   }
 }
-const V = (x, z, y = 99) => new THREE.Vector3(x, groundAt(x, z, y), z);
+const V = (x, z, y) => new THREE.Vector3(x, groundAt(x, z, y ?? terrainH(x, z) + 1.4), z);
 function spawnPeople() {
   const hallDoorX = HALL.x + HALL.w / 2 + 3;
   new Person('Eirik', 'Jarl Eirik Hrafnsson', { name: 'Eirik', height: 1.86, skin: 0xe2b896, hair: 0x9a5a2a, hairStyle: 'long', beard: 0x9a5a2a, top: 0x5a1a22, sleeve: 0x3a2a1e, trim: 0xb8913f, pants: 0x2a2420, belt: 0x3a2618, tabard: 0x9e2430,
-    parts(BK, mk, pg, G) { BK.chest.push(pg(G.sph, 0x6e6a63, 0, 0.25, -0.01, 0, 0, 0, 0.27, 0.1, 0.2)); BK.head.push(pg(G.cyl(0.115, 0.115, 0.03, 14), 0xd9a640, 0, 0.16, 0)); } }, V(STONE.x - 3.5, STONE.z + 3.5), { graph: 'Eirik', yaw: Math.PI * 0.75 });
-  new Person('Thorvald', 'Thorvald Grimsson, lawspeaker', { name: 'Thorvald', height: 1.8, skin: 0xe2b896, hair: 0x9a9a92, hairStyle: 'long', beard: 0x9a9a92, top: 0x3a4a5a, trim: 0xb8913f, dress: 0x2e3a48, dressLen: 0.9, dressFlare: 0.25, pants: 0x2a2a30 }, V(HALL.x - 6, HALL.z + 2.5, HALL.floor + 1), { graph: 'DLG_DrownedOath_Thorvald', killable: true, yaw: -Math.PI / 2 });
+    parts(BK, mk, pg, G) { BK.chest.push(pg(G.sph, 0x6e6a63, 0, 0.25, -0.01, 0, 0, 0, 0.27, 0.1, 0.2)); BK.head.push(pg(G.cyl(0.115, 0.115, 0.03, 14), 0xd9a640, 0, 0.16, 0)); } }, V(STONE.x - 2.2, STONE.z + 5.2), { graph: 'Eirik', yaw: Math.PI * 0.75 });
+  new Person('Thorvald', 'Thorvald Grimsson, lawspeaker', { name: 'Thorvald', height: 1.8, skin: 0xe2b896, hair: 0x9a9a92, hairStyle: 'long', beard: 0x9a9a92, top: 0x3a4a5a, trim: 0xb8913f, dress: 0x2e3a48, dressLen: 0.9, dressFlare: 0.25, pants: 0x2a2a30 }, V(HALL.x - 6, HALL.z + 0.4, HALL.floor + 0.5), { graph: 'DLG_DrownedOath_Thorvald', killable: true, yaw: -Math.PI / 2 });
   new Person('Hild', 'Hild Thorvaldsdottir', { name: 'Hild', height: 1.66, skin: 0xf0cdb0, hair: 0xc9a060, hairStyle: 'long', top: 0x6a7a5a, trim: 0x9e2430, dress: 0x5a6a4a, dressLen: 0.88, dressFlare: 0.3, apron: 0xd8ccb0 }, V(-62, 73, 5), { graph: 'DLG_DrownedOath_Hild', yaw: 0, idle: 'tend' });
   new Person('Sigrid', 'Jarl Sigrid of the Ylfings', { name: 'Sigrid', height: 1.78, skin: 0xf0cdb0, hair: 0xd8c08a, hairStyle: 'bun', top: 0x24427e, trim: 0xb8913f, dress: 0x1f2a44, dressLen: 0.85, dressFlare: 0.3, cuffs: 0xb8913f }, V(hallDoorX + 4, HALL.z + 6), { graph: 'Sigrid', yaw: -Math.PI / 2 });
   new Person('Ulfhild', 'Ulfhild the völva', { name: 'Ulfhild', height: 1.7, skin: 0xe8c4a8, hair: 0xe8e0d0, hairStyle: 'long', top: 0x2a2a3a, trim: 0x6a5aa0, dress: 0x22222e, dressLen: 0.92, dressFlare: 0.35, spear: true,

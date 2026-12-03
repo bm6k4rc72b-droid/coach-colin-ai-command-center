@@ -197,7 +197,7 @@ class Enemy {
         if (L.fur) BK.chest.push(pg(G.sph, L.fur, 0, 0.25, -0.01, 0, 0, 0, 0.26, 0.1, 0.19));
         if (L.bareArms) for (const s of [1, -1]) BK.chest.push(pg(G.box(0.004, 0.06, 0.03), 0x2a3440, s * 0.15, 0.15, 0.11));
       } });
-    this.mat = CHAR_MAT.clone(); this.mat.emissive = new THREE.Color(0, 0, 0); this.ch.mesh.material = this.mat; this.ch.windup = T.windup;
+    this.mat = makeCharMat(); this.mat.emissive = new THREE.Color(0, 0, 0); this.ch.mesh.material = this.mat; this.ch.windup = T.windup;
     scene.add(this.ch.root);
     this.maxHp = T.hp; this.hp = T.hp; this.state = 'idle'; this.timer = rr(1, 4); this.cool = 0; this.flash = 0; this.dead = false; this.active = true; this.aggro = false; this.visY = this.pos.y; this.slamT = 6; this.aware = 0; this.alertT = 0;
     const bar = document.createElement('div'); bar.className = 'ebar'; bar.innerHTML = '<i></i>'; bar.hidden = true; $('ebars').appendChild(bar); this.bar = bar;
