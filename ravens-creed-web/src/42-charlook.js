@@ -1,13 +1,15 @@
 // ===== Character look: per-surface materials (skin, hair, cloth, leather, fur, metal, gloss) on one skinned shader,
 // procedural micro-detail, rim light, rain wetness, contact shadows, woven cloak =====
 // Surface ids, written per vertex by partGeo from the colours the character was built with.
-const MAT_ID = { cloth: 0, skin: 1, hair: 2, metal: 3, leather: 4, fur: 5, gloss: 6 };
+const MAT_ID = { cloth: 0, skin: 1, hair: 2, metal: 3, leather: 4, fur: 5, gloss: 6, tattoo: 7, glow: 8 };
+const TATTOO_SKIN = 0xb98a6c, RUNE_GLOW = 0xff8a2a;
 const METALS = new Set([0xd9a640, 0xb8913f, 0x5d6066, 0x8a8d92, 0xa9adb3, 0xc0c4ca, 0xa8acb2, 0x8a8a8a, 0xb8b2a0, 0x6e6e72]);
 const LEATHERS = new Set([0x1f2024, 0x3a2618, 0x2b211b, 0x4a3a28, 0x241c16, 0x2a1a10, 0x3a2a1e, 0x2e2620, 0x5b3a22, 0x1a1612, 0x3e2a1c, 0x5b3d26, 0x6a5a48]);
 const FURS = new Set([0x6e6a63, 0x585550, 0x4a4038]);
 const PG_CTX = { o: null, set(o) { this.o = o; } };
 function surfaceOf(hex) {
   const o = PG_CTX.o || {};
+  if (hex === TATTOO_SKIN) return MAT_ID.tattoo; if (hex === RUNE_GLOW) return MAT_ID.glow;
   if (hex === 0xffffff || hex === 0xe6ddd2 || hex === 0x0a0806 || hex === o.eyes) return MAT_ID.gloss;
   if (hex === o.skin || hex === o.__lip || hex === o.__shade || hex === 0x3a1614 || hex === 0x2a3440 || hex === 0x6a3a2a) return MAT_ID.skin;
   if (hex === o.hair || hex === o.beard || hex === o.hairHi || hex === 0x4a3020) return MAT_ID.hair;
@@ -22,9 +24,9 @@ partGeo = function (geo, color, ...rest) {
   g.setAttribute('matId', new THREE.BufferAttribute(new Float32Array(n).fill(id), 1)); return g;
 };
 // shared uniforms for every character material
-const CHARFX = { rim: { value: new THREE.Color(0.2, 0.24, 0.3) }, wet: { value: 0 }, detail: { value: IS_TOUCH || LITE ? 0.6 : 1 } };
+const CHARFX = { rim: { value: new THREE.Color(0.2, 0.24, 0.3) }, wet: { value: 0 }, detail: { value: IS_TOUCH || LITE ? 0.6 : 1 }, glow: { value: 0.7 } };
 const CHAR_GLSL_COMMON = `
-varying float vMat; varying vec3 vObj; uniform vec3 uRim; uniform float uWet; uniform float uDetail;
+varying float vMat; varying vec3 vObj; uniform vec3 uRim; uniform float uWet; uniform float uDetail; uniform float uGlow;
 float rcHash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float rcNoise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(rcHash(i), rcHash(i + vec3(1, 0, 0)), f.x), mix(rcHash(i + vec3(0, 1, 0)), rcHash(i + vec3(1, 1, 0)), f.x), f.y),
@@ -35,7 +37,7 @@ vec3 rcBump(vec3 pos, vec3 n, vec2 dH) { vec3 sx = dFdx(pos), sy = dFdy(pos), r1
 function makeCharMat() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, metalness: 0 });
   m.onBeforeCompile = (sh) => {
-    sh.uniforms.uRim = CHARFX.rim; sh.uniforms.uWet = CHARFX.wet; sh.uniforms.uDetail = CHARFX.detail;
+    sh.uniforms.uRim = CHARFX.rim; sh.uniforms.uWet = CHARFX.wet; sh.uniforms.uDetail = CHARFX.detail; sh.uniforms.uGlow = CHARFX.glow;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float matId; varying float vMat; varying vec3 vObj;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = matId; vObj = position;');
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\n' + CHAR_GLSL_COMMON)
@@ -48,6 +50,12 @@ function makeCharMat() {
         else if (rcM == 3) { float sc = smoothstep(0.62, 0.7, rcNoise(vObj * vec3(18.0, 260.0, 18.0))); rcH = n2 * 0.4 + sc * 0.3; diffuseColor.rgb *= 1.12 - 0.15 * n1 + 0.2 * sc; rcR = 0.22 + 0.3 * n1 - 0.1 * sc; rcMet = 1.0; rcK = 0.0004; rcRimK = 0.6; }
         else if (rcM == 4) { float gr = mix(0.5, rcNoise(vObj * 150.0), rcFade); rcH = gr; diffuseColor.rgb *= 0.84 + 0.22 * n1 + 0.08 * (gr - 0.5); rcR = 0.5 + 0.25 * n1; rcK = 0.0008; }
         else if (rcM == 5) { float s = sin(vObj.y * 210.0 + vObj.x * 80.0 + n1 * 9.0) * rcFade; rcH = s * 0.6; diffuseColor.rgb *= 0.86 + 0.18 * (0.5 + 0.5 * s); rcR = 0.97; rcK = 0.0016; rcRimK = 1.8; }
+        else if (rcM == 7) { rcH = n2; diffuseColor.rgb *= 0.74 + 0.08 * n1; rcR = 0.52; rcK = 0.00035; rcRimK = 0.55;
+          float zone = step(0.16, abs(vObj.x)) * step(vObj.y, 1.52) + step(1.43, vObj.y) * step(vObj.y, 1.53);
+          vec3 q = vObj * vec3(60.0, 34.0, 60.0); float sw = sin(q.y + rcNoise(vObj * 16.0) * 9.0 + sin(q.x * 0.7) * 2.0) * sin(q.x * 0.9 + rcNoise(vObj * 9.0) * 6.0);
+          float ink = smoothstep(0.25, 0.42, abs(sw)) * (1.0 - smoothstep(0.55, 0.7, rcNoise(vObj * 7.0))) * zone;
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.09, 0.1, 0.12), ink * 0.82); }
+        else if (rcM == 8) { rcR = 0.4; rcRimK = 0.0; }
         else { rcR = 0.1; rcRimK = 0.3; }
         float rcWetK = rcM == 3 ? 0.4 : rcM == 6 ? 0.0 : 1.0; rcR = mix(rcR, rcR * 0.42, uWet * rcWetK); diffuseColor.rgb *= 1.0 - 0.14 * uWet * rcWetK * float(rcM != 1);`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = rcR;')
@@ -55,13 +63,14 @@ function makeCharMat() {
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nif (rcK > 0.0 && rcFade > 0.0) normal = rcBump(-vViewPosition, normal, vec2(dFdx(rcH), dFdy(rcH)) * rcK * rcFade * 45.0);')
       .replace('#include <opaque_fragment>', `{ vec3 vd = normalize(vViewPosition); float fr = pow(1.0 - clamp(dot(normal, vd), 0.0, 1.0), 3.0);
         outgoingLight += uRim * fr * rcRimK;
-        if (rcM == 1) outgoingLight += diffuseColor.rgb * vec3(0.05, 0.012, 0.008) * (0.5 + fr); }
+        if (rcM == 1 || rcM == 7) outgoingLight += diffuseColor.rgb * vec3(0.05, 0.012, 0.008) * (0.5 + fr);
+        if (rcM == 8) outgoingLight += vec3(1.0, 0.45, 0.12) * uGlow * 2.6; }
         #include <opaque_fragment>`);
   };
-  m.customProgramCacheKey = () => 'rc-char-v1';
+  m.customProgramCacheKey = () => 'rc-char-v2';
   return m;
 }
-CHAR_MAT.onBeforeCompile = makeCharMat().onBeforeCompile; CHAR_MAT.customProgramCacheKey = () => 'rc-char-v1'; CHAR_MAT.map = null; CHAR_MAT.needsUpdate = true;
+CHAR_MAT.onBeforeCompile = makeCharMat().onBeforeCompile; CHAR_MAT.customProgramCacheKey = () => 'rc-char-v2'; CHAR_MAT.map = null; CHAR_MAT.needsUpdate = true;
 // soft contact shadow under every character (the sun's shadow map is too coarse to ground them on its own)
 let BLOB_MAT = null;
 function addCharBlob(ch) {

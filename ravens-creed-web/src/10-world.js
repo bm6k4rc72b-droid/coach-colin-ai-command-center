@@ -66,6 +66,7 @@ function pathMask(x, z) { // muddy paths
   m = Math.max(m, smooth(4, 2, Math.hypot(x - STONE.x, z - STONE.z) - 9) * 0.9);
   m = Math.max(m, smooth(2.5, 1.2, Math.abs(x - 70)) * (z > -18 && z < 0 ? 1 : 0));
   m = Math.max(m, inRect(HARBOR, x, z) ? 0.75 : 0);
+  m = Math.max(m, smooth(4.5, 2.5, Math.abs(x - 72 - Math.sin(z / 9) * 1.5)) * (z < -84 && z > -175 ? 1 : 0));
   return m;
 }
 function buildTerrain() {
@@ -101,7 +102,7 @@ function buildTerrain() {
       diffuseColor.rgb *= col;`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.35, uWet);');
   };
-  const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh);
+  const mesh = new THREE.Mesh(geo, mat); mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; scene.add(mesh); TER.mesh = mesh;
 }
 const WETU = { value: 0 };
 

@@ -69,7 +69,7 @@ let TOK_AT = -1; const TOKENS = new Set();
 function hasToken(e) {
   if (TOK_AT !== COMBAT.now) {
     TOK_AT = COMBAT.now; TOKENS.clear();
-    const list = ENEMIES.filter((o) => o.aggro && !o.dead && o.active && !o.held).sort((a, b) => a.pos.distanceToSquared(player.pos) - b.pos.distanceToSquared(player.pos));
+    const list = ENEMIES.filter((o) => !o.tgtAlly && !(o.invader && !o.chasing) && o.aggro && !o.dead && o.active && !o.held).sort((a, b) => a.pos.distanceToSquared(player.pos) - b.pos.distanceToSquared(player.pos));
     const n = list.length >= 3 ? 1 : 2; for (const o of list) if (o.T.boss || TOKENS.size < n || o.state === 'windup') TOKENS.add(o);
   }
   return TOKENS.has(e);
@@ -119,8 +119,8 @@ Enemy.prototype.die = function (dx = 0, dz = 0) {
 Enemy.prototype.update = function (dt) {
   const ch = this.ch, T = this.T; ensureDuel(this);
   if (!this.active) { ch.root.visible = false; this.bar.hidden = true; return; }
-  const dx = player.pos.x - this.pos.x, dz = player.pos.z - this.pos.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz);
-  ch.root.visible = d < 140 && !(this.dead && this.sink > 2.2);
+  const TG = this.tgtPos ? this.tgtPos() : player.pos, dx = TG.x - this.pos.x, dz = TG.z - this.pos.z, d = Math.hypot(dx, dz), toP = Math.atan2(dx, dz);
+  ch.root.visible = this.pos.distanceTo(player.pos) < 140 && !(this.dead && this.sink > 2.2);
   this.flash = Math.max(0, this.flash - dt * 6);
   const rv = RAVEN.t > 0 && d < 90 && !this.dead ? 0.6 + 0.35 * Math.sin(COMBAT.now * 8) : 0, br = this.state === 'broken' ? 0.35 + 0.3 * Math.sin(COMBAT.now * 12) : 0;
   this.mat.emissive.setRGB(Math.max(this.flash, rv, br), this.flash * 0.9 + br * 0.75, this.flash * 0.8 + br * 0.2);
@@ -146,8 +146,9 @@ Enemy.prototype.update = function (dt) {
     else if (this.state === 'windup') { want = toP; if (this.timer <= 0) { this.state = 'recover'; this.timer = 0.55; this.strike(d, toP); } }
     else if (this.state === 'recover') { if (this.timer <= 0) this.state = 'idle'; }
     else if (this.aggro) {
-      want = toP; const tok = hasToken(this);
-      if (T.boss && (this.slamT -= dt) <= 0 && d < 9) { this.slamT = rr(6, 9); this.state = 'windup'; this.special = 'slam'; this.kind = 'red'; ch.windup = 0.95; this.timer = 0.95; ch.play('slam', 1.5); telegraph(this.pos, 5.5, 0.95); glint(this, 0xff2a1a, 0.95); sfx('warnRed'); }
+      want = toP; const tok = this.tgtAlly ? true : hasToken(this);
+      if (this.invader && ((!this.chasing && !this.tgtAlly) || this.viaGate)) { move = d > 1.2 ? T.speed : 0; }
+      else if (T.boss && (this.slamT -= dt) <= 0 && d < 9) { this.slamT = rr(6, 9); this.state = 'windup'; this.special = 'slam'; this.kind = 'red'; ch.windup = 0.95; this.timer = 0.95; ch.play('slam', 1.5); telegraph(this.pos, 5.5, 0.95); glint(this, 0xff2a1a, 0.95); sfx('warnRed'); }
       else if (tok && d < T.reach + 0.4 && this.cool <= 0) this.startStrike();
       else if (tok && d > T.reach * 0.8) move = T.speed;
       else if (!tok) {

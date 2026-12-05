@@ -84,13 +84,14 @@ function dodge() {
 function combatMove() {
   if (COMBAT.dead) return { x: 0, z: 0, speed: 0, lock: true };
   if (COMBAT.dash) { const k = COMBAT.dash.t / 0.42; return { x: COMBAT.dash.x, z: COMBAT.dash.z, speed: 12 * (1 - k * 0.7), lock: true }; }
-  if (COMBAT.atk) { const A = ATK[COMBAT.atk.name], k = COMBAT.atk.t / A.dur, lunge = k > 0.1 && k < 0.45 ? A.lunge : 0; return { x: Math.sin(COMBAT.faceYaw), z: Math.cos(COMBAT.faceYaw), speed: lunge, lock: true }; }
+  if (COMBAT.atk) { const A = ATK[COMBAT.atk.name], k = COMBAT.atk.t / A.dur, lunge = k > 0.1 && k < 0.45 ? A.lunge : 0; if (!Number.isFinite(COMBAT.faceYaw)) COMBAT.faceYaw = player.yaw; return { x: Math.sin(COMBAT.faceYaw), z: Math.cos(COMBAT.faceYaw), speed: lunge, lock: true }; }
   return null;
 }
 function updateHeroCombat(dt) {
   COMBAT.now += dt; const ch = player.ch;
   if (COMBAT.atk) {
     const a = COMBAT.atk, A = ATK[a.name]; a.t += dt;
+    if (!Number.isFinite(COMBAT.faceYaw)) COMBAT.faceYaw = player.yaw;
     player.yaw += angDiff(player.yaw, COMBAT.faceYaw) * Math.min(1, dt * 18);
     if (!a.hit && a.t >= A.hit) { a.hit = true; resolveHit(A, a.name); }
     if (a.t >= A.dur) { COMBAT.atk = null; if (COMBAT.queued) { COMBAT.queued = null; startAttack(COMBAT.combo === 1 ? 'slash2' : COMBAT.combo === 2 ? 'slash3' : 'slash1'); } else COMBAT.combo = 0; }
@@ -193,6 +194,8 @@ class Enemy {
     const L = T.look;
     this.ch = new Char({ name: T.name, height: T.height, skin: L.skin, hair: L.hair, hairStyle: 'short', eyes: 0x2a1a10, top: L.top, sleeve: L.sleeve, pants: L.pants, boots: 0x241c16, trim: L.trim, belt: 0x2a1a10, gloves: 0x3a2a1e, bareArms: L.bareArms, beard: L.beard, spear: true, slim: false,
       parts(BK, mk, pg, G) {
+        if (L.helmet) BK.head.push(pg(G.hairCap, L.helmet, 0, 0.1, -0.012, -0.35, 0, 0, 0.125, 0.14, 0.13), pg(G.box(0.022, 0.085, 0.025), L.helmet, 0, 0.075, 0.118), pg(G.cone(0.02, 0.09, 6), L.helmet, 0, 0.23, -0.01));
+        if (L.paint) BK.head.push(pg(G.box(0.17, 0.03, 0.02), L.paint, 0, 0.088, 0.09));
         if (L.hood) BK.head.push(pg(G.hairCap, L.hood, 0, 0.06, -0.02, -0.3, 0, 0, 0.135, 0.15, 0.145), pg(G.box(0.2, 0.06, 0.02), L.hood, 0, 0.02, 0.1));
         if (L.fur) BK.chest.push(pg(G.sph, L.fur, 0, 0.25, -0.01, 0, 0, 0, 0.26, 0.1, 0.19));
         if (L.bareArms) for (const s of [1, -1]) BK.chest.push(pg(G.box(0.004, 0.06, 0.03), 0x2a3440, s * 0.15, 0.15, 0.11));
@@ -299,7 +302,7 @@ const FLOATS = [];
 function floatText(pos, text, cls) { const el = document.createElement('div'); el.className = 'ftxt ' + cls; el.textContent = text; $('dmg').appendChild(el); FLOATS.push({ el, pos: pos.clone(), t: 0, dx: rr(-0.4, 0.4) }); }
 function dmgNumber(pos, n, cls) { floatText(pos, cls === 'crit' ? `${n}!` : String(n), cls); }
 const TELE = [];
-function telegraph(pos, r, dur) { const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.2, r, 48), new THREE.MeshBasicMaterial({ color: 0xff3040, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(pos.x, PROM_Y + 0.05, pos.z); scene.add(m); TELE.push({ m, t: 0, dur }); }
+function telegraph(pos, r, dur) { const m = new THREE.Mesh(new THREE.RingGeometry(r * 0.2, r, 48), new THREE.MeshBasicMaterial({ color: 0xff3040, transparent: true, opacity: 0.4, depthWrite: false, side: THREE.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(pos.x, groundAt(pos.x, pos.z, pos.y + 1) + 0.05, pos.z); scene.add(m); TELE.push({ m, t: 0, dur }); }
 const _sp = new THREE.Vector3();
 function project(p) { _sp.copy(p).project(camera); return { x: (_sp.x * 0.5 + 0.5) * innerWidth, y: (-_sp.y * 0.5 + 0.5) * innerHeight, on: _sp.z < 1 && _sp.z > -1 }; }
 function updateCombatHud(dt) {

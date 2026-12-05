@@ -11,6 +11,41 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   the same Thorvald and Hild dialogue data as the Unreal package (same conditions, effects, tones and locked-choice hints).
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Souls-like combat, Thor's Judgment, destruction, a dragon, and the Reaving
+
+- **Starting quest, The Reaving of Valdrheim:** Valdrheim is now a walled city: a palisade and gate facing the
+  mountains, new districts, a market, sheep pens and crowds. Minutes after you start, reavers pour down the Hrimfell
+  road, break the north gate and storm the streets in three assaults. The last one is led by **Grimr Ironjaw, Reaver
+  Warlord**, who has a boss bar. Sixteen **city guards** fight beside you with their own AI; reavers fight them too.
+  Townsfolk run for the hall and come back after the victory, which leads into *The Drowned Oath*.
+- **Souls-like combat (default; K or the title screen switches to free-flow):**
+  - Every swing commits and costs stamina, and sprinting drains it. Rolls have invulnerability frames.
+  - Parries open ripostes, and you can backstab any enemy from behind. Heavy blows break guards.
+  - **Healing mead (1)**, four horns. **Raven Shrines** refill your mead, HP and FP, set your respawn and bring
+    ordinary enemies back. Dying shows **YOU FELL** and wakes you at the last shrine.
+- **Thor's Judgment (2):**
+  - A storm wheel forms over the target: your lock-on target, the enemy you face, or the ground you look at. A giant
+    bolt strikes, then a barrage of bolts fills a 6.1 m (20 ft) circle.
+  - Enemies are shocked, stunned and launched into the air with ballistic tumbling.
+  - Props in range shatter, and the ground craters, throwing out rock debris and leaving a scorch mark.
+  - Costs FP (the blue bar), which regenerates slowly and refills at shrines.
+- **Destruction physics:** breakable crates, barrels, market stalls, palisade sections, the city gate, dry-stone walls
+  and mountain boulders. They're built pre-fractured; when broken, each piece becomes a [Rapier](https://rapier.rs)
+  rigid body that tumbles, collides with the terrain and buildings, and settles. A simpler built-in solver takes over
+  if Rapier can't load. Heavy attacks, diving strikes and the storm all break things.
+- **Ashwing, a rideable dragon (3):**
+  - Summon it and it flies down to land beside you. **E** mounts it.
+  - Fly with W, steer with the mouse, climb with Space, dive with C, soar with Shift.
+  - Cast the storm from the saddle. Land under 7 m and press E to dismount.
+  - It has articulated neck and tail chains and wings with a live membrane that flap, glide and bank.
+- **Bjorn, rebuilt from your character references:**
+  - Slicked-back black hair and a full black beard.
+  - Tattoo sleeves and neck ink.
+  - A fur collar and a black plate-carrier vest with olive pouches.
+  - Steel pauldrons and knee guards with glowing orange runes.
+  - A tactical belt, a thigh rig, black cargo trousers and heavy boots.
+  - A gold watch and a rune-carved axe with glowing runes.
+
 ## What is in it
 
 - **Valdrheim:** a stave hall with a high seat and the oath-horn, the oath-stone and a watchtower on the plateau, Cliff
@@ -117,6 +152,8 @@ objectives and lets you choose which one the map and compass track.
 | E | E | Talk, use, pickpocket, swap the horn |
 | 1–6 | Tap a reply | Dialogue choices |
 | J | Tap the quest panel | Journal |
+| 1 / 2 / 3 | Mead / Storm / Dragon | Drink, cast Thor's Judgment, call or ride the dragon |
+| K | Title screen | Switch combat style (Souls-like, free-flow) |
 | Tab, N, Y, M, H | Map, weather buttons | Map, day/night, weather (clear, rain, storm), sound, help |
 
 Not in the browser version (the Unreal design covers them): the open-world regions beyond Valdrheim, the settlement,

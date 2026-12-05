@@ -196,13 +196,14 @@ Enemy.prototype.startStrike = function () { _startStrikeFF.call(this); if (this.
 const _strikeFF = Enemy.prototype.strike;
 Enemy.prototype.strike = function (d, toP) { if (this.special === 'knife') { this.special = null; this.kind = 'n'; throwKnife(this); return; } _strikeFF.call(this, d, toP); };
 const _hurtFF = Enemy.prototype.hurt;
-Enemy.prototype.hurt = function (dmg, dx, dz, push, crit, heavy) {
+Enemy.prototype.hurt = function (dmg, dx, dz, push, crit, heavy, src) {
   if (this.dead || this.state === 'executed') return; ensureDuel(this);
   const T = this.T, prev = this.state;
   if (T.dodge && !heavy && !['down', 'stunned', 'broken', 'windup'].includes(prev) && rand() < T.dodge) {
     this.kv.set(-dz * 5 * (rand() < 0.5 ? 1 : -1), 0, dx * 5); floatText(this.pos.clone().add(_v.set(0, T.height + 0.2, 0)), 'Dodged', 'blk'); sfx('whoosh'); if (!this.aggro) this.alertNow(); return;
   }
-  const hp0 = this.hp; _hurtFF.call(this, dmg, dx, dz, push, crit, heavy);
+  const hp0 = this.hp; _hurtFF.call(this, dmg, dx, dz, push, crit, heavy, src);
+  if (src === 'ally') { if (this.state === 'stagger' && prev !== 'stagger') this.state = prev === 'windup' ? 'idle' : prev; return; }
   if (this.hp < hp0) comboHit(1, 10); else if (FF.combo && !heavy) FF.timer = Math.min(FF.timer, 0.9);
   if (this.dead) return;
   if (prev === 'stunned' && this.state !== 'broken') { this.state = 'stunned'; }
