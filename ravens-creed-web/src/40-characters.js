@@ -77,7 +77,7 @@ class Char {
     for (const s of [1, -1]) {
       const L = s > 0 ? 'L' : 'R';
       // shoulder and arm: deltoid, upper arm with biceps, elbow, tapered forearm
-      const bf = o.dress ? 0.84 : slim < 1 ? 0.9 : 1;
+      const bf = o.dress ? 0.84 : slim < 1 ? 0.9 : (o.buff || 1);
       BK['ua' + L].push(partGeo(G_.sph, sleeve, 0, -0.025, 0, 0, 0, 0, 0.07 * bf, 0.066, 0.068 * bf));
       BK['ua' + L].push(partGeo(G_.cap(0.055, 0.19), sleeve, 0, -0.145, 0, 0, 0, 0, (o.puff ? 1.15 : 1) * bf, 1, (o.puff ? 1.15 : 1) * bf));
       BK['ua' + L].push(partGeo(G_.sph, sleeve, 0, -0.13, 0.012, 0, 0, 0, 0.058 * bf, 0.08, 0.058 * bf));

@@ -215,10 +215,11 @@ body.touch #stealth { top: calc(50% + 24px); }
 body.touch #dlgChoices .choice { font-size: 13px; padding: 7px 10px; }
 @media (orientation: landscape) and (max-height: 500px) {
   body.touch #dialog { max-height: calc(100vh - 20px); overflow-y: auto; }
-  body.touch #quest { display: block; top: calc(84px + env(safe-area-inset-top, 0px)); max-width: 240px; padding: 5px 9px; }
+  body.touch #quest { display: block; top: calc(122px + env(safe-area-inset-top, 0px)); max-width: 240px; padding: 5px 9px; }
   body.touch #quest #questHint, body.touch #quest .jhint { display: none; }
   body.touch #location { display: none; }
-  body.touch #toast { top: calc(140px + env(safe-area-inset-top, 0px)); }
+  body.touch #toast { top: calc(8px + env(safe-area-inset-top, 0px)); left: 246px; right: auto; width: calc(100vw - 520px); max-width: none; }
+  body.touch .keyh { display: none; }
 }
 body.touch.dlg #location, body.touch.dlg #toast, body.touch.dlg .toggles, body.touch.dlg .info, body.touch.dlg #quest { display: none; }
 
@@ -276,6 +277,22 @@ body.touch #standPrompt { display: none; }
 #siegeEnd .btn.ghost { background: transparent; color: var(--ink); }
 .tb.special { color: #ff9a5a; } .tb.throw { color: #cfe0ff; }
 body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.touch .cbar { width: 110px; }
+
+/* ---- souls, magic, dragon ---- */
+.sbar.fp { height: 6px; } .sbar.fp i { background: linear-gradient(90deg, #2a4ab8, #6fa8ff); }
+.sbar.st i { background: linear-gradient(90deg, #3a8a3a, #9fe07a) !important; }
+.srow2 { display: flex; justify-content: space-between; font-size: 12px; color: var(--ink-dim); }
+#flaskN { color: #ffcf7a; font-weight: 700; }
+.keyh { font-size: 11px; }
+#death.souls { background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.9)); }
+#death.souls h2 { font-family: 'Cinzel', Georgia, serif; font-weight: 500; font-size: clamp(48px, 11vw, 120px); letter-spacing: 0.08em; color: #a0141c; text-shadow: 0 0 30px rgba(160, 20, 28, 0.5); animation: died 3s ease-out; }
+@keyframes died { from { opacity: 0; transform: scale(0.92); } 30% { opacity: 1; } to { opacity: 1; transform: scale(1.04); } }
+.stylepick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 auto 16px; max-width: 460px; }
+.stylepick button { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(224, 194, 122, 0.35); background: rgba(255, 255, 255, 0.04); color: var(--ink); cursor: pointer; text-align: left; }
+.stylepick b { font-family: var(--f-display); font-size: 16px; letter-spacing: 0.06em; } .stylepick span { font-size: 12px; color: var(--ink-dim); }
+.stylepick button[aria-pressed="true"] { border-color: var(--gilt); background: rgba(224, 194, 122, 0.18); box-shadow: 0 0 0 2px rgba(224, 194, 122, 0.3); }
+.tb.flask { color: #ffcf7a; } .tb.spell { color: #9fc8ff; } .tb.dragon { color: #ffa060; }
+#tbtns { grid-template-columns: repeat(4, 56px); }
 </style>
 <div id="game"></div>
 <div id="title">
@@ -283,7 +300,8 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
     <div class="rune" aria-hidden="true">ᚱᚨᚢᛖᚾ</div>
     <h1>Raven's Creed</h1>
     <div class="sub">Saga of the North</div>
-    <p>Rain on the oath night. Two clans gather at Valdrheim to swear one fleet on the oath-horn, and the lawspeaker hasn't slept in days. You are Bjorn Vargrsson, the fjord-raven. Find the truth, then choose what to do with it.</p>
+    <p>Dusk over Valdrheim, the walled city on the fjord. Raiders gather on the mountains to the north; two clans gather to swear an oath. Bjorn will need his axe, the storm in his runes, and the dragon that answers his horn.</p>
+    <p style="display:none">Rain on the oath night. Two clans gather at Valdrheim to swear one fleet on the oath-horn, and the lawspeaker hasn't slept in days. You are Bjorn Vargrsson, the fjord-raven. Find the truth, then choose what to do with it.</p>
     <div class="keys">
       <div><kbd>W A S D</kbd> Move</div><div><kbd>Mouse</kbd> Camera</div>
       <div><kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump</div>
@@ -294,12 +312,14 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
       <div><kbd>E</kbd> in a fight Cloak stun</div><div><kbd>X</kbd> / <kbd>B</kbd> Special / Throw axe</div>
       <div><kbd>E</kbd> Talk / use</div><div><kbd>1–6</kbd> Dialogue replies</div>
       <div><kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map</div>
+      <div><kbd>1</kbd> Mead · <kbd>2</kbd> Storm spell</div><div><kbd>3</kbd> Call / ride dragon · <kbd>K</kbd> Combat style</div>
     </div>
     <div class="touch-keys">
       <div><b>Left thumb</b> Drag to walk, push far to run</div><div><b>Right thumb</b> Swipe to look, pinch to zoom</div>
       <div><b>Attack</b> Tap for the axe combo; behind an unaware foe it's a silent kill</div><div><b>Block</b> Tap when a blue ᛉ shows to counter, hold to block gold knives. Red ! means dodge or jump</div><div><b>Sneak</b> Crouch to hide; tap the quest panel for your journal</div>
     </div>
     <div id="loading"><div id="loadText">Raising the fjord…</div><div class="bar"><div id="loadBar"></div></div></div>
+    <div class="stylepick" role="group" aria-label="Combat style"><button data-style="souls" aria-pressed="true"><b>Souls-like</b><span>Stamina, rolls, parries, backstabs, shrines</span></button><button data-style="freeflow" aria-pressed="false"><b>Free-flow</b><span>Chained leaps, counters, combos</span></button></div>
     <button id="startBtn" hidden>Walk into the rain</button>
   </div>
 </div>
@@ -308,7 +328,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
   <div id="location"><div id="locName"></div><div class="rule"></div></div>
   <div id="toast" class="panel"></div>
   <div id="alignPop" aria-live="polite"></div>
-  <div id="stats" class="panel"><div class="srow"><span id="lvl">Lv 1</span><span class="hero">Bjorn Vargrsson</span><span id="hpText">120 / 120</span></div><div class="sbar hp"><i id="hpFill"></i></div><div class="sbar st"><i id="stFill"></i></div><div class="sbar xp"><i id="xpFill"></i></div></div>
+  <div id="stats" class="panel"><div class="srow"><span id="lvl">Lv 1</span><span class="hero">Bjorn Vargrsson</span><span id="hpText">120 / 120</span></div><div class="sbar hp"><i id="hpFill"></i></div><div class="sbar fp"><i id="fpFill"></i></div><div class="sbar st"><i id="stFill"></i></div><div class="srow2"><span id="flaskN">Mead ×4</span><span class="keyh">1 Mead · 2 Storm · 3 Dragon</span></div><div class="sbar xp"><i id="xpFill"></i></div></div>
   <div id="quest" class="panel" role="button" tabindex="0" aria-label="Open the journal"><span id="questTitle">The Drowned Oath</span><span id="questText"></span><div id="questHint"></div><span id="questSide" hidden></span><div class="jhint">J or tap · Journal</div></div>
   <div id="bossBar" hidden><span id="bossName">Thorvald Grimsson</span><div class="sbar boss"><i id="bossFill"></i></div></div>
   <div id="ebars"></div><div id="dmg"></div><div id="vignette"></div>
@@ -318,7 +338,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
   <div id="lockMark" hidden></div><div id="letterTop"></div><div id="letterBot"></div><div id="standHint" hidden></div>
   <div id="standPrompt" class="panel" hidden><kbd>Z</kbd><span>Standoff: call them out</span></div>
   <div id="ravenCool" hidden></div>
-  <div id="death" hidden><div><h2>You fall in the mud</h2><p>Rising again…</p></div></div>
+  <div id="death" hidden><div><h2 id="deathTitle">You fall in the mud</h2><p id="deathSub">Rising again…</p></div></div>
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptText"></span></div>
   <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><div id="dlgHint"></div></div>
   <div id="help" class="panel" hidden><h2>Controls</h2><div class="keys">
@@ -330,7 +350,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
     <div id="tbtns">
       <button id="tbMap" class="tb">Map</button><button id="tbRun" class="tb" aria-pressed="false">Run</button><button id="tbAct" class="tb act">E</button>
       <button id="tbJump" class="tb">Jump</button><button id="tbDodge" class="tb">Dodge</button><button id="tbHeavy" class="tb heavy">Heavy</button>
-      <button id="tbCrouch" class="tb" aria-pressed="false">Sneak</button><button id="tbBlock" class="tb block">Block</button><button id="tbLock" class="tb" aria-pressed="false">Lock</button><button id="tbStand" class="tb stand" hidden>Stand</button><button id="tbSight" class="tb sight" hidden>Sight</button><button id="tbSpecial" class="tb special" hidden>Special</button><button id="tbThrow" class="tb throw" hidden>Axe</button><button id="tbAtk" class="tb big atk" aria-label="Attack">⚔</button>
+      <button id="tbCrouch" class="tb" aria-pressed="false">Sneak</button><button id="tbBlock" class="tb block">Block</button><button id="tbLock" class="tb" aria-pressed="false">Lock</button><button id="tbStand" class="tb stand" hidden>Stand</button><button id="tbSight" class="tb sight" hidden>Sight</button><button id="tbSpecial" class="tb special" hidden>Special</button><button id="tbThrow" class="tb throw" hidden>Axe</button><button id="tbFlask" class="tb flask">Mead</button><button id="tbSpell" class="tb spell">Storm</button><button id="tbDragon" class="tb dragon">Dragon</button><button id="tbAtk" class="tb big atk" aria-label="Attack">⚔</button>
     </div>
   </div>
   <div id="hudBL">
@@ -383,7 +403,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
     <button id="mapClose">Close</button>
   </div>
 </div>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js" } }</script>
 <script type="module">
 /*__GAME__*/
 </script>

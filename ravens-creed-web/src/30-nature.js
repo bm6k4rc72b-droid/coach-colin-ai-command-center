@@ -85,7 +85,7 @@ function freeSpot(x, z, m) {
 }
 function placeTrees() {
   initTreeKinds();
-  const ok = (x, z, m = 3) => { const h = terrainH(x, z); if (h < 3 || h > 95) return false; const sl = Math.abs(terrainH(x + 2, z) - h) + Math.abs(terrainH(x, z + 2) - h); if (sl > 2.6) return false; if (inRect(PLATEAU, x, z, 6) || inRect(TERRACE, x, z, 4) || inRect(HARBOR, x, z, 4)) return false; if (STAIRS.some((s) => stairY(s, x, z) !== null)) return false; return freeSpot(x, z, m); };
+  const ok = (x, z, m = 3) => { if (Math.abs(x - 72) < 10 && z < -84 && z > -175) return false; const h = terrainH(x, z); if (h < 3 || h > 95) return false; const sl = Math.abs(terrainH(x + 2, z) - h) + Math.abs(terrainH(x, z + 2) - h); if (sl > 2.6) return false; if (inRect(PLATEAU, x, z, 6) || inRect(TERRACE, x, z, 4) || inRect(HARBOR, x, z, 4)) return false; if (STAIRS.some((s) => stairY(s, x, z) !== null)) return false; return freeSpot(x, z, m); };
   // dense pine and birch wood to the west and on the northern slopes
   for (let x = -295; x < 290; x += 7) for (let z = -295; z < 120; z += 7) {
     const px = x + rr(-3, 3), pz = z + rr(-3, 3); const wood = px < -150 || pz < -95; if (!wood && rand() > 0.12) continue; if (Math.hypot(px - CAMP.x, pz - CAMP.z) < 14) continue; if (!ok(px, pz)) continue;
