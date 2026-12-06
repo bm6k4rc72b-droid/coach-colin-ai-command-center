@@ -9,7 +9,21 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
 - **Build:** `node build.mjs` concatenates `src/*.js` into `index.html` (artifact page) and `ravens-creed.html` (standalone
   page). It also inlines the dialogue graphs from `../ravens-creed/Content/Data/Dialogue/*.json`, so the browser game runs
   the same Thorvald and Hild dialogue data as the Unreal package (same conditions, effects, tones and locked-choice hints).
+- **Develop:** `npm install`, then `npm run dev` (Vite: rebuilds on save and reloads the browser) or `npm test` (Playwright
+  smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
+
+## What's new: ragdolls, cinematic post-processing, character LODs, and "Say it your way"
+
+- **Ragdolls (Rapier):** foes and guards that die nearby collapse as 11 jointed bodies (hips, spine, head, arms, legs),
+  thrown by the killing blow or the lightning, tumbling over terrain, walls and debris before settling.
+- **Post-processing (pmndrs/postprocessing):** ambient occlusion in high quality, softer bloom, ACES tone mapping, the colour
+  grade, SMAA, depth of field that blurs the background in conversations and standoffs, and a lens kick on heavy hits.
+- **Character LODs (meshoptimizer):** distant characters use simplified meshes (about 70% and 91% fewer triangles), so the
+  crowded city and the invasion run lighter, especially on phones.
+- **Say it your way (Transformers.js):** in any conversation with replies, type what Bjorn says and Enter. A small sentence
+  model running in your browser picks the reply that means the same thing. It downloads once (~23 MB) and needs a connection
+  the first time; the reply buttons and number keys still work as before.
 
 ## What's new: Souls-like combat, Thor's Judgment, destruction, a dragon, and the Reaving
 

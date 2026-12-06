@@ -293,6 +293,15 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
 .stylepick button[aria-pressed="true"] { border-color: var(--gilt); background: rgba(224, 194, 122, 0.18); box-shadow: 0 0 0 2px rgba(224, 194, 122, 0.3); }
 .tb.flask { color: #ffcf7a; } .tb.spell { color: #9fc8ff; } .tb.dragon { color: #ffa060; }
 #tbtns { grid-template-columns: repeat(4, 56px); }
+
+/* ---- say it your way ---- */
+#speakForm { display: flex; gap: 8px; margin-top: 10px; }
+#speakForm[hidden] { display: none !important; }
+#speakIn { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(224, 194, 122, 0.35); background: rgba(0, 0, 0, 0.35); color: var(--ink); }
+#speakIn:focus { outline: none; border-color: var(--gilt); }
+#speakForm button { font-family: var(--f-display); font-weight: 700; padding: 0 16px; border-radius: 8px; border: 1px solid var(--gilt); background: linear-gradient(180deg, #c9a14a, #8a6a2a); color: #1b140a; cursor: pointer; }
+#speakStatus { font-size: 12px; color: var(--ink-dim); min-height: 15px; margin-top: 4px; }
+body.touch #speakIn { font-size: 16px; }
 </style>
 <div id="game"></div>
 <div id="title">
@@ -340,7 +349,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
   <div id="ravenCool" hidden></div>
   <div id="death" hidden><div><h2 id="deathTitle">You fall in the mud</h2><p id="deathSub">Rising again…</p></div></div>
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptText"></span></div>
-  <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><div id="dlgHint"></div></div>
+  <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><form id="speakForm" hidden autocomplete="off"><input id="speakIn" maxlength="140" placeholder="…or say it your way (type, then Enter)" aria-label="Say it your way"><button type="submit">Say</button></form><div id="speakStatus" aria-live="polite"></div><div id="dlgHint"></div></div>
   <div id="help" class="panel" hidden><h2>Controls</h2><div class="keys">
     <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Axe · <kbd>G</kbd> Heavy</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div>
   </div></div>
@@ -403,7 +412,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
     <button id="mapClose">Close</button>
   </div>
 </div>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js", "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.6/build/index.js", "meshopt": "https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js" } }</script>
 <script type="module">
 /*__GAME__*/
 </script>

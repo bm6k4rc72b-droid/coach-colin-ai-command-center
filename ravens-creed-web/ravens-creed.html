@@ -295,6 +295,15 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
 .stylepick button[aria-pressed="true"] { border-color: var(--gilt); background: rgba(224, 194, 122, 0.18); box-shadow: 0 0 0 2px rgba(224, 194, 122, 0.3); }
 .tb.flask { color: #ffcf7a; } .tb.spell { color: #9fc8ff; } .tb.dragon { color: #ffa060; }
 #tbtns { grid-template-columns: repeat(4, 56px); }
+
+/* ---- say it your way ---- */
+#speakForm { display: flex; gap: 8px; margin-top: 10px; }
+#speakForm[hidden] { display: none !important; }
+#speakIn { flex: 1; min-width: 0; font: inherit; font-size: 15px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(224, 194, 122, 0.35); background: rgba(0, 0, 0, 0.35); color: var(--ink); }
+#speakIn:focus { outline: none; border-color: var(--gilt); }
+#speakForm button { font-family: var(--f-display); font-weight: 700; padding: 0 16px; border-radius: 8px; border: 1px solid var(--gilt); background: linear-gradient(180deg, #c9a14a, #8a6a2a); color: #1b140a; cursor: pointer; }
+#speakStatus { font-size: 12px; color: var(--ink-dim); min-height: 15px; margin-top: 4px; }
+body.touch #speakIn { font-size: 16px; }
 </style>
 <div id="game"></div>
 <div id="title">
@@ -342,7 +351,7 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
   <div id="ravenCool" hidden></div>
   <div id="death" hidden><div><h2 id="deathTitle">You fall in the mud</h2><p id="deathSub">Rising again…</p></div></div>
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptText"></span></div>
-  <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><div id="dlgHint"></div></div>
+  <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><form id="speakForm" hidden autocomplete="off"><input id="speakIn" maxlength="140" placeholder="…or say it your way (type, then Enter)" aria-label="Say it your way"><button type="submit">Say</button></form><div id="speakStatus" aria-live="polite"></div><div id="dlgHint"></div></div>
   <div id="help" class="panel" hidden><h2>Controls</h2><div class="keys">
     <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Axe · <kbd>G</kbd> Heavy</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div>
   </div></div>
@@ -405,12 +414,12 @@ body.touch #comboHud { top: 56%; } body.touch #comboN { font-size: 44px; } body.
     <button id="mapClose">Close</button>
   </div>
 </div>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js", "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.6/build/index.js", "meshopt": "https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js" } }</script>
 <script type="module">
 // ---- 00-core.js ----
 // ===== Kaye's Realm: core, noise, painted textures, materials =====
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -1525,7 +1534,7 @@ class Char {
     const mesh = new THREE.SkinnedMesh(mergeGeometries(all), CHAR_MAT);
     mesh.add(J.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.9);
-    this.root.add(mesh); this.mesh = mesh; addCharBlob(this);
+    this.root.add(mesh); this.mesh = mesh; addCharBlob(this); lodRegister(this);
     // animation state
     this.v = new Float32Array(NCH); this.tmp = new Float32Array(NCH); this.base = new Float32Array(NCH);
     this.w = { idle: 1 }; this.target = 'idle'; this.phase = 0; this.speed = 0; this.t = rand() * 100; this.action = null; this.look = 0; this.lookW = 0; this.sitH = 0.6;
@@ -1772,6 +1781,35 @@ updateCamera = function (dt) {
 };
 const _updateEnvLook = updateEnv;
 updateEnv = function (dt, time) { _updateEnvLook(dt, time); updateCharFx(); };
+
+// ---- 43-lod.js ----
+// ===== Character LODs with meshoptimizer: each character's skinned mesh is welded once, then the simplifier builds
+// two lighter index buffers over the same vertices (skin weights, colours and surface ids untouched). Distant
+// characters swap to them, which keeps the crowded city and the invasion cheap on phones =====
+const LOD = { S: null, ready: false, queue: [], all: [], tris: [0, 0, 0], near: IS_TOUCH ? 14 : 18, far: IS_TOUCH ? 34 : 45 };
+async function initLOD() {
+  try { const m = await import('meshopt'); LOD.S = m.MeshoptSimplifier; await LOD.S.ready; LOD.ready = true; }
+  catch (e) { console.warn('meshoptimizer unavailable, characters keep full detail', e && e.message); }
+}
+function lodRegister(ch) { LOD.queue.push(ch); }
+function buildLOD(ch) {
+  const S = LOD.S, src = ch.mesh.geometry;
+  const g = mergeVertices(src, 1e-5); if (!g.index) return;
+  const pos = g.attributes.position.array, idx = g.index.array instanceof Uint32Array ? g.index.array : new Uint32Array(g.index.array);
+  const mk = (ratio, err) => { const [out] = S.simplify(idx, pos, 3, Math.max(3, Math.floor(idx.length * ratio / 3) * 3), err, []); const lg = new THREE.BufferGeometry(); for (const k in g.attributes) lg.setAttribute(k, g.attributes[k]); lg.setIndex(new THREE.BufferAttribute(out, 1)); lg.boundingSphere = src.boundingSphere || g.boundingSphere; return lg; };
+  g.boundingSphere = src.boundingSphere; const l1 = mk(0.3, 0.012), l2 = mk(0.09, 0.04);
+  ch.lods = [g, l1, l2]; ch.lodLevel = 0; ch.mesh.geometry = g; src.dispose();
+  LOD.tris[0] += idx.length / 3; LOD.tris[1] += l1.index.count / 3; LOD.tris[2] += l2.index.count / 3; LOD.all.push(ch);
+}
+function updateLOD() {
+  if (!LOD.ready) return;
+  for (let n = 0; n < 2 && LOD.queue.length; n++) { const ch = LOD.queue.shift(); try { buildLOD(ch); } catch (e) { /* keep full mesh */ } }
+  const cp = camera.position;
+  for (const ch of LOD.all) {
+    if (!ch.root.visible) continue; const d = ch.root.position.distanceTo(cp), lv = d < LOD.near ? 0 : d < LOD.far ? 1 : 2;
+    if (lv !== ch.lodLevel) { ch.lodLevel = lv; ch.mesh.geometry = ch.lods[lv]; }
+  }
+}
 
 // ---- 45-hero.js ----
 // ===== Bjorn Vargrsson, his Dane axe and wrist-seax =====
@@ -2915,6 +2953,53 @@ GRAPHS.Ivar = { Id: 'Ivar', Entries: [
     { Id: 'U_FQ_YES', Speaker: 'NPC', Line: 'Run at a ledge and jump: your hands will find the edge. Go.', OnEnter: [C_('Event', 'SQ_Start_Feathers')], Next: '' },
     { Id: 'U_FDONE', Speaker: 'NPC', Line: 'Three black feathers, still warm from the wind. Close your eyes, raven-son. Now open them, and look with Huginn\'s eye. Foes burn red through rain and wall alike.', OnEnter: [C_('Event', 'SQ_Done_Feathers')], Next: '' });
 })();
+
+// ---- 63-speech.js ----
+// ===== "Say it your way": type what Bjorn says and Transformers.js (all-MiniLM-L6-v2 sentence embeddings, running in
+// the browser) picks the reply that means the same, weighting both the words and the tone (Oath, Shadow, Rune, Crown,
+// Threat). The ~23 MB model loads on first use; without a connection, the typed box explains and the buttons still work =====
+const SPEAK = { pipe: null, loading: null, model: 'Xenova/all-MiniLM-L6-v2', lib: 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.1/+esm', vecs: new Map(), busy: false };
+const TONE_MEANING = { Oath: 'I give you my honest word and promise to protect you', Shadow: 'a quiet secret deal, cunning trickery and bribes', Rune: 'the gods, omens, fate and the seeress', Crown: 'I want power, gold, ships and a high seat', Threat: 'do it or I will hurt you, kill you, drown you', Neutral: 'never mind, goodbye, leave' };
+function speakStatus(t) { $('speakStatus').textContent = t; }
+async function speakModel() {
+  if (FORCE.embed) return FORCE.embed;
+  if (SPEAK.pipe) return SPEAK.pipe;
+  if (!SPEAK.loading) SPEAK.loading = (async () => {
+    const T = await import(/* @vite-ignore */ SPEAK.lib); T.env.allowLocalModels = false;
+    const p = await T.pipeline('feature-extraction', SPEAK.model, { dtype: 'q8', device: 'wasm', progress_callback: (x) => { if (x.status === 'progress' && x.file && x.file.endsWith('.onnx')) speakStatus(`Learning the tongue… ${Math.round(x.progress || 0)}%`); } });
+    SPEAK.pipe = async (texts) => (await p(texts, { pooling: 'mean', normalize: true })).tolist(); return SPEAK.pipe;
+  })().catch((e) => { SPEAK.loading = null; throw e; });
+  return SPEAK.loading;
+}
+const dot3 = (a, b) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * b[i]; return s; };
+async function embedCached(embed, texts) {
+  const miss = texts.filter((t) => !SPEAK.vecs.has(t));
+  if (miss.length) { const out = await embed(miss); miss.forEach((t, i) => SPEAK.vecs.set(t, out[i])); }
+  return texts.map((t) => SPEAK.vecs.get(t));
+}
+async function speakFreely(text) {
+  const d = UI_STATE.dialog; text = text.trim(); if (!d || !text || SPEAK.busy) return;
+  const opts = d.choices.map((q, i) => ({ q, i })).filter((o) => o.q.ok); if (!opts.length) { speakStatus('Wait for them to finish.'); return; }
+  SPEAK.busy = true; speakStatus(SPEAK.pipe || FORCE.embed ? 'Bjorn chooses his words…' : 'Learning the tongue… (first time only)');
+  try {
+    const embed = await speakModel();
+    const lines = opts.map((o) => o.q.c.Text.replace(/\[[^\]]*\]\s*/g, '')), tones = opts.map((o) => TONE_MEANING[o.q.c.Tone || 'Neutral']);
+    const [[u], L, Tn] = [await embed([text]), await embedCached(embed, lines), await embedCached(embed, tones)];
+    let best = -1, bs = -1; opts.forEach((o, j) => { const s = 0.65 * dot3(u, L[j]) + 0.35 * dot3(u, Tn[j]); if (s > bs) { bs = s; best = o.i; } });
+    if (bs < 0.27) { speakStatus(`They stare at you. Nothing you can say like that here. (${Math.round(bs * 100)}% match)`); return; }
+    speakStatus(`Bjorn: "${text}"`); $('speakIn').value = ''; chooseOption(best);
+  } catch (e) { speakStatus('Free speech needs a connection to load the language model. The reply buttons still work.'); }
+  finally { SPEAK.busy = false; }
+}
+(function speakUI() {
+  const f = $('speakForm'), inp = $('speakIn');
+  for (const ev of ['keydown', 'keyup', 'keypress']) inp.addEventListener(ev, (e) => { e.stopPropagation(); if (ev === 'keydown' && e.key === 'Escape') inp.blur(); });
+  for (const ev of ['pointerdown', 'click']) f.addEventListener(ev, (e) => e.stopPropagation());
+  inp.addEventListener('focus', () => { if (document.pointerLockElement) document.exitPointerLock(); if (!SPEAK.pipe && !FORCE.embed) speakModel().then(() => speakStatus('Speak freely. Bjorn will find the closest reply.')).catch(() => speakStatus('Free speech needs a connection to load the language model.')); });
+  f.addEventListener('submit', (e) => { e.preventDefault(); speakFreely(inp.value); });
+})();
+const _showNodeSpeak = showNode;
+showNode = function (id) { _showNodeSpeak(id); const d = UI_STATE.dialog; $('speakForm').hidden = !(d && d.choices.length); if (d && d.choices.length && !SPEAK.busy) speakStatus(''); };
 
 // ---- 65-combat.js ----
 // ===== Combat: Dane-axe combos, heavy, dodge, stealth detection, wrist-seax assassinations, enemies, XP =====
@@ -4718,6 +4803,104 @@ sfx = function (name) {
 };
 setTimeout(() => { window.__game._x = () => ({ PHYS, INV, GUARDS, DRAGON2, SPELL, DESTRUCT, DEBRIS, FLASK, STYLE, MOUNT, CITY, SHRINES, FORCE, castStorm, summonDragon, mountDragon, dismount, drinkFlask, setStyle, breakGate, restAtShrine }); }, 0);
 
+// ---- 6c-ragdoll.js ----
+// ===== Rapier ragdolls: when a foe or a guard dies close by, its skeleton becomes eleven rigid bodies joined at the
+// hips, spine, neck, shoulders (ball joints), elbows and knees (hinges), thrown by the blow that killed it. Bodies
+// collide with the terrain, buildings and debris, then freeze once settled =====
+const RAG = { list: [], max: IS_TOUCH ? 4 : 8 };
+const RAG_SEG = [
+  // bone, parent body bone, shape, size [r or hx,hy,hz], segment direction (+1 up, -1 down), joint
+  ['hips', null, 'box', [0.15, 0.1, 0.11], 0, null],
+  ['spine', 'hips', 'cap', [0.13], 1, 'ball'],
+  ['neck', 'spine', 'ball', [0.115], 1, 'ball'],
+  ['uaL', 'spine', 'cap', [0.06], -1, 'ball'], ['faL', 'uaL', 'cap', [0.05], -1, 'hinge'],
+  ['uaR', 'spine', 'cap', [0.06], -1, 'ball'], ['faR', 'uaR', 'cap', [0.05], -1, 'hinge'],
+  ['thL', 'hips', 'cap', [0.075], -1, 'ball'], ['shL', 'thL', 'cap', [0.06], -1, 'hinge'],
+  ['thR', 'hips', 'cap', [0.075], -1, 'ball'], ['shR', 'thR', 'cap', [0.06], -1, 'hinge'],
+];
+const SEG_LEN = { spine: ['spine', 'neck'], uaL: ['uaL', 'faL'], uaR: ['uaR', 'faR'], thL: ['thL', 'shL'], thR: ['thR', 'shR'], shL: ['shL', 'ftL'], shR: ['shR', 'ftR'] };
+const _rq = new THREE.Quaternion(), _rq2 = new THREE.Quaternion(), _rp = new THREE.Vector3(), _rm = new THREE.Matrix4(), _rs = new THREE.Vector3();
+function makeRagdoll(ch, vel, spin) {
+  if (!PHYS.ready || RAG.list.length >= RAG.max) return null;
+  const R = PHYS.R, W = PHYS.world, J = ch.J, k = ch.k; ch.root.updateMatrixWorld(true);
+  ensureTiles(ch.root.position.x, ch.root.position.z, 10);
+  const bodies = {}, wp = (b) => b.getWorldPosition(new THREE.Vector3()), wq = (b) => b.getWorldQuaternion(new THREE.Quaternion());
+  const groups = (0x0004 << 16) | 0x0003;
+  for (const [name, , shape, size, dir] of RAG_SEG) {
+    const bone = J[name], p = wp(bone), q = wq(bone);
+    const b = W.createRigidBody(R.RigidBodyDesc.dynamic().setTranslation(p.x, p.y, p.z).setRotation({ x: q.x, y: q.y, z: q.z, w: q.w }).setLinvel(vel.x, vel.y, vel.z).setAngularDamping(1.2).setLinearDamping(0.2).setCcdEnabled(true));
+    let desc;
+    if (shape === 'box') desc = R.ColliderDesc.cuboid(size[0] * k, size[1] * k, size[2] * k);
+    else if (shape === 'ball') desc = R.ColliderDesc.ball(size[0] * k).setTranslation(0, 0.15 * k, 0);
+    else { const [a, c] = SEG_LEN[name] || [name, name], len = Math.max(0.12, wp(J[a]).distanceTo(wp(J[c] || J[a])) + (name.startsWith('fa') ? 0.3 * k : 0)), r = size[0] * k, hh = Math.max(0.01, len / 2 - r); desc = R.ColliderDesc.capsule(hh, r).setTranslation(0, dir * len / 2, 0); }
+    W.createCollider(desc.setDensity(name === 'hips' || name === 'spine' ? 1.6 : 1.0).setFriction(0.9).setRestitution(0.05).setCollisionGroups(groups), b);
+    bodies[name] = b;
+  }
+  for (const [name, parent, , , , joint] of RAG_SEG) {
+    if (!parent) continue; const pb = bodies[parent], cb = bodies[name];
+    const pp = pb.translation(), pq = pb.rotation(); _rm.compose(_rp.set(pp.x, pp.y, pp.z), _rq.set(pq.x, pq.y, pq.z, pq.w), _rs.set(1, 1, 1)).invert();
+    const c = cb.translation(), a1 = _rp.set(c.x, c.y, c.z).applyMatrix4(_rm);
+    const data = joint === 'hinge' ? R.JointData.revolute({ x: a1.x, y: a1.y, z: a1.z }, { x: 0, y: 0, z: 0 }, { x: 1, y: 0, z: 0 }) : R.JointData.spherical({ x: a1.x, y: a1.y, z: a1.z }, { x: 0, y: 0, z: 0 });
+    W.createImpulseJoint(data, pb, cb, true);
+  }
+  if (spin) bodies.spine.setAngvel({ x: spin.x, y: spin.y, z: spin.z }, true);
+  const rg = { ch, bodies, t: 0, done: false }; RAG.list.push(rg); return rg;
+}
+function driveRagdoll(rg) {
+  const ch = rg.ch, J = ch.J, hb = rg.bodies.hips.translation();
+  ch.root.position.set(hb.x, hb.y - 0.92 * ch.k, hb.z); ch.root.updateMatrixWorld(true);
+  for (const [name] of RAG_SEG) {
+    const bone = J[name], b = rg.bodies[name], r = b.rotation(), parent = bone.parent;
+    parent.getWorldQuaternion(_rq2); bone.quaternion.copy(_rq2.invert().multiply(_rq.set(r.x, r.y, r.z, r.w)));
+    if (name === 'hips') { const t = b.translation(); bone.position.copy(parent.worldToLocal(_rp.set(t.x, t.y, t.z))); }
+    bone.updateMatrixWorld(true);
+  }
+}
+function updateRagdolls(dt) {
+  for (let i = RAG.list.length - 1; i >= 0; i--) {
+    const rg = RAG.list[i]; rg.t += dt; driveRagdoll(rg);
+    const settled = rg.t > 1.5 && Object.values(rg.bodies).every((b) => b.isSleeping() || b.linvel().y * b.linvel().y + b.linvel().x * b.linvel().x + b.linvel().z * b.linvel().z < 0.02);
+    if (settled || rg.t > 7) { for (const b of Object.values(rg.bodies)) PHYS.world.removeRigidBody(b); rg.done = true; RAG.list.splice(i, 1); }
+  }
+}
+function ragdollFor(owner, vx, vy, vz) {
+  if (!PHYS.ready || owner.rag || owner.pos.distanceTo(player.pos) > 45) return false;
+  owner.ch.action = null; const rg = makeRagdoll(owner.ch, new THREE.Vector3(vx, vy, vz), new THREE.Vector3(rr(-3, 3), rr(-2, 2), rr(-3, 3)));
+  if (!rg) return false; owner.rag = rg; return true;
+}
+// enemies: the killing blow throws the body
+const _dieRag = Enemy.prototype.die;
+Enemy.prototype.die = function (dx = 0, dz = 0) {
+  const was = this.dead; _dieRag.call(this, dx, dz); if (was || !this.dead) return;
+  const f = this.fly, kv = this.kv || _v.set(0, 0, 0);
+  const vx = f ? f.vx : kv.x * 0.6 + dx * 2, vy = f ? f.vy : 1.2, vz = f ? f.vz : kv.z * 0.6 + dz * 2;
+  if (ragdollFor(this, vx, vy, vz)) { this.fly = null; this.kv && this.kv.set(0, 0, 0); }
+};
+const _updRag = Enemy.prototype.update;
+Enemy.prototype.update = function (dt) {
+  if (this.rag) {
+    const ch = this.ch; this.timer += dt; ch.root.visible = this.pos.distanceTo(player.pos) < 140;
+    if (!this.rag.done) { this.pos.copy(ch.root.position); this.visY = this.pos.y; return; }
+    if (this.timer > 8) { ch.root.position.y -= dt * 0.25; if (this.timer > 14) ch.root.visible = false; }
+    if (this.timer > 45 && this.respawns && this.pos.distanceTo(player.pos) > 30) { this.rag = null; this.revive(); this.ch.root.rotation.set(0, this.yaw, 0); }
+    return;
+  }
+  _updRag.call(this, dt);
+};
+const _reviveRag = Enemy.prototype.revive;
+Enemy.prototype.revive = function () { this.rag = null; _reviveRag.call(this); this.ch.root.visible = true; };
+// guards fall the same way
+const _guardHurtRag = Guard.prototype.hurt;
+Guard.prototype.hurt = function (dmg, fx, fz) { const was = this.dead; _guardHurtRag.call(this, dmg, fx, fz); if (!was && this.dead) { const d = Math.hypot(this.pos.x - fx, this.pos.z - fz) || 1; ragdollFor(this, (this.pos.x - fx) / d * 3, 1.5, (this.pos.z - fz) / d * 3); } };
+const _guardUpdRag = Guard.prototype.update;
+Guard.prototype.update = function (dt) { if (this.rag) { if (!this.rag.done) this.pos.copy(this.ch.root.position); return; } _guardUpdRag.call(this, dt); };
+// ragdolls step with the debris world
+const _updDestructRag = updateDestruct;
+updateDestruct = function (dt) {
+  if (PHYS.ready && RAG.list.length && !DEBRIS.some((c) => c.body)) { PHYS.acc += Math.min(dt, 0.05); let n = 0; while (PHYS.acc >= 1 / 60 && n < 3) { PHYS.world.step(); PHYS.acc -= 1 / 60; n++; } }
+  _updDestructRag(dt); updateRagdolls(dt);
+};
+
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
 const ENV = { hour: 17.3, day: 1, weather: 'rain', rain: 1, storm: 0, fog: 0, flash: 0, blackout: 0, aurora: 0, auroraUntil: 0, nextBolt: 6, daylight: 1, sunDir: new THREE.Vector3(), lastEnvHour: -99, lastEnvRain: -1, wind: new THREE.Vector3(1.2, 0, 0.6) };
@@ -5083,9 +5266,9 @@ window.__game = {
   sim(sec, hook) { const n = Math.round(sec * 30); for (let i = 0; i < n; i++) simStep(1 / 30, hook); updateHud(0.05); },
   teleport(x, z, y) { standUp(); player.pos.set(x, y ?? groundAt(x, z, terrainH(x, z) + 40), z); player.visY = player.pos.y; player.vy = 0; cam.target.set(x, player.pos.y + 1.5, z); for (let i = 0; i < 30; i++) updateGrass(x, z); },
   look(yaw, pitch, dist) { cam.yaw = yaw; if (pitch !== undefined) cam.pitch = pitch; if (dist !== undefined) { cam.dist = dist; cam.cur = dist; } player.yaw = yaw + Math.PI; },
-  interact: () => interact(), prompt: () => (PROMPT_TARGET ? PROMPT_TARGET.label : null),
+  interact: () => interact(), talk: (id, graph, node) => (graph ? openGraph(PEOPLE[id], GRAPHS[graph], node) : talkTo(PEOPLE[id])), prompt: () => (PROMPT_TARGET ? PROMPT_TARGET.label : null),
   dialog: () => (UI_STATE.dialog ? { who: $('dlgName').textContent, node: UI_STATE.dialog.node.Id, text: UI_STATE.dialog.full, choices: UI_STATE.dialog.choices.map((q) => ({ text: q.c.Text, tone: q.c.Tone, ok: q.ok })) } : null),
-  choose: (i) => chooseOption(i), talk: (id) => talkTo(PEOPLE[id]), advance: () => advanceDialog(), closeSaga: () => closeSaga(), journal: () => toggleJournal(),
+  choose: (i) => chooseOption(i), talk: (id, graph, node) => (graph ? openGraph(PEOPLE[id], GRAPHS[graph], node) : talkTo(PEOPLE[id])), advance: () => advanceDialog(), closeSaga: () => closeSaga(), journal: () => toggleJournal(),
   setTime: setTimeOfDay, setWeather, setHour: (h) => { ENV.hour = h; }, strike: (x, z) => lightningStrike(x === undefined ? pickStrike() : new THREE.Vector3(x, groundAt(x, z, 99), z)), key: (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code })),
   attack: (k) => attack(k || 'light'), dodge: () => dodge(), combat: () => ({ hp: Math.round(COMBAT.hp), st: Math.round(COMBAT.st), level: COMBAT.level, xp: COMBAT.xp, dead: COMBAT.dead, drawn: COMBAT.drawn }),
   enemies: () => ENEMIES.filter((e) => e.active).map((e) => ({ type: e.type, hp: e.hp, dead: e.dead, aggro: e.aggro, aware: +e.aware.toFixed(2), d: +e.pos.distanceTo(player.pos).toFixed(1), pos: e.pos.toArray().map((v) => +v.toFixed(1)), yaw: e.yaw })),
@@ -5117,9 +5300,9 @@ async function boot() {
     ['Growing pine and birch', () => { placeTrees(); placeRocks(); initGrass(); buildSkyProps(); }],
     ['Finishing wood and stone', () => { for (const b of Object.values(BATCH)) b.build(scene); buildGlows(); }],
     ['Waking Valdrheim', () => { player.ch = makeHero(); scene.add(player.ch.root); setupHeroCombat(); spawnPeople(); spawnEnemies(); setupSideQuests(); spawnCrowd(); setupInvasion(); buildDragon(); }],
-    ['Waking the physics', () => initPhysics()],
+    ['Waking the physics', async () => { await initPhysics(); await initLOD(); }],
     ['Drawing the map', buildMapImage],
-    ['Tuning the lenses', setupComposer],
+    ['Tuning the lenses', () => setupComposer()],
   ];
   let i = 0;
   for (const [label, fn] of steps) { $('loadText').textContent = label + '…'; $('loadBar').style.width = `${(i / steps.length) * 100}%`; await new Promise((r) => setTimeout(r, 30)); await fn(); i++; }
@@ -5134,6 +5317,77 @@ async function boot() {
 window.__ff = () => FF; window.__ff2 = () => SIEGE;
 tick();
 boot().catch((e) => { console.error(e); $('loadText').textContent = 'Something went wrong while building Valdrheim: ' + e.message; });
+
+// ---- 85-post.js ----
+// ===== Post-processing with pmndrs/postprocessing: merged effect passes, SMAA, mipmap bloom, SSAO (desktop),
+// depth of field for cinematics and dialogue, chromatic aberration on heavy impacts, ACES tone mapping, vignette,
+// film grain and the Raven's Creed colour grade as a custom Effect. Falls back to the three.js composer if the
+// library can't load. =====
+const PP = { lib: null, ok: false, dof: null, dofPass: null, ca: null, caPass: null, ssao: null, aoPass: null, normal: null, grade: null, kick: 0, focus: new THREE.Vector3(), dofK: 0 };
+async function loadPost() { try { PP.lib = await import('postprocessing'); PP.ok = true; } catch (e) { console.warn('postprocessing unavailable, keeping the three.js composer', e && e.message); } }
+const GRADE_FRAG = `uniform float uRaven, uTime;
+  float hh(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+  void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+    vec3 c = inputColor.rgb; float l = dot(c, vec3(0.299, 0.587, 0.114));
+    c += mix(vec3(-0.008, 0.0, 0.022), vec3(0.03, 0.015, -0.016), smoothstep(0.15, 0.7, l));
+    c = mix(c, c * c * (3.0 - 2.0 * c), 0.18); c = mix(vec3(l), c, 0.9);
+    float chroma = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
+    vec3 rs = vec3(l * 0.5) * vec3(0.72, 0.84, 1.15); c = mix(c, mix(rs, c * 1.35, smoothstep(0.2, 0.42, chroma)), uRaven);
+    c += (hh(uv * vec2(1931.0, 1087.0) + fract(uTime)) - 0.5) * 0.022;
+    outputColor = vec4(clamp(c, 0.0, 1.0), inputColor.a); }`;
+const _setupComposerPost = setupComposer;
+setupComposer = async function () {
+  await loadPost();
+  if (!PP.ok) { _setupComposerPost(); return; }
+  const P = PP.lib, desktop = !IS_TOUCH && !LITE;
+  composer = new P.EffectComposer(renderer, { frameBufferType: THREE.HalfFloatType, multisampling: 0 });
+  composer.addPass(new P.RenderPass(scene, camera));
+  if (desktop) {
+    PP.normal = new P.NormalPass(scene, camera, { resolutionScale: 0.5 }); composer.addPass(PP.normal);
+    PP.ssao = new P.SSAOEffect(camera, PP.normal.texture, { blendFunction: P.BlendFunction.MULTIPLY, samples: 9, rings: 3, distanceThreshold: 0.6, distanceFalloff: 0.12, rangeThreshold: 0.015, rangeFalloff: 0.01, luminanceInfluence: 0.6, radius: 0.06, intensity: 1.6, bias: 0.025, resolutionScale: 0.5, depthAwareUpsampling: true });
+    PP.aoPass = new P.EffectPass(camera, PP.ssao); composer.addPass(PP.aoPass);
+  }
+  PP.dof = new P.DepthOfFieldEffect(camera, { worldFocusDistance: 4, worldFocusRange: 3, bokehScale: 3, resolutionScale: 0.5 });
+  PP.dofPass = new P.EffectPass(camera, PP.dof); PP.dofPass.enabled = false; composer.addPass(PP.dofPass);
+  const bl = new P.BloomEffect({ mipmapBlur: true, intensity: 0.85, luminanceThreshold: 0.82, luminanceSmoothing: 0.25, radius: 0.7 });
+  PP.grade = new P.Effect('rcGrade', GRADE_FRAG, { uniforms: new Map([['uRaven', new THREE.Uniform(0)], ['uTime', new THREE.Uniform(0)]]) });
+  const tone = new P.ToneMappingEffect({ mode: P.ToneMappingMode.ACES_FILMIC });
+  const vig = new P.VignetteEffect({ offset: 0.32, darkness: 0.55 });
+  composer.addPass(new P.EffectPass(camera, bl, tone, PP.grade, vig));
+  PP.ca = new P.ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.2 });
+  PP.caPass = new P.EffectPass(camera, PP.ca); composer.addPass(PP.caPass);
+  if (desktop) composer.addPass(new P.EffectPass(camera, new P.SMAAEffect({ preset: P.SMAAPreset.HIGH })));
+  composer.setSize(innerWidth, innerHeight);
+  bloom = { enabled: true }; GRADE.pass = null; initPfx();
+};
+// pmndrs composer sizing and pixel ratio
+const _setPRPost = setPR;
+setPR = function (pr) { if (!PP.ok) return _setPRPost(pr); PIXEL_RATIO = pr; renderer.setPixelRatio(pr); if (composer) composer.setSize(innerWidth, innerHeight); };
+addEventListener('resize', () => { if (PP.ok && composer) composer.setSize(innerWidth, innerHeight); });
+function impactKick(k) { PP.kick = Math.max(PP.kick, k); }
+function updatePost(dt) {
+  if (!PP.ok || !composer) return;
+  PP.grade.uniforms.get('uRaven').value = RAVEN.k; PP.grade.uniforms.get('uTime').value = COMBAT.now;
+  // chromatic aberration pulses on heavy impacts, executions and lightning
+  PP.kick = Math.max(0, PP.kick - dt * 2.4, FEEL.shake * 0.8, ENV.flash * 0.6);
+  PP.ca.offset.set(0.0035 * PP.kick, 0.0022 * PP.kick);
+  // depth of field during cinematic shots, standoffs and conversations
+  const d = UI_STATE.dialog && UI_STATE.dialog.npc && UI_STATE.dialog.npc.pos;
+  const want = CINE.t > 0 || STANDOFF.on || !!d ? 1 : 0; PP.dofK += (want - PP.dofK) * Math.min(1, dt * 4);
+  PP.dofPass.enabled = PP.dofK > 0.03;
+  if (PP.dofPass.enabled) {
+    const tgt = d ? d : STANDOFF.on && STANDOFF.e ? STANDOFF.e.pos : player.pos; PP.focus.lerp(_v.set(tgt.x, tgt.y + 1.4, tgt.z), Math.min(1, dt * 6));
+    PP.dof.target = PP.focus; PP.dof.bokehScale = 3.2 * PP.dofK;
+  }
+  // SSAO off when the frame rate is struggling
+  if (PP.aoPass) PP.aoPass.enabled = !(window.__game.fps && window.__game.fps < 30 && UI_STATE.started);
+}
+const _updCombatHudPost = updateCombatHud;
+updateCombatHud = function (dt) { _updCombatHudPost(dt); updatePost(dt); updateLOD(); };
+// heavy moments kick the lens
+const _shakePost = shake;
+shake = function (a) { _shakePost(a); if (a >= 0.3) impactKick(a * 1.4); };
+setTimeout(() => { window.__game._y = () => ({ PP, LOD, RAG, SPEAK, speakFreely }); }, 0);
 
 </script>
 

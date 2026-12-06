@@ -171,7 +171,7 @@ class Char {
     const mesh = new THREE.SkinnedMesh(mergeGeometries(all), CHAR_MAT);
     mesh.add(J.hips); mesh.updateMatrixWorld(true); mesh.bind(new THREE.Skeleton(bones));
     mesh.castShadow = true; mesh.receiveShadow = true; mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.9, 0), 1.9);
-    this.root.add(mesh); this.mesh = mesh; addCharBlob(this);
+    this.root.add(mesh); this.mesh = mesh; addCharBlob(this); lodRegister(this);
     // animation state
     this.v = new Float32Array(NCH); this.tmp = new Float32Array(NCH); this.base = new Float32Array(NCH);
     this.w = { idle: 1 }; this.target = 'idle'; this.phase = 0; this.speed = 0; this.t = rand() * 100; this.action = null; this.look = 0; this.lookW = 0; this.sitH = 0.6;

@@ -153,9 +153,9 @@ window.__game = {
   sim(sec, hook) { const n = Math.round(sec * 30); for (let i = 0; i < n; i++) simStep(1 / 30, hook); updateHud(0.05); },
   teleport(x, z, y) { standUp(); player.pos.set(x, y ?? groundAt(x, z, terrainH(x, z) + 40), z); player.visY = player.pos.y; player.vy = 0; cam.target.set(x, player.pos.y + 1.5, z); for (let i = 0; i < 30; i++) updateGrass(x, z); },
   look(yaw, pitch, dist) { cam.yaw = yaw; if (pitch !== undefined) cam.pitch = pitch; if (dist !== undefined) { cam.dist = dist; cam.cur = dist; } player.yaw = yaw + Math.PI; },
-  interact: () => interact(), prompt: () => (PROMPT_TARGET ? PROMPT_TARGET.label : null),
+  interact: () => interact(), talk: (id, graph, node) => (graph ? openGraph(PEOPLE[id], GRAPHS[graph], node) : talkTo(PEOPLE[id])), prompt: () => (PROMPT_TARGET ? PROMPT_TARGET.label : null),
   dialog: () => (UI_STATE.dialog ? { who: $('dlgName').textContent, node: UI_STATE.dialog.node.Id, text: UI_STATE.dialog.full, choices: UI_STATE.dialog.choices.map((q) => ({ text: q.c.Text, tone: q.c.Tone, ok: q.ok })) } : null),
-  choose: (i) => chooseOption(i), talk: (id) => talkTo(PEOPLE[id]), advance: () => advanceDialog(), closeSaga: () => closeSaga(), journal: () => toggleJournal(),
+  choose: (i) => chooseOption(i), talk: (id, graph, node) => (graph ? openGraph(PEOPLE[id], GRAPHS[graph], node) : talkTo(PEOPLE[id])), advance: () => advanceDialog(), closeSaga: () => closeSaga(), journal: () => toggleJournal(),
   setTime: setTimeOfDay, setWeather, setHour: (h) => { ENV.hour = h; }, strike: (x, z) => lightningStrike(x === undefined ? pickStrike() : new THREE.Vector3(x, groundAt(x, z, 99), z)), key: (code, down) => dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code })),
   attack: (k) => attack(k || 'light'), dodge: () => dodge(), combat: () => ({ hp: Math.round(COMBAT.hp), st: Math.round(COMBAT.st), level: COMBAT.level, xp: COMBAT.xp, dead: COMBAT.dead, drawn: COMBAT.drawn }),
   enemies: () => ENEMIES.filter((e) => e.active).map((e) => ({ type: e.type, hp: e.hp, dead: e.dead, aggro: e.aggro, aware: +e.aware.toFixed(2), d: +e.pos.distanceTo(player.pos).toFixed(1), pos: e.pos.toArray().map((v) => +v.toFixed(1)), yaw: e.yaw })),
@@ -187,9 +187,9 @@ async function boot() {
     ['Growing pine and birch', () => { placeTrees(); placeRocks(); initGrass(); buildSkyProps(); }],
     ['Finishing wood and stone', () => { for (const b of Object.values(BATCH)) b.build(scene); buildGlows(); }],
     ['Waking Valdrheim', () => { player.ch = makeHero(); scene.add(player.ch.root); setupHeroCombat(); spawnPeople(); spawnEnemies(); setupSideQuests(); spawnCrowd(); setupInvasion(); buildDragon(); }],
-    ['Waking the physics', () => initPhysics()],
+    ['Waking the physics', async () => { await initPhysics(); await initLOD(); }],
     ['Drawing the map', buildMapImage],
-    ['Tuning the lenses', setupComposer],
+    ['Tuning the lenses', () => setupComposer()],
   ];
   let i = 0;
   for (const [label, fn] of steps) { $('loadText').textContent = label + '…'; $('loadBar').style.width = `${(i / steps.length) * 100}%`; await new Promise((r) => setTimeout(r, 30)); await fn(); i++; }
