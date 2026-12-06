@@ -239,6 +239,23 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 14: game libraries in Raven's Creed
+
+All six are open-source JavaScript libraries running inside the browser game `ravens-creed-web/`, pinned in its
+`package.json` (the shipped page loads the same versions from jsDelivr through its importmap). Tested here with `npm test`.
+
+| Library | Version | What it does in the game |
+|---|---|---|
+| [dimforge/rapier](https://github.com/dimforge/rapier) (`@dimforge/rapier3d-compat`, Apache-2.0) | 0.14.0 | Physics world for destruction debris and, new, **ragdolls**: a fallen reaver, wolf-head or guard becomes 11 jointed rigid bodies thrown by the killing blow (`src/6c-ragdoll.js`). Kept at 0.14, which the debris code is built on |
+| [pmndrs/postprocessing](https://github.com/pmndrs/postprocessing) (Zlib) | 6.36.6 | Replaces the old composer (`src/85-post.js`): SSAO (desktop), mipmap bloom, ACES tone mapping, the colour grade, vignette, SMAA, depth of field in dialogue and standoffs, chromatic aberration on heavy hits and lightning. 6.36.6 is the last release that works with three r160 |
+| [huggingface/transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0) | 4.3.1 | **"Say it your way"** (`src/63-speech.js`): type your own line in a conversation; the all-MiniLM-L6-v2 sentence model (~23 MB, downloaded on first use, then cached) runs in the browser and picks the reply that means the same, weighing words and tone |
+| [zeux/meshoptimizer](https://github.com/zeux/meshoptimizer) (MIT) | 1.3.0 | **Character LODs** (`src/43-lod.js`): each skinned character gets two simplified index buffers; distant ones swap to them. 57 characters: 1.73 M triangles at full detail, 518 k at LOD1, 155 k at LOD2 |
+| [vitejs/vite](https://github.com/vitejs/vite) (MIT) | 8.3.8 | `npm run dev`: dev server that rebuilds the game on every save in `src/` and reloads the browser, resolving the libraries from `node_modules` so it works offline |
+| [microsoft/playwright](https://github.com/microsoft/playwright) (Apache-2.0) | 1.63.0 | `npm test`: headless Chromium smoke test (`tests/smoke.mjs`) that boots the game and checks post-processing, LODs, the invasion, the storm, a ragdoll, the dragon mount and typed speech |
+
+Setup: `cd ravens-creed-web && npm install && npm run dev` (or `npm test`). In cloud sessions, skip the Playwright browser
+download (`PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1`) and use the preinstalled Chromium.
+
 ## Browser agent: browser-use web-ui
 
 [browser-use/web-ui](https://github.com/browser-use/web-ui) @ `e5355a0` (MIT): a local web page (Gradio, port 7788) where an AI

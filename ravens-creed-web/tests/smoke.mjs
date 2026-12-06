@@ -1,0 +1,59 @@
+// Playwright smoke test for Raven's Creed. Serves ravens-creed.html with the CDN importmap pointed at the pinned packages
+// in node_modules (so it runs offline), boots the game in headless Chromium and checks each system end to end:
+// post-processing, meshoptimizer LODs, the invasion quest, the lightning storm, a Rapier ragdoll, the dragon mount and
+// "Say it your way" (with a stand-in embedder, so the 23 MB model isn't downloaded). Usage: npm test [-- --shots dir]
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { join, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+const here = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shotsDir = process.argv.includes('--shots') ? process.argv[process.argv.indexOf('--shots') + 1] : null;
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const srv = createServer(async (q, r) => {
+  try {
+    if (q.url.startsWith('/nm/')) {
+      const f = join(here, 'node_modules', decodeURIComponent(q.url.slice(4).split('?')[0]));
+      r.writeHead(200, { 'content-type': f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript' }); r.end(await readFile(f)); return;
+    }
+    // CDN URLs → local packages (versions are pinned in package.json to match the importmap)
+    const html = (await readFile(join(here, 'ravens-creed.html'), 'utf8')).replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/@]+\/)?[^/@]+)@[^/]+\//g, '/nm/$1/');
+    r.writeHead(200, { 'content-type': 'text/html' }); r.end(html);
+  } catch { r.writeHead(404); r.end(); }
+}).listen(0);
+const url = `http://localhost:${srv.address().port}/?lite`;
+const exe = process.env.CHROMIUM_PATH; // set to /opt/pw-browsers/chromium if the installed Playwright can't find its browser
+const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
+const errors = []; page.on('pageerror', (e) => errors.push(e.message));
+const results = []; let failed = 0;
+const check = async (name, fn) => {
+  try { const out = await page.evaluate(fn); const ok = out && out.ok; results.push([ok ? 'PASS' : 'FAIL', name, JSON.stringify(out)]); if (!ok) failed++; }
+  catch (e) { results.push(['FAIL', name, e.message.split('\n')[0]]); failed++; }
+  if (shotsDir) await page.screenshot({ path: join(shotsDir, name.replace(/\W+/g, '-') + '.png') });
+};
+try {
+  await page.goto(url);
+  await page.waitForFunction(() => window.__game && window.__game.ready, null, { timeout: 300000 });
+  await page.evaluate(() => { window.__game.start(); window.__game.sim(1); });
+  await check('postprocessing', () => { const { PP } = window.__game._y(); return { ok: PP.ok && !!PP.caPass, dof: !!PP.dof }; });
+  await check('meshopt LODs', () => { const g = window.__game; g.sim(4); const { LOD } = g._y(); return { ok: LOD.ready && LOD.all.length > 10 && LOD.tris[2] < LOD.tris[0] * 0.2, built: LOD.all.length, tris: LOD.tris.map(Math.round) }; });
+  await check('invasion quest', () => { const g = window.__game, x = g._x(); x.FORCE.fastInvasion = true; g.sim(2); return { ok: x.INV.state === 'battle' && x.INV.spawned.length > 0, state: x.INV.state, reavers: x.INV.spawned.length, guards: x.GUARDS.length }; });
+  await check('lightning storm', () => { const g = window.__game, x = g._x(), t = g._t(); x.SPELL.fp = 100; const p = t.player.pos.clone().add(new t.THREE.Vector3(0, 0, 8)); x.castStorm(p); const cast = !!x.SPELL.cast; g.sim(3); return { ok: cast && x.SPELL.fp < 100, fp: x.SPELL.fp }; });
+  await check('rapier ragdoll', () => { const g = window.__game, t = g._t(), e = t.ENEMIES.find((e) => !e.dead && e.active !== false); g.teleport(e.pos.x + 2, e.pos.z); g.sim(0.2); e.trueKill = true; e.die(-1, 0); g.sim(0.3); const n = g._y().RAG.list.length; return { ok: g._x().PHYS.ready && n > 0, ragdolls: n }; });
+  await check('dragon mount', () => { const g = window.__game, x = g._x(); x.summonDragon(); for (let i = 0; i < 40 && x.DRAGON2.state !== 'landed'; i++) g.sim(0.5); x.mountDragon(); return { ok: x.MOUNT.on, state: x.DRAGON2.state }; });
+  await check('say it your way', async () => {
+    const g = window.__game, x = g._x(); if (x.MOUNT.on) x.dismount(); g.sim(0.5);
+    const hash = (w) => { let h = 7; for (const c of w) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h % 384; };
+    g.force.embed = async (ts) => ts.map((t) => { const v = new Array(384).fill(0); for (const w of t.toLowerCase().match(/[a-z]+/g) || []) v[hash(w)]++; const n = Math.hypot(...v) || 1; return v.map((a) => a / n); });
+    const h = g._t().PEOPLE.Hild; g.teleport(h.pos.x + 1.5, h.pos.z); g.sim(0.2); g.talk('Hild', 'DLG_DrownedOath_Hild', 'H0'); const shown = !document.getElementById('speakForm').hidden;
+    document.getElementById('speakIn').value = 'let me carry the rest up for you'; document.getElementById('speakForm').requestSubmit();
+    await new Promise((r) => setTimeout(r, 400)); const d = g.dialog(); g.force.embed = null;
+    return { ok: shown && d && d.node === 'H_HELPED', node: d && d.node };
+  });
+} catch (e) { results.push(['FAIL', 'boot', e.message.split('\n')[0]]); failed++; }
+if (errors.length) { results.push(['FAIL', 'page errors', errors.slice(0, 5).join(' | ')]); failed++; }
+for (const r of results) console.log(r.join('  '));
+console.log(failed ? `${failed} check(s) failed` : 'all checks passed');
+await browser.close(); srv.close(); process.exit(failed ? 1 : 0);
