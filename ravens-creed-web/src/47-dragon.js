@@ -96,11 +96,16 @@ function summonDragon() {
   toast('You blow the dragon-horn. Ashwing answers from the clouds.');
 }
 function mountDragon() { const D = DRAGON2; if (D.state !== 'landed') return; MOUNT.on = true; MOUNT.savedDist = cam.dist; cam.dist = 13; cam.cur = 13; D.speed = 0; D.vy = 0; COMBAT.lock = null; standUp(); player.mode = 'stand'; sfx('grab'); toast('W fly · mouse steer · Space climb · C dive · Shift soar · 2 storm · E land'); }
+// stepping off the saddle: clear the dragon's pitch and bank from the rider and stand him back up
+function resetRider() {
+  const ch = player.ch; ch.root.rotation.set(0, player.yaw, 0, 'XYZ'); ch.sitH = 0.6; ch.setState('idle');
+  ch.root.position.set(player.pos.x, player.visY, player.pos.z); ch.root.updateMatrixWorld(true);
+}
 function dismount() {
   const D = DRAGON2; if (!MOUNT.on) return;
   const g = groundAt(D.pos.x, D.pos.z, D.pos.y + 2); if (D.pos.y - g > 7) { toast('Fly lower to land (under 7 m).'); return; }
   D.state = 'landed'; D.pos.y = terrainH(D.pos.x, D.pos.z); D.pitch = 0; D.roll = 0; MOUNT.on = false; cam.dist = MOUNT.savedDist;
-  const sx = D.pos.x + Math.cos(D.yaw) * 3.2, sz = D.pos.z - Math.sin(D.yaw) * 3.2; player.pos.set(sx, groundAt(sx, sz, D.pos.y + 3), sz); player.visY = player.pos.y; player.vy = 0; player.onGround = true; player.mode = 'stand'; player.ch.root.rotation.x = 0; sfx('land');
+  const sx = D.pos.x + Math.cos(D.yaw) * 3.2, sz = D.pos.z - Math.sin(D.yaw) * 3.2; player.pos.set(sx, groundAt(sx, sz, D.pos.y + 3), sz); player.visY = player.pos.y; player.vy = 0; player.onGround = true; player.mode = 'stand'; player.yaw = D.yaw; resetRider(); sfx('land');
 }
 function rideDragon(dt) {
   const D = DRAGON2, run = KEYS.ShiftLeft || KEYS.ShiftRight || TOUCHIN.run, fwd = KEYS.KeyW || KEYS.ArrowUp || (TOUCHIN.mag > 0.25 && TOUCHIN.y < -0.2), up = KEYS.Space || TOUCH_FLY.up, down = KEYS.KeyC || KEYS.ControlLeft || TOUCH_FLY.down;
