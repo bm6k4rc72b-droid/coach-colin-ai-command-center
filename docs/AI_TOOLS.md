@@ -303,3 +303,14 @@ Estimates, not lab sensors: film side-on with the whole body in frame, a still p
 start so Sports2D can scale to metres (`--height`). Model weights download from OpenMMLab/Hugging Face on first run (both now allowed in
 the Default cloud environment). Skin scanners: the GitHub skin-analysis apps found were small (0–4 stars) with no clinical validation, so
 none were added; ASTRA's Derm Lab already covers cosmetic skin visuals, and nothing here diagnoses skin conditions.
+
+## Cinematic film skill (`.claude/skills/cinematic-film/`)
+
+Vendored from [Moh4696/cinematic-skill](https://github.com/Moh4696/cinematic-skill) @ bf43556 (MIT). Narrated documentary-style
+films built entirely in code (Skia): one camera gliding over a board of photos, cards, stamps, counters and maps, each hit
+timed to the narrator's word. Needs `pip install skia-python numpy pillow scipy`, `apt-get install libegl1 libgl1`
+(skia needs EGL) and optionally `espeak-ng` for a scratch voice. Photos come from Wikimedia Commons with licences
+(`fetch_commons.py`); hosts `commons.wikimedia.org`, `upload.wikimedia.org`, `thumb.wikimedia.org` and
+`raw.githubusercontent.com` (fonts) are allowed. If Commons rate-limits this server, import the file URL through
+Higgsfield `media_import_url` and download it from the Higgsfield CDN. For 9:16 reels render `--size 1080x1920`
+(the frame shows 3840/zoom world px wide) and burn captions with `tools/captions` (the skill's own captions are sized for 16:9).
