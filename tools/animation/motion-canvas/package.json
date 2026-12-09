@@ -1,0 +1,18 @@
+{
+  "name": "coach-colin-motion-canvas",
+  "private": true,
+  "scripts": { "start": "vite", "build": "tsc && vite build", "render": "node render.cjs" },
+  "dependencies": {
+    "@motion-canvas/core": "3.17.2",
+    "@motion-canvas/2d": "3.17.2",
+    "@theatre/core": "0.7.2"
+  },
+  "devDependencies": {
+    "@motion-canvas/ui": "3.17.2",
+    "@motion-canvas/vite-plugin": "3.17.2",
+    "@motion-canvas/ffmpeg": "3.17.2",
+    "@theatre/studio": "0.7.2",
+    "typescript": "5.6.3",
+    "vite": "5.4.11"
+  }
+}

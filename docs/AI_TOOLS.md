@@ -239,6 +239,19 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 15: free animation toolkit
+
+From the sahni.ai reel listing ten open-source animation tools. Details and usage: `tools/animation/README.md`;
+install with `tools/animation/setup.sh [--mocap] [--desktop]`.
+
+| Tool | Version | How it's connected |
+|---|---|---|
+| [ManimCommunity/manim](https://github.com/ManimCommunity/manim) (MIT) | 0.22.1 | Python venv in `tools/animation/.venv`. Tested here: `examples/manim_reel.py` renders a 1080×1920 reel clip |
+| [motion-canvas/motion-canvas](https://github.com/motion-canvas/motion-canvas) (MIT) | 3.17.2 | Project in `tools/animation/motion-canvas` with an ffmpeg exporter. Tested here: `npm run render` renders a 1080×1920 MP4 headlessly |
+| [theatre-js/theatre](https://github.com/theatre-js/theatre) (core Apache-2.0, studio AGPL-3.0) | 0.7.2 | npm library in the same project, for keyframed web/Three.js timelines |
+| [freemocap/freemocap](https://github.com/freemocap/freemocap) (AGPL-3.0) | 1.0.28 | `setup.sh --mocap`; needs webcams, so it runs on your computer (not tested here) |
+| Friction, OpenToonz, Natron, Synfig, Pencil2D, Effekseer | latest stable | Desktop apps; `setup.sh --desktop` prints the official download pages |
+
 ## Batch 14: game libraries in Raven's Creed
 
 All six are open-source JavaScript libraries running inside the browser game `ravens-creed-web/`, pinned in its

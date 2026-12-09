@@ -1,0 +1,7 @@
+.venv/
+.venv-mocap/
+media/
+motion-canvas/node_modules/
+motion-canvas/output/
+motion-canvas/dist/
+__pycache__/
