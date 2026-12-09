@@ -351,3 +351,21 @@ Higgsfield `media_import_url` and download it from the Higgsfield CDN. For 9:16 
 6. Finish with a lanczos upscale to 4K.
 
 "IMAX" here means the look and framing only, not an IMAX certification.
+
+**CPU-friendly additions (also installed by `tools/post/setup.sh`):**
+
+- [Demucs](https://github.com/facebookresearch/demucs) splits a song into stems: `demucs song.mp3`.
+- [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet) removes noise from voice: `deepFilter voice.wav`.
+- [Matchering](https://github.com/sergree/matchering) masters a track to match a reference track.
+- [colour-science](https://github.com/colour-science/colour) and [OpenColorIO](https://github.com/AcademySoftwareFoundation/OpenColorIO) handle color pipelines and LUT math.
+- [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) exports edits to Resolve or Premiere.
+
+**Not installed:**
+
+- Editly: its native canvas/GL build fails here.
+- GPU models (SeedVR2, MMAudio/HunyuanVideo-Foley, FILM): too slow without a GPU.
+
+**Blender night-stadium IMAX sample:** `tools/post/imax_stadium_blender.py`.
+
+- Runs in EEVEE with volumetric haze and AgX, at 1.43:1.
+- Usage: `xvfb-run -a blender -b -P tools/post/imax_stadium_blender.py -- <outdir> <first> <last> <width>`.
