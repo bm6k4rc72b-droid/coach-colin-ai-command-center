@@ -327,3 +327,27 @@ timed to the narrator's word. Needs `pip install skia-python numpy pillow scipy`
 `raw.githubusercontent.com` (fonts) are allowed. If Commons rate-limits this server, import the file URL through
 Higgsfield `media_import_url` and download it from the Higgsfield CDN. For 9:16 reels render `--size 1080x1920`
 (the frame shows 3840/zoom world px wide) and burn captions with `tools/captions` (the skill's own captions are sized for 16:9).
+
+## Post-production kit (`tools/post/`)
+
+`bash tools/post/setup.sh` installs:
+
+- **LUTs:** [slaycamera/luts](https://github.com/slaycamera/luts), 5 .cube looks, CC BY 4.0. Apply with ffmpeg `lut3d`.
+- **Sound effects:** [ignition-bench/sound-library](https://github.com/ignition-bench/sound-library) and
+  [novincode/atomcut-library](https://github.com/novincode/atomcut-library), both CC0. They include impacts, risers, whooshes and booms.
+- **Editing tools:**
+  - [auto-editor](https://github.com/WyattBlue/auto-editor) cuts silence and dead air.
+  - [PySceneDetect](https://github.com/Breakthrough/PySceneDetect) finds shot cuts.
+  - [ffmpeg-normalize](https://github.com/slhck/ffmpeg-normalize) sets loudness.
+- **Voice:** [Piper TTS](https://github.com/rhasspy/piper), a free offline voice with no credits. Voices come from huggingface `rhasspy/piper-voices`, for example `en_US-ryan-high`.
+
+`tools/post/imax_commercial_example.py` is the Mensah 2026 commercial build. It shows the steps:
+
+1. Cut shots on the music's beats, with blended slow motion.
+2. Frame at 1.90:1 (IMAX expanded ratio) inside 16:9.
+3. Grade: LUT at 55% plus a warm/teal balance, grain, a soft halation glow and a vignette.
+4. Add stat titles that fade in, timed to each cut.
+5. Lay CC0 impacts and whooshes on the cuts.
+6. Finish with a lanczos upscale to 4K.
+
+"IMAX" here means the look and framing only, not an IMAX certification.
