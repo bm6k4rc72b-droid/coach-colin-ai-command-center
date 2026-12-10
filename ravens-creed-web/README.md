@@ -14,6 +14,18 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Sólvangr is playable
+
+- **Walk to the drowned city:** go to the end of the long quay south-west of town, read the runestone, and follow the
+  **Causeway of Light**, a lamplit bridge that climbs gently over the fjord to the gate of the Drowned Ward.
+- **The Drowned Ward:** a round plaza of moon-stone with a broken colonnade and a spirit-well at its heart (use it to
+  restore health, stamina and mead). Drowned Thralls and Sun-Spire Wardens hold the causeway and the plaza, and come back
+  after a while.
+- **The Great Stair and the Sun-Spire:** a glowing stair climbs to the spire's terrace, where wardens guard
+  **Hrímgeirr, the Drowned King** (boss bar, no respawn). Beat him to open his hoard: 300 silver plus the Ash Crown,
+  Vetrnótt and the Seiðr rune.
+- **Fall in and the spirit-lights carry you back** to the last stone you stood on. Code: `src/6i-solvangr.js`.
+
 ## What's new: the Stormwraith and the drowned city of Sólvangr
 
 - **Choose your hero:** the creator opens on a Hero tab. Play Bjorn as he is, or Bjorn in the Stormwraith's armour: an

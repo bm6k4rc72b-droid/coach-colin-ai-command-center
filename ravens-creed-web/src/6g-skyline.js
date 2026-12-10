@@ -1,6 +1,6 @@
 // ===== Sólvangr, the Drowned City of Light: an original skyline across the fjord from Valdrheim. Slender spires rise
 // out of the sea, banded with lit windows, some of them broken; glowing ring-roads circle them and arched bridges of
-// light join them, and a luminous causeway sweeps out over the water towards them. Spirit-lights drift up from the
+// light join them, and (src/6i-solvangr.js) a walkable causeway runs out to them. Spirit-lights drift up from the
 // water and through the town, brightest at dusk and night, and the windows' light lies in streaks on the sea. It is
 // scenery (not walkable): one merged mesh for the spires, one for the light, one Points cloud. =====
 const SOLVANGR = { centre: new THREE.Vector3(30, 0, 450), spires: [], stone: null, glow: null, reflect: null, motes: null, mv: null, k: 0 };
@@ -27,6 +27,7 @@ function buildSolvangr() {
   for (let i = 0; i < N; i++) {
     const a = rand() * Math.PI * 2, d = Math.sqrt(rand()), x = C.x + Math.cos(a) * d * 300, z = C.z + Math.sin(a) * d * 95;
     const core = 1 - d, h = 55 + core * 210 + rr(-20, 30), r = 5 + core * 9 + rr(0, 4), style = rand(), broken = rand() < 0.22 && h < 200;
+    if (typeof solvClear === 'function' && !solvClear(x, z, r * 2.5)) continue; // keep the walkable district clear
     // lathe profile: a flared base under the waterline, a long taper, a bulb or a needle crown
     const pts = [], top = broken ? h * rr(0.55, 0.8) : h;
     for (let k = 0; k <= 18; k++) {
@@ -53,10 +54,7 @@ function buildSolvangr() {
     const m = a.clone().lerp(b, 0.5); m.y += bd * 0.18;
     glows.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 20, 0.55, 4, false));
   }
-  // the causeway: a sweep of light from the harbour out across the water
-  const cw = new THREE.CatmullRomCurve3([new THREE.Vector3(-45, 3, 215), new THREE.Vector3(-32, 12, 275), new THREE.Vector3(-8, 28, 340), new THREE.Vector3(C.x - 10, 48, C.z - 70)]);
-  glows.push(new THREE.TubeGeometry(cw, 60, 0.7, 5, false));
-  for (const s of [-1, 1]) { const off = cw.getPoints(60).map((p) => p.clone().add(new THREE.Vector3(s * 3, -0.9, 0))); glows.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off), 60, 0.22, 4, false)); }
+  // (the causeway out to the city is walkable now: src/6i-solvangr.js)
   for (const g of glows) g.deleteAttribute('uv');
   const sm = new THREE.Mesh(mergeGeometries(spires, false), stoneMat); sm.frustumCulled = false; scene.add(sm);
   const gm = new THREE.Mesh(mergeGeometries(glows.map((g) => (g.index ? g.toNonIndexed() : g)), false), glowMat); gm.frustumCulled = false; gm.renderOrder = 2; scene.add(gm);
