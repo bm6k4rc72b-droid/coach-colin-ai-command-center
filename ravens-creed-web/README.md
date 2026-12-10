@@ -13,6 +13,19 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: combat metal and an IMAX colour grade
+
+- **Metal combat score:** when a fight starts, an original heavy-metal track kicks in (172 BPM, E minor). Two
+  distorted power-chord guitars play left and right, with bass, double-kick drums, crashes and a lead line. It gets
+  heavier for bosses, the Reaving and brawls with four or more foes, and ends on a ringing chord when the fight is over.
+  It is synthesised live with Web Audio, so there is no audio file to download. U toggles it. Code: `src/87-metal.js`.
+- **IMAX-style colour grade:** five 32³ 3D LUTs are generated at start-up and applied after ACES tone mapping. The
+  default look has deep, clean blacks, a filmic highlight roll-off, teal shadows with warm highlights, deeper emerald
+  foliage, and richer skin and steel. A moonlit LUT fades in after dusk, and a combat LUT drains everything but blood-red
+  as a fight heats up. Cinematic moments (kill-cams, standoffs, conversations on desktop) open to IMAX's 1.90:1
+  expanded aspect ratio. L cycles through IMAX Large-Format, IMAX Warm Epic, IMAX Bleach Bypass and the original grade.
+  These are original LUTs built to the large-format look, not licensed IMAX files. Code: `src/86-imax.js`.
+
 ## What's new: the arsenal, warp-strike combat and Smiths' Row
 
 - **Forge your hero:** the first time you press Start, a creator opens on a turntable (drag to spin). Choose a weapon,
@@ -223,6 +236,8 @@ objectives and lets you choose which one the map and compass track.
 | 1 / 2 / 3 | Mead / Storm / Dragon | Drink, cast Thor's Judgment, call or ride the dragon |
 | K | Title screen | Switch combat style (Souls-like, free-flow) |
 | Tab, N, Y, M, H | Map, weather buttons | Map, day/night, weather (clear, rain, storm), sound, help |
+| U | | Combat music on or off |
+| L | | Colour grade: IMAX Large-Format, IMAX Warm Epic, IMAX Bleach Bypass, original |
 
 Not in the browser version (the Unreal design covers them): the open-world regions beyond Valdrheim, the settlement,
 sailing, the rumour network, NPC schedules beyond the quest beats, and the tower-in-the-storm solution.

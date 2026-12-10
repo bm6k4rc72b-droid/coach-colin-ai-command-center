@@ -351,7 +351,7 @@ body.touch #speakIn { font-size: 16px; }
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptText"></span></div>
   <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><form id="speakForm" hidden autocomplete="off"><input id="speakIn" maxlength="140" placeholder="…or say it your way (type, then Enter)" aria-label="Say it your way"><button type="submit">Say</button></form><div id="speakStatus" aria-live="polite"></div><div id="dlgHint"></div></div>
   <div id="help" class="panel" hidden><h2>Controls</h2><div class="keys">
-    <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Strike · <kbd>G</kbd> Heavy / shoot</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div>
+    <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Strike · <kbd>G</kbd> Heavy / shoot</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div><div><kbd>U</kbd> Combat music · <kbd>L</kbd> IMAX grade</div>
   </div></div>
   <div id="touchUI" hidden>
     <div id="touchLayer"></div>
@@ -6402,7 +6402,7 @@ setupComposer = async function () {
   PP.grade = new P.Effect('rcGrade', GRADE_FRAG, { uniforms: new Map([['uRaven', new THREE.Uniform(0)], ['uTime', new THREE.Uniform(0)]]) });
   const tone = new P.ToneMappingEffect({ mode: P.ToneMappingMode.ACES_FILMIC });
   const vig = new P.VignetteEffect({ offset: 0.32, darkness: 0.55 });
-  composer.addPass(new P.EffectPass(camera, bl, tone, PP.grade, vig));
+  composer.addPass(new P.EffectPass(camera, bl, tone, PP.grade, ...imaxEffect(P), vig));
   PP.ca = new P.ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.2 });
   PP.caPass = new P.EffectPass(camera, PP.ca); composer.addPass(PP.caPass);
   if (desktop) composer.addPass(new P.EffectPass(camera, new P.SMAAEffect({ preset: P.SMAAPreset.HIGH })));
@@ -6437,5 +6437,274 @@ updateCombatHud = function (dt) { _updCombatHudPost(dt); updatePost(dt); updateL
 const _shakePost = shake;
 shake = function (a) { _shakePost(a); if (a >= 0.3) impactKick(a * 1.4); };
 setTimeout(() => { window.__game._y = () => ({ PP, LOD, RAG, SPEAK, speakFreely, CAST, HERO_MODEL }); }, 0);
+
+// ---- 86-imax.js ----
+// ===== IMAX-style colour grading with 3D LUTs. Five 32x32x32 lookup tables are generated at start-up (there is no
+// licensed IMAX LUT; these are built to the large-format look): a base grade (deep, clean blacks, a soft filmic
+// highlight roll-off, teal shadows and warm highlights, olive-emerald foliage, rich skin and steel), a Warm Epic
+// and a Bleach Bypass alternative, a moonlit night LUT that fades in after dusk, and a combat LUT that drains
+// everything but blood-red as a fight heats up. Cinematic moments (kill-cams, standoffs, the duel) open the frame
+// to IMAX's 1.90:1 expanded aspect ratio. L cycles the grade. =====
+const IMAX = { preset: 0, names: ['IMAX Large-Format', 'IMAX Warm Epic', 'IMAX Bleach Bypass', 'Original grade'], luts: null, effect: null, night: 0, fight: 0, bars: 0, amt: 1 };
+try { const v = +localStorage.getItem('rc-grade'); if (v >= 0 && v < 4) IMAX.preset = v; } catch (e) {}
+const LUT_N = 32;
+const _lum = (c) => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
+function _hsv(c) { const [r, g, b] = c, mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; let h = 0; if (d > 1e-6) { if (mx === r) h = ((g - b) / d) % 6; else if (mx === g) h = (b - r) / d + 2; else h = (r - g) / d + 4; h *= 60; if (h < 0) h += 360; } return [h, mx > 0 ? d / mx : 0, mx]; }
+function _rgb(h, s, v) { const c = v * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), m = v - c; const [r, g, b] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x] : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x]; return [r + m, g + m, b + m]; }
+const _band = (h, a, b, soft = 18) => Math.min(smooth(a - soft, a, h), 1 - smooth(b, b + soft, h));
+const _sat = (c, s) => { const l = _lum(c); return c.map((v) => l + (v - l) * s); };
+// filmic S-curve on a 0..1 display value: dense toe, gentle shoulder
+function _film(x, contrast, toe = 0.004) { let y = 0.4 + (x - 0.4) * contrast; if (y < 0.1) y = 0.1 * Math.exp((y - 0.1) / 0.1); if (y > 0.86) y = 0.86 + 0.14 * (1 - Math.exp(-(y - 0.86) / 0.14)); return toe + Math.min(1, y) * (1 - toe); }
+function _hueWork(c, o) {
+  let [h, s, v] = _hsv(c);
+  const green = _band(h, 75, 165), skin = _band(h, 12, 48, 12), sky = _band(h, 185, 240), red = Math.max(_band(h, -20, 14, 10), _band(h, 340, 380, 10));
+  h -= green * o.greenShift; s *= 1 - green * o.greenDesat; v *= 1 - green * o.greenDark;
+  s *= 1 + skin * o.skinSat; h -= sky * o.skyShift; s *= 1 + sky * o.skySat; s *= 1 + red * (o.redSat || 0);
+  s *= 1 - (1 - red) * (o.nonRedDesat || 0);
+  return _rgb((h + 360) % 360, Math.min(1, s), Math.min(1, v));
+}
+function _split(c, sh, hi, k = 1) { const l = _lum(c), a = Math.pow(1 - l, 2.2) * k, b = l * l * k, o = [c[0] + sh[0] * a + hi[0] * b, c[1] + sh[1] * a + hi[1] * b, c[2] + sh[2] * a + hi[2] * b], l2 = _lum(o); return l2 > 1e-4 ? o.map((v) => v * (l / l2)) : o; }
+const LUT_LOOKS = {
+  imax(c) { c = c.map((x) => _film(x, 1.3)); c = _hueWork(c, { greenShift: 10, greenDesat: 0.08, greenDark: 0.14, skinSat: 0.16, skyShift: 8, skySat: 0.14, redSat: 0.14 }); c = _split(c, [-0.03, 0.012, 0.05], [0.05, 0.016, -0.045]); return _sat(c, 1.12); },
+  warm(c) { c = c.map((x) => _film(x, 1.38)); c = _hueWork(c, { greenShift: 16, greenDesat: 0.14, greenDark: 0.16, skinSat: 0.22, skyShift: 12, skySat: 0.18, redSat: 0.16 }); c = _split(c, [-0.045, 0.02, 0.07], [0.08, 0.03, -0.065]); return _sat(c, 1.14); },
+  bleach(c) { const l = _lum(c), ov = c.map((x) => (l < 0.5 ? 2 * x * l : 1 - 2 * (1 - x) * (1 - l))); c = c.map((x, i) => x + (ov[i] - x) * 0.5); c = c.map((x) => _film(x, 1.22, 0.002)); c = _hueWork(c, { greenShift: 6, greenDesat: 0.35, greenDark: 0.06, skinSat: 0, skyShift: 5, skySat: 0, redSat: 0.25, nonRedDesat: 0.3 }); return _split(c, [-0.006, 0.004, 0.016], [0.012, 0.01, 0.0]); },
+  night(c) { c = c.map((x) => _film(x, 1.1, 0.003)); let [h, s, v] = _hsv(c); const fire = _band(h, 10, 50, 12) * smooth(0.35, 0.7, v); s *= 1 - 0.32 * (1 - fire); c = _rgb(h, s, v); return _split(c, [-0.014, 0.004, 0.04], [-0.006, 0.004, 0.018], 1); },
+  fight(c) { c = c.map((x) => _film(x, 1.14, 0.002)); c = _hueWork(c, { greenShift: 0, greenDesat: 0.22, greenDark: 0.05, skinSat: 0, skyShift: 0, skySat: -0.1, redSat: 0.35, nonRedDesat: 0.16 }); return _split(c, [-0.004, 0.002, 0.012], [0.024, 0.006, -0.012]); },
+};
+function makeLut(fn) {
+  const N = LUT_N, d = new Uint8Array(N * N * N * 4);
+  for (let b = 0; b < N; b++) for (let g = 0; g < N; g++) for (let r = 0; r < N; r++) {
+    const o = fn([r / (N - 1), g / (N - 1), b / (N - 1)]), i = ((b * N + g) * N + r) * 4;
+    d[i] = Math.round(clamp(o[0], 0, 1) * 255); d[i + 1] = Math.round(clamp(o[1], 0, 1) * 255); d[i + 2] = Math.round(clamp(o[2], 0, 1) * 255); d[i + 3] = 255;
+  }
+  const t = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType;
+  t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.ClampToEdgeWrapping; t.unpackAlignment = 1; t.generateMipmaps = false; t.needsUpdate = true; return t;
+}
+const IMAX_FRAG = `uniform highp sampler3D lutA; uniform highp sampler3D lutN; uniform highp sampler3D lutF;
+  uniform float uNight, uFight, uAmt, uBars;
+  vec3 lut(highp sampler3D t, vec3 c) { return texture(t, clamp(c, 0.0, 1.0) * ${((LUT_N - 1) / LUT_N).toFixed(6)} + ${(0.5 / LUT_N).toFixed(6)}).rgb; }
+  void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
+    vec3 c = pow(clamp(inputColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
+    vec3 g = lut(lutA, c); g = mix(g, lut(lutN, g), uNight); g = mix(g, lut(lutF, g), uFight);
+    c = mix(c, g, uAmt);
+    if (uv.y < uBars || uv.y > 1.0 - uBars) c = vec3(0.0);
+    outputColor = vec4(pow(c, vec3(2.2)), inputColor.a); }`;
+function imaxEffect(P) {
+  try {
+    IMAX.luts = { imax: makeLut(LUT_LOOKS.imax), warm: makeLut(LUT_LOOKS.warm), bleach: makeLut(LUT_LOOKS.bleach), night: makeLut(LUT_LOOKS.night), fight: makeLut(LUT_LOOKS.fight) };
+    IMAX.effect = new P.Effect('imaxGrade', IMAX_FRAG, { uniforms: new Map([['lutA', new THREE.Uniform(IMAX.luts.imax)], ['lutN', new THREE.Uniform(IMAX.luts.night)], ['lutF', new THREE.Uniform(IMAX.luts.fight)], ['uNight', new THREE.Uniform(0)], ['uFight', new THREE.Uniform(0)], ['uAmt', new THREE.Uniform(1)], ['uBars', new THREE.Uniform(0)]]) });
+    applyGradePreset(); return [IMAX.effect];
+  } catch (e) { console.warn('IMAX grade unavailable', e && e.message); IMAX.effect = null; return []; }
+}
+function applyGradePreset() {
+  if (!IMAX.effect) return; const u = IMAX.effect.uniforms;
+  u.get('lutA').value = IMAX.luts[['imax', 'warm', 'bleach', 'imax'][IMAX.preset]];
+}
+function cycleGrade() { IMAX.preset = (IMAX.preset + 1) % IMAX.names.length; applyGradePreset(); try { localStorage.setItem('rc-grade', IMAX.preset); } catch (e) {} toast('Colour grade: ' + IMAX.names[IMAX.preset]); }
+const _updatePostImax = updatePost;
+updatePost = function (dt) {
+  _updatePostImax(dt);
+  if (!IMAX.effect) return; const u = IMAX.effect.uniforms, k = Math.min(1, dt * 2.5);
+  IMAX.amt += ((IMAX.preset === 3 ? 0 : 1) - IMAX.amt) * k;
+  IMAX.night += (clamp(1 - ENV.daylight * 1.3, 0, 1) * 0.85 - IMAX.night) * k;
+  const heat = typeof METAL !== 'undefined' && METAL.state === 'play' ? (METAL.intensity > 1 ? 0.8 : 0.55) : COMBAT.inFight ? 0.45 : 0;
+  IMAX.fight += (heat - IMAX.fight) * Math.min(1, dt * 1.5);
+  // IMAX expanded aspect ratio (1.90:1) during cinematic beats, when the screen is wider than tall
+  const cine = (CINE.t > 0 || STANDOFF.on || (UI_STATE.dialog && !IS_TOUCH)) && !UI_STATE.forge, a = innerWidth / innerHeight;
+  IMAX.bars += ((cine && a < 1.9 && a > 1.2 ? (1 - a / 1.9) / 2 : 0) - IMAX.bars) * Math.min(1, dt * 5);
+  u.get('uAmt').value = IMAX.amt; u.get('uNight').value = IMAX.night; u.get('uFight').value = IMAX.fight; u.get('uBars').value = IMAX.bars;
+};
+addEventListener('keydown', (e) => { if (e.code === 'KeyL' && !e.repeat && !(e.target && e.target.tagName === 'INPUT')) cycleGrade(); });
+setTimeout(() => { if (window.__game) window.__game._grade = () => ({ IMAX, cycleGrade, LUT_LOOKS, makeLut }); }, 0);
+
+// ---- 87-metal.js ----
+// ===== Combat metal: an original heavy-metal score played live with Web Audio. Two distorted power-chord guitars
+// (one left, one right), each through its own amp and cabinet filters, plus bass, double-kick drums, crash cymbals and
+// a lead line, all at 172 BPM in E minor. It comes in when a fight starts, gets heavier for bosses, the Reaving and
+// big brawls, and rings out on a final chord when the fight is over. U toggles it; M still mutes everything. =====
+const METAL = { on: true, ctx: null, out: null, bus: null, state: 'off', want: false, hold: 0, step: 0, next: 0, sec: 'I', secN: 0, barInSec: 0, order: 0, intensity: 1, endT: 0, notes: 0, vol: 0.5, lite: IS_TOUCH || LITE };
+try { METAL.on = localStorage.getItem('rc-metal') !== '0'; } catch (e) {}
+const M_BPM = 172, M_STEP = 60 / M_BPM / 4, M_E2 = 82.41, M_E4 = 329.63;
+// Riffs, one 16th per token: mN palm-muted chug N semitones above low E, cN open power chord, '.' let it ring, '_' rest
+const M_RIFF = {
+  I: 'c0 . . . . . . . . . . . . . . .',
+  A1: 'm0 _ m0 m0 m0 _ m0 m0 m0 _ m0 m0 c3 . c5 .',
+  A2: 'm0 _ m0 m0 m0 _ m0 m0 m0 _ m0 m0 c7 . c6 .',
+  A4: 'm0 _ m0 m0 c1 . . . m0 _ m0 m0 c3 . c1 .',
+  B1: 'c0 . . . . . . . c8 . . . . . . .',
+  B2: 'c5 . . . . . . . c3 . . . c7 . . .',
+  B4: 'c10 . . . . . . . c7 . . . c6 . c7 .',
+  C1: 'm0 m0 _ m0 m0 _ m0 _ c1 . . . m0 m0 c6 .',
+  C2: 'm0 m0 _ m0 m0 _ m0 _ c1 . . . c-2 . c-1 .',
+  E: 'c0 . . . . . . . . . . . . . . .',
+};
+const M_SECTIONS = { I: ['I'], A: ['A1', 'A2', 'A1', 'A4'], B: ['B1', 'B2', 'B1', 'B4'], C: ['C1', 'C2', 'C1', 'C2'] };
+// Lead line over the B section (semitones above E4)
+const M_LEAD = [
+  '7 . . . 5 . 3 . 2 . . . 3 . 5 .',
+  '0 . . . . . . . 3 . 2 . 0 . -2 .',
+  '7 . . . 10 . 8 . 7 . . . 5 . 3 .',
+  '2 . . . . . . . . . 3 . 2 . -1 .',
+];
+const M_DRUMS = {
+  I: { k: 'x...............', s: '........xxxxxxxx', h: '................' },
+  A: { k: 'x.xxx.xxx.xxx.x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+  A2: { k: 'xxxxxxxxxxxxxxxx', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+  B: { k: 'x..x..x...x..x..', s: '........x.......', h: 'x...x...x...x...' },
+  B2: { k: 'x.x.x.x.x.x.x.x.', s: '....x.......x...', h: 'x...x...x...x...' },
+  C: { k: 'xx.xx.x.x...xx..', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+  C2: { k: 'xxxxxxxxxxxxxxxx', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+};
+const M_ORDER = [['A', 'B', 'A', 'C'], ['A', 'C', 'B', 'C']];
+const M_PARSED = {}; for (const k in M_RIFF) M_PARSED[k] = M_RIFF[k].split(' ').map((s) => ({ k: s[0] === 'm' || s[0] === 'c' ? s[0] : s, n: +s.slice(1) || 0 }));
+const M_LEADP = M_LEAD.map((b) => b.split(' ').map((s) => (s === '.' || s === '_' ? { k: s } : { k: 'n', n: +s })));
+
+function metalCurve(k) { const n = 2048, c = new Float32Array(n), d = Math.tanh(k); for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; c[i] = Math.tanh(k * x) / d; } return c; }
+function metalInit(ctx, dest) {
+  const M = METAL; M.ctx = ctx;
+  const g = (v) => { const n = ctx.createGain(); n.gain.value = v; return n; };
+  const bq = (type, f, q = 0.7, gain = 0) => { const n = ctx.createBiquadFilter(); n.type = type; n.frequency.value = f; n.Q.value = q; n.gain.value = gain; return n; };
+  const chain = (...ns) => { for (let i = 0; i < ns.length - 1; i++) ns[i].connect(ns[i + 1]); return ns[0]; };
+  const pan = (v) => { if (ctx.createStereoPanner) { const p = ctx.createStereoPanner(); p.pan.value = v; return p; } return g(1); };
+  M.bus = g(0);
+  const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 6; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.12;
+  chain(M.bus, comp, dest);
+  // white noise for drums and a generated room impulse for the reverb
+  const nb = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), nd = nb.getChannelData(0); for (let i = 0; i < nd.length; i++) nd[i] = Math.random() * 2 - 1; M.noise = nb;
+  const len = (ctx.sampleRate * 1.6) | 0, ir = ctx.createBuffer(2, len, ctx.sampleRate);
+  for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+  const verb = ctx.createConvolver(); verb.buffer = ir; M.verb = g(1); chain(M.verb, verb, g(0.28), M.bus);
+  // two guitar rigs: hi-pass, high-gain tanh distortion, mid scoop, presence bump, cabinet roll-off
+  const sides = M.lite ? [0] : [-0.8, 0.8];
+  M.amps = sides.map((p, i) => {
+    const inp = g(1), sh = ctx.createWaveShaper(); sh.curve = metalCurve(40); sh.oversample = '4x';
+    const tail = [bq('highpass', 120, 0.7), sh, bq('peaking', 700, 0.9, -8), bq('peaking', 2400, 1.1, 5), bq('lowpass', 4600, 0.8), bq('lowpass', 7000, 0.6), g(M.lite ? 0.16 : 0.13)];
+    if (i) { const dl = ctx.createDelay(0.05); dl.delayTime.value = 0.012; tail.push(dl); }
+    tail.push(pan(p), M.bus); chain(inp, ...tail); return inp;
+  });
+  // bass: grit then a low-pass
+  const bsh = ctx.createWaveShaper(); bsh.curve = metalCurve(3);
+  M.bass = g(1); chain(M.bass, bq('lowpass', 1100), bsh, bq('lowpass', 520, 0.9), g(0.42), M.bus);
+  // lead: softer drive, echo and reverb
+  const lsh = ctx.createWaveShaper(); lsh.curve = metalCurve(9); lsh.oversample = '2x';
+  M.lead = g(1); const lout = g(0.075);
+  chain(M.lead, bq('highpass', 200), lsh, bq('peaking', 1800, 1, 4), bq('lowpass', 4200), lout, M.bus);
+  if (!M.lite) { const echo = ctx.createDelay(1), fb = g(0.32), ef = bq('lowpass', 2600); echo.delayTime.value = M_STEP * 3; lout.connect(echo); chain(echo, ef, fb, echo); ef.connect(pan(0.35)).connect(M.bus); lout.connect(M.verb); }
+  M.drums = g(0.95); M.drums.connect(M.bus);
+}
+// ---------- instruments ----------
+function mOsc(type, f, t, stop, det = 0) { const o = METAL.ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, t); o.detune.value = det; o.start(t); o.stop(stop); METAL.notes++; return o; }
+function mEnv(t, a, peak, hold, rel) { const n = METAL.ctx.createGain(), gg = n.gain; gg.setValueAtTime(0.0001, t); gg.linearRampToValueAtTime(peak, t + a); gg.setValueAtTime(peak, t + a + hold); gg.exponentialRampToValueAtTime(0.0001, t + a + hold + rel); return n; }
+function mGuitar(t, semi, dur, muted) {
+  const ctx = METAL.ctx, f = M_E2 * Math.pow(2, semi / 12);
+  METAL.amps.forEach((amp, i) => {
+    const det = i ? 7 : -7, tt = t + (i ? 0.004 : 0);
+    const env = muted ? mEnv(tt, 0.002, 0.5, 0.03, 0.08) : mEnv(tt, 0.004, 0.42, Math.max(0.02, dur - 0.06), 0.09);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = muted ? 480 : 3200; lp.connect(env); env.connect(amp);
+    const end = tt + (muted ? 0.16 : dur + 0.12);
+    for (const r of muted ? [1, 1.4983] : [1, 1.4983, 2]) mOsc('sawtooth', f * r, tt, end, det).connect(lp);
+  });
+}
+function mBass(t, semi, dur, muted) {
+  const f = (M_E2 / 2) * Math.pow(2, semi / 12), env = muted ? mEnv(t, 0.003, 0.9, 0.05, 0.08) : mEnv(t, 0.005, 0.8, Math.max(0.02, dur - 0.05), 0.08);
+  env.connect(METAL.bass); const end = t + (muted ? 0.16 : dur + 0.1);
+  mOsc('sawtooth', f, t, end).connect(env); mOsc('sine', f, t, end).connect(env);
+}
+function mNoise(t, dur, vol, type, freq, q = 0.7, dest = METAL.drums) {
+  const ctx = METAL.ctx, s = ctx.createBufferSource(); s.buffer = METAL.noise;
+  const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const e = ctx.createGain(); e.gain.setValueAtTime(vol, t); e.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(e); e.connect(dest); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.02); METAL.notes++; return e;
+}
+function mKick(t, v = 1) {
+  const o = mOsc('sine', 150, t, t + 0.3), e = mEnv(t, 0.001, 1.1 * v, 0.02, 0.2);
+  o.frequency.exponentialRampToValueAtTime(44, t + 0.08); o.connect(e); e.connect(METAL.drums);
+  mNoise(t, 0.018, 0.35 * v, 'highpass', 2800);
+}
+function mSnare(t, v = 1) {
+  const n = mNoise(t, 0.2, 0.75 * v, 'bandpass', 1900, 0.8); n.connect(METAL.verb);
+  const o = mOsc('triangle', 210, t, t + 0.15), e = mEnv(t, 0.001, 0.55 * v, 0.01, 0.09); o.frequency.exponentialRampToValueAtTime(150, t + 0.09); o.connect(e); e.connect(METAL.drums);
+}
+function mHat(t, v = 1) { mNoise(t, 0.035, 0.16 * v, 'highpass', 7800); }
+function mCrash(t, v = 1) { const n = mNoise(t, 1.6, 0.32 * v, 'highpass', 4600, 0.5); n.connect(METAL.verb); mNoise(t, 0.9, 0.12 * v, 'bandpass', 9500, 0.6); }
+function mLead(t, semi, dur) {
+  const f = M_E4 * Math.pow(2, semi / 12), end = t + dur + 0.15, e = mEnv(t, 0.012, 0.5, Math.max(0.02, dur - 0.05), 0.12); e.connect(METAL.lead);
+  const lfo = mOsc('sine', 5.6, t, end), depth = METAL.ctx.createGain(); depth.gain.setValueAtTime(0, t); depth.gain.linearRampToValueAtTime(f * 0.012, t + Math.min(dur, 0.35)); lfo.connect(depth);
+  for (const [type, det] of [['sawtooth', -6], ['square', 6]]) { const o = mOsc(type, f, t, end, det); depth.connect(o.frequency); o.connect(e); }
+}
+// ---------- sequencer ----------
+function metalBar(t) {
+  const M = METAL;
+  if (M.sec === 'E') return false;
+  if (!M.want && M.sec !== 'I') { // the fight is over: one last ringing chord
+    M.sec = 'E'; mGuitar(t, 0, 2.6, false); mBass(t, 0, 2.6, false); mKick(t, 1.1); mCrash(t, 1.2);
+    M.bus.gain.setTargetAtTime(0, t + 1.4, 0.7); M.state = 'end'; M.endT = t + 4; return false;
+  }
+  if (M.sec === 'I' && M.barInSec === 0 && M.step === 0) return true;
+  M.barInSec++;
+  if (M.barInSec >= M_SECTIONS[M.sec].length) { M.barInSec = 0; const ord = M_ORDER[M.intensity > 1 ? 1 : 0]; M.sec = ord[M.order % ord.length]; M.order++; }
+  return true;
+}
+function metalStep(t) {
+  const M = METAL, s = M.step % 16;
+  if (s === 0 && !metalBar(t)) { M.step++; return; }
+  if (M.sec === 'E') { M.step++; return; }
+  const riff = M_SECTIONS[M.sec][M.barInSec], bar = M_PARSED[riff], tok = bar[s], hard = M.intensity > 1, tt = t + (Math.random() - 0.5) * 0.003;
+  if (tok.k === 'm' || tok.k === 'c') { let n = 1; while (s + n < 16 && bar[s + n].k === '.') n++; mGuitar(tt, tok.n, n * M_STEP, tok.k === 'm'); mBass(tt, tok.n, n * M_STEP, tok.k === 'm'); }
+  const d = M_DRUMS[M.sec + (hard && M_DRUMS[M.sec + '2'] ? '2' : '')], fill = M.sec !== 'I' && M.barInSec === 3 && s >= 12;
+  if (d.k[s] === 'x') mKick(tt, s % 4 ? 0.8 : 1);
+  if (fill) mSnare(tt, 0.55 + (s - 12) * 0.15);
+  else { if (d.s[s] === 'x') mSnare(tt, M.sec === 'I' ? 0.3 + (s - 8) * 0.09 : 1); if (d.h[s] === 'x') mHat(tt, s % 4 ? 0.7 : 1); }
+  if (s === 0 && (M.barInSec === 0 || (hard && M.sec === 'B'))) mCrash(tt, M.barInSec === 0 ? 1 : 0.7);
+  if (M.sec === 'B' && (hard || M.order % 2 === 0)) {
+    const lb = M_LEADP[M.barInSec], lt = lb[s];
+    if (lt.k === 'n') { let n = 1; while (s + n < 16 && lb[s + n].k === '.') n++; mLead(tt, lt.n, n * M_STEP); }
+  }
+  M.step++;
+}
+function metalSchedule(ahead = 0.16) {
+  const M = METAL, now = M.ctx.currentTime;
+  if (M.next < now - 0.25) M.next = now + 0.05; // the tab slept: resync instead of bursting
+  while (M.next < now + ahead) { metalStep(M.next); M.next += M_STEP; }
+}
+function metalStart(now) {
+  const M = METAL; M.state = 'play'; M.sec = 'I'; M.barInSec = 0; M.step = 0; M.order = 0; M.next = now + 0.06;
+  M.bus.gain.cancelScheduledValues(now); M.bus.gain.setTargetAtTime(M.vol, now, 0.05);
+}
+function fightHeat() {
+  const boss = COMBAT.boss && COMBAT.boss.active !== false && !COMBAT.boss.dead && COMBAT.boss.aggro;
+  const inv = typeof INV !== 'undefined' && INV.state === 'battle';
+  let n = 0; for (const e of ENEMIES) if (e.aggro && !e.dead) n++;
+  return { fight: COMBAT.inFight || boss || inv || n > 0, hard: boss || inv || n >= 4 || COMBAT.hp < COMBAT.maxHp * 0.3 };
+}
+function updateMetal(dt) {
+  const ctx = AUD.ctx; if (!ctx || !UI_STATE.started) return;
+  if (!METAL.bus) { try { metalInit(ctx, AUD.master); } catch (e) { METAL.on = false; return; } }
+  const h = fightHeat(); if (h.fight && !COMBAT.dead) METAL.hold = 4; else METAL.hold = Math.max(0, METAL.hold - dt);
+  METAL.want = METAL.on && !AUD.muted && METAL.hold > 0;
+  if (METAL.step % 16 === 0) METAL.intensity = h.hard ? 2 : 1;
+  const now = ctx.currentTime;
+  if (METAL.state === 'off') { if (METAL.want) metalStart(now); else return; }
+  if (METAL.state === 'end') { if (METAL.want) { metalStart(now); } else if (now > METAL.endT) { METAL.state = 'off'; return; } else return; }
+  if (!METAL.on || AUD.muted) { METAL.bus.gain.setTargetAtTime(0, now, 0.15); METAL.state = 'off'; return; }
+  metalSchedule();
+}
+function toggleMetal() { METAL.on = !METAL.on; try { localStorage.setItem('rc-metal', METAL.on ? '1' : '0'); } catch (e) {} toast(METAL.on ? 'Combat music on' : 'Combat music off'); }
+// the quiet ambient lyre steps aside while the band plays
+const _updateAudioMetal = updateAudio;
+updateAudio = function (dt, time) {
+  _updateAudioMetal(dt, time);
+  try { updateMetal(dt); } catch (e) { console.warn('metal', e); METAL.on = false; }
+  if (METAL.state !== 'off' && AUD.nextNote < time + 1) AUD.nextNote = time + 1;
+};
+addEventListener('keydown', (e) => { if (e.code === 'KeyU' && !e.repeat && !(e.target && e.target.tagName === 'INPUT')) toggleMetal(); });
+// Renders a preview of the score offline (used by the test and to make a listening sample).
+async function metalPreview(seconds = 30, hardAt = 14) {
+  const sr = 44100, oc = new OfflineAudioContext(2, sr * seconds, sr), saved = { ...METAL };
+  METAL.lite = false; metalInit(oc, oc.destination); METAL.want = true; METAL.intensity = 1; metalStart(0); METAL.bus.gain.value = METAL.vol;
+  for (let t = 0; t < seconds; t += 0.05) { if (METAL.step % 16 === 0) METAL.intensity = t > hardAt ? 2 : 1; if (t > seconds - 5) METAL.want = false; while (METAL.next < t + 0.16) { metalStep(METAL.next); METAL.next += M_STEP; } }
+  const buf = await oc.startRendering(); Object.assign(METAL, saved); return buf;
+}
+setTimeout(() => { if (window.__game) window.__game._metal = () => ({ METAL, metalPreview, fightHeat, toggleMetal }); }, 0);
 
 </script>
