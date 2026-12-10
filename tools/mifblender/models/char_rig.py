@@ -83,6 +83,12 @@ for sgn, L in ((1, 'L'), (-1, 'R')):
 for n, z in (('hips', hip_z), ('spine', hip_z + 0.055 * H), ('chest', hip_z + 0.17 * H), ('neck', 0.83 * H), ('head', 0.885 * H)):
     J[n] = [0.0, ymid(0, z, 0.08 * H), float(z)]
 J['head'][1] = J['neck'][1]
+# MIRROR_ARM=L (or R): copy one arm's joints, mirrored in x, onto the other side, for a model whose cape or scarf
+# hides one arm from the fit
+MIRROR_ARM = globals().get('MIRROR_ARM') or os.environ.get('MIRROR_ARM')
+if MIRROR_ARM in ('L', 'R'):
+    o = 'R' if MIRROR_ARM == 'L' else 'L'
+    for n in ('ua', 'fa', 'hd'): J[n + o] = [-J[n + MIRROR_ARM][0], J[n + MIRROR_ARM][1], J[n + MIRROR_ARM][2]]
 
 TAILS = {'hips': 'spine', 'spine': 'chest', 'chest': 'neck', 'neck': 'head', 'thL': 'shL', 'shL': 'ftL', 'uaL': 'faL', 'faL': 'hdL',
          'thR': 'shR', 'shR': 'ftR', 'uaR': 'faR', 'faR': 'hdR'}

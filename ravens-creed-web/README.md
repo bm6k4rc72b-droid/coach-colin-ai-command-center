@@ -14,6 +14,18 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Hrafnkell the Exile and Fölvir the Pale Blade
+
+Two more heroes on the creator's Hero tab. They're original characters, each with his own blade, which he equips when
+you choose him:
+
+- **Hrafnkell the Exile:** a mercenary cast out of his war-band, with wild ash-blond hair, a ragged crimson scarf and
+  one raven wing. He carries **Bandvargr**, a slab of a greatsword wrapped in grave-linen.
+- **Fölvir the Pale Blade:** a tall, cold warlord with waist-long ash-white hair and a black longcoat under a
+  wolf-fur mantle. He carries **Langnótt**, a pale katana longer than a man, with the longest reach in the game.
+
+Both blades are also sold at the forge. Code: `src/6n-exiles.js`.
+
 ## What's new: armour sets, key-swords, two new cities and summons
 
 All of these are original designs made for this game.
