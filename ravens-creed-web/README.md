@@ -14,6 +14,38 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: armour sets, key-swords, two new cities and summons
+
+All of these are original designs made for this game.
+
+- **Four armour sets**, each a full textured model you pick on the creator's Hero tab or later at the smiths: the
+  **Wolf-Shroud** (hooded black robes, hidden mask, rune-stitched tabard and lantern), the **White Pilgrim** (ivory
+  hood over mirror-silver lames), the **Gilded Wing-Paladin** (engraved silver and gold, winged helm, feathered tassets)
+  and the **Greenwood Ranger** (moss-green hooded mantle over leaf-etched steel). Made like the Stormwraith:
+  Higgsfield reference, image-to-3D, rigged with `../tools/mifblender/models/char_rig.py`.
+- **Key-swords (Lykilsverð):** five blades shaped like great keys, each with an element. Hjartalykill (light, heals you
+  on finishers), Eldlykill (fire, burns), Íslykill (frost, chills), Þrumulykill (thunder, arcs to the next foe and calls
+  a bolt) and Myrkvalykill (dark, drains life). Finishers burst the element around the target. Sold at the forge and by
+  the Locksmith of Dreams.
+- **Draumheim, the Dream-Park:** step through the **Dream-Gate** just north of the square where you wake. It has a
+  lantern-lit main street of pastel shopfronts and bunting, a hub with a wishing fountain, and a white castle of blue
+  and pink spires. There's a carousel, a great wheel of lights, and fireworks over the castle at night. Make a wish at
+  the fountain for a grand finale.
+- **Ravenmoor, a thousand winters on:** the **Timeline Door** beside the Dream-Gate (its clock runs backwards) opens
+  on Valdrheim's far future. It's a rain-black gothic city of soot-dark towers, sodium lamps, neon runes, steam
+  grates, sweeping searchlights, an airship, and a raven sigil thrown on the clouds. The Gutter-Reavers hold the
+  streets. Their boss, Krákuhaus the Hollow Mask, waits in the Gallows Square with a strongbox (400 silver and the
+  Night-Key).
+- **Summons:** press **4** (or ✦) and choose a spirit. Each plays its own cinematic, and foes hold still while it
+  does:
+  - **Hár, the Thunder-Elder** comes down a pillar of light and calls lightning.
+  - **Surtr, the Ember-Lord** rises from a lake of fire and comes down as a sun of flame.
+  - **Skaði, the Frost-Queen** breaks out of an ice cocoon and raises spears of rime.
+  - **Níðhöggr, the Abyss Wyrm** drops out of a black vortex and burns the field white.
+
+  The spirits share a 40-second rest. Code: `src/6j-keyswords.js`, `src/6k-armoury.js`, `src/6l-realms.js`,
+  `src/6m-summons.js`.
+
 ## What's new: Sólvangr is playable
 
 - **Walk to the drowned city:** go to the end of the long quay south-west of town, read the runestone, and follow the
@@ -264,6 +296,7 @@ objectives and lets you choose which one the map and compass track.
 | 1 / 2 / 3 | Mead / Storm / Dragon | Drink, cast Thor's Judgment, call or ride the dragon |
 | K | Title screen | Switch combat style (Souls-like, free-flow) |
 | Tab, N, Y, M, H | Map, weather buttons | Map, day/night, weather (clear, rain, storm), sound, help |
+| 4 | ✦ button | Open the summoning wheel (then 1–4) |
 | U | | Combat music on or off |
 | L | | Colour grade: IMAX Large-Format, IMAX Warm Epic, IMAX Bleach Bypass, original |
 
