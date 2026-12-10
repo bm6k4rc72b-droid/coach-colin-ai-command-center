@@ -88,7 +88,7 @@ function bindCharModel(ch, model, mat, armOut = 0.05) {
   ch.lods = null; if (old !== g) old.dispose();
   if (J.spear) J.spear.position.set(0, -grip, 0.02);
   // the model's legs set the hip height, and the arms hang a little wider to clear its belt and clothes
-  const hipK = P.hips.y / 0.92, anim = ch.animate.bind(ch);
+  const hipK = P.hips.y / 0.92, anim = ch._anim0 || (ch._anim0 = ch.animate.bind(ch)); // re-binding (a hero swap) wraps the original, not the last wrapper
   ch.animate = function (dt) { anim(dt); J.hips.position.y *= hipK; J.uaL.rotation.z += armOut; J.uaR.rotation.z -= armOut; };
   ch.model = model; ch.grip = grip; ch.hipK = hipK;
   return grip;
