@@ -39,6 +39,7 @@ try {
   await page.evaluate(() => { window.__game.start(); window.__game.sim(1); });
   await check('postprocessing', () => { const { PP } = window.__game._y(); return { ok: PP.ok && !!PP.caPass, dof: !!PP.dof }; });
   await check('meshopt LODs', () => { const g = window.__game; g.sim(4); const { LOD } = g._y(); return { ok: LOD.ready && LOD.all.length > 10 && LOD.tris[2] < LOD.tris[0] * 0.2, built: LOD.all.length, tris: LOD.tris.map(Math.round) }; });
+  await check('blender longships', () => { let n = 0; window.__game._t().scene.traverse((o) => { if (o.name === 'Longship_Hull') n++; }); return { ok: n === 5, ships: n }; });
   await check('invasion quest', () => { const g = window.__game, x = g._x(); x.FORCE.fastInvasion = true; g.sim(2); return { ok: x.INV.state === 'battle' && x.INV.spawned.length > 0, state: x.INV.state, reavers: x.INV.spawned.length, guards: x.GUARDS.length }; });
   await check('lightning storm', () => { const g = window.__game, x = g._x(), t = g._t(); x.SPELL.fp = 100; const p = t.player.pos.clone().add(new t.THREE.Vector3(0, 0, 8)); x.castStorm(p); const cast = !!x.SPELL.cast; g.sim(3); return { ok: cast && x.SPELL.fp < 100, fp: x.SPELL.fp }; });
   await check('rapier ragdoll', () => { const g = window.__game, t = g._t(), e = t.ENEMIES.find((e) => !e.dead && e.active !== false); g.teleport(e.pos.x + 2, e.pos.z); g.sim(0.2); e.trueKill = true; e.die(-1, 0); g.sim(0.3); const n = g._y().RAG.list.length; return { ok: g._x().PHYS.ready && n > 0, ragdolls: n }; });

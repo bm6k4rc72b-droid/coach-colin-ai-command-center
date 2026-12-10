@@ -13,6 +13,15 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: a longship built in Blender
+
+- **Longships (MifBlender):** the five ships in the harbour and out on the fjord are now one model built inside Blender by
+  Claude through MifBlender: a 22 m clinker-built hull with nine overlapping strakes a side, tarred below the waterline, a
+  dragon-head prow with horns and teeth, a curled stern post, a red-and-cream striped sail that fills with the wind,
+  30 painted shields and, on the ships at sea, 24 oars run out. About 15,800 triangles, exported to glTF and
+  meshopt-compressed to 176 KB (`assets/longship.glb`), inlined by `build.mjs`. The generator script is
+  `../tools/mifblender/models/longship.py`; rebuild it in Blender and re-export to change the ship.
+
 ## What's new: ragdolls, cinematic post-processing, character LODs, and "Say it your way"
 
 - **Ragdolls (Rapier):** foes and guards that die nearby collapse as 11 jointed bodies (hips, spine, head, arms, legs),
