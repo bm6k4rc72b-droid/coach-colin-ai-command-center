@@ -71,7 +71,7 @@ function updatePlayer(dt) {
     // slope limit on raw terrain
     const tg = terrainH(player.pos.x, player.pos.z), dist = Math.hypot(player.pos.x - ox, player.pos.z - oz);
     if (player.onGround && tg > player.pos.y + 0.05 && dist > 1e-4 && (tg - Math.max(oldG, terrainH(ox, oz))) / dist > 1.25) { player.pos.x = ox; player.pos.z = oz; player.vel.x *= 0.3; player.vel.z *= 0.3; }
-    player.pos.x = clamp(player.pos.x, WORLD.minX + 8, WORLD.maxX - 8); player.pos.z = clamp(player.pos.z, WORLD.minZ + 8, WORLD.maxZ - 8);
+    if (!(typeof inSolvangr === 'function' && inSolvangr(player.pos.x, player.pos.z))) { player.pos.x = clamp(player.pos.x, WORLD.minX + 8, WORLD.maxX - 8); player.pos.z = clamp(player.pos.z, WORLD.minZ + 8, WORLD.maxZ - 8); } // Sólvangr lies past the old edge of the map
     // vertical
     player.vy -= 22 * dt; player.pos.y += player.vy * dt;
     const g = groundAt(player.pos.x, player.pos.z, Math.max(player.pos.y, player.pos.y - player.vy * dt));
