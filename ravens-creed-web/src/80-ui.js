@@ -187,7 +187,7 @@ async function boot() {
     ['Growing pine and birch', () => { placeTrees(); placeRocks(); initGrass(); buildSkyProps(); }],
     ['Finishing wood and stone', () => { for (const b of Object.values(BATCH)) b.build(scene); buildGlows(); }],
     ['Waking Valdrheim', () => { player.ch = makeHero(); scene.add(player.ch.root); setupHeroCombat(); spawnPeople(); spawnEnemies(); setupSideQuests(); spawnCrowd(); setupInvasion(); buildDragon(); }],
-    ['Waking the physics', async () => { await initPhysics(); await initLOD(); await loadLongshipModel(); await loadHeroModel(); }],
+    ['Waking the physics', async () => { await initPhysics(); await initLOD(); await loadLongshipModel(); await loadHeroModel(); loadCastModels(); }],
     ['Drawing the map', buildMapImage],
     ['Tuning the lenses', () => setupComposer()],
   ];

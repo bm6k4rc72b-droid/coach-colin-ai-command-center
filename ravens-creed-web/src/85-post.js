@@ -66,4 +66,4 @@ updateCombatHud = function (dt) { _updCombatHudPost(dt); updatePost(dt); updateL
 // heavy moments kick the lens
 const _shakePost = shake;
 shake = function (a) { _shakePost(a); if (a >= 0.3) impactKick(a * 1.4); };
-setTimeout(() => { window.__game._y = () => ({ PP, LOD, RAG, SPEAK, speakFreely }); }, 0);
+setTimeout(() => { window.__game._y = () => ({ PP, LOD, RAG, SPEAK, speakFreely, CAST, HERO_MODEL }); }, 0);

@@ -41,3 +41,7 @@ The `mifblender` MCP server in `.mcp.json` then connects to it (restart the sess
 - `models/bjorn_rig.py`: skins the generated Bjorn model (Higgsfield image-to-3D, A-pose) to Raven's Creed's bone names
   with automatic weights, bakes the rune-glow mask, and exports a skinned GLB; the header lists the two
   `gltf-transform` steps that produce `ravens-creed-web/assets/bjorn.glb`.
+- `models/char_rig.py`: the generic version for any generated A-pose humanoid. It normalizes the mesh to 1.78 m, finds
+  the leg and arm joints from mesh slices (a long robe or dress gets proportional legs), skins it to the same bone names,
+  writes `<name>_j.json` with the joint positions, and exports a skinned GLB. Used for the Raven's Creed cast
+  (`ravens-creed-web/assets/{eirik,thorvald,hild,sigrid,ulfhild,grani,cutthroat,wolfhead,berserker}.glb`).
