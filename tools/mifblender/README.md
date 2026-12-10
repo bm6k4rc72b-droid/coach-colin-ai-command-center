@@ -31,3 +31,10 @@ The `mifblender` MCP server in `.mcp.json` then connects to it (restart the sess
 - Licences: add-on MIT; MCP server free to use but not open source (share only via the official links, no modified copies);
   the bundled book CC BY-NC-ND 4.0.
 - Alongside it, `tools/blender/` (ahujasid/mcp-for-blender, port 9876) still works; they use different ports.
+
+## Models built with it
+
+- `models/longship.py`: the Raven's Creed longship. Run it in Blender (MifBlender's `run_python` with `file`, or
+  `blender --python`), add a Solidify modifier (0.07 m, offset -1) to `Longship_Hull`, export the `Longship_*` objects to
+  GLB with modifiers applied, then `npx gltf-transform meshopt in.glb ../../ravens-creed-web/assets/longship.glb`.
+  MifBlender only writes to temp folders by default, so export to `/tmp` and copy.
