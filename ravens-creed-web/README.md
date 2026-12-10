@@ -13,6 +13,29 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the arsenal, warp-strike combat and Smiths' Row
+
+- **Forge your hero:** the first time you press Start, a creator opens on a turntable (drag to spin). Choose a weapon,
+  helm, pauldrons, cape, armour dye and rune glow; the title screen's "Customise your hero" button reopens it. The
+  loadout is saved in the browser.
+- **Seven weapons, each with its own moveset:** Raven's Bite (axe); the red katana Blóðmáni and the black nodachi Hel's
+  Thorn (draw-cut, rising cut, iaido thrust with a blood flick; hits make foes bleed); the buster swords Jötunbane and
+  Fenrir's Cleaver (wide sweeps, a leap crush with a shockwave, a spinning finisher; hits knock foes back); and the
+  gunblades Thunderfang and Surtr's Trigger (cuts that fire a second blast on the finisher, and the heavy button shoots
+  foes more than 3 m away; six rounds that reload over time, shown under the health bars). Weapons differ in speed,
+  damage, reach and arc.
+- **Armour:** five helms (horned jarl, raven, wolf hood, spectacle helm, the glowing Crown of Ash), four pauldron sets,
+  four cloth capes that move in the wind, five dyes and five rune colours. Runa can etch your weapon three times for
+  +12% damage each.
+- **Visceral lock-on combat:** with a foe locked (T), strikes warp you onto them with a dash streak and an FOV kick, in
+  the spirit of samurai-film duels. Each hit draws a coloured slash arc, blood and sparks and leaves blood on the ground;
+  kills chain, and the last foe of a fight gets a slow-motion kill-cam.
+- **Smiths' Row and a busier Valdrheim:** Brand's Forge (a smith hammering at the anvil, an apprentice at the spinning
+  grindstone, bellows you can work, a rack of every blade), Hallgerd's armoury, Runa's rune-hut and The Salted Horn
+  alehouse (16 seats, drinkers, a skald, rounds of mead), plus market vendors calling out their wares, more townsfolk and
+  children. Talk to a shopkeeper to buy; silver comes from defeated foes. Code: `src/6d-arsenal.js`,
+  `src/6e-strikes.js`, `src/6f-market.js`.
+
 ## What's new: a console-grade cast
 
 - **PBR NPCs and enemies:** the six main characters (Jarl Eirik, Thorvald, Hild, Jarl Sigrid, Ulfhild the völva and
@@ -181,20 +204,20 @@ objectives and lets you choose which one the map and compass track.
 | --- | --- | --- |
 | W A S D, Shift | Left-thumb joystick (push far to run) | Move, run |
 | Mouse, wheel | Right-thumb swipe, pinch | Camera, zoom |
-| Left click or F | ⚔ | Axe combo; silent kill from behind an unaware enemy; execution on a broken or deflected foe |
+| Left click or F | ⚔ | Weapon combo (warp-strikes the locked foe); silent kill from behind an unaware enemy; execution on a broken or deflected foe |
 | Right click or V | Block | Tap on a blue warning to counter; hold to block knives |
 | E (in a fight) | E | Cloak stun, then strike for a beatdown |
 | X | Special | Special takedown (x8 combo) |
 | B | Axe | Throwing axe (earned every x10) |
 | Jump, then click | Jump, then ⚔ | Diving strike |
-| G or Shift+click | Heavy | Heavy attack (breaks guards) |
+| G or Shift+click | Heavy | Heavy attack (breaks guards); with a gunblade, fires a round at foes over 3 m away |
 | T or middle click | Lock | Lock on |
 | Z | Stand | Standoff |
 | R | Sight | Raven Sight (after Ulfhild's quest) |
 | Space at a ledge | Jump | Climb |
 | Q | Dodge | Dodge roll |
 | C | Sneak | Crouch and hide |
-| E | E | Talk, use, pickpocket, swap the horn |
+| E | E | Talk, use, pickpocket, swap the horn; at a shopkeeper, open their shop (Esc closes) |
 | 1–6 | Tap a reply | Dialogue choices |
 | J | Tap the quest panel | Journal |
 | 1 / 2 / 3 | Mead / Storm / Dragon | Drink, cast Thor's Judgment, call or ride the dragon |
