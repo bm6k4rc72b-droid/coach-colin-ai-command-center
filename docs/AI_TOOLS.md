@@ -239,6 +239,12 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 16: MifBlender
+
+| Repo | How it's connected |
+|---|---|
+| [mifsopo1/MifBlender](https://github.com/mifsopo1/MifBlender) 1.5.4 (add-on MIT; server free-to-use licence, not open source) | MCP server `mifblender` in `.mcp.json` (enabled in `.claude/settings.json`), run by `uvx` from the pinned PyPI package, with `MIF_HINTS=off` so replies don't advertise the author's paid MifBridge. `tools/mifblender/setup.sh --desktop` runs the official setup on your computer; in cloud sessions `setup.sh` then `blender-headless.sh start` runs Blender 4.0 with the add-on on :8792. Tested here over MCP: health check, bevelled cube, metal material, studio lights, EEVEE render. Code scanned: no telemetry; network only for opt-in features with your own keys. Nothing from the repo is copied in (its licence forbids sharing changed copies) |
+
 ## Batch 15: free animation toolkit
 
 From the sahni.ai reel listing ten open-source animation tools. Details and usage: `tools/animation/README.md`;

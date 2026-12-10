@@ -1,0 +1,33 @@
+# MifBlender
+
+[mifsopo1/MifBlender](https://github.com/mifsopo1/MifBlender) 1.5.4 lets Claude build inside a running Blender: modeling,
+sculpting, materials, UVs, rigging, animation, simulation, rendering, game-ready cleanup and export to Unreal, Unity and
+Roblox, through 741 typed tools. Each call is checked before it runs, reports what it changed, and is one undo step.
+Free for any use including commercial work; runs on your computer.
+
+## On your computer (Windows / Mac)
+
+With Blender closed: `tools/mifblender/setup.sh --desktop` (same as `uvx mifblender-mcp==1.5.4 setup`). It finds Blender and
+your AI apps (Claude Code, Claude Desktop, Cursor…), shows its plan, asks first, installs the add-on and connects the apps.
+Restart the AI app, open Blender, and ask for something: "add a rounded cube with a brushed metal material and render a preview".
+
+## In cloud sessions
+
+```bash
+tools/mifblender/setup.sh                    # pinned package into tools/mifblender/.venv
+tools/mifblender/blender-headless.sh start   # Blender on a virtual display, add-on listening on 127.0.0.1:8792
+```
+
+The `mifblender` MCP server in `.mcp.json` then connects to it (restart the session to load it). Tested here on Blender
+4.0.2: health check, a bevelled cube with a metal material, studio lighting and an EEVEE render, all through MCP.
+
+## Settings
+
+- `MIF_HINTS=off` is set in `.mcp.json`: it stops the replies that advertise the author's paid MifBridge product.
+- `run_python` (any Python inside Blender) is on by default; untick **Allow run_python** in the add-on preferences to limit
+  Claude to the typed tools.
+- No telemetry. Network calls happen only for opt-in features you configure with your own keys (Roblox Open Cloud, Epic,
+  cloud 3D generators, a ComfyUI you run).
+- Licences: add-on MIT; MCP server free to use but not open source (share only via the official links, no modified copies);
+  the bundled book CC BY-NC-ND 4.0.
+- Alongside it, `tools/blender/` (ahujasid/mcp-for-blender, port 9876) still works; they use different ports.
