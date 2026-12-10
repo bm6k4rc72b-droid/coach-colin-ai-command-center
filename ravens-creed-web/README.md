@@ -14,6 +14,15 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Galdrahöll, the Hall of Spells
+
+A third gate stands in Valdrheim's square: the **Star-Gate**, under a gold crescent moon. It opens on **Galdrahöll**, an original wizard-school castle town:
+
+- **Galdragata**, a snowy village street of crooked, lamp-lit timber houses. It has a sweet shop, an owlery, the Gilded Cauldron inn and **Vígdís the Wandwright**, who sells four battle-staves: Stjörnustafr (light), Hrímstafr (frost) and Eldstafr (fire), plus any steel you want.
+- **A long arched bridge** over a black lake full of floating lights, leading to a towered castle with a gate clock and a Star Tower. Broom-riders circle the spires.
+- **The Great Hall**: long house tables under four rune banners, 220 floating candles and an enchanted night-sky ceiling. An armillary sphere turns in the courtyard beside a glasshouse.
+- **The Undercroft** is through the crypt door in the courtyard. It has a cell block, a potion vault of bubbling cauldrons, a crypt of sarcophagi and the Wyrm Vault, all always in deep night and lit by torches. It's guarded by Undercroft Ghouls and Crypt Wardens. The boss is **Ormvaldr, the Hollow Magister**, and his coffer holds 500 silver and **Ormstafr**, the Wyrm-Staff.
+
 ## What's new: Hrafnkell the Exile and Fölvir the Pale Blade
 
 Two more heroes on the creator's Hero tab. They're original characters, each with his own blade, which he equips when
