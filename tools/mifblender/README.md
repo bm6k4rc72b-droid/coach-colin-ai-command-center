@@ -38,3 +38,6 @@ The `mifblender` MCP server in `.mcp.json` then connects to it (restart the sess
   `blender --python`), add a Solidify modifier (0.07 m, offset -1) to `Longship_Hull`, export the `Longship_*` objects to
   GLB with modifiers applied, then `npx gltf-transform meshopt in.glb ../../ravens-creed-web/assets/longship.glb`.
   MifBlender only writes to temp folders by default, so export to `/tmp` and copy.
+- `models/bjorn_rig.py`: skins the generated Bjorn model (Higgsfield image-to-3D, A-pose) to Raven's Creed's bone names
+  with automatic weights, bakes the rune-glow mask, and exports a skinned GLB; the header lists the two
+  `gltf-transform` steps that produce `ravens-creed-web/assets/bjorn.glb`.

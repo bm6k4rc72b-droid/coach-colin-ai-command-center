@@ -13,6 +13,17 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: a console-grade Bjorn
+
+- **PBR hero model:** Bjorn is now a fully textured 3D model in place of the shapes-built figure: sculpted face and
+  beard, fur mantle, rune-carved steel plates whose runes glow, olive pouches, knee guards and boots, with 2K colour and
+  1K normal and metal/roughness maps (about 31,000 triangles). It was generated with Higgsfield image-to-3D from a
+  full-body A-pose version of the reference art, skinned in Blender through MifBlender to the game's own bone names
+  (`../tools/mifblender/models/bjorn_rig.py`), WebP- and meshopt-compressed to 2 MB (`assets/bjorn.glb`), and inlined by
+  `build.mjs`. `src/46-hero3.js` moves the hero's bones onto the model's joints and binds the arms in its A-pose, so
+  every animation, the dragon ride, ragdolls and the axe keep working. The runes pulse with rune power, rain makes the
+  armour glossy, and the shapes-built Bjorn stays as the fallback if the model can't load.
+
 ## What's new: a longship built in Blender
 
 - **Longships (MifBlender):** the five ships in the harbour and out on the fjord are now one model built inside Blender by
