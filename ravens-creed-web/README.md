@@ -13,6 +13,17 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: a console-grade cast
+
+- **PBR NPCs and enemies:** the six main characters (Jarl Eirik, Thorvald, Hild, Jarl Sigrid, Ulfhild the völva and
+  Grani) and three enemy builds (Circle cutthroat, wolf-head raider, berserker) are now textured 3D models made the
+  same way as Bjorn: a Higgsfield A-pose reference, Higgsfield image-to-3D, then a generic Blender auto-rig
+  (`../tools/mifblender/models/char_rig.py`) that finds the crotch, knees, ankles, shoulders, elbows and wrists from
+  the mesh itself. Each is about 0.4–0.5 MB (`assets/<name>.glb`, 4 MB in all). `src/46-models.js` decodes them in
+  the background after the game starts and swaps them in as they arrive. Thorvald also plays the champion in the duel;
+  huskarls and Hrimfell reavers use the wolf-head model, reaver brutes and the warlord use the berserker, and draugr and
+  ordinary townsfolk keep their shapes-built look. The shared loader and binder live in `src/46-hero3.js`.
+
 ## What's new: a console-grade Bjorn
 
 - **PBR hero model:** Bjorn is now a fully textured 3D model in place of the shapes-built figure: sculpted face and
