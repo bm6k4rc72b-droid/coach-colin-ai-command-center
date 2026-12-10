@@ -2063,7 +2063,7 @@ function bindCharModel(ch, model, mat, armOut = 0.05) {
   ch.lods = null; if (old !== g) old.dispose();
   if (J.spear) J.spear.position.set(0, -grip, 0.02);
   // the model's legs set the hip height, and the arms hang a little wider to clear its belt and clothes
-  const hipK = P.hips.y / 0.92, anim = ch.animate.bind(ch);
+  const hipK = P.hips.y / 0.92, anim = ch._anim0 || (ch._anim0 = ch.animate.bind(ch)); // re-binding (a hero swap) wraps the original, not the last wrapper
   ch.animate = function (dt) { anim(dt); J.hips.position.y *= hipK; J.uaL.rotation.z += armOut; J.uaR.rotation.z -= armOut; };
   ch.model = model; ch.grip = grip; ch.hipK = hipK;
   return grip;
@@ -5955,6 +5955,211 @@ function updateMarket(dt) {
 const _hudMk = updateCombatHud;
 updateCombatHud = function (dt) { _hudMk(dt); updateMarket(dt); };
 setTimeout(() => { window.__game._m = () => ({ MARKET, MARKET_SITES }); }, 0);
+
+// ---- 6g-skyline.js ----
+// ===== Sólvangr, the Drowned City of Light: an original skyline across the fjord from Valdrheim. Slender spires rise
+// out of the sea, banded with lit windows, some of them broken; glowing ring-roads circle them and arched bridges of
+// light join them, and a luminous causeway sweeps out over the water towards them. Spirit-lights drift up from the
+// water and through the town, brightest at dusk and night, and the windows' light lies in streaks on the sea. It is
+// scenery (not walkable): one merged mesh for the spires, one for the light, one Points cloud. =====
+const SOLVANGR = { centre: new THREE.Vector3(30, 0, 450), spires: [], stone: null, glow: null, reflect: null, motes: null, mv: null, k: 0 };
+function skyCanvas(w, h, draw) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function buildSolvangr() {
+  const C = SOLVANGR.centre, lite = IS_TOUCH || LITE;
+  // window bands: rows of lit cells, mostly warm gold with some cold cyan, some rows dark
+  const win = skyCanvas(64, 256, (x, w, h) => {
+    x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 8) {
+      const row = rand(); if (row < 0.25) continue;
+      const cyan = rand() < 0.25;
+      for (let i = 0; i < w; i += 4) { if (rand() < 0.35) continue; const a = 0.35 + rand() * 0.65; x.fillStyle = cyan ? `rgba(120,230,255,${a})` : `rgba(255,${190 + rand() * 40 | 0},110,${a})`; x.fillRect(i + 1, y + 2, 2, 4); }
+      if (rand() < 0.15) { x.fillStyle = 'rgba(150,240,255,0.9)'; x.fillRect(0, y + 6, w, 1); }
+    }
+  });
+  win.wrapS = win.wrapT = THREE.RepeatWrapping; win.colorSpace = THREE.SRGBColorSpace;
+  const ribs = skyCanvas(64, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, '#59646f'); g.addColorStop(0.5, '#8f9aa5'); g.addColorStop(1, '#59646f'); x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = 'rgba(20,26,34,0.55)'; for (let i = 0; i < w; i += 8) x.fillRect(i, 0, 1, h); });
+  ribs.wrapS = ribs.wrapT = THREE.RepeatWrapping;
+  const stoneMat = new THREE.MeshStandardMaterial({ color: 0x46505c, map: ribs, roughness: 0.38, metalness: 0.55, emissive: 0xffffff, emissiveMap: win, emissiveIntensity: 0.6 });
+  const glowMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.45, 1.15, 1.45), transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  const spires = [], glows = [];
+  const N = lite ? 26 : 44;
+  for (let i = 0; i < N; i++) {
+    const a = rand() * Math.PI * 2, d = Math.sqrt(rand()), x = C.x + Math.cos(a) * d * 300, z = C.z + Math.sin(a) * d * 95;
+    const core = 1 - d, h = 55 + core * 210 + rr(-20, 30), r = 5 + core * 9 + rr(0, 4), style = rand(), broken = rand() < 0.22 && h < 200;
+    // lathe profile: a flared base under the waterline, a long taper, a bulb or a needle crown
+    const pts = [], top = broken ? h * rr(0.55, 0.8) : h;
+    for (let k = 0; k <= 18; k++) {
+      const t = k / 18, y = -6 + t * (top + 6);
+      let rad = r * (1.35 - 0.95 * Math.pow(t, 0.7));
+      if (style < 0.4) rad += r * 0.55 * Math.exp(-Math.pow((t - 0.72) / 0.07, 2)); // a bulb
+      else if (style < 0.7) rad *= t > 0.5 ? 0.75 + 0.25 * Math.cos(t * 40) * 0.5 + 0.12 : 1; // stepped tiers
+      if (!broken && t > 0.94) rad *= (1 - t) / 0.06 * 0.8 + 0.05; // needle
+      pts.push(new THREE.Vector2(Math.max(0.15, rad), y));
+    }
+    if (broken) pts.push(new THREE.Vector2(0.1, top + rr(1, 4)));
+    const g = new THREE.LatheGeometry(pts, lite ? 8 : 12); g.translate(x, 0, z);
+    const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setXY(k, uv.getX(k) * 4, uv.getY(k) * top / 14);
+    spires.push(g); SOLVANGR.spires.push({ x, z, h: top, r });
+    // ring-roads around the taller spires
+    if (h > 120) for (const f of rand() < 0.5 ? [0.32] : [0.28, 0.55]) { const tg = new THREE.TorusGeometry(r * 2.3 + rr(2, 8), 0.45, 4, lite ? 24 : 40); tg.rotateX(Math.PI / 2); tg.translate(x, top * f, z); glows.push(tg); }
+  }
+  // bridges of light between near neighbours, arching up between them
+  const S = SOLVANGR.spires;
+  for (let i = 0; i < S.length; i++) {
+    let best = null, bd = 1e9; for (let j = 0; j < S.length; j++) { if (i === j) continue; const dd = Math.hypot(S[i].x - S[j].x, S[i].z - S[j].z); if (dd > 25 && dd < bd) { bd = dd; best = S[j]; } }
+    if (!best || bd > 120 || rand() < 0.35) continue;
+    const y = Math.min(S[i].h, best.h) * rr(0.25, 0.6), a = new THREE.Vector3(S[i].x, y, S[i].z), b = new THREE.Vector3(best.x, y * rr(0.85, 1.1), best.z);
+    const m = a.clone().lerp(b, 0.5); m.y += bd * 0.18;
+    glows.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([a, m, b]), 20, 0.55, 4, false));
+  }
+  // the causeway: a sweep of light from the harbour out across the water
+  const cw = new THREE.CatmullRomCurve3([new THREE.Vector3(-45, 3, 215), new THREE.Vector3(-32, 12, 275), new THREE.Vector3(-8, 28, 340), new THREE.Vector3(C.x - 10, 48, C.z - 70)]);
+  glows.push(new THREE.TubeGeometry(cw, 60, 0.7, 5, false));
+  for (const s of [-1, 1]) { const off = cw.getPoints(60).map((p) => p.clone().add(new THREE.Vector3(s * 3, -0.9, 0))); glows.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(off), 60, 0.22, 4, false)); }
+  for (const g of glows) g.deleteAttribute('uv');
+  const sm = new THREE.Mesh(mergeGeometries(spires, false), stoneMat); sm.frustumCulled = false; scene.add(sm);
+  const gm = new THREE.Mesh(mergeGeometries(glows.map((g) => (g.index ? g.toNonIndexed() : g)), false), glowMat); gm.frustumCulled = false; gm.renderOrder = 2; scene.add(gm);
+  SOLVANGR.stone = stoneMat; SOLVANGR.glow = glowMat;
+  // window light lying on the sea in long streaks towards the shore
+  const streak = skyCanvas(16, 128, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(255,210,140,0)'); g.addColorStop(0.15, 'rgba(255,210,140,0.9)'); g.addColorStop(1, 'rgba(120,220,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  const refl = [];
+  for (const s of S) if (s.h > 90) { const p = new THREE.PlaneGeometry(s.r * 0.9, 50 + s.h * 0.35); p.rotateX(-Math.PI / 2); p.translate(s.x, 0.08, s.z - 25 - s.h * 0.17); refl.push(p); }
+  if (refl.length) { const rm = new THREE.MeshBasicMaterial({ map: streak, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false }); const r = new THREE.Mesh(mergeGeometries(refl, false), rm); r.renderOrder = 1; scene.add(r); SOLVANGR.reflect = rm; }
+  // spirit-lights: half over the water towards the city, half drifting through Valdrheim
+  const M = lite ? 260 : 700, pos = new Float32Array(M * 3), col = new Float32Array(M * 3), mv = [];
+  const pal = [[0.55, 1, 0.75], [0.5, 0.9, 1], [1, 0.85, 0.45], [0.8, 0.65, 1]];
+  for (let i = 0; i < M; i++) { const town = i % 2 === 0; mv.push({ town, sp: rr(0.4, 1.4), ph: rand() * 10, top: town ? rr(10, 26) : rr(30, 120) }); spawnMote(i, pos, mv[i], true); const c = pick(pal); col.set(c, i * 3); }
+  const pg = new THREE.BufferGeometry(); pg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); pg.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  const dot = skyCanvas(32, 32, (x) => { const g = x.createRadialGradient(16, 16, 0, 16, 16, 16); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.3, 'rgba(255,255,255,0.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); });
+  const pm = new THREE.PointsMaterial({ size: 0.9, map: dot, vertexColors: true, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true });
+  const pts = new THREE.Points(pg, pm); pts.frustumCulled = false; scene.add(pts); SOLVANGR.motes = pts; SOLVANGR.mv = mv;
+}
+function spawnMote(i, pos, m, any) {
+  let x, z, y;
+  if (m.town) { x = rr(-40, 150); z = rr(-90, 150); y = groundAt(x, z, 99) + (any ? rr(0, m.top) : rr(-1, 1)); m.base = y - (any ? rand() * m.top : 0); }
+  else { const C = SOLVANGR.centre; x = rr(-120, 220); z = rr(150, C.z + 40); y = any ? rr(0, m.top) : rr(0, 2); m.base = 0; }
+  m.x = x; m.z = z; pos[i * 3] = x; pos[i * 3 + 1] = y; pos[i * 3 + 2] = z;
+}
+function updateSolvangr(dt) {
+  if (!SOLVANGR.stone) return;
+  const night = clamp(1 - ENV.daylight * 1.15, 0, 1), dusk = smooth(0.15, 0.6, 1 - ENV.daylight);
+  SOLVANGR.stone.emissiveIntensity = 0.5 + night * 2.4;
+  SOLVANGR.glow.opacity = 0.35 + dusk * 0.6; if (SOLVANGR.reflect) SOLVANGR.reflect.opacity = 0.12 + night * 0.55;
+  const P = SOLVANGR.motes, arr = P.geometry.attributes.position.array, t = COMBAT.now || TIME;
+  P.material.opacity = 0.35 + dusk * 0.6; P.material.size = 1.0 + dusk * 0.9;
+  for (let i = 0; i < SOLVANGR.mv.length; i++) {
+    const m = SOLVANGR.mv[i], k = i * 3;
+    arr[k + 1] += m.sp * dt * (m.town ? 0.6 : 2.2);
+    arr[k] = m.x + Math.sin(t * 0.4 + m.ph) * (m.town ? 1.2 : 4); arr[k + 2] = m.z + Math.cos(t * 0.33 + m.ph * 1.7) * (m.town ? 1.2 : 4);
+    if (arr[k + 1] > m.base + m.top) spawnMote(i, arr, m, false);
+  }
+  P.geometry.attributes.position.needsUpdate = true;
+}
+const _buildCitySolv = buildCity;
+buildCity = function () { _buildCitySolv(); try { buildSolvangr(); } catch (e) { console.warn('Solvangr skyline', e); } };
+const _updHudSolv = updateCombatHud;
+updateCombatHud = function (dt) { _updHudSolv(dt); updateSolvangr(dt); };
+setTimeout(() => { if (window.__game) window.__game._sol = () => SOLVANGR; }, 0);
+
+// ---- 6h-heroes.js ----
+// ===== Choose your hero: Bjorn as he is, or Bjorn in the Stormwraith's armour, an original cursed harness of blackened
+// plate, frost-rimed crimson scale and a horned, masked helm with violet eyes (Higgsfield reference, image-to-3D,
+// rigged with tools/mifblender/models/char_rig.py). It is a Hero tab in the creator; the swap rebinds the player's
+// skin live, so every move, weapon and piece of gear works with both. The Stormwraith carries Vetrnótt, a frost
+// katana that crackles with violet lightning; any hero can buy it at the forge. =====
+const WRAITH_GLB = "url:assets/wraith.glb.txt";
+const HEROES = [
+  { id: 'bjorn', name: 'Bjorn Vargrsson', blurb: 'The fjord-raven: fur mantle, rune-carved plate and a beard the storms have salted.', glyph: 'ᚱ', col: '#c27a2a' },
+  { id: 'wraith', name: 'Bjorn, the Stormwraith', blurb: 'The cursed harness from the drowned city: frost-rimed crimson scale, a horned mask with violet eyes. It comes with Vetrnótt.', glyph: 'ᚦ', col: '#7a4bd6' },
+];
+const HERO_SEL = { id: 'bjorn', models: {}, loading: null };
+GEAR.hero = 'bjorn';
+// Vetrnótt, "winter's night": a pale frost blade with a violet storm-edge
+WEAPONS.push({ id: 'vetrnott', name: 'Vetrnótt', kind: 'katana', price: 160, blurb: "Winter's Night: a frost katana from the Stormwraith's hoard. Violet lightning leaps from the edge to whatever it cuts, and every cut bleeds.", trail: [0.62, 0.3, 1.25], stats: { spd: 1.24, dmg: 1.02, reach: 0.3, arc: 1.05 }, storm: true, make: () => makeKatana({ len: 1.0, blade: 0xbcd6ff, bladeE: 0x1c0b3c, edge: [1.4, 0.55, 3.4], ito: 0x1a1030, tsuba: 'black' }) });
+SLOT_LIST.hero = HEROES; SLOT_LABEL.hero = 'Hero';
+SHOPS.creator.slots.unshift('hero');
+SHOPS.creator.sub = "Choose your hero, the steel and the look you carry into Valdrheim. The smiths on Smiths' Row can change it later.";
+for (const h of HEROES) GEAR.owned.add('hero:' + h.id);
+
+async function heroModel(id) {
+  if (HERO_SEL.models[id]) return HERO_SEL.models[id];
+  if (id === 'bjorn') return HERO_SEL.models.bjorn = player.ch.model || null;
+  if (!WRAITH_GLB) return null;
+  // the cast rig is 1.78 m; the Stormwraith stands as tall as Bjorn's model
+  const k = 1.07, m = await parseCharGLB(WRAITH_GLB, new THREE.Matrix4().makeScale(k, k, k));
+  return HERO_SEL.models.wraith = m;
+}
+async function setHero(id, quiet) {
+  if (!HEROES.some((h) => h.id === id) || !player.ch) return;
+  if (!HERO_SEL.models.bjorn && HERO_MODEL.ready) HERO_SEL.models.bjorn = player.ch.model;
+  GEAR.hero = id;
+  let m = null; try { m = await heroModel(id); } catch (e) { console.warn('hero model ' + id, e && e.message); }
+  if (!m || GEAR.hero !== id || player.ch.model === m) { heroHud(); return; }
+  HERO_MODEL.grip = bindCharModel(player.ch, m, m.mat, id === 'wraith' ? 0.12 : 0.1); HERO_MODEL.hipK = player.ch.hipK; HERO_MODEL.seax = HERO_MODEL.grip * 0.73;
+  if (COMBAT.seax) COMBAT.seax.position.set(0, -HERO_MODEL.seax, 0.05);
+  if (COMBAT.sword) sheathe(!COMBAT.drawn);
+  applyArmour(); heroHud();
+  if (!quiet && id === 'wraith' && UI_STATE.forge && SHOP.id === 'creator' && GEAR.weapon === 'axe') { GEAR.owned.add('weapon:vetrnott'); setGear('weapon', 'vetrnott', true); sheathe(false); player.ch.guard = 1; }
+}
+function heroHud() { const el = document.querySelector('#stats .hero'); if (el) el.textContent = GEAR.hero === 'wraith' ? 'Bjorn · Stormwraith' : 'Bjorn Vargrsson'; }
+const _setGearHero = setGear;
+setGear = function (slot, id, silent) {
+  if (slot !== 'hero') return _setGearHero(slot, id, silent);
+  setHero(id, silent).then(() => { if (UI_STATE.forge) renderShop(); });
+  if (!silent) saveLoadout();
+};
+const _saveLoadoutHero = saveLoadout;
+saveLoadout = function () { _saveLoadoutHero(); try { const o = JSON.parse(localStorage.getItem(LOADOUT_KEY) || '{}'); o.hero = GEAR.hero; localStorage.setItem(LOADOUT_KEY, JSON.stringify(o)); } catch (e) { /* private mode */ } };
+const _applyLoadoutHero = applyLoadout;
+applyLoadout = function (o) { _applyLoadoutHero(o); if (o && o.hero && o.hero !== 'bjorn') setHero(o.hero, true); };
+const _swatchHero = swatch;
+swatch = function (slot, o) { return slot === 'hero' ? `<div class="fg-sw" style="background:linear-gradient(135deg,#111,${o.col});color:#fff">${o.glyph}</div>` : _swatchHero(slot, o); };
+
+// ---------- Vetrnótt's storm: forked violet lightning to whatever it cuts, and a crackle along the drawn blade ----------
+const STORM_BOLTS = { list: [], next: 0 };
+function stormBoltLine() {
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(10 * 3), 3));
+  const l = new THREE.Line(g, new THREE.LineBasicMaterial({ color: new THREE.Color(1.6, 0.8, 3.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  l.frustumCulled = false; l.visible = false; scene.add(l); return { l, t: 0 };
+}
+function stormBolt(a, b, jag = 0.22, life = 0.14) {
+  if (STORM_BOLTS.list.length < 10) STORM_BOLTS.list.push(stormBoltLine());
+  const B = STORM_BOLTS.list[STORM_BOLTS.next++ % STORM_BOLTS.list.length], p = B.l.geometry.attributes.position;
+  for (let i = 0; i < 10; i++) { const t = i / 9, j = i === 0 || i === 9 ? 0 : jag; p.setXYZ(i, lerp(a.x, b.x, t) + rr(-j, j), lerp(a.y, b.y, t) + rr(-j, j), lerp(a.z, b.z, t) + rr(-j, j)); }
+  p.needsUpdate = true; B.t = life; B.life = life; B.l.visible = true; B.l.material.opacity = 1;
+}
+const _boltA = new THREE.Vector3(), _boltB = new THREE.Vector3();
+function bladePoint(out, t) { const s = COMBAT.sword; if (!s || !s.userData.tip) return null; out.copy(s.userData.base).lerp(s.userData.tip, t); return s.localToWorld(out); }
+const _onStrikeHitStorm = onStrikeHit;
+onStrikeHit = function (e, w, key, dmg) {
+  _onStrikeHitStorm(e, w, key, dmg);
+  if (!w.storm) return;
+  const c = _boltB.set(e.pos.x, (e.visY ?? e.pos.y) + e.T.height * 0.6, e.pos.z);
+  if (bladePoint(_boltA, rr(0.5, 1))) { stormBolt(_boltA, c); stormBolt(_boltA, c, 0.35, 0.1); }
+  sparks(c, 18, [0.75, 0.45, 1.6]); sparks(c, 10, [0.7, 0.95, 1.4]);
+  // the frost bites: chilled foes are slowed for a moment
+  e.chill = Math.max(e.chill || 0, key === 'C' || key === 'H' ? 2.2 : 1.2);
+  if (key === 'C' || key === 'H') { for (const o of ENEMIES) { if (o === e || o.dead || !o.active || o.pos.distanceTo(e.pos) > 5) continue; const oc = _boltA.set(o.pos.x, (o.visY ?? o.pos.y) + o.T.height * 0.6, o.pos.z); stormBolt(c, oc, 0.4, 0.18); o.hurt(Math.round(dmg * 0.35), o.pos.x - e.pos.x, o.pos.z - e.pos.z, 1, false, false); o.chill = 1.5; break; } }
+};
+const _enemyUpdChill = Enemy.prototype.update;
+Enemy.prototype.update = function (dt, ...rest) {
+  if (this.chill > 0 && !this.dead) { this.chill -= dt; return _enemyUpdChill.call(this, dt * 0.55, ...rest); }
+  return _enemyUpdChill.call(this, dt, ...rest);
+};
+function updateStorm(dt) {
+  for (const B of STORM_BOLTS.list) if (B.t > 0) { B.t -= dt; B.l.material.opacity = Math.max(0, B.t / B.life); if (B.t <= 0) B.l.visible = false; }
+  const w = WEAPONS.find((x) => x.id === GEAR.weapon);
+  if (!w || !w.storm || !COMBAT.sword || !PFX.spark) return;
+  const live = COMBAT.drawn || (UI_STATE.forge && SHOP.id === 'creator');
+  if (live && rand() < dt * (COMBAT.atk ? 22 : 7)) {
+    const a = bladePoint(_boltA, rr(0.15, 0.9)), b = bladePoint(_boltB, rr(0.15, 1)); if (!a) return;
+    b.x += rr(-0.12, 0.12); b.y += rr(-0.12, 0.12); b.z += rr(-0.12, 0.12); stormBolt(a, b, 0.05, 0.07);
+    if (rand() < 0.5) PFX.spark.emit(a.x, a.y, a.z, rr(-0.6, 0.6), rr(-0.2, 0.8), rr(-0.6, 0.6), 0.7, 0.5, 1.5, rr(0.15, 0.3));
+  }
+}
+const _updHudStorm = updateCombatHud;
+updateCombatHud = function (dt) { _updHudStorm(dt); updateStorm(dt); };
+setTimeout(() => { if (window.__game) window.__game._h = () => ({ HEROES, HERO_SEL, setHero, GEAR, STORM_BOLTS }); }, 0);
 
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====

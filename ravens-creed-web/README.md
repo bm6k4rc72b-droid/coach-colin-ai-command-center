@@ -14,6 +14,21 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Stormwraith and the drowned city of Sólvangr
+
+- **Choose your hero:** the creator opens on a Hero tab. Play Bjorn as he is, or Bjorn in the Stormwraith's armour: an
+  original cursed harness of blackened plate, frost-rimed crimson scale and a horned, masked helm with violet eyes.
+  It's a textured model made like the cast's (Higgsfield reference and image-to-3D, rigged with
+  `../tools/mifblender/models/char_rig.py`, which now takes `ARM_ZMIN` so a wide cape doesn't confuse the arm fit).
+  The swap rebinds the player's skin live, so every move, weapon and piece of gear works with both.
+- **Vetrnótt:** the Stormwraith's frost katana (also sold at the forge). Violet lightning crackles along the drawn blade
+  and leaps to whatever it cuts; finishers fork it to a second foe, and every hit chills, slowing the foe for a moment.
+- **Sólvangr, the drowned city of light:** across the fjord, slender spires rise out of the sea, banded with lit
+  windows (some of them broken), circled by glowing ring-roads and joined by bridges of light, with a luminous causeway
+  sweeping out over the water. Spirit-lights drift up from the sea and through Valdrheim, brightest at dusk and night.
+  It's an original skyline in the spirit of a ruined city of light, not a copy of any game's. Code:
+  `src/6g-skyline.js`, `src/6h-heroes.js`.
+
 ## What's new: combat metal and an IMAX colour grade
 
 - **Metal combat score:** when a fight starts, an original heavy-metal track kicks in (172 BPM, E minor). Two

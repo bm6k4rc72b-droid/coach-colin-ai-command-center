@@ -16,6 +16,8 @@ from mathutils import Vector
 SRC = globals().get('SRC') or os.environ.get('SRC')
 OUT = globals().get('OUT') or os.environ.get('OUT')
 H = 1.78
+# ARM_ZMIN (fraction of height): ignore geometry below it when tracing the arms, for a wide cape or tattered hem
+ARM_ZMIN = float(globals().get('ARM_ZMIN') or os.environ.get('ARM_ZMIN') or 0)
 
 for coll in (bpy.data.objects, bpy.data.meshes, bpy.data.armatures, bpy.data.materials, bpy.data.images):
     for d in list(coll): coll.remove(d)
@@ -60,8 +62,9 @@ kx, ax = side_x(kn_z, 0.06 * H), side_x(an_z, 0.065 * H)
 # arms: a line fitted through the outer forearm and hand, traced back to shoulder height
 J = {}
 for sgn, L in ((1, 'L'), (-1, 'R')):
-    tipx = (co[:, 0] * sgn).max()
-    a = co[(co[:, 0] * sgn) > 0.62 * tipx]
+    up = co[co[:, 2] > ARM_ZMIN * H]
+    tipx = (up[:, 0] * sgn).max()
+    a = up[(up[:, 0] * sgn) > 0.62 * tipx]
     c = a.mean(0); d = np.linalg.svd(a - c)[2][0]
     if d[0] * sgn < 0: d = -d
     tip = a[np.argmax((a - c) @ d)]
