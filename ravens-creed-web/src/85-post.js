@@ -32,7 +32,7 @@ setupComposer = async function () {
   PP.grade = new P.Effect('rcGrade', GRADE_FRAG, { uniforms: new Map([['uRaven', new THREE.Uniform(0)], ['uTime', new THREE.Uniform(0)]]) });
   const tone = new P.ToneMappingEffect({ mode: P.ToneMappingMode.ACES_FILMIC });
   const vig = new P.VignetteEffect({ offset: 0.32, darkness: 0.55 });
-  composer.addPass(new P.EffectPass(camera, bl, tone, PP.grade, vig));
+  composer.addPass(new P.EffectPass(camera, bl, tone, PP.grade, ...imaxEffect(P), vig));
   PP.ca = new P.ChromaticAberrationEffect({ offset: new THREE.Vector2(0, 0), radialModulation: true, modulationOffset: 0.2 });
   PP.caPass = new P.EffectPass(camera, PP.ca); composer.addPass(PP.caPass);
   if (desktop) composer.addPass(new P.EffectPass(camera, new P.SMAAEffect({ preset: P.SMAAPreset.HIGH })));
