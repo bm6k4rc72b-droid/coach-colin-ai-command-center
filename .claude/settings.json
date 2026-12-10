@@ -117,6 +117,7 @@
     "DISABLE_TELEMETRY": "true"
   },
   "enabledMcpjsonServers": [
-    "unityMCP"
+    "unityMCP",
+    "mifblender"
   ]
 }

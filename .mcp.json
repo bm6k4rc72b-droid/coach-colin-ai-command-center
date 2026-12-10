@@ -14,6 +14,16 @@
         "UNITY_MCP_DISABLE_TELEMETRY": "true",
         "UNITY_MCP_SKIP_STARTUP_CONNECT": "1"
       }
+    },
+    "mifblender": {
+      "command": "uvx",
+      "args": [
+        "mifblender-mcp==1.5.4"
+      ],
+      "env": {
+        "MIF_HINTS": "off",
+        "MIF_BLENDER_PORT": "8792"
+      }
     }
   }
 }
