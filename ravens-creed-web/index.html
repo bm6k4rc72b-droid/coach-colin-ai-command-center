@@ -314,8 +314,8 @@ body.touch #speakIn { font-size: 16px; }
     <div class="keys">
       <div><kbd>W A S D</kbd> Move</div><div><kbd>Mouse</kbd> Camera</div>
       <div><kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump</div>
-      <div><kbd>Click</kbd> / <kbd>F</kbd> Axe combo</div><div><kbd>Right click</kbd> / <kbd>V</kbd> Counter blue ᛉ; hold to block</div>
-      <div><kbd>G</kbd> / <kbd>Shift+click</kbd> Heavy</div><div><kbd>Q</kbd> Dodge roll</div>
+      <div><kbd>Click</kbd> / <kbd>F</kbd> Weapon combo (lock on with T for warp strikes)</div><div><kbd>Right click</kbd> / <kbd>V</kbd> Counter blue ᛉ; hold to block</div>
+      <div><kbd>G</kbd> / <kbd>Shift+click</kbd> Heavy (gunblade: fire at range)</div><div><kbd>Q</kbd> Dodge roll</div>
       <div><kbd>T</kbd> / <kbd>Middle</kbd> Lock on</div><div><kbd>Z</kbd> Standoff</div>
       <div><kbd>Space</kbd> at a ledge Climb</div><div><kbd>C</kbd> Crouch (stealth)</div>
       <div><kbd>E</kbd> in a fight Cloak stun</div><div><kbd>X</kbd> / <kbd>B</kbd> Special / Throw axe</div>
@@ -351,7 +351,7 @@ body.touch #speakIn { font-size: 16px; }
   <div id="prompt" class="panel" hidden><kbd>E</kbd><span id="promptText"></span></div>
   <div id="dialog" class="panel" hidden><div id="dlgName"></div><div id="dlgText"></div><div id="dlgChoices" hidden></div><form id="speakForm" hidden autocomplete="off"><input id="speakIn" maxlength="140" placeholder="…or say it your way (type, then Enter)" aria-label="Say it your way"><button type="submit">Say</button></form><div id="speakStatus" aria-live="polite"></div><div id="dlgHint"></div></div>
   <div id="help" class="panel" hidden><h2>Controls</h2><div class="keys">
-    <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Axe · <kbd>G</kbd> Heavy</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div>
+    <div><kbd>WASD</kbd> Move · <kbd>Shift</kbd> Run</div><div><kbd>Space</kbd> Jump · <kbd>E</kbd> Talk / use</div><div><kbd>Click</kbd> / <kbd>F</kbd> Strike · <kbd>G</kbd> Heavy / shoot</div><div><kbd>Q</kbd> Dodge · <kbd>C</kbd> Crouch</div><div><kbd>Right</kbd>/<kbd>V</kbd> Block, deflect · <kbd>T</kbd> Lock</div><div><kbd>Z</kbd> Standoff · <kbd>R</kbd> Raven Sight</div><div><kbd>Space</kbd> at a ledge: climb</div><div><kbd>E</kbd> (fight) Cloak stun · <kbd>X</kbd> Special · <kbd>B</kbd> Throw axe</div><div>Jump + <kbd>Click</kbd> Diving strike</div><div><kbd>Attack</kbd> from behind, unseen: seax kill</div><div><kbd>1–6</kbd> Reply · <kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map · <kbd>Wheel</kbd> Zoom</div><div><kbd>N</kbd> Day/night · <kbd>Y</kbd> Weather</div><div><kbd>M</kbd> Sound · <kbd>H</kbd> Hide this</div>
   </div></div>
   <div id="touchUI" hidden>
     <div id="touchLayer"></div>
@@ -5115,6 +5115,840 @@ updateDestruct = function (dt) {
   if (PHYS.ready && RAG.list.length && !DEBRIS.some((c) => c.body)) { PHYS.acc += Math.min(dt, 0.05); let n = 0; while (PHYS.acc >= 1 / 60 && n < 3) { PHYS.world.step(); PHYS.acc -= 1 / 60; n++; } }
   _updDestructRag(dt); updateRagdolls(dt);
 };
+
+// ---- 6d-arsenal.js ----
+// ===== Arsenal: forged weapons (the Dane axe, crimson katanas, buster swords and gunblades), armour worn on the hero
+// (helms, shoulders, capes, dyes and rune colours), the hero creator shown on first start, and the shop panel that the
+// smiths of Smiths' Row use (6f-market.js). Combat feel per weapon lives in 6e-strikes.js. =====
+const GEAR = { weapon: 'axe', helm: 'none', shoulders: 'none', cape: 'none', dye: 'weathered', rune: 'ember', etch: 0, owned: new Set(), parts: {}, glowMats: [], rounds: 6, roundT: 0 };
+const LOADOUT_KEY = 'rc-loadout-v1';
+const gmat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, metalness: o.m ?? 0.95, roughness: o.r ?? 0.32, map: o.map || null, side: o.side || THREE.FrontSide, emissive: o.e ?? 0x000000 });
+const glowMat = (rgb) => new THREE.MeshBasicMaterial({ color: new THREE.Color(rgb[0], rgb[1], rgb[2]), toneMapped: false });
+const GM = {};
+function gearMats() {
+  if (GM.steel) return GM;
+  Object.assign(GM, {
+    steel: gmat(0xbfc4cb, { r: 0.24 }), iron: gmat(0x5e6268, { r: 0.5, map: TEX.rock }), dark: gmat(0x24262a, { r: 0.42 }), gold: gmat(0xc9a040, { r: 0.28 }),
+    black: gmat(0x111113, { m: 0.3, r: 0.55 }), leather: gmat(0x3a2618, { m: 0, r: 0.85, map: TEX.fabric }), redLeather: gmat(0x5a1410, { m: 0, r: 0.8, map: TEX.fabric }),
+    bone: gmat(0xd9cdb2, { m: 0, r: 0.6 }), fur: gmat(0x4a3526, { m: 0, r: 1, map: TEX.fabric }), greyFur: gmat(0x77726a, { m: 0, r: 1, map: TEX.fabric }),
+    dragon: gmat(0x7a1418, { m: 0.85, r: 0.3 }), feather: gmat(0x0c0c10, { m: 0.1, r: 0.5, side: THREE.DoubleSide }),
+  });
+  return GM;
+}
+const runeRGB = () => (RUNES.find((r) => r.id === GEAR.rune) || RUNES[0]).rgb;
+function runeGlow(k = 1) { const c = runeRGB(), m = glowMat([c[0] * 2.2 * k, c[1] * 2.2 * k, c[2] * 2.2 * k]); GEAR.glowMats.push({ m, k }); return m; }
+function recolorRuneGlow() { const c = runeRGB(); for (const g of GEAR.glowMats) g.m.color.setRGB(c[0] * 2.2 * g.k, c[1] * 2.2 * g.k, c[2] * 2.2 * g.k); }
+
+// ---------- mesh helpers (weapons: grip at the origin, blade along +y, edge toward +x) ----------
+function plate(pts, depth, mat, bevel = 0.003) {
+  const s = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
+  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 4 }); g.translate(0, 0, -depth / 2);
+  return new THREE.Mesh(g, mat);
+}
+const gcyl = (r0, r1, h, mat, seg = 10, open = false, ts = 0, tl = TAU) => new THREE.Mesh(new THREE.CylinderGeometry(r1, r0, h, seg, 1, open, ts, tl), mat);
+const gbox = (x, y, z, mat) => new THREE.Mesh(new THREE.BoxGeometry(x, y, z), mat);
+const gsph = (r, mat, ws = 12, hs = 8, t0 = 0, tl = Math.PI) => new THREE.Mesh(new THREE.SphereGeometry(r, ws, hs, 0, TAU, t0, tl), mat);
+const at = (m, x, y, z, rx = 0, ry = 0, rz = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, rz); return m; };
+function taperedHorn(pts, r0, mat, seg = 16) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p))), g = new THREE.TubeGeometry(curve, seg, r0, 8, false), P = g.attributes.position, c = new THREE.Vector3(), v = new THREE.Vector3();
+  for (let i = 0; i <= seg; i++) { curve.getPointAt(i / seg, c); const k = 1 - 0.88 * (i / seg); for (let j = 0; j <= 8; j++) { const n = i * 9 + j; v.fromBufferAttribute(P, n).sub(c).multiplyScalar(k).add(c); P.setXYZ(n, v.x, v.y, v.z); } }
+  g.computeVertexNormals(); return new THREE.Mesh(g, mat);
+}
+function finishWeapon(g, tip, base, muzzle) { g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); g.userData.tip = tip; g.userData.base = base; if (muzzle) g.userData.muzzle = muzzle; return g; }
+
+function makeKatana(o) {
+  const M = gearMats(), g = new THREE.Group(), L = o.len, y0 = 0.27, N = 16, edge = [], spine = [], hamon = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, y = y0 + t * L, c = -0.075 * t * t, w = lerp(0.036, 0.027, t); edge.push([c + w * 0.55, y]); spine.push([c - w * 0.45, y]); hamon.push([c + w * 0.55 - 0.009, y]); }
+  const tipY = y0 + L + 0.075, tipX = -0.075 - 0.012;
+  const bladeM = new THREE.MeshStandardMaterial({ color: o.blade, metalness: 0.92, roughness: 0.18, emissive: o.bladeE || 0x000000 });
+  g.add(plate([...edge, [tipX + 0.006, tipY], ...spine.slice().reverse()], 0.007, bladeM, 0.002));
+  g.add(plate([...edge, [tipX + 0.006, tipY], ...hamon.slice().reverse()], 0.0105, glowMat(o.edge), 0));
+  g.add(at(gbox(0.042, 0.036, 0.022, M.gold), -0.004, 0.252, 0));
+  const tsuba = gcyl(0.052, 0.052, 0.013, o.tsuba === 'gold' ? M.gold : M.black, 16); tsuba.position.y = 0.228; g.add(tsuba);
+  if (o.tsuba !== 'gold') for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4, s = at(new THREE.Mesh(new THREE.ConeGeometry(0.008, 0.035, 5), M.dark), Math.cos(a) * 0.058, 0.228, Math.sin(a) * 0.058, 0, 0, 0); s.rotation.z = -Math.cos(a) * Math.PI / 2; s.rotation.x = Math.sin(a) * Math.PI / 2; g.add(s); }
+  g.add(at(gcyl(0.017, 0.018, 0.32, M.black, 8), 0, 0.065, 0));
+  const ito = new THREE.MeshStandardMaterial({ color: o.ito, metalness: 0.1, roughness: 0.7 });
+  for (let i = 0; i < 7; i++) for (const s of [-1, 1]) g.add(at(gbox(0.017, 0.017, 0.006, ito), 0, -0.07 + i * 0.043, s * 0.016, 0, 0, Math.PI / 4));
+  g.add(at(gcyl(0.02, 0.019, 0.022, M.gold, 10), 0, -0.1, 0));
+  return finishWeapon(g, new THREE.Vector3(-0.085, y0 + L, 0), new THREE.Vector3(-0.012, y0 + 0.12, 0));
+}
+function makeBuster(o) {
+  const M = gearMats(), g = new THREE.Group(), steel = new THREE.MeshStandardMaterial({ color: o.steel, metalness: 0.95, roughness: 0.42, map: TEX.rock });
+  const spine = []; if (o.fang) { for (let y = 1.3; y > 0.36; y -= 0.09) spine.push([-0.1, y], [-0.142, y - 0.045]); } else spine.push([-0.1, 1.38]);
+  g.add(plate([[-0.1, 0.27], [0.13, 0.27], [0.155, 0.34], [0.155, 1.24], [0.05, 1.52], ...(o.fang ? [[-0.1, 1.38]] : []), ...spine, [-0.1, 0.36]], 0.03, steel, 0.007));
+  g.add(plate([[-0.03, 0.38], [0.05, 0.38], [0.05, 1.18], [0.01, 1.24], [-0.03, 1.18]], 0.038, M.dark, 0));
+  const glow = glowMat(o.glow);
+  for (let i = 0; i < 6; i++) { const y = 0.46 + i * 0.13; g.add(at(gbox(0.012, 0.075, 0.042, glow), 0.01, y, 0)); g.add(at(gbox(0.034, 0.011, 0.042, glow), 0.01 + (i % 2 ? 0.01 : -0.01), y + (i % 3 - 1) * 0.024, 0, 0, 0, i % 2 ? 0.7 : -0.7)); }
+  g.add(at(gbox(0.38, 0.07, 0.075, M.iron), 0.02, 0.235, 0));
+  for (const s of [-1, 1]) g.add(at(gsph(0.034, M.gold), 0.02 + s * 0.2, 0.235, 0));
+  g.add(at(gcyl(0.024, 0.026, 0.4, M.leather, 8), 0, 0.01, 0));
+  for (let i = 0; i < 4; i++) g.add(at(gcyl(0.028, 0.028, 0.014, M.gold, 8), 0, -0.14 + i * 0.1, 0));
+  g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.035, 0.012, 6, 14), M.gold), 0, -0.235, 0));
+  return finishWeapon(g, new THREE.Vector3(0.06, 1.46, 0), new THREE.Vector3(0.03, 0.45, 0));
+}
+function makeGunblade(o) {
+  const M = gearMats(), g = new THREE.Group(), bladeM = new THREE.MeshStandardMaterial({ color: o.blade, metalness: 0.95, roughness: 0.2 }), acc = gmat(o.accent, { r: 0.35 });
+  const edge = []; for (let i = 0; i <= 10; i++) { const y = 0.36 + i * 0.075; edge.push([0.052 + (o.wavy ? Math.sin(i * 1.9) * 0.012 : 0), y]); }
+  g.add(plate([[-0.022, 0.36], ...edge, [0.0, 1.26], [-0.024, 1.14]], 0.012, bladeM, 0.003));
+  g.add(plate([[-0.006, 0.4], [0.004, 0.4], [0.004, 1.1], [-0.006, 1.12]], 0.015, glowMat(o.glow), 0));
+  g.add(at(gcyl(0.014, 0.014, 0.78, M.dark, 10), -0.038, 0.62, 0)); g.add(at(gcyl(0.019, 0.019, 0.03, acc, 10), -0.038, 1.0, 0));
+  g.add(at(gbox(0.11, 0.13, 0.055, M.dark), -0.012, 0.27, 0)); g.add(at(gbox(0.115, 0.02, 0.06, acc), -0.012, 0.335, 0));
+  const drum = at(gcyl(0.036, 0.036, 0.075, acc, 12), -0.04, 0.2, 0); g.add(drum);
+  for (let i = 0; i < 6; i++) { const a = i * TAU / 6; g.add(at(gcyl(0.008, 0.008, 0.078, M.black, 6), -0.04 + Math.cos(a) * 0.022, 0.2, Math.sin(a) * 0.022)); }
+  g.add(at(gbox(0.02, 0.05, 0.016, M.dark), -0.085, 0.16, 0, 0, 0, 0.5));
+  g.add(at(gcyl(0.02, 0.021, 0.27, M.leather, 8), 0, 0.0, 0)); g.add(at(gcyl(0.024, 0.024, 0.02, acc, 8), 0, -0.14, 0));
+  g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.006, 6, 12, Math.PI), M.dark), -0.042, 0.12, 0, 0, 0, Math.PI / 2));
+  return finishWeapon(g, new THREE.Vector3(0.0, 1.24, 0), new THREE.Vector3(0.02, 0.45, 0), new THREE.Vector3(-0.038, 1.02, 0));
+}
+
+// ---------- catalogues ----------
+const WEAPONS = [
+  { id: 'axe', name: "Raven's Bite", kind: 'axe', price: 0, blurb: "Bjorn's bearded Dane axe. Balanced, honest and always hungry.", trail: [0.45, 0.95, 1.0], stats: { spd: 1, dmg: 1, reach: 0, arc: 1 }, make: () => makeSword() },
+  { id: 'blodmani', name: 'Blóðmáni', kind: 'katana', price: 90, blurb: 'The Crimson Moon: a blood-red katana traded up the eastern rivers and re-cut with runes. Fast, and every cut bleeds.', trail: [1.0, 0.1, 0.14], stats: { spd: 1.3, dmg: 0.86, reach: 0.15, arc: 1 }, make: () => makeKatana({ len: 0.86, blade: 0x8e0b14, bladeE: 0x3a0004, edge: [2.6, 0.12, 0.16], ito: 0x101012, tsuba: 'gold' }) },
+  { id: 'helthorn', name: "Hel's Thorn", kind: 'katana', price: 140, blurb: 'A black nodachi whose edge burns red, longer than a man is tall. It reaches where others cannot, and it bleeds them too.', trail: [0.9, 0.04, 0.22], stats: { spd: 1.14, dmg: 1.0, reach: 0.55, arc: 1.05 }, make: () => makeKatana({ len: 1.12, blade: 0x17171b, edge: [2.9, 0.08, 0.12], ito: 0x7a0c10, tsuba: 'black' }) },
+  { id: 'jotunbane', name: 'Jötunbane', kind: 'buster', price: 150, blurb: 'A rune-cut slab of iron as wide as a door, forged to fell frost giants. Slow, and nothing stays standing.', trail: [1.1, 0.55, 0.15], stats: { spd: 0.74, dmg: 1.75, reach: 0.6, arc: 1.35 }, make: () => makeBuster({ steel: 0x8d939b, glow: [2.4, 1.1, 0.25], fang: false }) },
+  { id: 'fenrir', name: "Fenrir's Cleaver", kind: 'buster', price: 180, blurb: 'A blackened buster sword with a wolf-fang spine and a frost-blue heart. It hits like the wolf at the end of the world.', trail: [0.4, 0.8, 1.25], stats: { spd: 0.8, dmg: 1.6, reach: 0.5, arc: 1.4 }, make: () => makeBuster({ steel: 0x3a3e46, glow: [0.4, 1.3, 2.7], fang: true }) },
+  { id: 'thunderfang', name: 'Thunderfang', kind: 'gunblade', price: 160, blurb: "A dwarf-forged gunblade: a six-chamber drum at the guard, Thor's spark in every round. Pull the trigger mid-swing, or shoot from afar.", trail: [0.5, 0.8, 1.4], shot: [0.6, 0.9, 1.8], stats: { spd: 1.05, dmg: 1.05, reach: 0.2, arc: 1 }, make: () => makeGunblade({ blade: 0xc4c9d0, accent: 0x223349, glow: [0.6, 1.2, 2.8], wavy: false }) },
+  { id: 'surtr', name: "Surtr's Ember", kind: 'gunblade', price: 200, blurb: 'A flame-edged gunblade of black iron and gold. Its rounds burn like Muspelheim.', trail: [1.3, 0.45, 0.1], shot: [1.8, 0.6, 0.15], stats: { spd: 1.0, dmg: 1.14, reach: 0.2, arc: 1 }, make: () => makeGunblade({ blade: 0x2a2426, accent: 0xc9a040, glow: [2.8, 0.9, 0.15], wavy: true }) },
+];
+// helms are built in the hero's head-bone space (the model's head joint sits just above the jaw)
+const ARMFIT = { head: [0, 0.088, -0.006], r: 0.122, shoulderUp: 0.035, cape: [0, 0.3, -0.165] };
+function helmDome(mat, r = ARMFIT.r, cut = 0.56) { const m = gsph(r, mat, 24, 12, 0, Math.PI * cut); m.scale.set(1, 1.06, 1.12); return m; }
+const HELMS = [
+  { id: 'none', name: 'Bare-headed', price: 0, blurb: 'Let them see your face, and your braids.' },
+  { id: 'jarl', name: 'Horned Jarl Helm', price: 70, blurb: 'Iron dome, gold brow-band and ram horns. Saga-painters love it; real Vikings would laugh. Wear it anyway.', make() { const M = gearMats(), g = new THREE.Group(); g.add(helmDome(M.iron)); g.add(at(new THREE.Mesh(new THREE.TorusGeometry(ARMFIT.r * 1.02, 0.013, 6, 28), M.gold), 0, 0.012, 0, Math.PI / 2, 0, 0)).children[1].scale.set(1, 1.12, 1); g.add(at(gbox(0.022, 0.1, 0.014, M.iron), 0, -0.03, ARMFIT.r * 1.12)); for (const s of [-1, 1]) g.add(taperedHorn([[s * 0.1, 0.05, 0], [s * 0.19, 0.08, 0.02], [s * 0.25, 0.17, 0.05], [s * 0.23, 0.27, 0.1]], 0.026, M.bone)); return g; } },
+  { id: 'raven', name: 'Raven-crest Helm', price: 80, blurb: "Black iron with a beaked crest and a fan of raven feathers. Odin's birds will think you're kin.", make() { const M = gearMats(), g = new THREE.Group(); g.add(helmDome(M.black)); const beak = at(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.16, 6), M.black), 0, 0.11, 0.13, Math.PI / 2 + 0.35, 0, 0); g.add(beak); for (const s of [-1, 1]) g.add(at(gsph(0.011, runeGlow(1.1)), s * 0.03, 0.12, 0.1)); for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.28; g.add(at(gbox(0.03, 0.22, 0.004, M.feather), Math.sin(a) * 0.1, 0.15 + Math.cos(a) * 0.06, -0.1, -0.5, 0, -a)); } g.add(at(gbox(0.022, 0.09, 0.014, M.black), 0, -0.03, ARMFIT.r * 1.12)); return g; } },
+  { id: 'wolf', name: 'Wolf-pelt Hood', price: 55, blurb: "An úlfheðnar's hood: the wolf's head over yours, its hide down your back.", make() { const M = gearMats(), g = new THREE.Group(), d = helmDome(M.greyFur, ARMFIT.r * 1.12, 0.6); g.add(d); g.add(at(gsph(0.075, M.greyFur), 0, 0.1, 0.1)).children[1].scale.set(0.9, 0.55, 1.35); g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.07, 6), M.greyFur), 0, 0.105, 0.21, Math.PI / 2, 0, 0)); for (const s of [-1, 1]) { g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.08, 5), M.greyFur), s * 0.07, 0.16, -0.01, -0.2, 0, -s * 0.3)); g.add(at(gsph(0.01, runeGlow(0.9)), s * 0.035, 0.13, 0.17)); } g.add(at(gbox(0.28, 0.3, 0.03, M.greyFur), 0, -0.12, -0.13, 0.25, 0, 0)); return g; } },
+  { id: 'spectacle', name: 'Gjermundbu Helm', price: 90, blurb: 'A spectacle-guarded war helm with a mail aventail, the kind found in a chieftain\'s grave.', make() { const M = gearMats(), g = new THREE.Group(); g.add(helmDome(M.steel)); g.add(at(new THREE.Mesh(new THREE.TorusGeometry(ARMFIT.r * 1.06, 0.011, 6, 20, Math.PI), M.iron), 0, 0.012, 0, 0, Math.PI / 2, 0)).children[1].scale.set(1, 1.06, 1.12); for (const s of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.008, 6, 14), M.iron), s * 0.04, -0.012, ARMFIT.r * 1.08)); g.add(at(gbox(0.018, 0.07, 0.012, M.iron), 0, -0.03, ARMFIT.r * 1.1)); const av = at(gcyl(ARMFIT.r * 1.08, ARMFIT.r * 1.02, 0.13, M.iron, 22, true, 0.75, TAU - 1.5), 0, -0.055, 0); av.material = gmat(0x55585e, { r: 0.6, map: TEX.rock, side: THREE.DoubleSide }); av.scale.z = 1.12; g.add(av); return g; } },
+  { id: 'ashcrown', name: 'Crown of Ash', price: 120, blurb: 'A circlet of black iron whose tines burn with your rune-light. Worn by those the norns have marked.', make() { const M = gearMats(), g = new THREE.Group(); g.add(at(new THREE.Mesh(new THREE.TorusGeometry(ARMFIT.r * 0.98, 0.012, 6, 28), M.dark), 0, 0.04, 0, Math.PI / 2, 0, 0)).children[0].scale.set(1, 1.12, 1); const gl = runeGlow(1); for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.36, h = 0.06 + (4 - Math.abs(i - 4)) * 0.018; g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.011, h, 5), i % 2 ? M.dark : gl), Math.sin(a) * ARMFIT.r * 0.98, 0.04 + h / 2, Math.cos(a) * ARMFIT.r * 1.1, 0, 0, 0)); } g.add(at(new THREE.Mesh(new THREE.OctahedronGeometry(0.02), gl), 0, 0.06, ARMFIT.r * 1.12)); return g; } },
+];
+// one shoulder piece, built for the left side (+x); the right side is mirrored
+const SHOULDERS = [
+  { id: 'none', name: 'Unarmoured', price: 0, blurb: 'Just the fur mantle Bjorn came with.' },
+  { id: 'iron', name: 'Lamellar Pauldrons', price: 60, blurb: 'Layered iron lames riveted with gold. They turn a blade and ring when struck.', make() { const M = gearMats(), g = new THREE.Group(); for (let i = 0; i < 3; i++) { const c = gsph(0.105 - i * 0.004, M.iron, 16, 6, 0, Math.PI * 0.42); c.scale.set(1.05, 0.55, 1.15); c.position.set(i * 0.035, -i * 0.045, 0); c.rotation.z = -0.45 - i * 0.2; g.add(c); } for (let i = 0; i < 5; i++) { const a = -0.9 + i * 0.45; g.add(at(gsph(0.009, M.gold, 6, 4), 0.02 + Math.sin(a) * 0.01, 0.02, Math.cos(a) * 0.1)); } return g; } },
+  { id: 'bear', name: 'Bear-king Mantle', price: 70, blurb: "A whole bear's shoulders of fur, claws still on. Warm in the snow, terrible in the shieldwall.", make() { const M = gearMats(), g = new THREE.Group(), f = gsph(0.13, M.fur, 14, 8); f.scale.set(1.15, 0.55, 1.25); f.rotation.z = -0.35; g.add(f); for (let i = 0; i < 3; i++) g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.012, 0.06, 5), M.bone), 0.1, -0.06, -0.04 + i * 0.04, 0, 0, Math.PI - 0.4)); return g; } },
+  { id: 'dragon', name: 'Dragonscale Spaulders', price: 110, blurb: 'Red scales cut from Nidhogg\'s kin, rimmed in gold, each crowned with a horn.', make() { const M = gearMats(), g = new THREE.Group(); for (let i = 0; i < 4; i++) { const c = gsph(0.1, M.dragon, 14, 6, 0, Math.PI * 0.38); c.scale.set(1, 0.5, 1.05); c.position.set(i * 0.03, 0.02 - i * 0.04, 0); c.rotation.z = -0.4 - i * 0.18; g.add(c); const rim = at(new THREE.Mesh(new THREE.TorusGeometry(0.093, 0.006, 4, 18), M.gold), i * 0.03, 0.02 - i * 0.04 - 0.02, 0, Math.PI / 2, 0, 0); rim.rotation.y = 0; rim.rotation.z = -0.4 - i * 0.18; rim.scale.set(1, 1.05, 1); g.add(rim); } for (const z of [-0.04, 0.04]) g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.016, 0.12, 6), M.bone), 0.02, 0.09, z, 0, 0, -0.5)); return g; } },
+  { id: 'bone', name: 'Bone-spike Pauldrons', price: 50, blurb: 'Boiled leather studded with the horns of beasts the owner killed. Mostly the owner.', make() { const M = gearMats(), g = new THREE.Group(), c = gsph(0.1, M.redLeather, 14, 6, 0, Math.PI * 0.45); c.scale.set(1, 0.6, 1.1); c.rotation.z = -0.45; g.add(c); for (let i = 0; i < 3; i++) g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.015, 0.12 - Math.abs(i - 1) * 0.03, 6), M.bone), 0.03, 0.08, (i - 1) * 0.05, 0, 0, -0.55)); return g; } },
+];
+const CAPES = [
+  { id: 'none', name: 'No cape', price: 0, blurb: 'Nothing to catch on branches. Or blades.' },
+  { id: 'crimson', name: 'Blood-crimson Cape', price: 30, color: '#8a1520', trim: '#d9a640', rune: 'ᚱ', blurb: 'Deep red wool with a gold knot border and the raven rune.' },
+  { id: 'raven', name: 'Raven-black Cloak', price: 30, color: '#141418', trim: '#8a8f98', rune: 'ᚹ', blurb: 'Black as Huginn, with a silver hem. Good for nights on the rooftops.' },
+  { id: 'wolf', name: 'Wolf-grey Cloak', price: 25, color: '#5d5a55', trim: '#2a2622', rune: 'ᚢ', blurb: 'Undyed wool the colour of a winter wolf.' },
+  { id: 'fjord', name: 'Fjord-blue Mantle', price: 35, color: '#1f3a6a', trim: '#e0c27a', rune: 'ᛉ', blurb: 'A jarl\'s blue, dyed with costly woad, gold at the hem.' },
+];
+const DYES = [
+  { id: 'weathered', name: 'Weathered steel', price: 0, mul: [1, 1, 1], blurb: 'The armour as the forge left it.' },
+  { id: 'blood', name: 'Blood-washed', price: 15, mul: [1.08, 0.62, 0.58], blurb: 'Leather and steel stained a deep red.' },
+  { id: 'night', name: 'Night-black', price: 15, mul: [0.5, 0.52, 0.6], blurb: 'Soot-blackened for raids in the dark.' },
+  { id: 'frost', name: 'Frost-bitten', price: 15, mul: [0.82, 0.95, 1.12], blurb: 'Pale and blue, like the mountains above the wall.' },
+  { id: 'gilded', name: 'Gilded', price: 25, mul: [1.15, 0.96, 0.66], blurb: 'Gold-washed, for a man who wants to be seen.' },
+];
+const RUNES = [
+  { id: 'ember', name: 'Ember', price: 0, rgb: [1, 0.45, 0.1], blurb: 'The forge-fire glow Bjorn was born with.' },
+  { id: 'frost', name: 'Frost', price: 30, rgb: [0.3, 0.75, 1.0], blurb: 'The cold blue of Niflheim.' },
+  { id: 'seidr', name: 'Seiðr violet', price: 30, rgb: [0.72, 0.36, 1.0], blurb: 'The colour of a völva\'s trance.' },
+  { id: 'blood', name: 'Blood', price: 30, rgb: [1.0, 0.08, 0.1], blurb: 'Runes fed on what you have killed.' },
+  { id: 'fel', name: 'Wyrd green', price: 30, rgb: [0.35, 1.0, 0.3], blurb: 'Witch-light from the western wood.' },
+];
+const ETCH = [
+  { id: 'e1', lvl: 1, name: 'First etching', price: 60, blurb: 'Runes of biting on the blade: +12% damage.' },
+  { id: 'e2', lvl: 2, name: 'Second etching', price: 120, blurb: 'Deeper runes, blooded at the oath-stone: +24% damage.' },
+  { id: 'e3', lvl: 3, name: 'Third etching', price: 220, blurb: 'The carver\'s masterwork: +36% damage.' },
+];
+const ALE = [
+  { id: 'mead', name: 'A horn of mead', price: 6, blurb: 'Heals you fully and refills your healing flasks.' },
+  { id: 'round', name: 'A round for the hall', price: 20, blurb: 'Buy every drinker a horn. They will remember your name.' },
+  { id: 'saga', name: 'Ask the skald for a saga', price: 0, blurb: 'A story for free, if you sit and listen.' },
+];
+const SLOT_LIST = { weapon: WEAPONS, helm: HELMS, shoulders: SHOULDERS, cape: CAPES, dye: DYES, rune: RUNES, etch: ETCH, ale: ALE };
+const SLOT_LABEL = { weapon: 'Weapon', helm: 'Helm', shoulders: 'Shoulders', cape: 'Cape', dye: 'Armour dye', rune: 'Rune glow', etch: 'Rune-etching', ale: 'The bar' };
+GEAR.owned = new Set(Object.entries(SLOT_LIST).filter(([k]) => k !== 'etch' && k !== 'ale').flatMap(([k, l]) => l.filter((o) => !o.price).map((o) => k + ':' + o.id)));
+const weaponDef = () => WEAPONS.find((w) => w.id === GEAR.weapon) || WEAPONS[0];
+
+// ---------- equipping ----------
+function equipWeapon(id) {
+  const w = WEAPONS.find((x) => x.id === id) || WEAPONS[0], drawn = COMBAT.drawn, old = COMBAT.sword;
+  if (old && old.parent) old.parent.remove(old);
+  GEAR.weapon = w.id; COMBAT.sword = w.make(); sheathe(!drawn);
+  if (typeof applyWeaponStats === 'function') applyWeaponStats();
+}
+function clearPart(k) { const p = GEAR.parts[k]; if (!p) return; for (const m of Array.isArray(p) ? p : [p]) { if (m.parent) m.parent.remove(m); m.traverse((o) => { if (o.isMesh) o.geometry.dispose(); }); } GEAR.parts[k] = null; }
+function capeTexture(c) {
+  const cv = document.createElement('canvas'); cv.width = 128; cv.height = 256; const x = cv.getContext('2d');
+  x.fillStyle = c.color; x.fillRect(0, 0, 128, 256);
+  for (let i = 0; i < 700; i++) { x.fillStyle = `rgba(${rand() < 0.5 ? '0,0,0' : '255,255,255'},${rr(0.02, 0.06)})`; x.fillRect(rr(0, 128), rr(0, 256), 1, rr(3, 14)); }
+  x.fillStyle = c.trim; x.fillRect(0, 226, 128, 30); x.fillRect(0, 0, 7, 256); x.fillRect(121, 0, 7, 256);
+  x.fillStyle = c.color; for (let i = 0; i < 16; i++) { x.beginPath(); x.moveTo(i * 8, 234); x.lineTo(i * 8 + 4, 242); x.lineTo(i * 8 + 8, 234); x.fill(); }
+  x.globalAlpha = 0.55; x.fillStyle = c.trim; x.font = 'bold 72px serif'; x.textAlign = 'center'; x.fillText(c.rune, 64, 150);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const CAPE_W = 6, CAPE_H = 10;
+function buildCape(c) {
+  const g = new THREE.PlaneGeometry(0.62, 1.02, CAPE_W, CAPE_H), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ map: capeTexture(c), roughness: 0.92, metalness: 0, side: THREE.DoubleSide }));
+  m.userData.base = Float32Array.from(g.attributes.position.array); m.castShadow = true; m.frustumCulled = false; return m;
+}
+function updateCape(dt) {
+  const m = GEAR.parts.cape; if (!m) return; const P = m.geometry.attributes.position, B = m.userData.base, t = COMBAT.now || TIME;
+  const sp = Math.min(1.4, Math.hypot(player.vel.x, player.vel.z) / 6) + (COMBAT.atk ? 0.35 : 0) + (player.onGround ? 0 : 0.5), wind = 0.25 + (ENV.wind ? ENV.wind.length() : 0) * 0.3;
+  for (let i = 0; i < P.count; i++) {
+    const bx = B[i * 3], by = B[i * 3 + 1], j = clamp((0.51 - by) / 1.02, 0, 1), w = lerp(0.72, 1.12, j);
+    const flut = Math.sin(t * (4 + sp * 3) + j * 4.2 + bx * 6) * 0.025 * j * (0.4 + sp + wind);
+    P.setXYZ(i, bx * w, by - 0.51 + Math.sin(bx * 9 + t * 2) * 0.004 * j, -(0.03 * j + (0.05 + sp * 0.32) * Math.pow(j, 1.6)) + flut);
+  }
+  P.needsUpdate = true; m.geometry.computeVertexNormals();
+}
+function applyArmour() {
+  const ch = player.ch, J = ch && ch.J; if (!J) return; GEAR.glowMats = GEAR.glowMats.filter((g) => g.weapon);
+  for (const k of ['helm', 'shoulders', 'cape']) clearPart(k);
+  const h = HELMS.find((x) => x.id === GEAR.helm);
+  if (h && h.make) { const g = h.make(); g.position.set(...ARMFIT.head); g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); J.head.add(g); GEAR.parts.helm = g; }
+  const s = SHOULDERS.find((x) => x.id === GEAR.shoulders);
+  if (s && s.make) { const L = s.make(), R = s.make(); R.scale.x = -1; for (const p of [L, R]) { p.traverse((o) => { if (o.isMesh) { o.castShadow = true; if (p === R) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; } } }); J.chest.add(p); } GEAR.parts.shoulders = [L, R]; }
+  const c = CAPES.find((x) => x.id === GEAR.cape);
+  if (c && c.color) { const m = buildCape(c); m.position.set(...ARMFIT.cape); J.chest.add(m); GEAR.parts.cape = m; updateCape(0); }
+  const mat = ch.model && ch.model.mat;
+  if (mat) { const d = (DYES.find((x) => x.id === GEAR.dye) || DYES[0]).mul; mat.color.setRGB(d[0], d[1], d[2]); if (mat.emissiveMap) { const r = runeRGB(); mat.emissive.setRGB(r[0] * 2.4, r[1] * 2.4, r[2] * 2.4); } }
+  recolorRuneGlow();
+}
+const _shW = new THREE.Vector3();
+function updateShoulders() {
+  const p = GEAR.parts.shoulders, J = player.ch && player.ch.J; if (!p || !J) return;
+  for (const [m, b] of [[p[0], J.uaL], [p[1], J.uaR]]) { b.getWorldPosition(_shW); J.chest.worldToLocal(_shW); m.position.set(_shW.x * 0.94, _shW.y + ARMFIT.shoulderUp, _shW.z); }
+}
+function setGear(slot, id, silent) {
+  if (slot === 'weapon') equipWeapon(id); else { GEAR[slot] = id; applyArmour(); }
+  if (!silent) saveLoadout();
+}
+function saveLoadout() { try { localStorage.setItem(LOADOUT_KEY, JSON.stringify({ weapon: GEAR.weapon, helm: GEAR.helm, shoulders: GEAR.shoulders, cape: GEAR.cape, dye: GEAR.dye, rune: GEAR.rune })); } catch (e) { /* private mode */ } }
+function readLoadout() { try { const s = JSON.parse(localStorage.getItem(LOADOUT_KEY) || 'null'); return s && typeof s === 'object' ? s : null; } catch (e) { return null; } }
+function applyLoadout(o) {
+  for (const k of ['helm', 'shoulders', 'cape', 'dye', 'rune']) if (o[k] && SLOT_LIST[k].some((x) => x.id === o[k])) { GEAR[k] = o[k]; GEAR.owned.add(k + ':' + o[k]); }
+  if (o.weapon && WEAPONS.some((w) => w.id === o.weapon)) GEAR.owned.add('weapon:' + o.weapon);
+  equipWeapon(o.weapon || 'axe'); applyArmour();
+}
+const _loadHeroArs = loadHeroModel;
+loadHeroModel = async function () { await _loadHeroArs(); const o = readLoadout(); GEAR.saved = !!o; applyLoadout(o || {}); };
+
+// ---------- creator and shop panel ----------
+const SHOPS = {
+  creator: { title: 'Forge your saga', sub: "Choose the steel and the look Bjorn carries into Valdrheim. The smiths on Smiths' Row can change it later.", slots: ['weapon', 'helm', 'shoulders', 'cape', 'dye', 'rune'], free: true },
+  forge: { title: "Brand's Forge", sub: 'Steel, fire and the song of the hammer. Buy a blade once and it is yours to carry.', slots: ['weapon'] },
+  armoury: { title: "Hallgerd's Armoury", sub: 'Helms, mantles and cloaks, fitted while you wait.', slots: ['helm', 'shoulders', 'cape', 'dye'] },
+  runes: { title: "Runa's Rune-hut", sub: 'The carver can wake your runes in another colour, or etch your blade so it bites deeper.', slots: ['rune', 'etch'] },
+  alehouse: { title: 'The Salted Horn', sub: 'Mead, a fire and a skald who never forgets a name.', slots: ['ale'] },
+};
+const SHOP = { id: null, slot: null, pick: null, spin: 0, back: null };
+UI_STATE.forge = false;
+(function shopDom() {
+  const css = document.createElement('style');
+  css.textContent = `
+#forgeUI { position: fixed; right: 18px; top: 18px; bottom: 18px; width: min(420px, calc(100vw - 32px)); z-index: 60; display: flex; flex-direction: column; padding: 18px 18px 14px; gap: 10px; background: rgba(12, 15, 18, 0.86); }
+#forgeUI .fg-title { font-family: var(--f-display); font-size: 24px; letter-spacing: 0.06em; color: var(--ink); margin: 0; }
+#forgeUI .fg-sub { font-size: 13px; color: var(--ink-dim); line-height: 1.4; margin: 0; }
+#forgeUI .fg-silver { font-family: var(--f-display); color: var(--gilt); font-size: 14px; letter-spacing: 0.06em; }
+#forgeUI .fg-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+#forgeUI .fg-tabs button { font-size: 13px; padding: 6px 11px; border-radius: 999px; border: 1px solid rgba(232, 206, 140, 0.35); background: rgba(246, 231, 193, 0.05); color: var(--ink); cursor: pointer; }
+#forgeUI .fg-tabs button[aria-pressed="true"] { background: rgba(232, 206, 140, 0.22); border-color: var(--gilt); }
+#forgeUI .fg-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; padding-right: 4px; min-height: 0; }
+#forgeUI .fg-card { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; text-align: left; padding: 9px 11px; border-radius: 9px; border: 1px solid rgba(232, 206, 140, 0.22); background: rgba(246, 231, 193, 0.04); color: var(--ink); cursor: pointer; font: inherit; }
+#forgeUI .fg-card:hover { border-color: rgba(232, 206, 140, 0.55); }
+#forgeUI .fg-card[aria-pressed="true"] { border-color: var(--gilt); background: rgba(232, 206, 140, 0.16); box-shadow: 0 0 0 1px rgba(232, 206, 140, 0.4); }
+#forgeUI .fg-card b { font-family: var(--f-display); font-size: 15px; letter-spacing: 0.03em; display: block; }
+#forgeUI .fg-card span { font-size: 12px; color: var(--ink-dim); line-height: 1.35; display: block; margin-top: 2px; }
+#forgeUI .fg-sw { width: 34px; height: 34px; border-radius: 7px; border: 1px solid rgba(255, 255, 255, 0.18); display: grid; place-items: center; font-family: var(--f-display); font-size: 15px; color: #fff; }
+#forgeUI .fg-tag { font-size: 12px; color: var(--gilt); white-space: nowrap; }
+#forgeUI .fg-tag.no { color: #e07a7a; }
+#forgeUI .fg-foot { display: flex; gap: 8px; justify-content: flex-end; }
+#forgeUI .fg-foot button { font-family: var(--f-display); letter-spacing: 0.08em; padding: 10px 18px; border-radius: 999px; border: 1px solid rgba(232, 206, 140, 0.45); background: rgba(246, 231, 193, 0.06); color: var(--ink); cursor: pointer; font-size: 14px; }
+#forgeUI .fg-foot .go { background: linear-gradient(180deg, #c9a14a, #8a6a2a); color: #1b140a; border-color: var(--gilt); font-weight: 700; }
+#forgeHint { position: fixed; left: 18px; bottom: 18px; z-index: 59; font-size: 12px; color: var(--ink-dim); padding: 8px 12px; }
+#titleForge { margin-top: 10px; font-family: var(--f-display); letter-spacing: 0.1em; font-size: 14px; padding: 9px 22px; border-radius: 999px; border: 1px solid rgba(232, 206, 140, 0.55); background: rgba(246, 231, 193, 0.06); color: var(--ink); cursor: pointer; }
+.ftxt.silver { color: #e9d38a; font-size: 15px; } .ftxt.bark { color: #f3ead2; font-size: 15px; font-style: italic; font-family: var(--f-body); font-weight: 600; } .ftxt.chain { color: #ff4a4a; font-size: 22px; }
+#gunHud { position: fixed; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 20; font-size: 18px; letter-spacing: 4px; color: #ffd27a; text-shadow: 0 0 8px rgba(255, 160, 60, 0.6), 0 2px 3px #000; pointer-events: none; }
+@media (max-width: 720px) { #forgeUI { top: auto; height: 58vh; right: 8px; left: 8px; width: auto; bottom: 8px; padding: 14px; } #forgeUI .fg-title { font-size: 20px; } #forgeHint { display: none; } }`;
+  document.head.appendChild(css);
+  const el = document.createElement('div'); el.id = 'forgeUI'; el.className = 'panel'; el.hidden = true;
+  el.innerHTML = '<div><h2 class="fg-title"></h2><p class="fg-sub"></p></div><div class="fg-silver"></div><div class="fg-tabs" role="tablist"></div><div class="fg-list"></div><div class="fg-foot"></div>';
+  document.body.appendChild(el);
+  const hint = document.createElement('div'); hint.id = 'forgeHint'; hint.className = 'panel'; hint.hidden = true; hint.textContent = 'Drag to turn Bjorn around'; document.body.appendChild(hint);
+  const gun = document.createElement('div'); gun.id = 'gunHud'; gun.hidden = true; document.body.appendChild(gun);
+  for (const ev of ['pointerdown', 'mousedown', 'click', 'wheel', 'touchstart']) el.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
+})();
+const owned = (slot, o) => SHOP.id === 'creator' || !o.price || GEAR.owned.has(slot + ':' + o.id) || (slot === 'etch' && GEAR.etch >= o.lvl);
+const equipped = (slot, o) => (slot === 'etch' ? GEAR.etch >= o.lvl : slot === 'ale' ? false : GEAR[slot] === o.id);
+function swatch(slot, o) {
+  if (slot === 'cape') return o.color ? `<div class="fg-sw" style="background:${o.color};color:${o.trim}">${o.rune}</div>` : '<div class="fg-sw">–</div>';
+  if (slot === 'dye') { const m = o.mul; return `<div class="fg-sw" style="background:rgb(${Math.min(255, 150 * m[0])},${Math.min(255, 150 * m[1])},${Math.min(255, 155 * m[2])})"></div>`; }
+  if (slot === 'rune') { const c = o.rgb; return `<div class="fg-sw" style="background:#111;color:rgb(${c[0] * 255},${c[1] * 255},${c[2] * 255});text-shadow:0 0 8px rgb(${c[0] * 255},${c[1] * 255},${c[2] * 255})">ᚱ</div>`; }
+  if (slot === 'weapon') { const c = o.trail; return `<div class="fg-sw" style="background:linear-gradient(135deg,#15181c,rgb(${Math.min(255, c[0] * 160)},${Math.min(255, c[1] * 160)},${Math.min(255, c[2] * 160)}))">${{ axe: 'ᛏ', katana: '刀', buster: 'ᛒ', gunblade: 'ᚷ' }[o.kind]}</div>`; }
+  return `<div class="fg-sw" style="background:rgba(255,255,255,0.06)">${{ helm: 'ᛗ', shoulders: 'ᛟ', etch: 'ᛊ', ale: 'ᛞ' }[slot] || ''}</div>`;
+}
+function renderShop() {
+  const S = SHOPS[SHOP.id], el = $('forgeUI'); if (!S) return;
+  el.querySelector('.fg-title').textContent = S.title; el.querySelector('.fg-sub').textContent = S.sub;
+  el.querySelector('.fg-silver').textContent = S.free ? 'Everything is yours to choose' : `Your purse: ${flag('SILVER')} silver`;
+  const tabs = el.querySelector('.fg-tabs'); tabs.hidden = S.slots.length < 2;
+  tabs.innerHTML = S.slots.map((s) => `<button role="tab" data-slot="${s}" aria-pressed="${s === SHOP.slot}">${SLOT_LABEL[s]}</button>`).join('');
+  const list = SLOT_LIST[SHOP.slot];
+  el.querySelector('.fg-list').innerHTML = list.map((o) => {
+    const own = owned(SHOP.slot, o), eq = equipped(SHOP.slot, o), price = SHOP.id === 'creator' ? (eq ? 'Chosen' : '') : SHOP.slot === 'ale' ? (o.price ? `${o.price} silver` : 'Free') : eq ? 'Equipped' : own ? 'Owned' : `${o.price} silver`;
+    const poor = !own && !eq && o.price > flag('SILVER');
+    return `<button class="fg-card" data-id="${o.id}" aria-pressed="${eq}">${swatch(SHOP.slot, o)}<div><b>${o.name}</b><span>${o.blurb}</span></div><div class="fg-tag${poor ? ' no' : ''}">${price}</div></button>`;
+  }).join('');
+  el.querySelector('.fg-foot').innerHTML = S.free ? '<button data-act="random">Randomise</button><button class="go" data-act="begin">Begin the saga</button>' : '<button class="go" data-act="leave">Leave</button>';
+}
+function shopPick(id) {
+  const slot = SHOP.slot, o = SLOT_LIST[slot].find((x) => x.id === id); if (!o) return;
+  if (slot === 'ale') { if (o.price > flag('SILVER')) { toast(`You need ${o.price} silver.`); return; } FLAGS.SILVER = flag('SILVER') - o.price; aleAction(o.id); renderShop(); return; }
+  if (slot === 'etch') {
+    if (GEAR.etch >= o.lvl) return; if (o.lvl > GEAR.etch + 1) { toast('The carver works one etching at a time.'); return; }
+    if (o.price > flag('SILVER')) { toast(`You need ${o.price} silver.`); sfx('choice'); return; }
+    FLAGS.SILVER = flag('SILVER') - o.price; GEAR.etch = o.lvl; if (typeof applyWeaponStats === 'function') applyWeaponStats(); sfx('rune'); toast(`${o.name}: your blade bites deeper.`); renderShop(); return;
+  }
+  if (!owned(slot, o)) {
+    if (o.price > flag('SILVER')) { toast(`${o.name} costs ${o.price} silver. You have ${flag('SILVER')}.`); sfx('choice'); return; }
+    FLAGS.SILVER = flag('SILVER') - o.price; GEAR.owned.add(slot + ':' + o.id); sfx('quest'); toast(`Bought: ${o.name}.`);
+  } else sfx('choice');
+  if (SHOP.id === 'creator') GEAR.owned.add(slot + ':' + o.id);
+  setGear(slot, o.id); if (slot === 'weapon' && (UI_STATE.forge || !UI_STATE.started)) { sheathe(false); player.ch.guard = 1; }
+  renderShop();
+}
+function aleAction(id) {
+  if (id === 'mead') { COMBAT.hp = COMBAT.maxHp; FLASK.n = FLASK.max; sfx('quest'); toast('Warm mead, a seat by the fire. Wounds close and your flasks are full again.'); }
+  else if (id === 'round') { alignDelta('Honor', 3); sfx('saga'); toast('"To Bjorn!" The whole yard drinks your health.'); }
+  else { sfx('rune'); toast(pick(['The skald sings of Ivar the Boneless, carried into battle on a shield.', 'The skald tells of the jötunn who stole Thor\'s hammer and the wedding dress Thor wore to steal it back.', 'The skald sings of a raven-marked warrior who walked out of the fjord fog. Everyone looks at you.', 'The skald tells of Fenrir, bound by a ribbon made of a cat\'s footfall and a mountain\'s roots.'])); }
+}
+function openShop(id) {
+  const S = SHOPS[id]; if (!S) return;
+  SHOP.id = id; SHOP.slot = S.slots[0]; UI_STATE.forge = true; $('forgeUI').hidden = false; $('forgeHint').hidden = id !== 'creator';
+  SHOP.back = { dist: cam.dist, pitch: cam.pitch }; SHOP.spin = 0; SHOP.camT = 0;
+  if (document.pointerLockElement) try { document.exitPointerLock(); } catch (e) { /* ignore */ }
+  if (id !== 'alehouse') { SHOP.drawn = COMBAT.drawn; sheathe(false); }
+  renderShop();
+}
+function closeShop() {
+  if (!UI_STATE.forge) return; const wasCreator = SHOP.id === 'creator';
+  UI_STATE.forge = false; $('forgeUI').hidden = true; $('forgeHint').hidden = true;
+  if (SHOP.back) { cam.dist = SHOP.back.dist; cam.pitch = SHOP.back.pitch; }
+  if (SHOP.id !== 'alehouse') sheathe(!SHOP.drawn);
+  player.ch.guard = 0; SHOP.id = null;
+  if (!wasCreator && UI_STATE.started && !IS_TOUCH) try { const p = canvasEl.requestPointerLock && canvasEl.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* drag fallback */ }
+}
+$('forgeUI').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.slot) { SHOP.slot = b.dataset.slot; renderShop(); return; }
+  if (b.dataset.id) { shopPick(b.dataset.id); return; }
+  if (b.dataset.act === 'leave') closeShop();
+  else if (b.dataset.act === 'random') { for (const s of SHOPS.creator.slots) setGear(s, pick(SLOT_LIST[s]).id, true); saveLoadout(); sheathe(false); player.ch.guard = 1; sfx('choice'); renderShop(); }
+  else if (b.dataset.act === 'begin') { saveLoadout(); closeShop(); sheathe(true); startGame(); }
+});
+addEventListener('keydown', (e) => { if (UI_STATE.forge && e.code === 'Escape') { if (SHOP.id === 'creator') { closeShop(); $('title').hidden = false; } else closeShop(); } });
+// the creator opens from the title screen the first time; later starts go straight in
+function openCreator() { $('title').hidden = true; openShop('creator'); }
+setTimeout(() => { $('startBtn').removeEventListener('click', startGame); $('startBtn').addEventListener('click', () => { if (UI_STATE.started) return; if (readLoadout()) startGame(); else openCreator(); }); }, 0);
+(function titleForgeButton() { const b = document.createElement('button'); b.id = 'titleForge'; b.hidden = true; b.textContent = 'Customise your hero'; b.addEventListener('click', (e) => { e.stopPropagation(); openCreator(); }); const s = $('startBtn'); s.insertAdjacentElement('afterend', b); const br = document.createElement('div'); s.insertAdjacentElement('afterend', br); })();
+// the creator's turntable: drag to spin, camera framed on Bjorn's front
+let _spinX = null;
+addEventListener('pointerdown', (e) => { if (SHOP.id === 'creator' && !e.target.closest('#forgeUI')) _spinX = e.clientX; });
+addEventListener('pointermove', (e) => { if (_spinX !== null) { SHOP.spin += (e.clientX - _spinX) * 0.01; _spinX = e.clientX; } });
+addEventListener('pointerup', () => { _spinX = null; });
+
+// ---------- silver from fallen foes, so the smiths have customers ----------
+const _dieArs = Enemy.prototype.die;
+Enemy.prototype.die = function (...a) {
+  const was = this.dead; _dieArs.apply(this, a);
+  if (!was && this.dead && !this.noLoot) { const s = Math.max(3, Math.round(this.T.xp * 0.3 * rr(0.75, 1.3))); FLAGS.SILVER = flag('SILVER') + s; floatText(this.pos.clone().add(_v.set(0, this.T.height + 0.7, 0)), `+${s} silver`, 'silver'); }
+};
+
+// ---------- block game input while a panel is open ----------
+const _attackArs = attack; attack = function (k) { if (UI_STATE.forge) return; return _attackArs(k); };
+const _dodgeArs = dodge; dodge = function () { if (UI_STATE.forge) return; return _dodgeArs(); };
+const _interactArs = interact; interact = function () { if (UI_STATE.forge) return; return _interactArs(); };
+const _blockArs = blockStart; blockStart = function () { if (UI_STATE.forge) return; return _blockArs(); };
+const _lockArs = toggleLock; toggleLock = function () { if (UI_STATE.forge) return; return _lockArs(); };
+
+// while a panel is open the camera frames Bjorn from the front, set to the left so the panel doesn't cover him
+const _camArs = updateCamera, _cf = new THREE.Vector3(), _cl = new THREE.Vector3();
+updateCamera = function (dt) {
+  _camArs(dt); if (!UI_STATE.forge) return;
+  const yaw = player.ch.root.rotation.y + SHOP.spin, wide = innerWidth > 720, d = wide ? 3.3 : 3.9, side = wide ? 0.62 : 0, h = player.visY ?? player.pos.y;
+  const fx = Math.sin(yaw), fz = Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  _cl.set(player.pos.x + rx * side, h + (wide ? 1.12 : 0.75), player.pos.z + rz * side);
+  _cf.set(player.pos.x + fx * d + rx * side, h + 1.35, player.pos.z + fz * d + rz * side);
+  if (!SHOP.camT) { SHOP.camP = _cf.clone(); SHOP.camL = _cl.clone(); SHOP.camT = 1; } else { SHOP.camP.lerp(_cf, Math.min(1, dt * 6)); SHOP.camL.lerp(_cl, Math.min(1, dt * 6)); }
+  camera.position.copy(SHOP.camP); camera.lookAt(SHOP.camL);
+};
+// ---------- per frame: cape cloth, shoulder pieces that follow the arms, creator camera, gunblade rounds ----------
+const _hudArs = updateCombatHud;
+updateCombatHud = function (dt) {
+  _hudArs(dt);
+  if (UI_STATE.forge) {
+    for (const k of ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'ShiftLeft', 'ShiftRight']) KEYS[k] = false;
+    cam.yaw = player.ch.root.rotation.y + SHOP.spin;
+    if (SHOP.id === 'creator') player.ch.guard = 1;
+  }
+  const tf = $('titleForge'); if (tf) tf.hidden = $('startBtn').hidden || UI_STATE.started;
+  updateCape(dt); updateShoulders();
+  const w = weaponDef(), gh = $('gunHud');
+  if (w.kind === 'gunblade') { GEAR.roundT += dt; if (GEAR.rounds < 6 && GEAR.roundT > 1.4) { GEAR.rounds++; GEAR.roundT = 0; } }
+  const showGun = w.kind === 'gunblade' && COMBAT.drawn && UI_STATE.started && !UI_STATE.forge; gh.hidden = !showGun; if (showGun) gh.textContent = '●'.repeat(GEAR.rounds) + '○'.repeat(6 - GEAR.rounds);
+};
+setTimeout(() => { window.__game._z = () => ({ UI: UI_STATE, toggleLock, GEAR, WEAPONS, HELMS, SHOULDERS, CAPES, DYES, RUNES, SHOP, setGear, equipWeapon, applyArmour, openShop, closeShop, openCreator, ARMFIT }); }, 0);
+
+// ---- 6e-strikes.js ----
+// ===== Strikes: each weapon family swings its own way (katana draw-cuts and iaido, buster sweeps and giant-crushers,
+// gunblade cuts with a trigger blast), and every hit lands harder: slash arcs, blood on the ground, bleeding, hit-stop
+// and camera punch, lock-on dashes across the field, gunblade shots, chain kills and short kill-cams. =====
+const STRIKE_NAMES = { slash1: 'A', flowA: 'A', beat1: 'A', slash2: 'B', flowB: 'B', beat2: 'B', slash3: 'C', flowC: 'C', heavy: 'H' };
+const STRIKE_BASE = {}; for (const n of Object.keys(STRIKE_NAMES)) STRIKE_BASE[n] = { ...ATK[n] };
+ATK.gshot = { dur: 0.62, hit: 99, range: 0, arc: 0, mult: 0, st: 0, lunge: 0 };
+function applyWeaponStats() {
+  const w = weaponDef(), s = w.stats, etch = 1 + 0.12 * GEAR.etch, lungeK = w.kind === 'katana' ? 1.2 : w.kind === 'buster' ? 0.85 : 1;
+  for (const [n, b] of Object.entries(STRIKE_BASE)) { const A = ATK[n]; A.dur = b.dur / s.spd; A.hit = b.hit / s.spd; A.range = b.range + s.reach; A.arc = Math.min(Math.PI, b.arc * s.arc); A.mult = b.mult * s.dmg * etch; A.lunge = b.lunge * lungeK; }
+}
+
+// souls/free-flow switching rewrites these timings, so re-apply the weapon on top of whichever style is active
+const _applyStyleStr = applyStyle;
+applyStyle = function () { for (const [n, b] of Object.entries(STRIKE_BASE)) Object.assign(ATK[n], b); _applyStyleStr(); for (const n of Object.keys(STRIKE_BASE)) STRIKE_BASE[n] = { ...ATK[n] }; applyWeaponStats(); };
+
+// ---------- poses per weapon family (k runs 0..1 through the swing) ----------
+const twoHand = (v, off = 0.35) => { v[C.sLX] = v[C.sRX] * 0.95; v[C.sLZ] = v[C.sRZ] + off; v[C.eLX] = v[C.eRX] - 0.2; };
+const stance = (v, h, lf, rb) => { v[C.hipY] = h; v[C.tLX] = -lf; v[C.kLX] = lf * 1.1; v[C.tRX] = rb; v[C.kRX] = rb * 0.6; };
+const KIT_POSES = {
+  katana: {
+    A(k, v) { const e = smooth(0.12, 0.42, k), r = 1 - smooth(0.75, 1, k); v[C.sRX] = -1.25; v[C.sRZ] = lerp(-1.65, 0.95, e); v[C.eRX] = lerp(-1.0, -0.08, e); twoHand(v); v[C.chYaw] = lerp(-0.95, 0.95, e) * (0.4 + 0.6 * r); v[C.hipYaw] = lerp(-0.35, 0.35, e); v[C.spX] = 0.2; stance(v, lerp(0.86, 0.78, e), 0.75 * r + 0.1, 0.45); },
+    B(k, v) { const e = smooth(0.12, 0.4, k); v[C.sRX] = lerp(-0.35, -2.5, e); v[C.sRZ] = lerp(0.75, -0.95, e); v[C.eRX] = lerp(-0.7, -0.1, e); twoHand(v); v[C.chYaw] = lerp(0.75, -0.7, e); v[C.hipYaw] = lerp(0.3, -0.3, e); v[C.spX] = lerp(0.4, -0.05, e); v[C.tRX] = -0.65; v[C.kRX] = 0.75; v[C.tLX] = 0.4; v[C.kLX] = 0.2; v[C.hipY] = 0.8; },
+    C(k, v) { const up = smooth(0, 0.3, k), dn = smooth(0.3, 0.46, k); v[C.sRX] = lerp(-0.4, -3.05, up) + dn * 2.6; v[C.eRX] = lerp(-0.3, -1.25, up) + dn * 1.15; v[C.sRZ] = -0.05; v[C.sLX] = v[C.sRX]; v[C.sLZ] = 0.32; v[C.eLX] = v[C.eRX]; v[C.spX] = -0.15 * up + 0.6 * dn; v[C.hipY] = 0.92 + 0.07 * up * (1 - dn) - 0.24 * dn; v[C.tLX] = -0.95 * dn; v[C.kLX] = 1.05 * dn; v[C.tRX] = 0.5 * dn; v[C.kRX] = 0.5 * dn; },
+    H(k, v) { // iaido: crouch with the blade low, a lunging draw-thrust, then the blood-flick
+      const draw = smooth(0, 0.3, k), th = smooth(0.32, 0.45, k), fl = smooth(0.62, 0.85, k);
+      v[C.hipY] = lerp(0.92, 0.7, draw) + 0.06 * fl; v[C.spX] = 0.35 * draw - 0.1 * fl; v[C.tLX] = -0.6 * draw - 0.55 * th; v[C.kLX] = 0.8 * draw + 0.4 * th; v[C.tRX] = 0.3 * draw + 0.45 * th; v[C.kRX] = 0.6 * draw;
+      v[C.sRX] = lerp(lerp(-0.2, -0.9, draw), -1.55, th) + fl * 0.9; v[C.eRX] = lerp(-1.3 * draw, -0.02, th) - fl * 0.4; v[C.sRZ] = lerp(0.6 * draw, 0.05, th) - fl * 1.5; v[C.chYaw] = lerp(-0.7 * draw, 0.25, th); v[C.sLX] = -0.5 * draw; v[C.sLZ] = 0.5 + 0.4 * fl; v[C.eLX] = -0.9 * draw;
+    },
+  },
+  buster: {
+    A(k, v) { const w = smooth(0, 0.3, k), e = smooth(0.3, 0.55, k); v[C.sRX] = lerp(-1.2, -2.0, w) * (1 - e) - 1.35 * e; v[C.sRZ] = lerp(-0.4, -1.3, w) * (1 - e) + 0.95 * e; v[C.eRX] = lerp(-0.6, -1.1, w) * (1 - e) - 0.15 * e; twoHand(v, 0.3); v[C.chYaw] = -1.25 * w * (1 - e) + 1.15 * e; v[C.hipYaw] = -0.45 * w * (1 - e) + 0.5 * e; v[C.spX] = 0.25; stance(v, 0.76, 0.7, 0.55); },
+    B(k, v) { const w = smooth(0, 0.25, k), e = smooth(0.25, 0.5, k); v[C.sRX] = -1.4; v[C.sRZ] = lerp(0.95, 1.1, w) * (1 - e) - 1.5 * e; v[C.eRX] = -0.2; twoHand(v, 0.3); v[C.chYaw] = lerp(1.1, 1.25, w) * (1 - e) - 1.1 * e; v[C.hipYaw] = 0.45 * (1 - e) - 0.5 * e; v[C.spX] = 0.25; stance(v, 0.76, 0.55, 0.7); },
+    C(k, v) { // the giant-crusher: a hop, the slab overhead, and down into the ground
+      const up = smooth(0, 0.38, k), dn = smooth(0.38, 0.52, k); v[C.sRX] = lerp(-0.5, -3.1, up) + dn * 2.9; v[C.eRX] = lerp(-0.4, -1.0, up) + dn * 1.0; v[C.sRZ] = -0.1; v[C.sLX] = v[C.sRX]; v[C.sLZ] = 0.28; v[C.eLX] = v[C.eRX];
+      v[C.spX] = -0.25 * up + 0.95 * dn; v[C.hipY] = 0.92 + 0.14 * up * (1 - dn) - 0.36 * dn; v[C.tLX] = -1.0 * up * (1 - dn) - 1.25 * dn; v[C.kLX] = 0.9 * up * (1 - dn) + 1.55 * dn; v[C.tRX] = 0.2 - 0.5 * dn; v[C.kRX] = 0.4 + 0.9 * dn;
+    },
+    H(k, v) { const w = smooth(0, 0.25, k), sp = smooth(0.25, 0.8, k); stance(v, 0.8, 0.55, 0.5); v[C.sRX] = -1.5; v[C.sRZ] = lerp(-0.4, -1.1, w); v[C.eRX] = -0.1; v[C.sLX] = -1.45; v[C.sLZ] = -0.6; v[C.eLX] = -0.3; v[C.chYaw] = -0.9 * w; v[C.hipYaw] = -0.5 * w + sp * TAU * 1.5; v[C.spX] = 0.2; },
+  },
+  gunblade: {
+    A(k, v) { const e = smooth(0.12, 0.42, k); v[C.sRX] = -1.3; v[C.sRZ] = lerp(-1.7, 0.6, e); v[C.eRX] = lerp(-1.0, -0.12, e); v[C.chYaw] = lerp(-0.85, 0.8, e); v[C.hipYaw] = lerp(-0.3, 0.3, e); v[C.spX] = 0.15; v[C.sLX] = -0.5; v[C.sLZ] = 0.75; v[C.eLX] = -0.6; stance(v, 0.84, 0.5, 0.35); },
+    B(k, v) { const e = smooth(0.12, 0.42, k); v[C.sRX] = -1.2; v[C.sRZ] = lerp(0.7, -1.7, e); v[C.eRX] = lerp(-1.6, -0.2, e); v[C.chYaw] = lerp(0.8, -0.85, e); v[C.hipYaw] = lerp(0.3, -0.3, e); v[C.spX] = 0.2; v[C.sLX] = -0.3; v[C.sLZ] = 0.7; stance(v, 0.84, 0.35, 0.5); },
+    C(k, v) { const up = smooth(0, 0.3, k), dn = smooth(0.3, 0.45, k), rc = k > 0.46 ? Math.exp(-(k - 0.46) * 18) : 0; v[C.sRX] = lerp(-0.5, -2.9, up) + dn * 2.4 - rc * 0.7; v[C.eRX] = lerp(-0.3, -1.1, up) + dn * 1.0 - rc * 0.4; v[C.sRZ] = -0.2; v[C.spX] = -0.15 * up + 0.5 * dn - 0.15 * rc; v[C.hipY] = 0.92 - 0.18 * dn; v[C.tLX] = -0.6 * dn; v[C.kLX] = 0.7 * dn; v[C.tRX] = 0.35 * dn; v[C.sLX] = -0.4; v[C.sLZ] = 0.6; },
+    H(k, v) { const aim = smooth(0, 0.22, k), rc = k > 0.32 ? Math.exp(-(k - 0.32) * 12) : 0; v[C.sRX] = -1.55 * aim - rc * 0.75; v[C.eRX] = -0.05 - rc * 0.5; v[C.sRZ] = 0.1; v[C.chYaw] = -0.35 * aim; v[C.hipYaw] = -0.2 * aim; v[C.spX] = 0.05 - rc * 0.2; v[C.sLX] = -1.2 * aim; v[C.sLZ] = -0.35 * aim; v[C.eLX] = -0.7 * aim; stance(v, 0.86, 0.45, 0.4); },
+  },
+};
+for (const [name, key] of Object.entries(STRIKE_NAMES)) {
+  const base = COMBAT_POSES[name];
+  COMBAT_POSES[name] = function (t, v, ch) { const set = ch === player.ch ? KIT_POSES[weaponDef().kind] : null; if (set) set[key](clamp(t / ATK[name].dur, 0, 1), v, ch); else base(t, v, ch); };
+}
+COMBAT_POSES.gshot = (t, v) => KIT_POSES.gunblade.H(clamp(t / ATK.gshot.dur, 0, 1), v);
+
+// ---------- effects: slash arcs, blood on the ground, dash streaks, tracers, camera punch ----------
+const FX = { arcs: [], ai: 0, decals: [], di: 0, lines: [], fov: 0, chainT: -9, chainN: 0, savedDist: null, ready: false };
+function arcGeo(seg = 36, span = Math.PI * 0.95) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= seg; i++) { const a = -span / 2 + (span * i) / seg; for (const [r, v] of [[0.72, 0], [1, 1]]) { pos.push(Math.cos(a) * r, Math.sin(a) * r, 0); uv.push(i / seg, v); } }
+  for (let i = 0; i < seg; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); return g;
+}
+function canvasTex(w, h, draw) { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; draw(cv.getContext('2d'), w, h); const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; return t; }
+function initStrikeFx() {
+  if (FX.ready) return; FX.ready = true;
+  const arcTex = canvasTex(256, 32, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.75, 'rgba(255,255,255,0.55)'); g.addColorStop(0.97, 'rgba(255,255,255,1)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.6, 'rgba(0,0,0,0.3)'); v.addColorStop(0.92, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.8)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = v; x.fillRect(0, 0, w, h); });
+  const ag = arcGeo();
+  for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(ag, new THREE.MeshBasicMaterial({ map: arcTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.rotation.order = 'YXZ'; m.visible = false; m.frustumCulled = false; scene.add(m); FX.arcs.push({ m, t: 0, dur: 0.2, R: 1 }); }
+  const bloodTex = canvasTex(128, 128, (x) => { for (let i = 0; i < 30; i++) { const big = i < 3, r = big ? rr(18, 30) : rr(3, 11), a = rand() * TAU, d = big ? rr(0, 10) : rr(14, 58); x.fillStyle = `rgba(${Math.round(rr(90, 130))},4,6,${rr(0.75, 0.95)})`; x.beginPath(); x.ellipse(64 + Math.cos(a) * d, 64 + Math.sin(a) * d * 0.8, r, r * rr(0.55, 1), a, 0, TAU); x.fill(); } });
+  const dg = new THREE.PlaneGeometry(1, 1); dg.rotateX(-Math.PI / 2);
+  for (let i = 0; i < 44; i++) { const m = new THREE.Mesh(dg, new THREE.MeshStandardMaterial({ map: bloodTex, transparent: true, depthWrite: false, roughness: 0.18, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.visible = false; m.renderOrder = 2; scene.add(m); FX.decals.push({ m, t: 0 }); }
+  const streakTex = canvasTex(128, 32, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.9)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,1)'); v.addColorStop(0.5, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = v; x.fillRect(0, 0, w, h); });
+  for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: streakTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); m.visible = false; m.frustumCulled = false; scene.add(m); FX.lines.push({ m, t: 0, dur: 0.2 }); }
+}
+const rgbCol = (c, k = 1) => [c[0] * k, c[1] * k, c[2] * k];
+function spawnArc(c, yaw, mode, rgb, R, flip, dur = 0.2) {
+  if (!FX.ready) return; const a = FX.arcs[(FX.ai = (FX.ai + 1) % FX.arcs.length)], m = a.m;
+  m.position.copy(c); m.rotation.set(mode === 'v' ? 0 : -Math.PI / 2 + (mode === 'd' ? 0.6 : 0), yaw - Math.PI / 2, 0); m.scale.set(R, flip ? -R : R, R);
+  m.material.color.setRGB(...rgb); m.material.opacity = 1; m.visible = true; a.t = dur; a.dur = dur; a.R = R;
+}
+function spawnDecal(x, z, size, yaw) {
+  if (!FX.ready) return; const d = FX.decals[(FX.di = (FX.di + 1) % FX.decals.length)], m = d.m;
+  m.position.set(x, groundAt(x, z, player.pos.y + 1.5) + 0.03, z); m.rotation.y = yaw; m.scale.set(size, 1, size * rr(0.8, 1.7)); m.material.opacity = 0.92; m.visible = true; d.t = 40;
+}
+function spawnStreak(a, b, rgb, width = 1.1, dur = 0.22) {
+  if (!FX.ready) return; const l = FX.lines.find((q) => q.t <= 0) || FX.lines[0], m = l.m, d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+  m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.lookAt(camera.position); m.up.set(0, 1, 0);
+  const dir = new THREE.Vector3().subVectors(b, a).normalize(), toCam = new THREE.Vector3().subVectors(camera.position, m.position).normalize(), side = new THREE.Vector3().crossVectors(toCam, dir).normalize(), nrm = new THREE.Vector3().crossVectors(dir, side);
+  m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(dir, side, nrm)); m.scale.set(d, width, 1); m.material.color.setRGB(...rgb); m.material.opacity = 1; m.visible = true; l.t = dur; l.dur = dur;
+}
+function updateStrikeFx(dt) {
+  for (const a of FX.arcs) { if (a.t <= 0) continue; a.t -= dt; const k = 1 - a.t / a.dur; if (a.t <= 0) { a.m.visible = false; continue; } const s = a.R * (0.82 + 0.38 * k); a.m.scale.set(s, Math.sign(a.m.scale.y) * s, s); a.m.material.opacity = Math.pow(1 - k, 1.4); }
+  for (const d of FX.decals) { if (d.t <= 0) continue; d.t -= dt; if (d.t <= 0) d.m.visible = false; else if (d.t < 6) d.m.material.opacity = 0.92 * (d.t / 6); }
+  for (const l of FX.lines) { if (l.t <= 0) continue; l.t -= dt; if (l.t <= 0) l.m.visible = false; else l.m.material.opacity = Math.pow(l.t / l.dur, 1.2); }
+}
+
+// ---------- what a hit does, per weapon ----------
+const KIT_FEEL = { axe: { stop: 0.05, shake: 0.2, blood: 22, fov: 2.5, snd: 'hit' }, katana: { stop: 0.045, shake: 0.15, blood: 26, fov: 2.5, snd: 'slice' }, buster: { stop: 0.11, shake: 0.45, blood: 34, fov: 5, snd: 'crush' }, gunblade: { stop: 0.055, shake: 0.22, blood: 18, fov: 3, snd: 'hit' } };
+const _chest = new THREE.Vector3();
+function swingArc(w, key, A) {
+  const yaw = player.yaw, c = _chest.set(player.pos.x + Math.sin(yaw) * 0.35, player.pos.y + (key === 'C' ? 1.05 : 1.15), player.pos.z + Math.cos(yaw) * 0.35), col = rgbCol(w.trail, w.kind === 'buster' ? 1.15 : 1);
+  if (key === 'C') spawnArc(c, yaw, 'v', col, A.range * 0.8, false, 0.22);
+  else if (key === 'H' && w.kind === 'buster') { spawnArc(c, yaw, 'h', col, A.range * 0.95, false, 0.3); spawnArc(c, yaw + Math.PI, 'h', col, A.range * 0.95, false, 0.3); }
+  else if (key === 'H' && w.kind === 'katana') spawnArc(c, yaw, 'd', col, A.range * 0.7, true, 0.18);
+  else if (!(key === 'H' && w.kind === 'gunblade')) spawnArc(c, yaw, key === 'B' && w.kind === 'katana' ? 'd' : 'h', col, A.range * 0.82, key === 'B', 0.2);
+}
+function onStrikeHit(e, w, key, dmg) {
+  const F = KIT_FEEL[w.kind], dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1, nx = dx / d, nz = dz / d, big = key === 'C' || key === 'H';
+  const c = _chest.set(e.pos.x, (e.visY ?? e.pos.y) + e.T.height * 0.62, e.pos.z);
+  bloodBurst(c, nx, nz, Math.round(F.blood * (big ? 1.5 : 1))); if (e.T.armored || e.T.boss) sparks(c, 10);
+  spawnArc(c, player.yaw + rr(-0.5, 0.5), 'd', [1.3, 0.12, 0.1], 0.55, rand() < 0.5, 0.16);
+  spawnDecal(e.pos.x + nx * rr(0.3, 1.3), e.pos.z + nz * rr(0.3, 1.3), (w.kind === 'buster' ? 1.6 : 1.0) * rr(0.7, 1.3), Math.atan2(nx, nz));
+  if (w.kind === 'katana') { e.bleed = Math.max(e.bleed || 0, 3.2); e.bleedDps = Math.max(e.bleedDps || 0, dmg * 0.1 + 2.5); }
+  if (w.kind === 'buster' && !e.T.boss && !e.dead) { ensureDuel(e); e.kv.set(nx * (big ? 9 : 5), 0, nz * (big ? 9 : 5)); }
+  if (w.kind === 'buster' && key === 'C') { sparks(_v.set(e.pos.x, e.pos.y + 0.1, e.pos.z), 24, [1, 0.75, 0.4]); spawnArc(_v.set(player.pos.x + Math.sin(player.yaw) * 1.6, player.pos.y + 0.15, player.pos.z + Math.cos(player.yaw) * 1.6), player.yaw, 'h', [1.2, 0.8, 0.4], 2.6, false, 0.35); }
+  if (w.kind === 'gunblade' && big && GEAR.rounds > 0 && !e.dead) { GEAR.rounds--; GEAR.roundT = 0; setTimeout(() => triggerBlast(e, w, dmg), 70); }
+  if (e.dead) onStrikeKill(e, w, key);
+}
+function triggerBlast(e, w, dmg) {
+  const m = COMBAT.sword, p = m && m.userData.muzzle ? m.localToWorld(m.userData.muzzle.clone()) : player.pos.clone().add(_v.set(0, 1.3, 0)), c = new THREE.Vector3(e.pos.x, (e.visY ?? e.pos.y) + e.T.height * 0.6, e.pos.z);
+  sparks(p, 18, w.shot); sparks(c, 26, w.shot); spawnStreak(p, c, rgbCol(w.shot, 1.4), 0.35, 0.12); sfx('gunshot'); shake(0.3); FX.fov = Math.max(FX.fov, 4);
+  if (!e.dead && e.active) { const dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; e.hurt(Math.round(dmg * 0.55 + 6), dx / d, dz / d, 1.2, false, true); floatText(c.clone().add(_v.set(0, 0.6, 0)), 'Trigger!', 'crit'); if (e.dead) onStrikeKill(e, w, 'C'); }
+}
+function onStrikeKill(e, w, key) {
+  if (e._killFx) return; e._killFx = true; setTimeout(() => { e._killFx = false; }, 3000);
+  FX.chainN = COMBAT.now - FX.chainT < 1.8 ? FX.chainN + 1 : 1; FX.chainT = COMBAT.now;
+  if (FX.chainN >= 2) floatText(player.pos.clone().add(_v.set(0, 2.5, 0)), `Chain kill ×${FX.chainN}`, 'chain');
+  const c = _chest.set(e.pos.x, e.pos.y + e.T.height * 0.7, e.pos.z);
+  for (let i = 0; i < 3; i++) bloodBurst(c, rr(-0.6, 0.6), rr(-0.6, 0.6), 14);
+  spawnDecal(e.pos.x, e.pos.z, rr(1.4, 2.2), rand() * TAU);
+  if (CINE.t <= 0 && !STANDOFF.on && (key === 'C' || key === 'H' || FX.chainN >= 2 || COMBAT.lock === e)) {
+    slowmo(0.42, 0.2); FX.fov = Math.max(FX.fov, 7); sfx('execute');
+    if (rand() < 0.4 || FX.chainN >= 3) cine(player.yaw + Math.PI * (rand() < 0.5 ? 0.6 : -0.6), 3.1, 0.12, 0.9);
+  }
+}
+const _resolveHitStr = resolveHit;
+resolveHit = function (A, name) {
+  const key = STRIKE_NAMES[name], before = key ? ENEMIES.filter((e) => e.active && !e.dead).map((e) => [e, e.hp]) : null;
+  _resolveHitStr(A, name);
+  if (!key) return;
+  const w = weaponDef(), F = KIT_FEEL[w.kind]; swingArc(w, key, A);
+  let n = 0; for (const [e, hp0] of before) if (e.hp < hp0 || e.dead) { n++; onStrikeHit(e, w, key, hp0 - Math.max(0, e.hp)); }
+  if (n) { const big = key === 'C' || key === 'H'; hitstop(F.stop * (big ? 1.6 : 1)); shake(F.shake * (big ? 1.5 : 1)); FX.fov = Math.max(FX.fov, F.fov + (big ? 3 : 0)); if (F.snd !== 'hit') sfx(F.snd); }
+  else if (w.kind === 'buster') sfx('whoosh');
+};
+
+// ---------- gunblade shots: Heavy at range fires a round ----------
+function shotTarget() {
+  const L = COMBAT.lock && !COMBAT.lock.dead && COMBAT.lock.active ? COMBAT.lock : null;
+  if (L) { const d = L.pos.distanceTo(player.pos); if (d > 3.2 && d < 30) return L; }
+  const e = nearestEnemy(26, 0.55); return e && e.pos.distanceTo(player.pos) > 3.2 ? e : null;
+}
+function fireShot(e) {
+  const w = weaponDef(); if (!w.shot || !e) return; GEAR.rounds--; GEAR.roundT = 0;
+  const m = COMBAT.sword; m.updateMatrixWorld(true); const p = m.userData.muzzle ? m.localToWorld(m.userData.muzzle.clone()) : player.pos.clone().add(_v.set(0, 1.4, 0));
+  const c = new THREE.Vector3(e.pos.x, (e.visY ?? e.pos.y) + e.T.height * 0.62, e.pos.z);
+  sparks(p, 20, w.shot); spawnStreak(p, c, rgbCol(w.shot, 1.5), 0.28, 0.14); sfx('gunshot'); shake(0.25); FX.fov = Math.max(FX.fov, 4);
+  if (!e.dead && e.active) {
+    const dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1, crit = rand() < 0.15;
+    const dmg = Math.round((14 + 5 * (COMBAT.level - 1)) * 1.6 * w.stats.dmg * (1 + 0.12 * GEAR.etch) * rr(0.9, 1.1) * (crit ? 1.6 : 1));
+    sparks(c, 22, w.shot); bloodBurst(c, dx / d, dz / d, 16); e.hurt(dmg, dx / d, dz / d, 0.9, crit, true); if (e.dead) onStrikeKill(e, w, 'H');
+  }
+}
+const _attackStr = attack;
+attack = function (kind) {
+  if (kind === 'heavy' && weaponDef().kind === 'gunblade' && UI_STATE.started && !COMBAT.dead && !COMBAT.atk && !COMBAT.dash && !STANDOFF.on && !MOUNT.on && !UI_STATE.dialog) {
+    const e = shotTarget();
+    if (e && GEAR.rounds > 0) { if (!COMBAT.drawn) sheathe(false); COMBAT.drawT = COMBAT.now; COMBAT.faceYaw = player.yaw = Math.atan2(e.pos.x - player.pos.x, e.pos.z - player.pos.z); COMBAT.atk = { name: 'gshot', t: 0, hit: true, target: e, fired: false }; player.ch.play('gshot', ATK.gshot.dur); return; }
+    if (e && !GEAR.rounds) floatText(player.pos.clone().add(_v.set(0, 2.2, 0)), 'Out of rounds', 'blk');
+  }
+  return _attackStr(kind);
+};
+
+// ---------- lock-on: strike a locked foe from much further, dashing in with a streak ----------
+const _flowTargetStr = flowTarget;
+flowTarget = function (standingOnly) {
+  const L = COMBAT.lock && !COMBAT.lock.dead && COMBAT.lock.active ? COMBAT.lock : null;
+  if (L && !inputDir() && L.state !== 'executed') { const d = L.pos.distanceTo(player.pos); if (d < 15 && Math.abs(L.pos.y - player.pos.y) < 3 && !(standingOnly && L.state === 'down')) return L; }
+  return _flowTargetStr(standingOnly);
+};
+const _flowStrikeStr = flowStrike;
+flowStrike = function (e) {
+  const had = FLOW.warp, from = player.pos.clone(); _flowStrikeStr(e);
+  if (FLOW.warp && FLOW.warp !== had && e) {
+    const w = weaponDef(), d = from.distanceTo(e.pos); FLOW.warp.dur = clamp((d - 1.4) / 26, 0.08, 0.3);
+    spawnStreak(from.clone().add(_v.set(0, 1.0, 0)), new THREE.Vector3(e.pos.x, e.pos.y + 1.0, e.pos.z), rgbCol(w.trail, 0.7), 0.55, 0.24);
+    for (let i = 0; i < 10; i++) PFX.splash && PFX.splash.emit(from.x + rr(-0.4, 0.4), from.y + 0.1, from.z + rr(-0.4, 0.4), rr(-1.5, 1.5), rr(0.5, 2), rr(-1.5, 1.5), 0.55, 0.5, 0.45, 0.5);
+    FX.fov = Math.max(FX.fov, d > 6 ? 6 : 3.5);
+  }
+};
+
+// ---------- trail in the weapon's own colour ----------
+updateTrail = function () {
+  const sw = COMBAT.sword; if (!sw) return; const w = weaponDef(), col = w.trail, on = COMBAT.atk && COMBAT.atk.name !== 'gshot'; TRAIL.on = lerp(TRAIL.on, on ? 1 : 0, 0.35);
+  sw.updateMatrixWorld(true); _tw.copy(sw.userData.tip).applyMatrix4(sw.matrixWorld); _bw.copy(sw.userData.base).applyMatrix4(sw.matrixWorld);
+  TRAIL.tip.pop(); TRAIL.base.pop(); TRAIL.tip.unshift(_tw.clone()); TRAIL.base.unshift(_bw.clone());
+  const P = TRAIL.mesh.geometry.attributes.position, Cc = TRAIL.mesh.geometry.attributes.color;
+  for (let i = 0; i < TRAIL.n; i++) { P.setXYZ(i * 2, TRAIL.tip[i].x, TRAIL.tip[i].y, TRAIL.tip[i].z); P.setXYZ(i * 2 + 1, TRAIL.base[i].x, TRAIL.base[i].y, TRAIL.base[i].z); const a = (1 - i / TRAIL.n) * TRAIL.on; Cc.setXYZ(i * 2, col[0] * a, col[1] * a, col[2] * a); Cc.setXYZ(i * 2 + 1, col[0] * 0.15 * a, col[1] * 0.15 * a, col[2] * 0.15 * a); }
+  P.needsUpdate = true; Cc.needsUpdate = true; TRAIL.mesh.visible = TRAIL.on > 0.02;
+};
+
+// ---------- bleeding ----------
+const _updEnemyStr = Enemy.prototype.update;
+Enemy.prototype.update = function (dt) {
+  _updEnemyStr.call(this, dt);
+  if (this.bleed > 0 && !this.dead && this.active) {
+    this.bleed -= dt; this.hp -= this.bleedDps * dt;
+    if (PFX.blood && rand() < dt * 16) PFX.blood.emit(this.pos.x + rr(-0.2, 0.2), (this.visY ?? this.pos.y) + this.T.height * rr(0.4, 0.75), this.pos.z + rr(-0.2, 0.2), rr(-0.4, 0.4), rr(-0.5, 0.3), rr(-0.4, 0.4), 0.45, 0.02, 0.03, 0.8);
+    if (rand() < dt * 0.8) spawnDecal(this.pos.x + rr(-0.3, 0.3), this.pos.z + rr(-0.3, 0.3), rr(0.25, 0.45), rand() * TAU);
+    if (this.hp <= 0) { this.hp = 0; this.trueKill = true; this.bleed = 0; floatText(this.pos.clone().add(_v.set(0, this.T.height + 0.3, 0)), 'Bled out', 'crit'); this.die(0, 0); }
+  }
+  if (this.dead) this.bleed = 0;
+};
+
+// ---------- per frame ----------
+const _updHeroStr = updateHeroCombat;
+updateHeroCombat = function (dt) {
+  _updHeroStr(dt); initStrikeFx(); updateStrikeFx(dt);
+  const a = COMBAT.atk; if (a && a.name === 'gshot' && !a.fired && a.t >= 0.2) { a.fired = true; fireShot(a.target); }
+  if (CINE.t <= 0) {
+    if (COMBAT.lock && !COMBAT.lock.dead && COMBAT.inFight) { if (FX.savedDist === null) FX.savedDist = cam.dist; cam.dist = lerp(cam.dist, Math.min(FX.savedDist, 4.1), Math.min(1, dt * 2)); }
+    else if (FX.savedDist !== null) { cam.dist = lerp(cam.dist, FX.savedDist, Math.min(1, dt * 2)); if (Math.abs(cam.dist - FX.savedDist) < 0.05) { cam.dist = FX.savedDist; FX.savedDist = null; } }
+  }
+};
+const _updCamStr = updateCamera;
+updateCamera = function (dt) {
+  _updCamStr(dt);
+  if (FX.fov > 0.02) { camera.fov = 60 - FX.fov; FX.fov *= Math.pow(0.0006, dt); camera.updateProjectionMatrix(); }
+  else if (camera.fov !== 60) { camera.fov = 60; FX.fov = 0; camera.updateProjectionMatrix(); }
+};
+const _sfxStr = sfx;
+sfx = function (name) {
+  if (!AUD.ctx) return _sfxStr(name);
+  if (name === 'slice') { noiseBurst(0.12, 0.22, 3800, 'highpass'); tone(1400, 0.12, 0.03, 'sawtooth', 0.4); }
+  else if (name === 'crush') { noiseBurst(0.35, 0.5, 260); tone(70, 0.4, 0.3, 'sine', 0.5); }
+  else if (name === 'gunshot') { noiseBurst(0.22, 0.6, 1800, 'bandpass'); noiseBurst(0.5, 0.35, 300); tone(110, 0.25, 0.2, 'square', 0.4); }
+  else if (name === 'clang') { tone(1180, 0.5, 0.035, 'triangle', 0.98); tone(2650, 0.35, 0.02, 'sine', 0.99); noiseBurst(0.05, 0.06, 4000, 'highpass'); }
+  else _sfxStr(name);
+};
+setTimeout(() => { window.__game._s = () => ({ FX, ATK, KIT_POSES, applyWeaponStats, fireShot, shotTarget }); }, 0);
+
+// ---- 6f-market.js ----
+// ===== Smiths' Row, the rune-hut and the Salted Horn: buildings you walk up to and use. Brand's forge sells and swaps
+// weapons, Hallgerd's armoury fits helms, shoulders, capes and dyes, Runa re-colours your runes and etches your blade,
+// and the alehouse has mead, benches to sit on and a skald. Smiths hammer at anvils with sparks and the ring of iron,
+// stall-keepers call out their wares, and more townsfolk and children fill the streets. =====
+const MARKET = { aleSeats: [], smiths: [], vendors: [], talkers: [], coals: [], grind: null, barkT: 3, built: false, people: [] };
+const MARKET_SITES = { forge: [8, -38, Math.PI / 2], armoury: [8, -23.5, Math.PI / 2], runes: [46, 2, -Math.PI / 2], alehouse: [72, 28, -Math.PI / 2] };
+const SHOP_VERB = { forge: "Trade with Brand at the forge", armoury: "Get fitted at Hallgerd's armoury", runes: "Ask Runa to carve your runes", alehouse: "Order at the Salted Horn" };
+function signTexture(text, sub) {
+  return canvasTex(512, 160, (x, w, h) => {
+    x.fillStyle = '#3a2618'; x.fillRect(0, 0, w, h); for (let i = 0; i < 40; i++) { x.fillStyle = `rgba(0,0,0,${rr(0.05, 0.15)})`; x.fillRect(0, rr(0, h), w, rr(1, 3)); }
+    x.strokeStyle = '#c9a040'; x.lineWidth = 8; x.strokeRect(10, 10, w - 20, h - 20);
+    x.fillStyle = '#e8cf8a'; x.textAlign = 'center'; x.font = 'bold 58px Georgia, serif'; x.fillText(text, w / 2, 88); x.font = '30px Georgia, serif'; x.fillStyle = '#d9b870'; x.fillText(sub, w / 2, 132);
+  });
+}
+function addSign(L, lx, lz, y, rot, text, sub) {
+  const [x, z] = L(lx, lz), g = new THREE.Group(), M = gearMats();
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.53, 0.06), [M.leather, M.leather, M.leather, M.leather, new THREE.MeshStandardMaterial({ map: signTexture(text, sub), roughness: 0.8 }), new THREE.MeshStandardMaterial({ map: signTexture(text, sub), roughness: 0.8 })]);
+  board.position.y = -0.4; g.add(board); for (const s of [-1, 1]) g.add(at(gcyl(0.008, 0.008, 0.3, M.dark, 4), s * 0.7, -0.05, 0));
+  g.add(at(gcyl(0.03, 0.03, 1.9, M.dark, 6), 0, 0.12, 0, 0, 0, Math.PI / 2));
+  g.position.set(x, y, z); g.rotation.y = rot; g.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(g); return g;
+}
+function shopPoint(id, L, lx, lz, g, r, label) { const [x, z] = L(lx, lz); INTERACT.push({ id: 'shop', shop: id, pos: new THREE.Vector3(x, g, z), r, label }); }
+const glowCoal = () => new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 0.9, 0.2), toneMapped: false });
+function placeMesh(m, L, lx, lz, y, rot) { const [x, z] = L(lx, lz); m.position.set(x, y, z); m.rotation.y = rot; m.traverse((o) => { if (o.isMesh) o.castShadow = true; }); scene.add(m); return m; }
+
+function buildForge() {
+  const [cx, cz, rot] = MARKET_SITES.forge, b = BATCH.town, L = frame(cx, cz, rot), g = terrainH(cx, cz), M = gearMats();
+  { const [x, z] = L(0, 0); B(b, MATS.stone, x, g - 0.3, z, 9.4, 0.42, 7.4, rot, false); }
+  for (const [lx, lz] of [[-4.3, -3.3], [4.3, -3.3], [-4.3, 3.3], [4.3, 3.3], [0.4, 3.3]]) { const [x, z] = L(lx, lz); cyl(b, MATS.oldWood, x, g, z, 0.17, 0.15, 3.45, 8, true); }
+  { const [x, z] = L(0, -3.45); B(b, MATS.plank, x, g, z, 9, 3.3, 0.22, rot, true); }
+  { const [x, z] = L(-4.45, 0); B(b, MATS.plank, x, g, z, 0.22, 3.3, 6.8, rot, true); }
+  roofSlabs(b, MATS.shingle, cx, cz, rot, 9.6, 7.4, g + 3.3, 1.7, 0.6);
+  { const [x, z] = L(-2.2, -2.5); B(b, MATS.stone, x, g, z, 2.4, 1.0, 1.6, rot, true); }
+  { const [x, z] = L(-2.2, -3.05); B(b, MATS.stone, x, g + 1.0, z, 1.1, 4.4, 1.0, rot, false); }
+  { const [x, z] = L(-2.2, -2.45); B(b, MATS.stone, x, g + 2.05, z, 2.0, 0.5, 1.3, rot, false); }
+  const coals = placeMesh(new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.08, 1.0), glowCoal()), L, -2.2, -2.4, g + 1.02, rot); coals.castShadow = false; MARKET.coals.push(coals);
+  { const [x, z] = L(-0.4, -3.3); torch(b, x, g + 2.3, z, rot); } { const [x, z] = L(3.6, -3.3); torch(b, x, g + 2.3, z, rot); }
+  // anvil on its stump, quench barrel, bellows, grindstone
+  { const [x, z] = L(0.8, 0.95); cyl(b, MATS.oldWood, x, g, z, 0.34, 0.3, 0.55, 10, true); }
+  const anvil = new THREE.Group(); anvil.add(at(gbox(0.3, 0.16, 0.2, M.dark), 0, 0.08, 0), at(gbox(0.62, 0.17, 0.24, M.dark), 0, 0.24, 0), at(gbox(0.66, 0.04, 0.25, M.steel), 0, 0.34, 0), at(new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.3, 8), M.dark), 0.44, 0.27, 0, 0, 0, -Math.PI / 2));
+  placeMesh(anvil, L, 0.8, 0.95, g + 0.55, rot + Math.PI / 2);
+  { const [x, z] = L(-0.6, -2.6); cyl(b, MATS.oldWood, x, g, z, 0.4, 0.37, 0.9, 12, true); const w = new THREE.Mesh(new THREE.CircleGeometry(0.35, 16), new THREE.MeshStandardMaterial({ color: 0x1a2630, roughness: 0.08, metalness: 0.2 })); w.rotation.x = -Math.PI / 2; w.position.set(x, g + 0.86, z); scene.add(w); }
+  const bel = new THREE.Group(); bel.add(at(gbox(0.9, 0.18, 0.55, M.leather), 0, 0, 0), at(gbox(0.95, 0.04, 0.6, M.dark), 0, 0.1, 0), at(gcyl(0.03, 0.03, 0.6, M.dark, 6), -0.7, 0.05, 0, 0, 0, Math.PI / 2));
+  MARKET.bellows = placeMesh(bel, L, -3.5, -1.6, g + 0.75, rot + Math.PI / 2);
+  { const [x, z] = L(-3.5, -1.6); B(b, MATS.oldWood, x, g, z, 0.9, 0.62, 0.6, rot, true); INTERACT.push({ id: 'bellows', pos: new THREE.Vector3(x, g, z), r: 2.2, label: 'Work the bellows' }); }
+  { const [x, z] = L(3.0, -1.8); B(b, MATS.oldWood, x, g, z, 0.9, 0.55, 0.5, rot, true); }
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.13, 20), new THREE.MeshStandardMaterial({ color: 0x8a847a, roughness: 0.9, map: TEX.rock })); wheel.rotation.z = Math.PI / 2; const wg = new THREE.Group(); wg.add(wheel); MARKET.grind = wheel;
+  placeMesh(wg, L, 3.0, -1.8, g + 0.98, rot);
+  // the weapon rack along the side wall: every blade the forge can make
+  { const [x, z] = L(-4.1, 0.2); B(b, MATS.oldWood, x, g + 0.25, z, 0.14, 0.1, 5.6, rot, false); B(b, MATS.oldWood, x, g + 1.55, z, 0.14, 0.1, 5.6, rot, false); }
+  WEAPONS.forEach((w, i) => { const m = w.make(); m.rotation.set(0, rot + Math.PI / 2, 0.12); placeMesh(m, L, -3.95, -2.3 + i * 0.85, g + 0.32 + (w.kind === 'buster' ? 0 : 0.08), 0).rotation.set(-0.12, rot + Math.PI / 2, 0); });
+  addSign(L, 4.9, 3.6, g + 3.0, rot, "BRAND'S FORGE", 'Blades · Axes · Gunblades');
+  shopPoint('forge', L, 1.4, 2.4, g, 3.0, "Brand's Forge: buy and swap weapons");
+}
+function shieldTexture(a, b2) { return canvasTex(128, 128, (x) => { x.fillStyle = a; x.beginPath(); x.arc(64, 64, 64, 0, TAU); x.fill(); x.fillStyle = b2; for (let i = 0; i < 4; i += 2) { x.beginPath(); x.moveTo(64, 64); x.arc(64, 64, 64, (i * Math.PI) / 2, ((i + 1) * Math.PI) / 2); x.fill(); } x.fillStyle = '#777'; x.beginPath(); x.arc(64, 64, 14, 0, TAU); x.fill(); x.strokeStyle = '#3a2618'; x.lineWidth = 6; x.beginPath(); x.arc(64, 64, 61, 0, TAU); x.stroke(); }); }
+function buildArmoury() {
+  const [cx, cz, rot] = MARKET_SITES.armoury, b = BATCH.town, L = frame(cx, cz, rot), g = terrainH(cx, cz), M = gearMats();
+  { const [x, z] = L(0, 0); B(b, MATS.plank, x, g - 0.25, z, 7.2, 0.35, 5.4, rot, false); }
+  for (const [lx, lz] of [[-3.3, -2.3], [3.3, -2.3], [-3.3, 2.3], [3.3, 2.3]]) { const [x, z] = L(lx, lz); cyl(b, MATS.oldWood, x, g, z, 0.15, 0.13, 3.1, 8, true); }
+  { const [x, z] = L(0, -2.45); B(b, MATS.plank, x, g, z, 7, 3.0, 0.2, rot, true); }
+  roofSlabs(b, MATS.thatch, cx, cz, rot, 7.4, 5.4, g + 3.0, 1.4, 0.5);
+  { const [x, z] = L(0, 1.6); B(b, MATS.plank, x, g, z, 3.6, 1.0, 0.6, rot, true); }
+  const helms = ['jarl', 'raven', 'wolf', 'spectacle'], shoulders = ['iron', 'bear', 'dragon', 'bone'];
+  helms.forEach((id, i) => {
+    const lx = -2.6 + i * 1.75, st = new THREE.Group(); st.add(at(gcyl(0.04, 0.05, 1.55, M.leather, 6), 0, 0.78, 0), at(gbox(0.62, 0.06, 0.06, M.leather), 0, 1.38, 0), at(gsph(0.1, M.leather), 0, 1.62, 0));
+    const h = HELMS.find((x) => x.id === id).make(); h.scale.setScalar(1.08); h.position.set(0, 1.56, 0); st.add(h);
+    const sp = SHOULDERS.find((x) => x.id === shoulders[i]); for (const s of [-1, 1]) { const p = sp.make(); p.scale.set(s * 1.05, 1.05, 1.05); p.position.set(s * 0.26, 1.42, 0); if (s < 0) p.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.side = THREE.DoubleSide; } }); st.add(p); }
+    placeMesh(st, L, lx, -1.4, g, rot);
+  });
+  [['#8a1520', '#d9a640'], ['#1f3a6a', '#e8e0d0'], ['#141418', '#a3283a']].forEach(([a, c], i) => { const s = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 0.04, 24), [gearMats().leather, new THREE.MeshStandardMaterial({ map: shieldTexture(a, c), roughness: 0.7 }), gearMats().leather]); s.rotation.x = Math.PI / 2; const sg = new THREE.Group(); sg.add(s); placeMesh(sg, L, -2.2 + i * 2.2, -2.28, g + 2.15, rot); });
+  const crown = HELMS.find((x) => x.id === 'ashcrown').make(); crown.scale.setScalar(1.1); placeMesh(crown, L, 1.2, 1.6, g + 1.02, rot);
+  addSign(L, 3.8, 2.6, g + 2.8, rot, "HALLGERD'S ARMOURY", 'Helms · Mantles · Cloaks');
+  shopPoint('armoury', L, 0, 2.6, g, 2.8, "Hallgerd's Armoury: helms, shoulders, capes, dyes");
+}
+function buildRuneHut() {
+  const [cx, cz, rot] = MARKET_SITES.runes, b = BATCH.town, L = frame(cx, cz, rot), g = terrainH(cx, cz);
+  const wall = new THREE.CylinderGeometry(2.9, 3.0, 2.4, 20, 1, true); scaleUV(wall, 6, 1);
+  b.add(MATS.plank, wall, xform(cx, g + 1.2, cz)); solidCyl(cx, cz, 3.0, g, g + 2.4);
+  b.add(MATS.thatch, new THREE.ConeGeometry(3.7, 2.6, 20), xform(cx, g + 3.6, cz));
+  { const [x, z] = L(0, 2.95); B(b, MATS.oldWood, x, g, z, 1.2, 2.0, 0.12, rot, false); }
+  const [sx, sz] = L(0.6, 4.6), sg = terrainH(sx, sz);
+  B(b, MATS.stone, sx, sg - 0.2, sz, 1.0, 2.6, 0.4, rot, true);
+  const runes = canvasTex(64, 256, (x, w, h) => { x.fillStyle = 'rgba(0,0,0,0)'; x.clearRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = 'bold 40px serif'; x.textAlign = 'center'; 'ᚱᚨᚢᛖᚾ'.split('').forEach((c, i) => x.fillText(c, w / 2, 45 + i * 46)); });
+  const rm = new THREE.MeshBasicMaterial({ map: runes, transparent: true, color: new THREE.Color(1, 0.55, 0.15).multiplyScalar(2.4), toneMapped: false, depthWrite: false });
+  for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 1.9), rm); const [px, pz] = L(0.6, 4.6 + s * 0.215); p.position.set(px, sg + 1.25, pz); p.rotation.y = rot + (s < 0 ? Math.PI : 0); scene.add(p); }
+  MARKET.runeMat = rm;
+  { const [x, z] = L(-2.6, 4); postTorch(b, x, z); }
+  addSign(L, 2.4, 3.7, g + 2.4, rot, "RUNA'S RUNE-HUT", 'Rune-colours · Blade-etching');
+  shopPoint('runes', L, 0.6, 5.6, sg, 2.6, "Runa's Rune-hut: rune colours and etching");
+}
+function buildAlehouse() {
+  const [cx, cz, rot] = MARKET_SITES.alehouse, b = BATCH.town, L = frame(cx, cz, rot), g = terrainH(cx, cz);
+  // the bar under a lean-to, with barrels behind it
+  for (const [lx, lz] of [[-3.6, -4.6], [3.6, -4.6], [-3.6, -2.4], [3.6, -2.4]]) { const [x, z] = L(lx, lz); cyl(b, MATS.oldWood, x, g, z, 0.15, 0.13, 3.0, 8, true); }
+  { const [x, z] = L(0, -3.5); roofSlabs(b, MATS.shingle, x, z, rot, 7.6, 2.6, g + 3.0, 0.9, 0.5); }
+  { const [x, z] = L(0, -2.7); B(b, MATS.plank, x, g, z, 6.2, 1.1, 0.7, rot, true); }
+  for (let i = 0; i < 5; i++) { const [x, z] = L(-2.8 + i * 1.4, -4.2); cyl(b, MATS.oldWood, x, g, z, 0.45, 0.42, 1.0, 12, true); if (i % 2 === 0) cyl(b, MATS.oldWood, x, g + 1.0, z, 0.4, 0.38, 0.9, 12, false); }
+  // two long tables with benches you can sit at
+  for (const tz of [0, 2.6]) {
+    { const [x, z] = L(0, tz); B(b, MATS.plank, x, g + 0.72, z, 4.6, 0.08, 0.95, rot, false); for (const tx of [-1.9, 1.9]) { const [px, pz] = L(tx, tz); B(b, MATS.oldWood, px, g, pz, 0.12, 0.72, 0.8, rot, true); } }
+    for (const s of [-1, 1]) {
+      const [x, z] = L(0, tz + s * 0.78); B(b, MATS.oldWood, x, g, z, 4.4, 0.44, 0.32, rot, false);
+      for (let k = 0; k < 4; k++) { const [px, pz] = L(-1.6 + k * 1.07, tz + s * 0.78); MARKET.aleSeats.push(addSeat(px, g + 0.44, pz, rot + (s < 0 ? 0 : Math.PI))); }
+    }
+  }
+  // fire pit
+  const [fx, fz] = L(3.9, 1.3); for (let i = 0; i < 9; i++) { const a = (i / 9) * TAU; b.add(MATS.stone, new THREE.DodecahedronGeometry(0.22), xform(fx + Math.cos(a) * 0.7, g + 0.1, fz + Math.sin(a) * 0.7)); }
+  const fire = new THREE.Group(); for (let i = 0; i < 3; i++) fire.add(at(gcyl(0.07, 0.07, 0.9, gearMats().dark, 6), 0, 0.1, 0, 0, (i * Math.PI) / 3, Math.PI / 2)); const fl = new THREE.Mesh(new THREE.ConeGeometry(0.4, 0.9, 8), glowCoal()); fl.position.y = 0.5; fire.add(fl); fire.position.set(fx, g, fz); scene.add(fire); MARKET.coals.push(fl); MARKET.fire = new THREE.Vector3(fx, g + 0.6, fz);
+  for (const [lx, lz] of [[-4.6, 3.8], [4.6, 3.8], [-4.6, -1.2]]) { const [x, z] = L(lx, lz); postTorch(b, x, z); }
+  addSign(L, -3.6, 4.4, g + 2.6, rot, 'THE SALTED HORN', 'Mead · Ale · Sagas');
+  { const [x, z] = L(-3.6, 4.4); cyl(b, MATS.oldWood, x, g, z, 0.12, 0.1, 2.8, 6, true); }
+  shopPoint('alehouse', L, 0, -1.7, g, 2.6, 'The Salted Horn: mead, a round, a saga');
+}
+const _buildCityMk = buildCity;
+buildCity = function () { _buildCityMk(); buildForge(); buildArmoury(); buildRuneHut(); buildAlehouse(); MARKET.built = true; };
+
+// ---------- the people of the row ----------
+const _poseMk = Char.prototype.pose;
+Char.prototype.pose = function (state, v) {
+  if (state === 'hammer') {
+    _poseMk.call(this, 'idle', v); const ph = (this.t * 0.9) % 1, up = smooth(0.05, 0.62, ph), dn = smooth(0.62, 0.72, ph);
+    v[C.sRX] = lerp(-0.7, -2.55, up) * (1 - dn) - 0.75 * dn; v[C.eRX] = lerp(-1.0, -1.5, up) * (1 - dn) - 0.35 * dn; v[C.sRZ] = -0.22; v[C.spX] = 0.3 + 0.15 * dn; v[C.sLX] = -0.95; v[C.eLX] = -0.75; v[C.sLZ] = 0.12; v[C.hipY] = 0.88; v[C.tLX] = -0.3; v[C.kLX] = 0.32; v[C.hdX] = 0.3; return;
+  }
+  if (state === 'grind') { _poseMk.call(this, 'idle', v); const s = Math.sin(this.t * 5); v[C.spX] = 0.45; v[C.sLX] = v[C.sRX] = -0.95 + 0.12 * s; v[C.eLX] = v[C.eRX] = -0.6; v[C.sLZ] = -0.25; v[C.sRZ] = 0.25; v[C.hipY] = 0.86; v[C.hdX] = 0.35; return; }
+  _poseMk.call(this, state, v);
+};
+function holdTool(p, kind) {
+  const M = gearMats(), g = new THREE.Group();
+  if (kind === 'hammer') g.add(at(gcyl(0.016, 0.018, 0.42, M.leather, 6), 0, 0.12, 0), at(gbox(0.14, 0.07, 0.07, M.dark), 0, 0.33, 0));
+  else g.add(at(gbox(0.02, 0.5, 0.02, M.dark), 0, 0.15, 0));
+  g.position.set(0, -0.27, 0.02); g.rotation.set(Math.PI / 2, 0, 0); p.ch.J.faR.add(g);
+}
+const MARKET_FOLK = [
+  ['Brand', 'Brand the smith', 'forge', 0.8, 0.1, 0, 'hammer', { top: 0x4a3a2a, apron: 0x2a1c12, bareArms: true, beard: 0x3a2218, hair: 0x2a1a10, height: 1.86 }],
+  ['Kari', 'Kari, Brand\'s apprentice', null, 3.0, -1.1, Math.PI, 'grind', { top: 0x5a4a3a, height: 1.68 }],
+  ['Hallgerd', 'Hallgerd the armourer', 'armoury', 0, 0.85, 0, 'tend', { top: 0x6a2a24, trim: 0xb8913f, dress: 0x4a2a24, hair: 0xb8743a, fem: true, height: 1.74 }],
+  ['Runa', 'Runa the rune-carver', 'runes', 0.6, 5.3, Math.PI, 'work', { top: 0x2a2a3a, trim: 0x6a5aa0, dress: 0x22222e, hair: 0xe8e0d0, fem: true, height: 1.66 }],
+  ['Asgerd', 'Asgerd, keeper of the Salted Horn', 'alehouse', 0, -3.3, 0, 'tend', { top: 0x5a6a4a, apron: 0xd8ccb0, dress: 0x4a5a3a, hair: 0xc9a060, fem: true, height: 1.7 }],
+  ['Ottar', 'Ottar Silver-tongue, skald', null, 3.9, 2.4, Math.PI, 'idle', { top: 0x24427e, trim: 0xb8913f, hair: 0x9a9a92, beard: 0x9a9a92, height: 1.78 }],
+];
+const SITE_OF = { Brand: 'forge', Kari: 'forge', Hallgerd: 'armoury', Runa: 'runes', Asgerd: 'alehouse', Ottar: 'alehouse' };
+function folkLook(name, o) {
+  const fem = !!o.fem; return { name, height: o.height || rr(1.62, 1.84), skin: pick(SKINS), hair: o.hair ?? pick(HAIRS), hairStyle: fem ? pick(['long', 'bun']) : 'short', beard: fem ? null : o.beard ?? (rand() < 0.6 ? pick(HAIRS) : null), top: o.top, trim: o.trim ?? pick([0x9e2430, 0xb8913f, 0x24427e]), pants: 0x3a3028, boots: 0x241c16, belt: 0x3a2618, dress: o.dress ?? null, dressLen: 0.86, dressFlare: 0.25, apron: o.apron ?? null, bareArms: !!o.bareArms };
+}
+const XTRA_NAMES = ['Geirmund', 'Hervor', 'Skuli', 'Asvor', 'Thorkel', 'Gudrun', 'Hrafn', 'Ketilrid', 'Orvar', 'Svala', 'Eindridi', 'Ragnfrid', 'Bolli', 'Thorgerd', 'Vestein', 'Arnora', 'Hogni', 'Saldis'];
+const KID_NAMES = ['little Ylva', 'little Sigtrygg', 'little Asta', 'little Hjalti', 'little Dalla', 'little Teit'];
+const BARKS = ['Herring, fresh off the boats!', 'Amber from the eastern shore!', 'Combs of antler, fine as silk!', 'Furs for the winter, cheap!', 'Silver rings, weighed honest!', 'Whetstones! Keep that edge!', 'Mead by the jug!', 'Wool, dyed in woad!', 'Arrows, fletched with goose!', 'Bread, still warm!'];
+const _spawnCrowdMk = spawnCrowd;
+spawnCrowd = function () {
+  _spawnCrowdMk();
+  for (const [id, name, shop, lx, lz, dyaw, idle, o] of MARKET_FOLK) {
+    const [cx, cz, rot] = MARKET_SITES[SITE_OF[id]], L = frame(cx, cz, rot), [x, z] = L(lx, lz);
+    const p = new Person('Mk' + id, name, folkLook(name.split(' ')[0], o), V(x, z), { occ: 'trade', zone: 'city', yaw: rot + dyaw, idle });
+    p.mode = 'stay'; p.shop = shop; MARKET.people.push(p);
+    if (idle === 'hammer') { holdTool(p, 'hammer'); MARKET.smiths.push({ p, ph: 0, anvil: new THREE.Vector3(...(() => { const [ax, az] = L(0.8, 0.95); return [ax, terrainH(cx, cz) + 0.92, az]; })()) }); }
+    if (id === 'Ottar') MARKET.talkers.push(p);
+  }
+  // a vendor behind every market stall
+  for (const [sx, sz, rot] of [[26, -31, 0], [34, -31, 0], [42, -31, 0], [26, -17, Math.PI], [34, -17, Math.PI], [42, -17, Math.PI]]) {
+    const L = frame(sx, sz, rot), [x, z] = L(0, -0.15), name = pick(XTRA_NAMES), p = new Person('Vend' + MARKET.vendors.length, name + ', stall-keeper', folkLook(name, { top: pick([0x5a4a3a, 0x6a5a48, 0x7a3a2a, 0x4a5a6a]), fem: rand() < 0.5 }), V(x, z), { occ: 'trader', zone: 'city', yaw: rot, idle: 'tend' });
+    p.mode = 'stay'; MARKET.vendors.push(p);
+  }
+  // drinkers at the Salted Horn's benches
+  const ale = MARKET.aleSeats; [0, 3, 6, 9, 13].forEach((i, k) => { const s = ale[i]; if (!s) return; const n = XTRA_NAMES[(k * 5) % XTRA_NAMES.length], p = new Person('Drink' + k, n, folkLook(n, { top: pick([0x5a4a3a, 0x3a4a5a, 0x6a2a24]), fem: k % 2 === 1 }), V(s.p.x, s.p.z), { occ: 'drinker', zone: 'city', yaw: s.rot, idle: 'sit' }); p.mode = 'stay'; p.ch.sitH = 0.6; s.taken = 'npc'; MARKET.talkers.push(p); });
+  // more people on the streets, and children running between them
+  const pts = TOWN_POINTS.filter((q) => q.zone === 'city'), n = IS_TOUCH || LITE ? 6 : XTRA_NAMES.length, kids = IS_TOUCH || LITE ? 2 : KID_NAMES.length;
+  for (let i = 0; i < n; i++) { const name = XTRA_NAMES[i], s = pick(pts).p, p = new Person('Xtra' + i, name, folkLook(name, { top: pick([0x5a4a3a, 0x6a5a48, 0x4a5a6a, 0x7a3a2a, 0x5a6a4a, 0x3a4a5a]), fem: i % 2 === 1, dress: i % 2 ? pick([0x6a5a48, 0x4a5a6a, 0x7a5a3a]) : null }), V(s.x, s.z), { occ: pick(CROWD_OCC), zone: 'city' }); p.mode = 'wander'; CITY.crowd.push(p); }
+  for (let i = 0; i < kids; i++) { const name = KID_NAMES[i], s = pick(pts).p, p = new Person('Kid' + i, name, folkLook(name.split(' ')[1], { top: pick([0x7a5a3a, 0x5a6a4a, 0x6a3a2a]), height: rr(1.12, 1.34), fem: i % 2 === 0, beard: null }), V(s.x, s.z), { occ: 'child', zone: 'city' }); p.mode = 'wander'; CITY.crowd.push(p); }
+};
+
+// ---------- talking to a shopkeeper opens their shop ----------
+const _talkToMk = talkTo;
+talkTo = function (n) { if (n.shop) { player.yaw = Math.atan2(n.pos.x - player.pos.x, n.pos.z - player.pos.z); n.ch.play('talk', 1.6); sfx('greet'); openShop(n.shop); return; } _talkToMk(n); };
+const _findInteractMk = findInteract;
+findInteract = function () { const r = _findInteractMk(); if (r && r.npc && r.npc.shop) return { ...r, label: SHOP_VERB[r.npc.shop] }; return r; };
+const _useThingMk = useThing;
+useThing = function (it) {
+  if (it.id === 'shop') { openShop(it.shop); return; }
+  if (it.id === 'bellows') { MARKET.bellowsT = 1.6; sfx('whoosh'); toast('You pump the bellows. The coals roar white-hot and Brand grunts his thanks.'); return; }
+  _useThingMk(it);
+};
+const _locationAtMk = locationAt;
+locationAt = function (x, z) {
+  if (x > 0 && x < 20 && z > -46 && z < -16) return "Smiths' Row";
+  if (Math.hypot(x - MARKET_SITES.alehouse[0], z - MARKET_SITES.alehouse[1]) < 9) return 'The Salted Horn';
+  if (Math.hypot(x - MARKET_SITES.runes[0], z - MARKET_SITES.runes[1]) < 7) return "Runa's Rune-hut";
+  if (x > 20 && x < 48 && z > -34 && z < -14) return 'The Market';
+  return _locationAtMk(x, z);
+};
+
+// ---------- per frame: hammer strikes, forge fire, grindstone, skald, stall-keepers calling ----------
+function updateMarket(dt) {
+  if (!MARKET.built) return; const now = COMBAT.now || TIME, p = player.pos;
+  for (const c of MARKET.coals) { const f = 0.85 + 0.15 * Math.sin(now * 13 + c.id) * Math.sin(now * 7.3) + (MARKET.bellowsT > 0 ? 0.6 : 0); c.material.color.setRGB(2.6 * f, 0.9 * f, 0.2 * f); }
+  if (MARKET.bellowsT > 0) { MARKET.bellowsT -= dt; if (MARKET.bellows) MARKET.bellows.scale.y = 0.7 + 0.3 * Math.abs(Math.sin(now * 8)); }
+  if (MARKET.grind) MARKET.grind.rotation.x += dt * 9;
+  const nearForge = Math.hypot(p.x - MARKET_SITES.forge[0], p.z - MARKET_SITES.forge[1]) < 40;
+  for (const s of MARKET.smiths) {
+    const ph = (s.p.ch.t * 0.9) % 1; if (s.ph < 0.7 && ph >= 0.7 && nearForge && s.p.ch.root.visible) { sparks(s.anvil, 14, [1, 0.7, 0.3]); if (s.anvil.distanceTo(p) < 24) sfx('clang'); }
+    s.ph = ph;
+  }
+  if (nearForge && rand() < dt * 6 && MARKET.coals[0]) { const c = MARKET.coals[0].position; PFX.spark && PFX.spark.emit(c.x + rr(-0.6, 0.6), c.y + 0.1, c.z + rr(-0.3, 0.3), rr(-0.3, 0.3), rr(1.5, 3.5), rr(-0.3, 0.3), 1, 0.55, 0.2, rr(0.5, 1.1)); }
+  if (MARKET.fire && rand() < dt * 5 && MARKET.fire.distanceTo(p) < 40) PFX.spark && PFX.spark.emit(MARKET.fire.x + rr(-0.2, 0.2), MARKET.fire.y + 0.3, MARKET.fire.z + rr(-0.2, 0.2), rr(-0.3, 0.3), rr(1.5, 3), rr(-0.3, 0.3), 1, 0.5, 0.15, rr(0.6, 1.2));
+  for (const t of MARKET.talkers) if (!t.ch.action && rand() < dt * 0.25 && t.pos.distanceTo(p) < 30) t.ch.play(rand() < 0.5 ? 'talk' : 'gesture', rr(1.5, 3));
+  MARKET.barkT -= dt;
+  if (MARKET.barkT <= 0 && UI_STATE.started) {
+    MARKET.barkT = rr(4, 8); const v = MARKET.vendors.filter((x) => x.pos.distanceTo(p) < 16 && x.ch.root.visible);
+    if (v.length) { const x = pick(v); floatText(x.pos.clone().add(_v.set(0, x.ch.o.height + 0.45, 0)), pick(BARKS), 'bark'); x.ch.play('gesture', 1.8); }
+  }
+}
+const _hudMk = updateCombatHud;
+updateCombatHud = function (dt) { _hudMk(dt); updateMarket(dt); };
+setTimeout(() => { window.__game._m = () => ({ MARKET, MARKET_SITES }); }, 0);
 
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
