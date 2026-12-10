@@ -7,7 +7,7 @@ async function loadLongshipModel() {
   if (!LONGSHIP_GLB) return;
   try {
     const [{ GLTFLoader }, { MeshoptDecoder }] = await Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
-    const bin = Uint8Array.from(atob(LONGSHIP_GLB), (c) => c.charCodeAt(0));
+    const bin = await glbBytes(LONGSHIP_GLB);
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     const gltf = await loader.parseAsync(bin.buffer, '');
     gltf.scene.traverse((o) => { if (o.isMesh) { o.castShadow = !o.name.includes('Rigging'); o.receiveShadow = true; o.material.side = THREE.DoubleSide; } });

@@ -7,7 +7,8 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
 - **Play:** open `ravens-creed.html` in a browser (desktop or phone; needs internet once to load Three.js from jsDelivr).
   Published on GitHub Pages under `/ravens-creed/`.
 - **Build:** `node build.mjs` concatenates `src/*.js` into `index.html` (artifact page) and `ravens-creed.html` (standalone
-  page). It also inlines the dialogue graphs from `../ravens-creed/Content/Data/Dialogue/*.json`, so the browser game runs
+  page). The standalone page inlines the 3D models; the artifact page (about 0.6 MB, so phones can open it) loads
+  them from `assets/<name>.glb.txt` (base64) published beside it. It also inlines the dialogue graphs from `../ravens-creed/Content/Data/Dialogue/*.json`, so the browser game runs
   the same Thorvald and Hild dialogue data as the Unreal package (same conditions, effects, tones and locked-choice hints).
 - **Develop:** `npm install`, then `npm run dev` (Vite: rebuilds on save and reloads the browser) or `npm test` (Playwright
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.

@@ -8,10 +8,16 @@ const BJORN_GLB = /*__BJORN_GLB__*/ '';
 // the right), which his skin has no bone for. The cast models (46-models.js) are exported already in game units.
 const HERO_MODEL = { S: 0.935, FOOT: 0.951, HAND: [0.55, 0.0, 0.115], ready: false, hipK: 1, grip: 0.275, seax: 0.2 };
 let GLTF_LIBS = null;
+// A model is either inlined base64 (standalone page) or 'url:assets/x.glb.txt' (base64 text, a type the artifact host serves) next to the page (the artifact,
+// which keeps the page small enough for phones to load).
+async function glbBytes(src) {
+  if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error(src + ' ' + r.status); if (src.endsWith('.txt')) return Uint8Array.from(atob((await r.text()).trim()), (c) => c.charCodeAt(0)); return new Uint8Array(await r.arrayBuffer()); }
+  return Uint8Array.from(atob(src), (c) => c.charCodeAt(0));
+}
 async function parseCharGLB(b64, toLocal) {
   if (!GLTF_LIBS) GLTF_LIBS = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
   const [{ GLTFLoader }, { MeshoptDecoder }] = await GLTF_LIBS;
-  const bin = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  const bin = await glbBytes(b64);
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   const gltf = await loader.parseAsync(bin.buffer, '');
   let sm = null; gltf.scene.traverse((o) => { if (o.isSkinnedMesh && !sm) sm = o; });
