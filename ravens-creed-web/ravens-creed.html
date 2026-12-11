@@ -8210,6 +8210,8 @@ function solPalm(b, trunkM, leafM, x, z, h = rr(7, 11)) {
   addCollider(x, z, 0.3, 0.3, 0, 0, h * 0.7);
 }
 
+// just east of the Timeline Door, on the square where Bjorn wakes
+const NEON_GATE = [88, 46, 3.75];
 function buildSolmar() {
   const C = SOL.C, b = new Batch('solmar'), P = (x, z) => [C.x + x, C.z + z];
   const asphalt = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.1, map: TEX.rock });
@@ -8308,6 +8310,18 @@ function buildSolmar() {
   const r2 = ring.clone(); r2.position.copy(d2.position); r2.rotation.y = 0; scene.add(r2);
   INTERACT.push({ id: 'solRift', pos: new THREE.Vector3(rx, 1, rz), r: 3.4, label: 'Step into the Neon Rift' });
   SOL.ravenOut = new THREE.Vector3(rx, 0.2, rz + 4);
+  // and a third gate beside the Dream-Gate and the Timeline Door in Valdrheim, so Solmar is open from the very start
+  { const [vx, vz, vyaw] = NEON_GATE, vy = groundAt(vx, vz, 99), c = Math.cos(vyaw), sn = Math.sin(vyaw), L = (lx, lz) => [vx + lx * c + lz * sn, vz - lx * sn + lz * c];
+    const VB = new Batch('neonGate'), dark = new THREE.MeshStandardMaterial({ color: 0x15121c, metalness: 0.7, roughness: 0.3 }), pink = solNeon([2.4, 0.5, 2]), cyan = solNeon([0.4, 2, 2.4]);
+    for (const sd of [-1, 1]) { const [px, pz] = L(sd * 2.6, 0); B(VB, dark, px, vy, pz, 0.9, 6.2, 0.9, vyaw, true); B(VB, sd < 0 ? pink : cyan, px, vy + 0.3, pz, 1.0, 5.6, 0.2, vyaw, false); }
+    { const [px, pz] = L(0, 0); B(VB, dark, px, vy + 6.2, pz, 6.1, 0.8, 1.0, vyaw, false); B(VB, pink, px, vy + 6.25, pz, 6.2, 0.18, 1.1, vyaw, false); }
+    VB.build(scene);
+    const d3 = new THREE.Mesh(new THREE.CircleGeometry(2.25, 48), disc.material); d3.position.set(vx, vy + 3.0, vz); d3.rotation.y = vyaw; d3.scale.set(1, 1.3, 1); scene.add(d3); SOL.valdDisc = d3;
+    const r3 = ring.clone(); r3.position.copy(d3.position); r3.rotation.y = vyaw; r3.scale.set(0.94, 1.22, 1); scene.add(r3);
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), new THREE.MeshBasicMaterial({ map: rcCanvas(512, 128, (g, w, h) => { g.fillStyle = '#0a0612'; g.fillRect(0, 0, w, h); g.font = 'bold 70px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = '#ff4ad0'; g.shadowBlur = 24; g.fillStyle = '#ffd0f4'; g.fillText('SOLMAR', w / 2, h / 2); }), toneMapped: false, side: THREE.DoubleSide }));
+    const [sx, sz] = L(0, 0.55); sign.position.set(sx, vy + 7.4, sz); sign.rotation.y = vyaw; scene.add(sign);
+    const [ox, oz] = L(0, 3.2); SOL.valdOut = new THREE.Vector3(ox, groundAt(ox, oz, 99) + 0.2, oz); SOL.valdYaw = vyaw;
+    INTERACT.push({ id: 'solGate', pos: new THREE.Vector3(vx, vy + 1, vz), r: 3.4, label: 'Step through the Neon Rift to Solmar' }); }
 }
 
 // ---------------------------------------------------------------- vehicles and traffic
@@ -8494,8 +8508,8 @@ spawnEnemies = function () {
 const _useThingSol = useThing;
 useThing = function (it) {
   const hop = (text, to, yaw) => { fade(900, text, () => { window.__game.teleport(to.x, to.z, to.y + 0.05); player.yaw = yaw; cam.yaw = yaw + Math.PI; }); sfx('rune'); };
-  if (it.id === 'solRift') return hop('Through the Neon Rift, into another time…', SOL.spawn, -Math.PI / 2);
-  if (it.id === 'solHome') { if (VEH.drive) exitVehicle(); clearWanted(); return hop('Back through the rift, into the rain…', SOL.ravenOut, 0); }
+  if (it.id === 'solRift' || it.id === 'solGate') { SOL.from = it.id === 'solGate' ? 'vald' : 'raven'; return hop('Through the Neon Rift, into another time…', SOL.spawn, -Math.PI / 2); }
+  if (it.id === 'solHome') { if (VEH.drive) exitVehicle(); clearWanted(); return SOL.from === 'raven' ? hop('Back through the rift, into the rain…', SOL.ravenOut, 0) : hop('Back through the rift, home to Valdrheim…', SOL.valdOut, SOL.valdYaw); }
   if (it.id === 'solFood') { if (flag('SILVER') < 5) { toast('Five silver for a taco. You are short.'); return; } FLAGS.SILVER = flag('SILVER') - 5; COMBAT.hp = Math.min(COMBAT.maxHp, COMBAT.hp + 45); sfx('choice'); toast('Mango-shrimp taco. Hot sauce, lime, sea air. You feel better.'); return; }
   if (it.id === 'solRespray') {
     if (!VEH.drive || VEH.drive.spec.kind !== 'car') { toast('Drive a car in here and they will spray it a new colour, no questions asked.'); return; }
@@ -8549,7 +8563,7 @@ defineCrowd('solmar', { count: 40,
   look: () => { const beach = rand() < 0.3; return { height: rr(1.6, 1.92), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long', 'bun']), eyes: 0x2a1a10, top: _hx([0xff6aa0, 0x5ad8e8, 0xffd84a, 0xffffff, 0x8a5ad8, 0xff8a40, 0x40c870, 0x222222]), sleeve: _hx([0xffffff, 0xf0e8d8, 0x2a2a2a]), pants: _hx([0xe8dcc0, 0x3a4a8a, 0xffffff, 0x2a2a30, 0x5ac8e0]), boots: _hx([0xffffff, 0x2a2a2a, 0xd8a878]), trim: _hx([0xffd84a, 0xff5a8a, 0x40d0e0]), belt: 0x3a2a1a, gloves: 0xd8a888, bareArms: beach || rand() < 0.6 }; },
   lines: ['Nice coat. Bit warm for it, no?', 'You lost? The beach is that way. Everything is that way.', 'Do not jaywalk in front of the cops. They have had a long week.', 'The respray guy on 4th does not ask questions. That is his whole business.', 'Somebody stole a fighter jet from Fort Coral last month. Last month!', 'Best tacos are on the promenade. Five silver. Yes, they take silver here. Do not ask me why.', 'There is a pink light by the beach that hums. Tourists walk into it all the time.', 'My cousin drives a cab. He has been hit by the same bus twice.'] });
 
-setTimeout(() => { if (window.__game) { window.__game._solmar = () => ({ SOL, WANTED, VEH, CROWD, setHeat, clearWanted, spawnLawCar, lawHeli, lawJet }); } }, 0);
+setTimeout(() => { if (window.__game) { window.__game._solmar = () => ({ SOL, WANTED, VEH, CROWD, pointBlocked, setHeat, clearWanted, spawnLawCar, lawHeli, lawJet }); } }, 0);
 
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
