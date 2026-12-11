@@ -8432,7 +8432,7 @@ CRIME = function (kind, pos) {
 };
 function setHeat(h) {
   const before = WANTED.stars; WANTED.heat = clamp(h, 0, 5.99); WANTED.stars = Math.floor(WANTED.heat); WANTED.lostT = 0;
-  if (WANTED.stars > before) { WANTED.flash = 2; sfx('alert'); if (before === 0) toast('Wanted. Sirens are on their way.'); if (WANTED.stars >= 3 && before < 3) toast('Three stars: a police helicopter is up.'); if (WANTED.stars >= 4 && before < 4) toast('Four stars: federal agents have joined the hunt.'); if (WANTED.stars >= 5 && before < 5) toast('Five stars: the army is rolling in.'); }
+  if (WANTED.stars > before) { WANTED.flash = 2; WANTED.rush = true; sfx('alert'); if (before === 0) toast('Wanted. Sirens are on their way.'); if (WANTED.stars >= 3 && before < 3) toast('Three stars: a police helicopter is up.'); if (WANTED.stars >= 4 && before < 4) toast('Four stars: federal agents have joined the hunt.'); if (WANTED.stars >= 5 && before < 5) toast('Five stars: the army is rolling in.'); }
 }
 function clearWanted(msg) {
   WANTED.heat = 0; WANTED.stars = 0; WANTED.lostT = 0; if (msg) toast(msg);
@@ -8442,8 +8442,9 @@ function updateLaw(dt) {
   const S = WANTED.stars, p = player.pos;
   // units the law wants out on the streets
   const cars = SOL.law.filter((v) => !v.dead && v.spec.kind === 'car'), wantCars = [0, 1, 2, 3, 4, 5][S];
-  if (cars.length < wantCars && rand() < dt * 0.8) spawnLawCar(S >= 5 && rand() < 0.5 ? 'army' : S >= 4 && rand() < 0.5 ? 'fbi' : 'police');
-  if (S >= 3 && (!SOL.heli || SOL.heli.dead) && rand() < dt * 0.3) lawHeli();
+  if (WANTED.rush) { WANTED.rush = false; for (let k = cars.length; k < wantCars; k++) spawnLawCar(S >= 5 && k % 2 ? 'army' : S >= 4 && k % 2 ? 'fbi' : 'police'); if (S >= 3 && (!SOL.heli || SOL.heli.dead)) lawHeli(); if (S >= 5 && !SOL.jet) lawJet(); return; }
+  if (cars.length < wantCars && rand() < dt * 1.5) spawnLawCar(S >= 5 && rand() < 0.5 ? 'army' : S >= 4 && rand() < 0.5 ? 'fbi' : 'police');
+  if (S >= 3 && (!SOL.heli || SOL.heli.dead) && rand() < dt * 0.6) lawHeli();
   if (S >= 5 && !SOL.jet && rand() < dt * 0.2) lawJet();
   // do they still see you?
   let seen = false;
@@ -8463,7 +8464,7 @@ function updateLaw(dt) {
   if (S > 0) for (const v of SOL.traffic) if (v.driver === 'ai' && v.pos.distanceTo(p) < 40) v.panic = 3;
 }
 function wantedHud() {
-  if (!WANTED.hud) { const d = document.createElement('div'); d.id = 'wantedHud'; d.style.cssText = 'position:fixed;right:16px;top:calc(64px + env(safe-area-inset-top));font:700 26px Georgia,serif;letter-spacing:3px;z-index:6;pointer-events:none;text-shadow:0 0 8px #000,0 0 2px #000'; document.body.appendChild(d); WANTED.hud = d; }
+  if (!WANTED.hud) { const d = document.createElement('div'); d.id = 'wantedHud'; d.style.cssText = 'position:fixed;right:20px;top:calc(112px + env(safe-area-inset-top));font:700 26px Georgia,serif;letter-spacing:3px;z-index:6;pointer-events:none;text-shadow:0 0 8px #000,0 0 2px #000'; document.body.appendChild(d); WANTED.hud = d; }
   const on = SOL.here; WANTED.hud.hidden = !on; if (!on) return;
   const S = WANTED.stars, blink = (WANTED.lostT > 0 && S > 0 && Math.sin(COMBAT.now * 10) > 0) || (WANTED.flash > 0 && Math.sin(COMBAT.now * 18) > 0);
   WANTED.hud.innerHTML = Array.from({ length: 5 }, (_, i) => `<span style="color:${i < S ? (blink ? '#fff' : '#ffd24a') : 'rgba(255,255,255,.22)'}">★</span>`).join('');
