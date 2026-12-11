@@ -196,7 +196,7 @@ function buildRavenmoor() {
   const towers = [];
   for (let i = -4; i < 4; i++) for (let j = -4; j < 4; j++) {
     const bx = i * 44 + 22, bz = j * 44 + 22, [x, z] = P(bx, bz);
-    if (Math.hypot(bx - SQ[0], bz - SQ[1]) < 30 || (Math.abs(bx) < 30 && bz > 120)) { B(b, curb, x, 0, z, 33, 0.18, 33, 0, true, 4); continue; }
+    if (Math.hypot(bx - SQ[0], bz - SQ[1]) < 30 || Math.hypot(bx - 110, bz - 22) < 30 || (Math.abs(bx) < 30 && bz > 120)) { B(b, curb, x, 0, z, 33, 0.18, 33, 0, true, 4); continue; }
     B(b, curb, x, 0, z, 33, 0.18, 33, 0, true, 4);
     const r = rand(), d = Math.hypot(bx, bz), hk = Math.pow(clamp(1 - d / 230, 0.15, 1), 1.3), parts = r < 0.35 ? [[0, 0, 26, 26]] : r < 0.7 ? [[0, -7, 26, 11], [0, 7, 26, 11]] : [[-7, -7, 11, 11], [7, -7, 11, 11], [-7, 7, 11, 11], [7, 7, 11, 11]];
     for (const [ox, oz, w, dd] of parts) { const h = Math.round(rr(18, 40) + rr(30, 110) * hk * (parts.length === 1 ? 1 : 0.7)); towers.push([x + ox, z + oz, w, dd, h]); }
