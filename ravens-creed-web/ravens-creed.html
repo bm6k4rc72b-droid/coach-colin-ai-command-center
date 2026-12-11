@@ -7976,6 +7976,8 @@ interact = function () {
 };
 function updateCrowds(dt) {
   const here = realmAt(player.pos.x, player.pos.z);
+  // only the realm you stand in keeps its people: the rest are freed, so crowds never pile up in memory
+  if (here !== CROWD.cur) { CROWD.cur = here; CROWD.queue.length = 0; for (let i = CROWD.list.length - 1; i >= 0; i--) { const w = CROWD.list[i]; if (w.realm === here) continue; scene.remove(w.ch.root); w.ch.root.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); CROWD.list.splice(i, 1); CROWD.built[w.realm] = false; } }
   if (here && CROWD.defs[here] && !CROWD.built[here]) { CROWD.built[here] = true; const D = CROWD.defs[here], P = crowdPoints(here); for (let i = 0; i < D.count && P.length; i++) CROWD.queue.push([D, pick(P)]); }
   for (let n = 0; n < 2 && CROWD.queue.length; n++) { const [D, p] = CROWD.queue.shift(); try { new Walker(D, p); } catch (e) { console.warn('walker', e); } }
   for (const w of CROWD.list) {
@@ -7989,13 +7991,13 @@ updateCombatHud = function (dt) { try { updateCrowds(dt); } catch (e) { console.
 
 // ---------------------------------------------------------------- who lives where
 const _hx = (a) => pick(a);
-defineCrowd('dream', { centre: REALM.dream, radius: 120, count: 34,
+defineCrowd('dream', { centre: REALM.dream, radius: 120, count: 28,
   look: () => { const kid = rand() < 0.25; return { height: kid ? rr(1.15, 1.4) : rr(1.62, 1.9), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long', 'bun']), eyes: 0x2a1a10, top: _hx([0xff7aa8, 0x7ac8ff, 0xffd84a, 0x9aef8a, 0xffffff, 0xc89aff]), sleeve: _hx([0xffffff, 0xffe0f0, 0xd0f0ff]), pants: _hx([0x3a4a8a, 0xd8c8a8, 0x2a2a3a, 0xff9ab8]), boots: 0xffffff, trim: 0xffd84a, belt: 0x6a4a2a, gloves: 0xf0d0b0, bareArms: rand() < 0.5 }; },
   lines: ['Have you ridden the great wheel yet? You can see the whole park from the top!', 'The fireworks start at nightfall. Get a spot by the fountain.', 'My daughter wished on the fountain for a dragon. I hope it was a small one.', 'The castle bells play a different song every hour.', 'Try the honey-cakes by the carousel. Trust me.', 'The Locksmith sells keys to doors that are not there. I bought three.', 'I came for one day. That was a year ago. I do not mind.'] });
-defineCrowd('raven', { centre: REALM.raven, radius: 170, count: 40, inBounds: (x, z) => Math.abs(x - REALM.raven.x) < 172 && Math.abs(z - REALM.raven.z) < 172,
+defineCrowd('raven', { centre: REALM.raven, radius: 170, count: 32, inBounds: (x, z) => Math.abs(x - REALM.raven.x) < 172 && Math.abs(z - REALM.raven.z) < 172,
   look: () => ({ height: rr(1.62, 1.92), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long']), eyes: 0x2a1a10, top: _hx([0x2a2a2e, 0x3a3230, 0x1e2228, 0x4a3a2a, 0x2a2a3a]), sleeve: _hx([0x2a2a2e, 0x1a1a1e, 0x3a3a40]), pants: _hx([0x1a1a1e, 0x2a2a30, 0x3a3228]), boots: 0x141414, trim: _hx([0x8a2a2a, 0x6a6a70, 0xa08a50]), belt: 0x1a1414, gloves: 0x1a1a1a, hood: rand() < 0.3 ? 0x1a1a1e : undefined }),
   lines: ['Keep your head down after dark. The Gutter-Reavers own the night here.', 'They say a man in a raven mask hunts the hunters. I say good.', 'The rain has not stopped in nine years.', 'The Belfry Yard? Nobody goes there. Something lives on the clock tower.', 'That black car with the wings, did you see it? Faster than sin.', 'There is a door by the old rift that glows pink. People come back from it sunburnt.', 'The coffee here tastes of rust. Everything does.'] });
-defineCrowd('galdra', { count: 26,
+defineCrowd('galdra', { count: 22,
   points: () => { const C = GAL.C, P = []; const add = (x0, x1, z0, z1, n) => { for (let i = 0; i < n; i++) { const x = C.x + rr(x0, x1), z = C.z + rr(z0, z1); if (!pointBlocked(x, 1, z)) P.push(new THREE.Vector3(x, 0, z)); } }; add(-3.5, 3.5, 25, 168, 70); add(-55, 55, -146, -84, 60); add(-18, 18, -190, -152, 30); add(-4.5, 4.5, -72, 12, 20); return P; },
   look: () => { const s = rand() < 0.6; return { height: s ? rr(1.45, 1.7) : rr(1.65, 1.9), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long', 'bun']), eyes: 0x2a1a10, top: _hx([0x1a1a2a, 0x2a1a2e, 0x1e1e1e]), sleeve: _hx([0x1a1a2a, 0x222230]), pants: 0x1a1a22, boots: 0x141414, trim: _hx([0x3a5a8a, 0x8a3a2a, 0x2e5a36, 0x5a3a7a]), belt: 0x2a1a10, gloves: 0x1a1a1a, hood: rand() < 0.4 ? 0x1a1a2a : undefined }; },
   lines: ['Second-years are not allowed in the Undercroft. Neither is anyone, actually.', 'The candles in the Great Hall have not been lit by hand in four hundred years.', 'Vígdís made my staff. It sneezes when it is cold.', 'Do not feed the owls in the owlery. They remember.', 'The Star Tower clock is three minutes fast. On purpose. Nobody knows why.', 'I failed rune-singing again. My tea turned into a frog.', 'Something under the castle has been breathing louder this winter.'] });
@@ -8541,7 +8543,7 @@ const _updHudSol = updateCombatHud;
 updateCombatHud = function (dt) { try { updateSolmar(dt); } catch (e) { console.warn('solmar', e); } _updHudSol(dt); };
 
 // the people of Solmar
-defineCrowd('solmar', { count: 56,
+defineCrowd('solmar', { count: 40,
   points: () => { const C = SOL.C, P = []; for (let i = 0; i < SOL_AX.length - 1; i++) for (let j = 0; j < SOL_AZ.length - 1; j++) { const cx = C.x + (SOL_AX[i] + SOL_AX[i + 1]) / 2, cz = C.z + (SOL_AZ[j] + SOL_AZ[j + 1]) / 2; for (let k = 0; k < 6; k++) { const s = pick([-1, 1]), t = rr(-20, 20), [x, z] = rand() < 0.5 ? [cx + s * 21.8, cz + t] : [cx + t, cz + s * 21.8]; if (!pointBlocked(x, 1, z)) P.push(new THREE.Vector3(x, 0.2, z)); } } for (let k = 0; k < 80; k++) { const x = C.x + rr(190, 250), z = C.z + rr(-230, 230); if (!pointBlocked(x, 1, z)) P.push(new THREE.Vector3(x, 0.2, z)); } return P; },
   look: () => { const beach = rand() < 0.3; return { height: rr(1.6, 1.92), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long', 'bun']), eyes: 0x2a1a10, top: _hx([0xff6aa0, 0x5ad8e8, 0xffd84a, 0xffffff, 0x8a5ad8, 0xff8a40, 0x40c870, 0x222222]), sleeve: _hx([0xffffff, 0xf0e8d8, 0x2a2a2a]), pants: _hx([0xe8dcc0, 0x3a4a8a, 0xffffff, 0x2a2a30, 0x5ac8e0]), boots: _hx([0xffffff, 0x2a2a2a, 0xd8a878]), trim: _hx([0xffd84a, 0xff5a8a, 0x40d0e0]), belt: 0x3a2a1a, gloves: 0xd8a888, bareArms: beach || rand() < 0.6 }; },
   lines: ['Nice coat. Bit warm for it, no?', 'You lost? The beach is that way. Everything is that way.', 'Do not jaywalk in front of the cops. They have had a long week.', 'The respray guy on 4th does not ask questions. That is his whole business.', 'Somebody stole a fighter jet from Fort Coral last month. Last month!', 'Best tacos are on the promenade. Five silver. Yes, they take silver here. Do not ask me why.', 'There is a pink light by the beach that hums. Tourists walk into it all the time.', 'My cousin drives a cab. He has been hit by the same bus twice.'] });
