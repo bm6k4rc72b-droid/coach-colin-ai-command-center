@@ -14,6 +14,33 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Phantom combat, the Iron Shogun, the Night Warden and Solmar
+
+- **Phantom combat** (fast, wuxia-style): dodge (Q) a strike in the last instant for a **Phantom Step**. Time slows, an afterimage
+  of you is left behind and your next hit is a counter. Hits fill the **Sha-Chi** bar. Every third hit, and every finisher, sends
+  a spectral phantom blade through the foe. With a full bar, **P** (or ✸) unleashes the **Phantom Flurry**, a blink through up
+  to six foes.
+- **Myrkjarl, the Iron Shogun**: a new hero in the creator, in black lacquered samurai plate under a full war-mask. He carries
+  **Skuggeldr**, a red plasma blade that hums, swooshes as you swing and crackles on a hit. Blue, green and violet plasma blades
+  can be won or bought.
+- **Ravenmoor's Night Warden**: ring the bell in the **Belfry Yard** to fight a raven-cowled vigilante. He throws raven-darts,
+  vanishes in smoke and strikes from behind, dives off the belfry, whirls his cape, and calls broken Gutter-Reavers to his side.
+  His armoured car, the **Night-Raven**, is parked by the Timeline Door. Press E to drive it (Shift boosts, attack fires).
+- **Crowds**: Draumheim, Ravenmoor, Galdrahöll and Solmar are full of people who go about their day. They talk to you (E),
+  scatter from a fight and react if you hurt them.
+- **Solmar, through the Neon Rift** (a pink portal in Ravenmoor): a modern neon coastal city in another timeline. It has
+  art-deco hotels on Ocean Drive, a beach, palm avenues, glass downtown towers, a container port and an air base. Traffic
+  stops for people, and any car can be taken. Crimes raise **Wanted stars**:
+  - one star sends police cruisers and armed officers;
+  - three stars add a police helicopter with a spotlight;
+  - four stars add federal agents;
+  - five stars bring the army, and a fighter jet makes strafing runs.
+
+  Stay out of sight to lose the stars, or pay the Neon Respray shop while in a car. You can steal the police helicopter or the
+  jet on the runway. Tacos on the promenade heal you, and if you die you wake at Solmar General.
+
+All of these are original designs.
+
 ## What's new: Galdrahöll, the Hall of Spells
 
 A third gate stands in Valdrheim's square: the **Star-Gate**, under a gold crescent moon. It opens on **Galdrahöll**, an original wizard-school castle town:
