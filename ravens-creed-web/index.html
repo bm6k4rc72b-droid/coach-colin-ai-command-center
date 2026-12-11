@@ -322,6 +322,7 @@ body.touch #speakIn { font-size: 16px; }
       <div><kbd>E</kbd> Talk / use</div><div><kbd>1–6</kbd> Dialogue replies</div>
       <div><kbd>J</kbd> Journal</div><div><kbd>Tab</kbd> Map</div>
       <div><kbd>1</kbd> Mead · <kbd>2</kbd> Storm spell</div><div><kbd>3</kbd> Call / ride dragon · <kbd>K</kbd> Combat style</div>
+      <div><kbd>P</kbd> Phantom Flurry (full Sha-Chi) · Q into a strike: Phantom Step</div><div><kbd>E</kbd> by a car, heli or jet: drive / fly · <kbd>H</kbd> siren</div>
     </div>
     <div class="touch-keys">
       <div><b>Left thumb</b> Drag to walk, push far to run</div><div><b>Right thumb</b> Swipe to look, pinch to zoom</div>
@@ -7602,16 +7603,16 @@ setTimeout(() => { if (window.__game) window.__game._ph = () => ({ PH, phantomFl
 // explosions, vehicle guns and missiles. Generated models (Higgsfield image-to-3D, tools/mifblender/models/static_prep.py)
 // swap in over box stand-ins as they decode. Used by Ravenmoor's Night-Raven and by Solmar's traffic and law. =====
 const VGLB = { coupe: "url:assets/coupe.glb.txt", police: "url:assets/police.glb.txt", heli: "url:assets/heli.glb.txt", jet: "url:assets/jet.glb.txt", nightcar: "url:assets/nightcar.glb.txt" };
-// rot turns the model so its nose points down +z (the game's forward); len is the real length in metres
+// rot turns the model (nose along -x) so its nose points down +z (the game's forward); len is the real length in metres
 const VSPEC = {
-  coupe: { model: 'coupe', kind: 'car', len: 4.5, rot: -Math.PI / 2, maxV: 48, acc: 17, hp: 240, name: 'Vélrós coupé', col: 0xff3aa0 },
-  sedan: { model: 'coupe', kind: 'car', len: 4.6, rot: -Math.PI / 2, maxV: 40, acc: 13, hp: 220, name: 'sedan', tint: true },
-  police: { model: 'police', kind: 'car', len: 5.0, rot: -Math.PI / 2, maxV: 46, acc: 16, hp: 320, name: 'patrol cruiser', siren: true, col: 0x223355 },
-  fbi: { model: 'police', kind: 'car', len: 5.2, rot: -Math.PI / 2, maxV: 48, acc: 17, hp: 420, name: 'federal cruiser', siren: true, tintRGB: [0.12, 0.12, 0.14], col: 0x111111 },
-  army: { model: 'police', kind: 'car', len: 5.6, rot: -Math.PI / 2, maxV: 38, acc: 12, hp: 700, name: 'army truck', tintRGB: [0.28, 0.33, 0.2], col: 0x3a4a2a },
-  nightcar: { model: 'nightcar', kind: 'car', len: 5.8, rot: -Math.PI / 2, maxV: 62, acc: 24, hp: 1400, name: 'Night-Raven', guns: true, boost: true, col: 0x111111 },
-  heli: { model: 'heli', kind: 'heli', len: 12, rot: -Math.PI / 2, hp: 480, name: 'helicopter', guns: true, col: 0x1a2a5a },
-  jet: { model: 'jet', kind: 'jet', len: 17, rot: -Math.PI / 2, hp: 560, name: 'fighter jet', missiles: true, col: 0x777777 },
+  coupe: { model: 'coupe', kind: 'car', len: 4.5, rot: Math.PI / 2, maxV: 48, acc: 17, hp: 240, name: 'Vélrós coupé', col: 0xff3aa0 },
+  sedan: { model: 'coupe', kind: 'car', len: 4.6, rot: Math.PI / 2, maxV: 40, acc: 13, hp: 220, name: 'sedan', tint: true },
+  police: { model: 'police', kind: 'car', len: 5.0, rot: Math.PI / 2, maxV: 46, acc: 16, hp: 320, name: 'patrol cruiser', siren: true, col: 0x223355 },
+  fbi: { model: 'police', kind: 'car', len: 5.2, rot: Math.PI / 2, maxV: 48, acc: 17, hp: 420, name: 'federal cruiser', siren: true, tintRGB: [0.12, 0.12, 0.14], col: 0x111111 },
+  army: { model: 'police', kind: 'car', len: 5.6, rot: Math.PI / 2, maxV: 38, acc: 12, hp: 700, name: 'army truck', tintRGB: [0.28, 0.33, 0.2], col: 0x3a4a2a },
+  nightcar: { model: 'nightcar', kind: 'car', len: 5.8, rot: Math.PI / 2, maxV: 62, acc: 24, hp: 1400, name: 'Night-Raven', guns: true, boost: true, col: 0x111111 },
+  heli: { model: 'heli', kind: 'heli', len: 12, rot: Math.PI / 2, hp: 480, name: 'helicopter', guns: true, col: 0x1a2a5a },
+  jet: { model: 'jet', kind: 'jet', len: 17, rot: Math.PI / 2, hp: 560, name: 'fighter jet', missiles: true, col: 0x777777 },
 };
 const VEH = { list: [], drive: null, models: {}, loading: {}, shots: [], wrecks: [], hud: null, camYaw: 0, eng: null, siren: null, sirenOn: 0 };
 // whoever runs a city listens for crimes and noise here
@@ -8243,19 +8244,19 @@ function buildSolmar() {
     if (kind === 'respray') { B(b, pastel[1], x, 0.2, z - 8, 36, 9, 26, 0, true, 12); solPlane(solSign('NEON RESPRAY', '#ff5ae0'), x, 7, z + 5.2, 20, 4, 0); B(b, MAT.black, x, 0.2, z + 5.1, 10, 6, 0.2, 0, false); SOL.respray = new THREE.Vector3(x, 0.2, z + 14); continue; }
     if (kind === 'mall') { B(b, pastel[3], x, 0.2, z, 40, 12, 40, 0, true, 16); cyl(b, glass[0], x, 12.2, z, 10, 12, 8, 24); solPlane(solSign('SOLMAR MALL', '#ffd060'), x, 9, z + 20.2, 24, 4.5, 0); continue; }
     if (cx === 150) { // Ocean Drive's art-deco hotels, facing the sea
-      for (const oz of [-11, 11]) { const h = rr(14, 26), m = pastel[hi % pastel.length]; B(b, m, x - 2, 0.2, z + oz, 34, h, 20, 0, true, 14); B(b, white, x - 2, 0.2 + h, z + oz, 30, 2.4, 16, 0, false, 8);
+      for (const oz of [-11, 11]) { const h = rr(14, 26), m = pastel[hi % pastel.length]; B(b, m, x - 2, 0.2, z + oz, 34, h, 20, 0, true, 18); B(b, white, x - 2, 0.2 + h, z + oz, 30, 2.4, 16, 0, false, 8);
         const nc = neonCols[hi % neonCols.length]; b.add(nc, new THREE.BoxGeometry(0.3, 0.3, 20), xform(x + 15.2, h * 0.33, z + oz)); b.add(nc, new THREE.BoxGeometry(0.3, 0.3, 20), xform(x + 15.2, h * 0.66, z + oz)); b.add(nc, new THREE.BoxGeometry(0.4, h - 2, 1.4), xform(x + 15.3, h / 2 + 0.2, z + oz));
         const sg = solSign(HOTELS[hi % HOTELS.length], ['#ff6ad0', '#60f0ff', '#c080ff', '#ffb040', '#70ff9a'][hi % 5]); const pl = solPlane(sg, x + 15.6, h - 2.5, z + oz, 16, 4, Math.PI / 2); SOL.signs.push(pl); hi++; }
       continue;
     }
     if (Math.abs(cx) <= 90 && Math.abs(cz) <= 90) { // downtown: glass towers
-      const h = rr(60, 140), w = rr(24, 34); B(b, glass[(i + j) % 3], x, 0.2, z, w, h, w, 0, true, 24); B(b, steel, x, h + 0.2, z, w * 0.7, 5, w * 0.7, 0, false); towers.push([x, z, h]);
+      const h = rr(60, 140), w = rr(24, 34); B(b, glass[(i + j) % 3], x, 0.2, z, w, h, w, 0, true, 48); B(b, steel, x, h + 0.2, z, w * 0.7, 5, w * 0.7, 0, false); towers.push([x, z, h]);
       b.add(neonCols[(i * 3 + j) % 5], new THREE.BoxGeometry(w + 0.4, 0.5, w + 0.4), xform(x, h * 0.5, z)); b.add(solNeon([2.6, 0.2, 0.2]), new THREE.SphereGeometry(0.6, 8, 6), xform(x, h + 6, z)); continue;
     }
     // everywhere else: two to four low deco buildings
     const n = 2 + Math.floor(rand() * 3);
     const slots = n === 2 ? [[-10, 0, 18, 38], [10, 0, 18, 38]] : n === 3 ? [[-10, -10, 18, 18], [10, -10, 18, 18], [0, 10, 38, 18]] : [[-10, -10, 18, 18], [10, -10, 18, 18], [-10, 10, 18, 18], [10, 10, 18, 18]];
-    for (const [ox, oz, sw, sd] of slots) { const h = rr(8, 26), m = pastel[Math.floor(rand() * pastel.length)]; B(b, m, x + ox, 0.2, z + oz, sw, h, sd, 0, true, 12); B(b, white, x + ox, 0.2 + h, z + oz, sw + 0.6, 0.8, sd + 0.6, 0, false); if (rand() < 0.5) b.add(neonCols[Math.floor(rand() * 5)], new THREE.BoxGeometry(sw + 0.3, 0.25, sd + 0.3), xform(x + ox, 3.4, z + oz)); }
+    for (const [ox, oz, sw, sd] of slots) { const h = rr(8, 26), m = pastel[Math.floor(rand() * pastel.length)]; B(b, m, x + ox, 0.2, z + oz, sw, h, sd, 0, true, 18); B(b, white, x + ox, 0.2 + h, z + oz, sw + 0.6, 0.8, sd + 0.6, 0, false); if (rand() < 0.5) b.add(neonCols[Math.floor(rand() * 5)], new THREE.BoxGeometry(sw + 0.3, 0.25, sd + 0.3), xform(x + ox, 3.4, z + oz)); }
   }
   SOL.towers = towers;
   // the promenade and the beach: palms, lifeguard huts, umbrellas
@@ -8514,7 +8515,7 @@ function updateSolmar(dt) {
   for (const d of [SOL.homeDisc, SOL.ravenDisc]) if (d) d.rotation.z += dt * 1.2;
   if (here !== SOL.here) {
     SOL.here = here;
-    if (here) { SOL.saved = { hour: ENV.hour, weather: ENV.weather }; ENV.hour = 19.4; setWeather('clear', true); toast('Solmar. Warm wind, salt air, neon coming on along the shore. A different time altogether.'); }
+    if (here) { SOL.saved = { hour: ENV.hour, weather: ENV.weather }; ENV.hour = 18.3; setWeather('clear', true); toast('Solmar. Warm wind, salt air, neon coming on along the shore. A different time altogether.'); }
     else { if (SOL.saved) { ENV.hour = SOL.saved.hour; setWeather(SOL.saved.weather, true); SOL.saved = null; } clearWanted(); for (const e of [...SOL.crew]) dropCop(e); }
   }
   wantedHud(); WANTED.flash = Math.max(0, WANTED.flash - dt);

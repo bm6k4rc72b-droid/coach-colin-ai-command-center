@@ -2,16 +2,16 @@
 // explosions, vehicle guns and missiles. Generated models (Higgsfield image-to-3D, tools/mifblender/models/static_prep.py)
 // swap in over box stand-ins as they decode. Used by Ravenmoor's Night-Raven and by Solmar's traffic and law. =====
 const VGLB = { coupe: /*__COUPE_GLB__*/ '', police: /*__POLICE_GLB__*/ '', heli: /*__HELI_GLB__*/ '', jet: /*__JET_GLB__*/ '', nightcar: /*__NIGHTCAR_GLB__*/ '' };
-// rot turns the model so its nose points down +z (the game's forward); len is the real length in metres
+// rot turns the model (nose along -x) so its nose points down +z (the game's forward); len is the real length in metres
 const VSPEC = {
-  coupe: { model: 'coupe', kind: 'car', len: 4.5, rot: -Math.PI / 2, maxV: 48, acc: 17, hp: 240, name: 'Vélrós coupé', col: 0xff3aa0 },
-  sedan: { model: 'coupe', kind: 'car', len: 4.6, rot: -Math.PI / 2, maxV: 40, acc: 13, hp: 220, name: 'sedan', tint: true },
-  police: { model: 'police', kind: 'car', len: 5.0, rot: -Math.PI / 2, maxV: 46, acc: 16, hp: 320, name: 'patrol cruiser', siren: true, col: 0x223355 },
-  fbi: { model: 'police', kind: 'car', len: 5.2, rot: -Math.PI / 2, maxV: 48, acc: 17, hp: 420, name: 'federal cruiser', siren: true, tintRGB: [0.12, 0.12, 0.14], col: 0x111111 },
-  army: { model: 'police', kind: 'car', len: 5.6, rot: -Math.PI / 2, maxV: 38, acc: 12, hp: 700, name: 'army truck', tintRGB: [0.28, 0.33, 0.2], col: 0x3a4a2a },
-  nightcar: { model: 'nightcar', kind: 'car', len: 5.8, rot: -Math.PI / 2, maxV: 62, acc: 24, hp: 1400, name: 'Night-Raven', guns: true, boost: true, col: 0x111111 },
-  heli: { model: 'heli', kind: 'heli', len: 12, rot: -Math.PI / 2, hp: 480, name: 'helicopter', guns: true, col: 0x1a2a5a },
-  jet: { model: 'jet', kind: 'jet', len: 17, rot: -Math.PI / 2, hp: 560, name: 'fighter jet', missiles: true, col: 0x777777 },
+  coupe: { model: 'coupe', kind: 'car', len: 4.5, rot: Math.PI / 2, maxV: 48, acc: 17, hp: 240, name: 'Vélrós coupé', col: 0xff3aa0 },
+  sedan: { model: 'coupe', kind: 'car', len: 4.6, rot: Math.PI / 2, maxV: 40, acc: 13, hp: 220, name: 'sedan', tint: true },
+  police: { model: 'police', kind: 'car', len: 5.0, rot: Math.PI / 2, maxV: 46, acc: 16, hp: 320, name: 'patrol cruiser', siren: true, col: 0x223355 },
+  fbi: { model: 'police', kind: 'car', len: 5.2, rot: Math.PI / 2, maxV: 48, acc: 17, hp: 420, name: 'federal cruiser', siren: true, tintRGB: [0.12, 0.12, 0.14], col: 0x111111 },
+  army: { model: 'police', kind: 'car', len: 5.6, rot: Math.PI / 2, maxV: 38, acc: 12, hp: 700, name: 'army truck', tintRGB: [0.28, 0.33, 0.2], col: 0x3a4a2a },
+  nightcar: { model: 'nightcar', kind: 'car', len: 5.8, rot: Math.PI / 2, maxV: 62, acc: 24, hp: 1400, name: 'Night-Raven', guns: true, boost: true, col: 0x111111 },
+  heli: { model: 'heli', kind: 'heli', len: 12, rot: Math.PI / 2, hp: 480, name: 'helicopter', guns: true, col: 0x1a2a5a },
+  jet: { model: 'jet', kind: 'jet', len: 17, rot: Math.PI / 2, hp: 560, name: 'fighter jet', missiles: true, col: 0x777777 },
 };
 const VEH = { list: [], drive: null, models: {}, loading: {}, shots: [], wrecks: [], hud: null, camYaw: 0, eng: null, siren: null, sirenOn: 0 };
 // whoever runs a city listens for crimes and noise here
