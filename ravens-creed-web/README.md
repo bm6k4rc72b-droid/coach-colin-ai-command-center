@@ -28,7 +28,7 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   His armoured car, the **Night-Raven**, is parked by the Timeline Door. Press E to drive it (Shift boosts, attack fires).
 - **Crowds**: Draumheim, Ravenmoor, Galdrahöll and Solmar are full of people who go about their day. They talk to you (E),
   scatter from a fight and react if you hurt them.
-- **Solmar, through the Neon Rift** (a pink portal in Ravenmoor): a modern neon coastal city in another timeline. It has
+- **Solmar, through the Neon Rift** (a neon SOLMAR gate beside the Dream-Gate and Timeline Door where you start, or a pink portal in Ravenmoor): a modern neon coastal city in another timeline. It has
   art-deco hotels on Ocean Drive, a beach, palm avenues, glass downtown towers, a container port and an air base. Traffic
   stops for people, and any car can be taken. Crimes raise **Wanted stars**:
   - one star sends police cruisers and armed officers;
