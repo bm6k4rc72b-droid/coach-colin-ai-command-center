@@ -19,7 +19,8 @@ let CRIME = (kind, pos, who) => {};
 let NOISE = (pos, r) => {};
 
 async function loadVehicleModel(key) {
-  if (VEH.models[key] || VEH.loading[key] || !VGLB[key]) return VEH.models[key];
+  if (VEH.models[key] || !VGLB[key]) return VEH.models[key];
+  if (VEH.loading[key]) return VEH.loading[key];
   VEH.loading[key] = (async () => {
     try {
       if (!GLTF_LIBS) GLTF_LIBS = Promise.all([import('three/addons/loaders/GLTFLoader.js'), import('three/addons/libs/meshopt_decoder.module.js')]);
