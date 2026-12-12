@@ -14,6 +14,23 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: The Lanterns of Draumheim
+
+Draumheim (through the Dream-Gate) is bigger, and it has a full quest with an original cast:
+
+- **Three new districts:** the Clockwork Quarter (west), the Starsea Pier (east) and the Thorn Garden (south-west). The Quarter has turning brass gears and a clock tower. The Pier has a starlit lagoon, a lighthouse and a moored ship. The Garden has a hedge maze and painted doors floating in the air.
+- **The cast:** Queen Ljósa, Sir Bersi of the Glass Shield (he joins your party), Hnoss the star-sprite guide, Vigdís the Lantern-Wright, Captain Sæunn, Dagný the door-painter, and Fölvi, the Pale Key-Bearer.
+- **The quest:**
+  1. Talk to the Queen at the wishing fountain.
+  2. Rekindle the three dream-lanterns by beating the Gloomling and Dusk-Knight waves that guard each one.
+  3. Duel Fölvi on the castle bridge, then win him round.
+  4. Unlock the Morning Door behind the castle.
+  5. Defeat Ljósæta, the Lantern-Eater, a giant shadow-moth. It fights with ember-moth swarms, wing-gusts and summoned Gloomlings.
+- **Tracking:** the quest shows on the HUD, in the journal (J) and as waypoints.
+- **Reward:** the key-sword Draumlykill, 500 silver and fireworks over the castle.
+
+All characters and designs are original.
+
 ## What's new: the Saber Lab
 
 Press **O** (or the ⚔ button) to open the Saber Lab. It brings Coach Colin's Revan-inspired lightsaber lab into the game:

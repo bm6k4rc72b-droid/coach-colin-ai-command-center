@@ -64,6 +64,17 @@ try {
     let bank = null; if (S.slAudio.ready() || window.__game) { const k = Object.keys(S.slAudio.loading)[0]; if (k) { await S.slAudio.loading[k]; bank = S.slAudio.banks[k] && Object.keys(S.slAudio.banks[k]).length; } }
     L.mode = 'single'; L.crystal = 'revenant'; S.applySaberLab(); Z.setGear('weapon', 'axe', true);
     return { ok: n === 2 && aura && caps === 7 && ign > 0.5 && off && def && T.COMBAT.hp === hp && tr && !L.train && (bank === null || bank >= 9), n, aura, caps, ign: +ign.toFixed(2), off, def, bank }; });
+  await check('draumheim quest', () => { const g = window.__game, D = g._dk(), T = g._t(), K = D.DK;
+    const cast = ['DkQueen', 'DkBersi', 'DkVigdis', 'DkSaeunn', 'DkDagny', 'DkFolvi'].every((id) => !!D.PEOPLE[id]);
+    g.teleport(K.cw.x, K.cw.z + 6); D.scriptEvent('DK_Start'); const s1 = D.dkQ();
+    for (const L of K.lanterns) { D.dkStartWave(L); for (const e of K.wave.foes) e.die(); g.sim(0.2); }
+    const lit = D.dkLit(), s2 = D.dkQ();
+    g.teleport(K.bridge.x, K.bridge.z + 8); g.sim(0.3); const rivalOn = !!K.rivalOn; K.rival.die(); g.sim(1.2); const s3 = D.dkQ(), fol = !D.PEOPLE.DkFolvi.gone;
+    D.scriptEvent('DK_FolviKey'); D.dkOpenGate(); const fadeWait = new Promise((r) => setTimeout(r, 2300));
+    return fadeWait.then(() => { g.sim(0.6); const bossOn = K.boss.active && T.COMBAT.boss === K.boss, wings = !!K.boss.wings; g.sim(9); const moths = K.moths.length; K.boss.die(); g.sim(0.3); const s5 = D.dkQ();
+      D.scriptEvent('DK_Finale', D.PEOPLE.DkQueen); const s6 = D.dkQ(), key = D.GEAR.owned.has('weapon:draumlykill');
+      g.teleport(1600, 160); g.sim(0.3);
+      return { ok: cast && s1 === 1 && lit === 3 && s2 === 2 && rivalOn && s3 === 3 && fol && bossOn && wings && s5 === 5 && s6 === 6 && key, cast, s1, lit, s2, rivalOn, s3, fol, bossOn, wings, moths, s5, s6, key }; }); });
   await check('vehicles', async () => { const V = window.__game._veh(); for (let i = 0; i < 240 && Object.keys(V.VEH.models).length < 5; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 300)); const bare = V.VEH.list.filter((v) => !v.dead && !v.body).length; return { ok: V.VEH.list.length >= 30 && ['coupe', 'police', 'heli', 'jet', 'nightcar'].every((k) => V.VSPEC[k]) && bare === 0, n: V.VEH.list.length, bare }; });
   await check('night warden', () => { const W = window.__game._war(); return { ok: !!W.boss && W.boss.T.boss && !!W.car && W.car.type === 'nightcar' }; });
   await check('neon gate in valdrheim', () => { const o = window.__game._solmar(), v = o.SOL.valdOut; return { ok: !!v && !!o.SOL.valdDisc && Math.hypot(v.x - 88, v.z - 46) < 5 && window.__game._rm().realmAt(v.x, v.z) !== 'solmar', out: v && [v.x | 0, v.y.toFixed(1), v.z | 0] }; });
