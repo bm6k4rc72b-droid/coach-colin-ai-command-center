@@ -10085,7 +10085,7 @@ function updateTanker(dt) {
   for (const e of TK.foes) e.active = here || e.aggro;
   if (!here) { TK.lightRig.intensity = 0; return; }
   ENV.hour = 1.2; if (ENV.weather !== 'storm') setWeather('storm', true);
-  TK.lightRig.position.set(p.x, p.y + 8, p.z); TK.lightRig.intensity = 40;
+  TK.lightRig.position.set(p.x, p.y + 8, p.z); TK.lightRig.intensity = 12;
   if (p.y < -5) { window.__game.teleport(TK.spawn.x, TK.spawn.z, 0.25); toast('Varg: Man overboard! ...Got you. Stay off the rails.'); }
   // the sea heaves, the rain drives across the deck
   const P = TK.sea.geometry.attributes.position; for (let i = 0; i < P.count; i += 1) { const x = P.getX(i), y = P.getY(i); P.setZ(i, Math.sin(x * 0.05 + t * 0.9) * 1.2 + Math.cos(y * 0.07 + t * 0.6) * 0.9); } P.needsUpdate = true; if (((t * 10) | 0) % 10 === 0) TK.sea.geometry.computeVertexNormals();
