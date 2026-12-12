@@ -9958,7 +9958,7 @@ function buildTanker() {
   for (const [x, z, r] of [[-13, -8, 0.6], [13, 14, -0.7]]) { B(b, yellow, C.x + x, 0, C.z + z, 2.4, 16, 2.4, 0, true); b.add(yellow, new THREE.BoxGeometry(0.9, 0.9, 22), xform(C.x + x, 15.5, C.z + z + Math.cos(r) * 9, r, -0.35, 0)); }
   // deck floodlights on poles
   TK.lights = [];
-  for (const [x, z] of [[-14, 46], [14, 20], [-14, -4], [14, -40], [-14, -64]]) { B(b, steel, C.x + x, 0, C.z + z, 0.3, 9, 0.3, 0, true); B(b, lamp, C.x + x * 0.94, 9, C.z + z, 1.2, 0.5, 0.8, 0, false); const l = new THREE.SpotLight(0xfff0d8, 0, 50, 0.7, 0.5, 1.4); l.position.set(C.x + x * 0.94, 9, C.z + z); l.target.position.set(C.x, 0, C.z + z); scene.add(l, l.target); TK.lights.push(l); }
+  for (const [x, z] of [[-14, 46], [14, 20], [-14, -4], [14, -40], [-14, -64]]) { B(b, steel, C.x + x, 0, C.z + z, 0.3, 9, 0.3, 0, true); B(b, lamp, C.x + x * 0.94, 9, C.z + z, 1.2, 0.5, 0.8, 0, false); }
   // the bow helipad
   { const z = C.z - L + 14, pad = new THREE.Mesh(new THREE.CircleGeometry(11, 48), new THREE.MeshStandardMaterial({ color: 0x2a3a32, roughness: 0.6 })); pad.rotation.x = -Math.PI / 2; pad.position.set(C.x, 0.04, z); scene.add(pad);
     const ring = new THREE.Mesh(new THREE.RingGeometry(10, 10.6, 48), new THREE.MeshBasicMaterial({ color: 0xffe060 })); ring.rotation.x = -Math.PI / 2; ring.position.set(C.x, 0.05, z); scene.add(ring);
@@ -10081,9 +10081,9 @@ function updateTanker(dt) {
     TK.here = here;
   }
   for (const e of TK.foes) e.active = here || e.aggro;
-  if (!here) { TK.lightRig.intensity = 0; for (const l of TK.lights) l.intensity = 0; return; }
+  if (!here) { TK.lightRig.intensity = 0; return; }
   ENV.hour = 1.2; if (ENV.weather !== 'storm') setWeather('storm', true);
-  for (const l of TK.lights) l.intensity = 90; TK.lightRig.position.set(p.x, p.y + 8, p.z); TK.lightRig.intensity = 18;
+  TK.lightRig.position.set(p.x, p.y + 8, p.z); TK.lightRig.intensity = 40;
   if (p.y < -5) { window.__game.teleport(TK.spawn.x, TK.spawn.z, 0.25); toast('Varg: Man overboard! ...Got you. Stay off the rails.'); }
   // the sea heaves, the rain drives across the deck
   const P = TK.sea.geometry.attributes.position; for (let i = 0; i < P.count; i += 1) { const x = P.getX(i), y = P.getY(i); P.setZ(i, Math.sin(x * 0.05 + t * 0.9) * 1.2 + Math.cos(y * 0.07 + t * 0.6) * 0.9); } P.needsUpdate = true; if (((t * 10) | 0) % 10 === 0) TK.sea.geometry.computeVertexNormals();
