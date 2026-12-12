@@ -75,6 +75,13 @@ try {
       D.scriptEvent('DK_Finale', D.PEOPLE.DkQueen); const s6 = D.dkQ(), key = D.GEAR.owned.has('weapon:draumlykill');
       g.teleport(1600, 160); g.sim(0.3);
       return { ok: cast && s1 === 1 && lit === 3 && s2 === 2 && rivalOn && s3 === 3 && fol && bossOn && wings && s5 === 5 && s6 === 6 && key, cast, s1, lit, s2, rivalOn, s3, fol, bossOn, wings, moths, s5, s6, key }; }); });
+  await check('arcana spells and destruction', async () => { const g = window.__game, A = g._arc(), T = g._t(), S = A.SPELL;
+    const menu = !!document.getElementById('cmdWin') && document.body.classList.contains('ffui');
+    g.teleport(0, 40); g.sim(0.3); const casts = {}; for (const s of A.SPELLS) { S.fp = 100; T.COMBAT.atk = null; casts[s.id] = A.castSpell(s.id, true) || JSON.stringify({ sc: !!S.cast, atk: T.COMBAT.atk && T.COMBAT.atk.name, dead: T.COMBAT.dead, dlg: !!T.ENV && !!window.__game.dialog(), mode: T.player.mode }); g.sim(s.id === 'storm' ? 4.6 : 1.6); }
+    // pick a building collider near town and blow it up
+    const c = A.COLL.find((o) => o.on && o.hx > 2 && o.hx < 12 && o.hz > 2 && o.hz < 12 && o.y1 - o.y0 > 3 && !o.collapsed && Math.hypot(o.cx, o.cz) < 300);
+    let erased = 0, wasOn = !!c; if (c) { const before = A.ARC.collapsed; A.worldBlast({ p: new T.THREE.Vector3(c.cx, c.y0 + 1.5, c.cz), kind: 'wall', c, n: new T.THREE.Vector3(1, 0, 0) }, 2, 99999); erased = A.ARC.collapsed - before; }
+    g.sim(0.5); return { ok: menu && Object.values(casts).every((v) => v === true) && erased === 1 && !c.on, menu, casts, erased }; });
   await check('vehicles', async () => { const V = window.__game._veh(); for (let i = 0; i < 240 && Object.keys(V.VEH.models).length < 5; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 300)); const bare = V.VEH.list.filter((v) => !v.dead && !v.body).length; return { ok: V.VEH.list.length >= 30 && ['coupe', 'police', 'heli', 'jet', 'nightcar'].every((k) => V.VSPEC[k]) && bare === 0, n: V.VEH.list.length, bare }; });
   await check('night warden', () => { const W = window.__game._war(); return { ok: !!W.boss && W.boss.T.boss && !!W.car && W.car.type === 'nightcar' }; });
   await check('neon gate in valdrheim', () => { const o = window.__game._solmar(), v = o.SOL.valdOut; return { ok: !!v && !!o.SOL.valdDisc && Math.hypot(v.x - 88, v.z - 46) < 5 && window.__game._rm().realmAt(v.x, v.z) !== 'solmar', out: v && [v.x | 0, v.y.toFixed(1), v.z | 0] }; });
