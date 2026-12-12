@@ -14,6 +14,20 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Arcana, the cinema pass and Operation Black Tide
+
+- **Magic (5):** a Final-Fantasy-style command window and spell grid with eight spells: Eldr (fireball), Hrím (ice lance), Þruma (lightning storm), Hvirfill (tornado), Jarðskjálfti (quake line), Stjörnuhrap (meteor shower), Líkn (healing) and Skjaldborg (ward). **6** recasts the last spell.
+- **Destruction:** spells, gunblade shots and a hurled weapon (**I**) hit whatever the crosshair is on. Ground blasts leave craters and scorch marks. Walls take damage until the whole building collapses into debris and dust.
+- **Cinema pass:** four film-stock LUT grades (Tungsten 800, Portrait 400, Slide 50, Vivid 100) are baked over the IMAX grade; press **L** to cycle them. There is also anamorphic streaks and halation, a mastered audio bus with reverb and sub-bass, grounded per-weapon combat stances, 4K shadows and cinematic summon orbits.
+  - The film LUTs come from GlassMeter by Glass Works (CC BY 4.0).
+- **Operation Black Tide:** a rune-portal beside the Neon Rift in Valdrheim opens on a storm-lashed tanker at night. You fight alongside the veteran infiltrator Varg Halloran:
+  1. Clear the Black Tide marines on the aft deck.
+  2. Destroy two Deepwalker walker-tanks, which use chain-guns and rocket salvos.
+  3. Beat Kagero, a cyber-ninja who phase-dashes and cloaks.
+  4. Beat Commander Ostrava, the Iron Regent, who has a rotary cannon and jump-jet slams.
+
+  The reward is Kagero's Edge, plus 800 silver. All characters are original.
+
 ## What's new: The Lanterns of Draumheim
 
 Draumheim (through the Dream-Gate) is bigger, and it has a full quest with an original cast:

@@ -84,6 +84,13 @@ try {
     g.sim(0.5); return { ok: menu && Object.values(casts).every((v) => v === true) && erased === 1 && !c.on, menu, casts, erased }; });
   await check('cinema grade and bus', () => { const g = window.__game, Cn = g._cine(); const names = Cn.IMAX.names, film = ['t800', 'portra', 'velvia', 'ektar'].every((k) => !!Cn.IMAX.luts['film_' + k]);
     return { ok: film && names.length >= 8 && !!Cn.FILM_LUTS.t800, film, n: names.length, pass: !!Cn.CINEMA.pass }; });
+  await check('black tide tanker', () => { const g = window.__game, o = g._tk(), T = o.TK, t = g._t();
+    g.teleport(T.spawn.x, T.spawn.z, 0.3); o.tkArrive(); g.sim(1); const deck = T.foes.length, onDeck = Math.abs(t.player.pos.y) < 0.5;
+    for (const e of T.foes) e.die(0, 1); g.sim(4); const q2 = o.tkQ(), walkers = T.walkers.length; g.sim(4); const up = T.walkers.every((w) => w.pos.y > -1 && w.rise === 1);
+    for (const w of T.walkers) w.die(0, 1); for (const e of T.foes) if (!e.dead) e.die(0, 1); g.sim(1); g.teleport(T.C.x, T.C.z - 26); g.sim(1); const ninja = !!T.ninja;
+    T.ninja.die(0, 1); g.sim(1); g.teleport(T.C.x, T.C.z - 60); g.sim(1); const boss = !!T.boss; T.boss.die(0, 1); g.sim(1);
+    const ok = g._rm().realmAt(T.C.x, T.C.z) === 'tanker' && deck === 8 && onDeck && q2 === 2 && walkers === 2 && up && ninja && boss && o.tkQ() === 5 && o.FLAGS.TK_DONE === 1;
+    g.teleport(T.valdOut.x, T.valdOut.z); g.sim(1); return { ok, deck, onDeck, q2, walkers, up, ninja, boss, q: o.tkQ() }; });
   await check('vehicles', async () => { const V = window.__game._veh(); for (let i = 0; i < 240 && Object.keys(V.VEH.models).length < 5; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 300)); const bare = V.VEH.list.filter((v) => !v.dead && !v.body).length; return { ok: V.VEH.list.length >= 30 && ['coupe', 'police', 'heli', 'jet', 'nightcar'].every((k) => V.VSPEC[k]) && bare === 0, n: V.VEH.list.length, bare }; });
   await check('night warden', () => { const W = window.__game._war(); return { ok: !!W.boss && W.boss.T.boss && !!W.car && W.car.type === 'nightcar' }; });
   await check('neon gate in valdrheim', () => { const o = window.__game._solmar(), v = o.SOL.valdOut; return { ok: !!v && !!o.SOL.valdDisc && Math.hypot(v.x - 88, v.z - 46) < 5 && window.__game._rm().realmAt(v.x, v.z) !== 'solmar', out: v && [v.x | 0, v.y.toFixed(1), v.z | 0] }; });
