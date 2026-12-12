@@ -14,6 +14,17 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Saber Lab
+
+Press **O** (or the ⚔ button) to open the Saber Lab. It brings Coach Colin's Revan-inspired lightsaber lab into the game:
+
+- **Tvíeggr**: a chrome sentinel hilt built from the lab's exploded-view art, with emitter shroud, focusing lens, a twin violet and crimson crystal chamber, a plasma gate, ribbed grip and vented pommel. Three more hilts: Bastion crossguard, Viper black and gold, Scarred warlord. Chrome or polished gold.
+- **Blades** made with the lab's recipe (a white-hot core in graduated glow layers, shimmer, ignition from the emitter and retraction back into it). Single blade, double-bladed staff, or two sabers. Every plasma blade in the game now uses them.
+- **Six crystals** with the lab's stats and abilities: Revenant counter resonance, Inferno overdrive, Tempest lightning reversal, Aegis absorption, Obsidian black blade in a lightning aura, Pure white luminous edge.
+- **The lab's sound engine**: looping hum, layered ignition and shutdown, three swing takes driven by blade speed, clash, limiter. Emitter, core and pommel settings shape the sound. Six sound banks, all synthesised in the browser so the game can be shared publicly; the lab's own recordings are commercial sound-font clips and are not included.
+- **Blaster deflection**: block with a plasma blade drawn and gunfire bounces back at the shooter. There is also a 45-second deflection drill against a seeker orb.
+- **Motion control** on phones (swing the phone) and **hand control** with a webcam (pinch to guard, flick to strike; the MediaPipe hand model loads on demand).
+
 ## What's new: Phantom combat, the Iron Shogun, the Night Warden and Solmar
 
 - **Phantom combat** (fast, wuxia-style): dodge (Q) a strike in the last instant for a **Phantom Step**. Time slows, an afterimage
