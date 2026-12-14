@@ -91,6 +91,13 @@ try {
     T.ninja.die(0, 1); g.sim(1); g.teleport(T.C.x, T.C.z - 60); g.sim(1); const boss = !!T.boss; T.boss.die(0, 1); g.sim(1);
     const ok = g._rm().realmAt(T.C.x, T.C.z) === 'tanker' && deck === 8 && onDeck && q2 === 2 && walkers === 2 && up && ninja && boss && o.tkQ() === 5 && o.FLAGS.TK_DONE === 1;
     g.teleport(T.valdOut.x, T.valdOut.z); g.sim(1); return { ok, deck, onDeck, q2, walkers, up, ninja, boss, q: o.tkQ() }; });
+  await check('stormflight and grapples', () => { const g = window.__game, F = g._fly(), t = g._t(), A = g._arc(), V = t.THREE.Vector3, P = t.player;
+    g.teleport(20, 60); g.sim(0.3); F.takeOff(); F.KEYS.KeyW = true; g.look(0, -0.2, 6); g.sim(1.2); const fly = F.FLY.on && F.FLY.spd > 12 && P.pos.y - g._gnd(P.pos.x, P.pos.z, P.pos.y) > 2, cape = F.CAPE.on || F.gearCape();
+    F.KEYS.ShiftLeft = true; g.sim(1.4); const fast = F.FLY.spd > 40; F.KEYS.ShiftLeft = false; F.KEYS.KeyW = false; F.land(false); g.sim(1.5);
+    const mk = () => { g.teleport(20, 60); g.sim(0.2); return new F.Enemy('cutthroat', new V(P.pos.x + Math.sin(P.yaw) * 1.5, P.pos.y + 0.2, P.pos.z + Math.cos(P.yaw) * 1.5)); };
+    const res = {}; for (const kind of ['suplex', 'swing', 'slam']) { const e = mk(); e.active = true; g.sim(0.05); F.FLY.moveI = ['suplex', 'swing', 'slam'].indexOf(kind); F.grab(); const k = F.WR.kind; g.sim(4.5); res[kind] = k === kind && (e.dead || e.hp < e.maxHp) && !e.held; }
+    F.KEYS.Digit8 = true; g.sim(0.5); const beam = !!F.FLY.beam && F.FLY.beam.core[0].visible; F.KEYS.Digit8 = false; g.sim(0.1);
+    return { ok: fly && cape && fast && res.suplex && res.swing && res.slam && beam, fly, cape, fast, spd: F.FLY.spd, res, beam }; });
   await check('vehicles', async () => { const V = window.__game._veh(); for (let i = 0; i < 240 && Object.keys(V.VEH.models).length < 5; i++) await new Promise((r) => setTimeout(r, 250)); await new Promise((r) => setTimeout(r, 300)); const bare = V.VEH.list.filter((v) => !v.dead && !v.body).length; return { ok: V.VEH.list.length >= 30 && ['coupe', 'police', 'heli', 'jet', 'nightcar'].every((k) => V.VSPEC[k]) && bare === 0, n: V.VEH.list.length, bare }; });
   await check('night warden', () => { const W = window.__game._war(); return { ok: !!W.boss && W.boss.T.boss && !!W.car && W.car.type === 'nightcar' }; });
   await check('neon gate in valdrheim', () => { const o = window.__game._solmar(), v = o.SOL.valdOut; return { ok: !!v && !!o.SOL.valdDisc && Math.hypot(v.x - 88, v.z - 46) < 5 && window.__game._rm().realmAt(v.x, v.z) !== 'solmar', out: v && [v.x | 0, v.y.toFixed(1), v.z | 0] }; });

@@ -87,6 +87,8 @@ function arcScorch(p, n, r) {
   if (!ARC.scorchTex) { const cv = makeCanvas(128), g = cv.getContext('2d'); const grd = g.createRadialGradient(64, 64, 4, 64, 64, 62); grd.addColorStop(0, 'rgba(6,4,3,0.98)'); grd.addColorStop(0.45, 'rgba(18,12,8,0.75)'); grd.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = grd; g.fillRect(0, 0, 128, 128); for (let i = 0; i < 26; i++) { g.strokeStyle = 'rgba(8,6,4,0.6)'; g.lineWidth = 1 + rand() * 2; g.beginPath(); g.moveTo(64, 64); const a = rand() * TAU, l = 30 + rand() * 32; g.lineTo(64 + Math.cos(a) * l, 64 + Math.sin(a) * l); g.stroke(); } ARC.scorchTex = toTex(cv, true, false); }
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: ARC.scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
   m.position.copy(p).addScaledVector(n, 0.04); m.lookAt(p.clone().add(n)); m.rotateZ(rand() * TAU); scene.add(m); ARC.fx.push({ o: m, t: 0, life: 90, decal: true });
+  // keep the ground from filling with decals: past 80, the oldest start fading out
+  let cnt = 0; for (const f of ARC.fx) if (f.decal) cnt++; if (cnt > 80) for (const f of ARC.fx) if (f.decal && f.t < f.life * 0.86) { f.t = f.life * 0.86; if (--cnt <= 80) break; }
 }
 function masonry(p, n, count, size, sp, poolName = 'stone') {
   for (let i = 0; i < count; i++) {
@@ -266,7 +268,7 @@ function updateArcana(dt) {
     else if (f.light) f.o.intensity = f.light * (1 - k);
     else if (f.melt) { if (k > 0.7) f.o.scale.multiplyScalar(Math.pow(0.1, dt)); }
     else if (f.decal && k > 0.85) f.o.material.opacity = (1 - k) / 0.15;
-    if (k >= 1) { scene.remove(f.o); if (f.o.geometry) f.o.geometry.dispose(); ARC.fx.splice(i, 1); }
+    if (k >= 1) { scene.remove(f.o); if (f.o.geometry) f.o.geometry.dispose(); if (f.o.material && f.o.material.dispose) f.o.material.dispose(); ARC.fx.splice(i, 1); }
   }
   updateCommandWindow();
 }
