@@ -10318,7 +10318,7 @@ function flightFeel(dt) {
 // ---------------------------------------------------------------- Sólgaze: twin eye-beams
 function beamMesh() {
   const mk = (r, rgb, o) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 1, 8, 1, true), new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), transparent: true, opacity: o, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false })); m.frustumCulled = false; scene.add(m); return m; };
-  return { core: [mk(0.022, [3.2, 1.6, 1.2], 1), mk(0.022, [3.2, 1.6, 1.2], 1)], glow: [mk(0.09, [2.4, 0.3, 0.15], 0.35), mk(0.09, [2.4, 0.3, 0.15], 0.35)], hit: glowSprite([3, 0.9, 0.3], 1.8) };
+  return { core: [mk(0.035, [3.2, 1.6, 1.2], 1), mk(0.035, [3.2, 1.6, 1.2], 1)], glow: [mk(0.14, [2.4, 0.3, 0.15], 0.4), mk(0.14, [2.4, 0.3, 0.15], 0.4)], hit: glowSprite([3, 0.9, 0.3], 1.8) };
 }
 function setBeam(m, a, b) { const d = _fq.copy(b).sub(a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, L, 1); m.quaternion.setFromUnitVectors(_fw.set(0, 1, 0), d.normalize()); m.visible = true; }
 function updateBeam(dt) {
