@@ -9596,7 +9596,7 @@ function arcScorch(p, n, r) {
   const m = new THREE.Mesh(new THREE.CircleGeometry(r, 20), new THREE.MeshBasicMaterial({ map: ARC.scorchTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }));
   m.position.copy(p).addScaledVector(n, 0.04); m.lookAt(p.clone().add(n)); m.rotateZ(rand() * TAU); scene.add(m); ARC.fx.push({ o: m, t: 0, life: 90, decal: true });
   // keep the ground from filling with decals: past 80, the oldest start fading out
-  let n = 0; for (const f of ARC.fx) if (f.decal) n++; if (n > 80) for (const f of ARC.fx) if (f.decal && f.t < f.life * 0.86) { f.t = f.life * 0.86; if (--n <= 80) break; }
+  let cnt = 0; for (const f of ARC.fx) if (f.decal) cnt++; if (cnt > 80) for (const f of ARC.fx) if (f.decal && f.t < f.life * 0.86) { f.t = f.life * 0.86; if (--cnt <= 80) break; }
 }
 function masonry(p, n, count, size, sp, poolName = 'stone') {
   for (let i = 0; i < count; i++) {
