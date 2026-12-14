@@ -10332,9 +10332,9 @@ function updateBeam(dt) {
   const root = player.ch.root; root.updateMatrixWorld(true);
   const flick = 1 + Math.sin(TIME * 60) * 0.25;
   [-0.034, 0.034].forEach((x, i) => { const eye = root.localToWorld(new THREE.Vector3(x, 1.635, 0.105)); setBeam(FLY.beam.core[i], eye, tg.p); setBeam(FLY.beam.glow[i], eye, tg.p); FLY.beam.glow[i].scale.x = FLY.beam.glow[i].scale.z = flick; });
-  FLY.beam.hit.position.copy(tg.p); FLY.beam.hit.visible = true; FLY.beam.hit.scale.setScalar(1.6 + Math.random() * 0.8);
+  const air = tg.kind === 'air'; FLY.beam.hit.position.copy(tg.p); FLY.beam.hit.visible = !air; FLY.beam.hit.scale.setScalar(1.6 + Math.random() * 0.8);
   FLY.beamT -= dt; if (FLY.beamT > 0) return; FLY.beamT = 0.08;
-  sparks(tg.p, 6, [2.6, 0.8, 0.3]); noiseBurst(0.09, 0.06, 3200, 'highpass'); tone(120 + Math.random() * 30, 0.09, 0.05, 'sawtooth');
+  if (!air) sparks(tg.p, 6, [2.6, 0.8, 0.3]); noiseBurst(0.09, 0.06, 3200, 'highpass'); tone(120 + Math.random() * 30, 0.09, 0.05, 'sawtooth');
   if (tg.kind === 'foe' && tg.e) { const e = tg.e, dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; e.hurt(e.T.boss ? 7 : 11, dx / d, dz / d, 0.3, false, false); }
   else if (tg.kind !== 'air' && typeof worldBlast === 'function' && (FLY.beamN = (FLY.beamN || 0) + 1) % 4 === 0) worldBlast(tg, 0.9, 44, { noCrater: true, force: 4 }); // a scorch and a bite out of the wall every third of a second
 }
