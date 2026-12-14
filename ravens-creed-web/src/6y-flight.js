@@ -169,7 +169,7 @@ function updateBeam(dt) {
   FLY.beamT -= dt; if (FLY.beamT > 0) return; FLY.beamT = 0.08;
   sparks(tg.p, 6, [2.6, 0.8, 0.3]); noiseBurst(0.09, 0.06, 3200, 'highpass'); tone(120 + Math.random() * 30, 0.09, 0.05, 'sawtooth');
   if (tg.kind === 'foe' && tg.e) { const e = tg.e, dx = e.pos.x - player.pos.x, dz = e.pos.z - player.pos.z, d = Math.hypot(dx, dz) || 1; e.hurt(e.T.boss ? 7 : 11, dx / d, dz / d, 0.3, false, false); }
-  else if (tg.kind !== 'air' && typeof worldBlast === 'function') worldBlast(tg, 0.9, 11, { noCrater: true, force: 4 });
+  else if (tg.kind !== 'air' && typeof worldBlast === 'function' && (FLY.beamN = (FLY.beamN || 0) + 1) % 4 === 0) worldBlast(tg, 0.9, 44, { noCrater: true, force: 4 }); // a scorch and a bite out of the wall every third of a second
 }
 
 // ---------------------------------------------------------------- grapples and throws
