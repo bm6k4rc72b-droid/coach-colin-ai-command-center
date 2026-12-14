@@ -10200,7 +10200,7 @@ function speedLines() {
 // ---------------------------------------------------------------- the cape: a Verlet cloth pinned at the shoulders
 const CAPE = { N: 7, M: 12, rest: 0.115, pts: null, prev: null, mesh: null, on: false };
 function capeAnchor(i, o) { const x = (i / (CAPE.N - 1) - 0.5) * 0.46; return player.ch.root.localToWorld(o.set(x, 1.43, -0.13)); }
-function buildCape() {
+function buildFlyCape() {
   const { N, M } = CAPE, g = new THREE.PlaneGeometry(1, 1, N - 1, M - 1), col = new Float32Array(N * M * 3);
   for (let j = 0; j < M; j++) for (let i = 0; i < N; i++) { const k = (j * N + i) * 3, trim = j >= M - 1 || i === 0 || i === N - 1, gold = [0.75, 0.55, 0.18], red = [0.42, 0.04, 0.06]; col.set(trim ? gold : red, k); }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -10209,9 +10209,9 @@ function buildCape() {
   CAPE.pts = Array.from({ length: N * M }, () => new THREE.Vector3()); CAPE.prev = Array.from({ length: N * M }, () => new THREE.Vector3());
 }
 function capeReset() { player.ch.root.updateMatrixWorld(true); const back = _fw.set(-Math.sin(player.yaw), 0, -Math.cos(player.yaw)); for (let j = 0; j < CAPE.M; j++) for (let i = 0; i < CAPE.N; i++) { const k = j * CAPE.N + i; capeAnchor(i, CAPE.pts[k]).addScaledVector(back, j * 0.03).y -= j * CAPE.rest; CAPE.prev[k].copy(CAPE.pts[k]); } }
-function updateCape(dt) {
-  if (!CAPE.mesh) buildCape();
-  const show = FLY.on || FLY.capeT > 0; if (show && !CAPE.on) capeReset(); CAPE.on = show; CAPE.mesh.visible = show; if (!show) return;
+function updateFlyCape(dt) {
+  if (!CAPE.mesh) buildFlyCape();
+  const show = (FLY.on || FLY.capeT > 0) && !(typeof GEAR !== 'undefined' && GEAR.parts && GEAR.parts.cape); if (show && !CAPE.on) capeReset(); CAPE.on = show; CAPE.mesh.visible = show; if (!show) return;
   const { N, M, rest, pts, prev } = CAPE, h = Math.min(dt, 1 / 30), t = TIME;
   player.ch.root.updateMatrixWorld(true);
   const vel = _fq.set(player.vel.x, FLY.on ? player.vy : 0, player.vel.z), spd = vel.length();
@@ -10390,7 +10390,7 @@ function updateHeld(dt) {
   const e = FLY.hold; if (!e) return; if (e.dead) { e.held = false; FLY.hold = null; return; }
   e.pos.set(player.pos.x + Math.sin(player.yaw) * 0.7, player.pos.y - 0.9, player.pos.z + Math.cos(player.yaw) * 0.7); e.visY = e.pos.y; e.yaw = player.yaw; e.heldRot = FLY.tilt * 0.8; e.state = 'stagger'; e.timer = 1;
 }
-function updateThrown(dt) {
+function updateHurled(dt) {
   for (let i = THROWN.length - 1; i >= 0; i--) {
     const T = THROWN[i], e = T.e; T.t += dt; if (e.dead) { e.held = false; THROWN.splice(i, 1); continue; }
     T.v.y -= 22 * dt; const s = T.v.length(), np = e.pos.clone().addScaledVector(T.v, dt); e.heldRot += dt * 9; e.state = 'stagger'; e.timer = 1;
@@ -10432,8 +10432,8 @@ updatePlayer = function (dt) {
     if (FLY.landT > 0) { FLY.landT -= dt; player.ch.setState('crouch'); }
   }
   FLY.capeT = Math.max(0, FLY.capeT - dt);
-  updateThrown(dt); updateBeam(dt); updateRings(dt); flightFeel(dt);
-  try { updateCape(dt); } catch (e) { console.warn('cape', e && e.message); }
+  updateHurled(dt); updateBeam(dt); updateRings(dt); flightFeel(dt);
+  try { updateFlyCape(dt); } catch (e) { console.warn('cape', e && e.message); }
 };
 addEventListener('keydown', (e) => {
   if (!UI_STATE.started || e.repeat) return;
