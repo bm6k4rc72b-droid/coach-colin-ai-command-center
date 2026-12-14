@@ -94,7 +94,7 @@ try {
   await check('stormflight and grapples', () => { const g = window.__game, F = g._fly(), t = g._t(), A = g._arc(), V = t.THREE.Vector3, P = t.player;
     g.teleport(20, 60); g.sim(0.3); F.takeOff(); F.KEYS.KeyW = true; g.look(0, -0.2, 6); g.sim(1.2); const fly = F.FLY.on && F.FLY.spd > 12 && P.pos.y > 4 && F.CAPE.on;
     F.KEYS.ShiftLeft = true; g.sim(1.4); const fast = F.FLY.spd > 40; F.KEYS.ShiftLeft = false; F.KEYS.KeyW = false; F.land(false); g.sim(1.5);
-    const mk = () => { g.teleport(20, 60); g.sim(0.2); return new Enemy('cutthroat', new V(P.pos.x + Math.sin(P.yaw) * 1.5, P.pos.y + 0.2, P.pos.z + Math.cos(P.yaw) * 1.5)); };
+    const mk = () => { g.teleport(20, 60); g.sim(0.2); return new F.Enemy('cutthroat', new V(P.pos.x + Math.sin(P.yaw) * 1.5, P.pos.y + 0.2, P.pos.z + Math.cos(P.yaw) * 1.5)); };
     const res = {}; for (const kind of ['suplex', 'swing', 'slam']) { const e = mk(); e.active = true; g.sim(0.05); F.FLY.moveI = ['suplex', 'swing', 'slam'].indexOf(kind); F.grab(); const k = F.WR.kind; g.sim(2.5); res[kind] = k === kind && (e.dead || e.hp < e.maxHp) && !e.held; }
     F.KEYS.Digit8 = true; g.sim(0.5); const beam = !!F.FLY.beam && F.FLY.beam.core[0].visible; F.KEYS.Digit8 = false; g.sim(0.1);
     return { ok: fly && fast && res.suplex && res.swing && res.slam && beam, fly, fast, spd: F.FLY.spd, res, beam }; });

@@ -285,4 +285,4 @@ setTimeout(function addRows() {
   const fp = cw.querySelector('.fp'), mk = (c, label, key, fn) => { const r = document.createElement('div'); r.className = 'row'; r.dataset.c = c; r.innerHTML = `${label}<span class="k">${key}</span>`; r.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); }); cw.insertBefore(r, fp); };
   mk('fly', 'Fly', '7', () => (FLY.on ? land(false) : (player.vy = 9, player.onGround = false, takeOff()))); mk('grab', 'Grapple', '9', grab); mk('gaze', 'Sólgaze', '8', () => { KEYS.Digit8 = true; setTimeout(() => (KEYS.Digit8 = false), 900); });
 }, 2000);
-setTimeout(() => { if (window.__game) window.__game._fly = () => ({ FLY, WR, THROWN, CAPE, takeOff, land, grab, throwHeld, superLanding, updateBeam, KEYS }); }, 0);
+setTimeout(() => { if (window.__game) window.__game._fly = () => ({ FLY, WR, THROWN, CAPE, takeOff, land, grab, throwHeld, superLanding, updateBeam, KEYS, Enemy }); }, 0);
