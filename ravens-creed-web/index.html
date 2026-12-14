@@ -10395,7 +10395,7 @@ function updateHeld(dt) {
 function updateHurled(dt) {
   for (let i = THROWN.length - 1; i >= 0; i--) {
     const T = THROWN[i], e = T.e; T.t += dt; if (e.dead) { e.held = false; THROWN.splice(i, 1); continue; }
-    T.v.y -= 22 * dt; const s = T.v.length(), np = e.pos.clone().addScaledVector(T.v, dt); e.heldRot += dt * 9; e.state = 'stagger'; e.timer = 1;
+    T.v.y -= 22 * dt; const drag = Math.max(0, 1 - 0.9 * dt); T.v.x *= drag; T.v.z *= drag; const s = T.v.length(), np = e.pos.clone().addScaledVector(T.v, dt); e.heldRot += dt * 9; e.state = 'stagger'; e.timer = 1;
     if (s > 8 && rand() < 0.6) PFX.spark.emit(np.x, np.y + 0.8, np.z, 0, 0, 0, 0.7, 0.7, 0.75, 0.3);
     let done = false;
     const c = colliderAt(np.x, np.y + 0.9, np.z);
@@ -10450,7 +10450,7 @@ setTimeout(function addRows() {
   const fp = cw.querySelector('.fp'), mk = (c, label, key, fn) => { const r = document.createElement('div'); r.className = 'row'; r.dataset.c = c; r.innerHTML = `${label}<span class="k">${key}</span>`; r.addEventListener('click', (ev) => { ev.stopPropagation(); fn(); }); cw.insertBefore(r, fp); };
   mk('fly', 'Fly', '7', () => (FLY.on ? land(false) : (player.vy = 9, player.onGround = false, takeOff()))); mk('grab', 'Grapple', '9', grab); mk('gaze', 'Sólgaze', '8', () => { KEYS.Digit8 = true; setTimeout(() => (KEYS.Digit8 = false), 900); });
 }, 2000);
-setTimeout(() => { if (window.__game) window.__game._fly = () => ({ FLY, WR, THROWN, CAPE, takeOff, land, grab, throwHeld, superLanding, updateBeam, KEYS, Enemy }); }, 0);
+setTimeout(() => { if (window.__game) window.__game._fly = () => ({ FLY, WR, THROWN, CAPE, takeOff, land, grab, throwHeld, superLanding, updateBeam, KEYS, Enemy, gearCape: () => !!(typeof GEAR !== 'undefined' && GEAR.parts && GEAR.parts.cape) }); }, 0);
 
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
