@@ -14,6 +14,20 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Stormflight and the grapple
+
+- **Flight:** press **Space** again in mid-air, or press **7**, to take off.
+  - WASD flies wherever the camera looks. **Space** rises, **C** sinks and **Shift** boosts.
+  - Past roughly 46 m/s you break the sound barrier: a shock ring, a boom, speed lines and a wider field of view.
+  - At boost speed you smash straight through walls.
+  - Dive into the ground and you land hard enough to leave a crater and a shockwave.
+  - A crimson-and-gold cloth cape streams behind you.
+- **Sólgaze (hold 8):** twin eye-beams that burn foes and scorch walls until buildings collapse.
+- **Grapple (9):** grab a foe and you suplex, giant-swing or pile-drive them, in turn.
+  - A thrown foe flies through walls, knocks other foes over and leaves a crater where it lands.
+  - In the air, 9 picks a foe up and 9 again hurls them where you look.
+  - Bosses are too heavy to lift, so you kick them instead.
+
 ## What's new: Arcana, the cinema pass and Operation Black Tide
 
 - **Magic (5):** a Final-Fantasy-style command window and spell grid with eight spells: Eldr (fireball), Hrím (ice lance), Þruma (lightning storm), Hvirfill (tornado), Jarðskjálfti (quake line), Stjörnuhrap (meteor shower), Líkn (healing) and Skjaldborg (ward). **6** recasts the last spell.
