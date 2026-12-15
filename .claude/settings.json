@@ -82,6 +82,13 @@
         "repo": "gamedev-skills/awesome-gamedev-agent-skills",
         "ref": "c6ca6c41c839b68319ffc08430b99ab768debc32"
       }
+    },
+    "elevenlabs": {
+      "source": {
+        "source": "github",
+        "repo": "elevenlabs/plugin",
+        "ref": "5f3858bdeb26f6ff59c59f33ec6791ddb787b30f"
+      }
     }
   },
   "enabledPlugins": {
@@ -97,7 +104,8 @@
     "marketing@styfinity-marketing": true,
     "bang-motion@bang-motion": true,
     "gta6-clipper@ashtonvossai": true,
-    "gamedev@awesome-gamedev-agent-skills": true
+    "gamedev@awesome-gamedev-agent-skills": true,
+    "elevenlabs@elevenlabs": true
   },
   "hooks": {
     "SessionStart": [

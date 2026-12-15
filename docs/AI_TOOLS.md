@@ -375,3 +375,14 @@ Higgsfield `media_import_url` and download it from the Higgsfield CDN. For 9:16 
 
 - Runs in EEVEE with volumetric haze and AgX, at 1.43:1.
 - Usage: `xvfb-run -a blender -b -P tools/post/imax_stadium_blender.py -- <outdir> <first> <last> <width>`.
+
+## ElevenLabs plugin (`elevenlabs@elevenlabs`)
+
+Enabled in `.claude/settings.json`, pinned to elevenlabs/plugin @ 5f3858b. Adds the ElevenLabs skills (text-to-speech,
+voice changer, dubbing, music, sound effects, agents) and the hosted MCP server `https://api.us.elevenlabs.io/v1/mcp`.
+
+- Network: `api.us.elevenlabs.io` and `api.elevenlabs.io` are on the Default environment's allowed hosts.
+- The skills call the API with a key: store an `sk_` key as a network secret for `api.elevenlabs.io`
+  (header `xi-api-key`) in the environment settings. Never paste it in chat.
+- The MCP server needs a browser OAuth sign-in (`claude mcp login plugin:elevenlabs:elevenlabs` or `/mcp`), which works
+  in local Claude Code; cloud sessions cannot run it, so use the skills + key there.
