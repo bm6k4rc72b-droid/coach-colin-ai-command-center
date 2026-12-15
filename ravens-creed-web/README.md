@@ -14,6 +14,36 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: summons that break the land
+
+The summons are now interactive, and every one of them tears up the terrain. Code: `src/6ze-summon2.js`.
+
+- **Aim:** choose a spirit (**4**, then **1–4**) and a rune reticle shows where it will strike. It follows the camera,
+  or your locked foe, and counts the foes in reach. **Click**, **E** or **Enter** calls the spirit there. **Esc** or
+  right-click cancels without using up the summon. On touch, tap **Call**.
+- **Charge:** while the spirit winds up, a bar appears. Hold the mouse button, **Space** or the bar itself to empower
+  the strike, up to ×1.8 damage and a wider blast.
+- **Hár, the Storm-Colossus:** a new cinematic.
+  1. The sky goes dark and a ceiling of storm cloud gathers.
+  2. A 34-metre Hár rises out of a churning cloud bank behind the battlefield.
+  3. He draws lightning down into a spear, leans back, and hurls it.
+  4. It lands as a pillar of lightning, and aftershocks keep striking the field.
+
+  This is an original design inspired by giant-summon cinematics. It uses no characters or assets from any other
+  game.
+- **Destruction:** every strike does all of the following.
+  - Digs a crater and splits the ground in fissures of thrown rock.
+  - Knocks down the houses in reach as Jolt masonry.
+  - Throws survivors into the air.
+  - Rolls out shock rings, a wall of dust and Effekseer bursts.
+
+  Each spirit also breaks the ground its own way:
+  - Surtr bursts out of the earth.
+  - Skaði's frost heaves the field and leaves ice spikes in the cracks.
+  - Níðhöggr's beam rakes a trench across the field before the dome of white fire.
+- **More motion:** the spirits breathe, sway and lunge as they strike. During a summon the sky darkens, the light
+  drops and the fog closes in.
+
 ## What's new: Jolt, Recast, Effekseer and FastNoise Lite
 
 Four open-source engine libraries now run inside the browser game:
@@ -158,7 +188,7 @@ All of these are original designs made for this game.
   Night-Key).
 - **Summons:** press **4** (or ✦) and choose a spirit. Each plays its own cinematic, and foes hold still while it
   does:
-  - **Hár, the Thunder-Elder** comes down a pillar of light and calls lightning.
+  - **Hár, the Storm-Colossus** (formerly the Thunder-Elder) rises out of the storm and hurls a spear of lightning.
   - **Surtr, the Ember-Lord** rises from a lake of fire and comes down as a sun of flame.
   - **Skaði, the Frost-Queen** breaks out of an ice cocoon and raises spears of rime.
   - **Níðhöggr, the Abyss Wyrm** drops out of a black vortex and burns the field white.

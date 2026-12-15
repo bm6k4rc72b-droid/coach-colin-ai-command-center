@@ -124,6 +124,22 @@ try {
   await check('neon gate in valdrheim', () => { const o = window.__game._solmar(), v = o.SOL.valdOut; return { ok: !!v && !!o.SOL.valdDisc && Math.hypot(v.x - 88, v.z - 46) < 5 && window.__game._rm().realmAt(v.x, v.z) !== 'solmar', out: v && [v.x | 0, v.y.toFixed(1), v.z | 0] }; });
   await check('solmar and wanted', () => { const g = window.__game, o = g._solmar(), gr = g._gnd; g.teleport(o.SOL.spawn.x, o.SOL.spawn.z); g.sim(1); o.setHeat(1.2); g.sim(3); const law = o.SOL.law.length; o.clearWanted(); return { ok: o.SOL.built && g._rm().realmAt(-2600, 0) === 'solmar' && Math.abs(gr(-2600 + 199, 4, 2) - 0.2) < 0.3 && o.SOL.traffic.length >= 20 && law >= 1, law, traffic: o.SOL.traffic.length }; });
   await check('summons', () => { const U = window.__game._sum(); return { ok: U.SUMMONS.length === 4 && typeof U.startSummon === 'function' && U.SUMMONS.filter((s) => s.src).length === 3, n: U.SUMMONS.length }; });
+  await check('summon colossus, aim, charge and destruction', () => {
+    const g = window.__game, U = g._sum(), X = g._sumx(), S = U.SUMMON, A = g._arc(), V = g._t().THREE.Vector3;
+    const ok = (c) => c.on && !c.collapsed && c.tag !== 1 && c.hx > 4 && c.hx < 40 && c.hz < 40 && c.y1 - c.y0 > 2;
+    const c = A.COLL.find((c) => ok(c) && Math.hypot(c.cx - 96, c.cz - 40) < 1) || A.COLL.filter(ok).sort((a, b) => Math.hypot(a.cx - 82, a.cz - 16) - Math.hypot(b.cx - 82, b.cz - 16))[0];
+    const yaw = -0.9, tg = new V(c.cx + Math.sin(yaw) * 10, 0, c.cz + Math.cos(yaw) * 10);
+    g.teleport(c.cx + Math.sin(yaw) * 26, c.cz + Math.cos(yaw) * 26); g.look(yaw, 0.05, 6); g.sim(0.2); S.cd = 0;
+    X.beginAim(0); g.sim(0.3); const aimed = !!X.SUMX.aim && !!X.SUMX.aim.p; X.cancelAim(); const cancelled = !X.SUMX.aim && !S.on && S.cd === 0;
+    const h0 = g.heights(tg.x, tg.z, tg.z)[0][1];
+    X.summonNow(0, tg); const on = !!S.on && S.on.id === 'elder';
+    let n = 0; while (S.on && S.t < 5.5 && n++ < 600) g.sim(1 / 30);
+    X.SUMX.hold = true; while (S.on && S.t < 7.4 && n++ < 1200) g.sim(1 / 30); X.SUMX.hold = false;
+    const charge = X.SUMX.charge, dark = X.SUMX.dark, colo = !!X.SUMX.colo && !!X.SUMX.colo.spear;
+    while (S.on && n++ < 2000) g.sim(1 / 30); g.sim(1.5);
+    const h1 = g.heights(tg.x, tg.z, tg.z)[0][1], st = X.SUMX.stats;
+    return { ok: aimed && cancelled && on && colo && charge > 0.6 && dark > 0.6 && st.craters >= 5 && st.collapsed >= 1 && st.fissures >= 10 && h1 < h0 - 1 && !S.on && X.SUMX.dark < 0.2, aimed, cancelled, on, colo, charge: +charge.toFixed(2), dark: +dark.toFixed(2), dug: +(h0 - h1).toFixed(2), stats: st, darkAfter: +X.SUMX.dark.toFixed(2) };
+  });
   await check('invasion quest', () => { const g = window.__game, x = g._x(); x.FORCE.fastInvasion = true; g.sim(2); return { ok: x.INV.state === 'battle' && x.INV.spawned.length > 0, state: x.INV.state, reavers: x.INV.spawned.length, guards: x.GUARDS.length }; });
   await check('lightning storm', () => { const g = window.__game, x = g._x(), t = g._t(); x.SPELL.fp = 100; const p = t.player.pos.clone().add(new t.THREE.Vector3(0, 0, 8)); x.castStorm(p); const cast = !!x.SPELL.cast; g.sim(3); return { ok: cast && x.SPELL.fp < 100, fp: x.SPELL.fp }; });
   await check('rapier ragdoll', () => { const g = window.__game, t = g._t(), e = t.ENEMIES.find((e) => !e.dead && e.active !== false); g.teleport(e.pos.x + 2, e.pos.z); g.sim(0.2); e.trueKill = true; e.die(-1, 0); g.sim(0.3); const n = g._y().RAG.list.length; return { ok: g._x().PHYS.ready && n > 0, ragdolls: n }; });
