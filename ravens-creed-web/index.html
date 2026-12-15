@@ -413,7 +413,7 @@ body.touch #speakIn { font-size: 16px; }
     <button id="mapClose">Close</button>
   </div>
 </div>
-<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js", "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.6/build/index.js", "meshopt": "https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js" } }</script>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/", "rapier": "https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.14.0/rapier.es.js", "postprocessing": "https://cdn.jsdelivr.net/npm/postprocessing@6.36.6/build/index.js", "meshopt": "https://cdn.jsdelivr.net/npm/meshoptimizer@1.3.0/meshopt_simplifier.js", "@recast-navigation/core": "https://cdn.jsdelivr.net/npm/@recast-navigation/core@0.44.0/dist/index.mjs", "@recast-navigation/generators": "https://cdn.jsdelivr.net/npm/@recast-navigation/generators@0.44.0/dist/index.mjs", "@recast-navigation/wasm": "https://cdn.jsdelivr.net/npm/@recast-navigation/wasm@0.44.0/dist/recast-navigation.wasm-compat.js", "fastnoise": "https://cdn.jsdelivr.net/npm/fastnoise-lite@1.1.1/FastNoiseLite.js", "jolt": "https://cdn.jsdelivr.net/npm/jolt-physics@1.1.2/dist/jolt-physics.wasm-compat.js" } }</script>
 <script type="module">
 // ---- 00-core.js ----
 // ===== Kaye's Realm: core, noise, painted textures, materials =====
@@ -3730,16 +3730,16 @@ Enemy.prototype.update = function (dt) {
     else if (this.state === 'recover') { if (this.timer <= 0) this.state = 'idle'; }
     else if (this.aggro) {
       want = toP; const tok = this.tgtAlly ? true : hasToken(this);
-      if (this.invader && ((!this.chasing && !this.tgtAlly) || this.viaGate)) { move = d > 1.2 ? T.speed : 0; }
+      if (this.invader && ((!this.chasing && !this.tgtAlly) || this.viaGate)) { move = d > 1.2 ? T.speed : 0; if (move && !this.viaGate && typeof navSteer === 'function') want = navSteer(this, TG, want, dt); }
       else if (T.boss && (this.slamT -= dt) <= 0 && d < 9) { this.slamT = rr(6, 9); this.state = 'windup'; this.special = 'slam'; this.kind = 'red'; ch.windup = 0.95; this.timer = 0.95; ch.play('slam', 1.5); telegraph(this.pos, 5.5, 0.95); glint(this, 0xff2a1a, 0.95); sfx('warnRed'); }
       else if (tok && d < T.reach + 0.4 && this.cool <= 0) this.startStrike();
-      else if (tok && d > T.reach * 0.8) move = T.speed;
+      else if (tok && d > T.reach * 0.8) { move = T.speed; if (typeof navSteer === 'function') want = navSteer(this, TG, want, dt); }
       else if (!tok) {
         this.sideT -= dt; if (this.sideT < 0) { this.side *= -1; this.sideT = rr(2, 5); }
         const radial = d - this.ring; mdir = toP + (radial > 0.7 ? 0 : radial < -0.7 ? Math.PI : this.side * Math.PI / 2); move = Math.abs(radial) > 0.7 ? 2.4 : 1.2;
       }
     } else {
-      if (home > 3) { want = Math.atan2(this.spawn.x - this.pos.x, this.spawn.z - this.pos.z); move = 1.4; }
+      if (home > 3) { want = Math.atan2(this.spawn.x - this.pos.x, this.spawn.z - this.pos.z); if (typeof navSteer === 'function') want = navSteer(this, this.spawn, want, dt); move = 1.4; }
       else if (this.timer < 0) { this.timer = rr(2, 5); this.yaw += rr(-1, 1); }
     }
     this.yaw += angDiff(this.yaw, want) * Math.min(1, dt * (this.state === 'windup' ? 3 : 7));
@@ -10452,6 +10452,402 @@ setTimeout(function addRows() {
 }, 2000);
 setTimeout(() => { if (window.__game) window.__game._fly = () => ({ FLY, WR, THROWN, CAPE, takeOff, land, grab, throwHeld, superLanding, updateBeam, KEYS, Enemy, gearCape: () => !!(typeof GEAR !== 'undefined' && GEAR.parts && GEAR.parts.cape) }); }, 0);
 
+// ---- 6za-noise.js ----
+// ===== FastNoise Lite (MIT, Auburn/FastNoiseLite): coherent noise for the things that should never look random =====
+// - wind: gusts come from two layers of OpenSimplex2 noise, so the grass, capes, sails and flight buffeting rise and fall together
+// - camera shake: a smooth noise "trauma" shake with a little roll, instead of white-noise jitter
+// - clouds: every cloud sprite is redrawn from domain-warped fractal noise (FBm + ridged), four variants
+// - flight turbulence: at speed the flyer is buffeted by the same wind field
+const NZ = { ready: false, lib: null, wind: null, shake: null, cloud: null, gust: 0.6, t: 0, shakeV: new THREE.Vector3(), roll: 0, clouds: 0 };
+async function loadNoise() {
+  try {
+    const { default: FNL } = await import('fastnoise');
+    NZ.lib = FNL;
+    const mk = (seed, type, freq, oct, frac) => { const n = new FNL(seed); n.SetNoiseType(type); n.SetFrequency(freq); if (frac) { n.SetFractalType(frac); n.SetFractalOctaves(oct); } return n; };
+    NZ.wind = mk(1337, FNL.NoiseType.OpenSimplex2, 0.05, 3, FNL.FractalType.FBm);
+    NZ.shake = mk(7, FNL.NoiseType.OpenSimplex2S, 1, 2, FNL.FractalType.FBm);
+    NZ.cloud = mk(4242, FNL.NoiseType.OpenSimplex2, 0.012, 5, FNL.FractalType.FBm);
+    NZ.ridge = mk(99, FNL.NoiseType.OpenSimplex2, 0.02, 4, FNL.FractalType.Ridged);
+    NZ.warp = mk(5, FNL.NoiseType.OpenSimplex2, 0.008, 2, FNL.FractalType.FBm);
+    NZ.ready = true;
+    noiseClouds();
+  } catch (e) { console.warn('FastNoise Lite unavailable, keeping the built-in noise', e && e.message); }
+}
+// cloud sprites: a soft domain-warped FBm puff, shaped by a radial falloff with a flat-ish base, plus ridged wisps
+function noiseCloudTex(seed) {
+  const S = 256, c = makeCanvas(S), g = c.getContext('2d'), img = g.createImageData(S, S), d = img.data, o = seed * 913;
+  for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+    const wx = x + NZ.warp.GetNoise(x + o, y) * 40, wy = y + NZ.warp.GetNoise(x - o, y + 400) * 40;
+    const f = NZ.cloud.GetNoise(wx + o, wy) * 0.5 + 0.5, r = NZ.ridge.GetNoise(wx + o, wy * 1.6) * 0.5 + 0.5;
+    const dx = (x - S / 2) / (S * 0.46), dy = (y - S * 0.58) / (S * (y > S * 0.58 ? 0.16 : 0.36)), fall = Math.max(0, 1 - Math.sqrt(dx * dx + dy * dy));
+    const a = clamp((f * 1.25 + r * 0.35 - 0.62) * 2.4, 0, 1) * Math.pow(fall, 0.7), shade = 0.78 + 0.22 * (1 - y / S) + (f - 0.5) * 0.18, i = (y * S + x) * 4;
+    d[i] = d[i + 1] = d[i + 2] = clamp(shade * 255, 0, 255); d[i + 3] = a * 235;
+  }
+  g.putImageData(img, 0, 0); return toTex(c, true, false);
+}
+function noiseClouds() {
+  if (!NZ.ready || !CLOUDS.length) return;
+  const tex = [0, 1, 2, 3].map(noiseCloudTex);
+  CLOUDS.forEach((s, i) => { s.material.map = tex[i % 4]; s.material.needsUpdate = true; }); NZ.clouds = CLOUDS.length;
+}
+// wind: the base gust follows noise, and ENV.wind (used by cloth, sails and rain) follows the gust
+const _updateEnvNZ = updateEnv;
+updateEnv = function (dt, time) {
+  _updateEnvNZ(dt, time);
+  if (!NZ.ready) return;
+  if (!NZ.clouds && CLOUDS.length) noiseClouds();
+  NZ.t = time; const rainK = ENV.rain || 0;
+  const g = 0.55 + 0.45 * NZ.wind.GetNoise(time * 9, 3.1), dir = NZ.wind.GetNoise(-time * 2.2, 77) * 0.9 + 0.45;
+  NZ.gust = g; ENV.wind.set(Math.cos(dir) * 1.6 * g * (1 + rainK + (ENV.storm || 0)), 0, Math.sin(dir) * 1.6 * g * (1 + rainK));
+};
+// wind gust at a world position (used for flight turbulence)
+function windAt(x, z, t) { return NZ.ready ? NZ.wind.GetNoise(x * 0.4 + t * 6, z * 0.4) : 0; }
+// smooth trauma shake: the old jitter is replaced from 80-ui by shakeOffset()
+function shakeOffset(rdt) {
+  const s = FEEL.shake, t = TIME * 28;
+  if (!NZ.ready) { camera.position.x += (Math.random() - 0.5) * s * 0.35; camera.position.y += (Math.random() - 0.5) * s * 0.35; return; }
+  const k = Math.min(1, s) * Math.min(1, s) * 0.55 + s * 0.12;
+  camera.position.x += NZ.shake.GetNoise(t, 0) * k; camera.position.y += NZ.shake.GetNoise(0, t) * k; camera.position.z += NZ.shake.GetNoise(t, 50) * k * 0.6;
+  camera.rotation.z += NZ.shake.GetNoise(t * 0.7, 200) * k * 0.08;
+}
+// flight buffeting: at speed the flyer rides the gusts, more so in storms
+const _flightFeelNZ = typeof flightFeel === 'function' ? flightFeel : null;
+if (_flightFeelNZ) flightFeel = function (dt) {
+  _flightFeelNZ(dt);
+  if (!NZ.ready || !FLY.on || FLY.spd < 14) return;
+  const k = Math.min(1, (FLY.spd - 14) / 40) * (0.6 + (ENV.storm || 0) * 0.8 + (ENV.rain || 0) * 0.3), t = TIME;
+  player.vy += windAt(player.pos.x, player.pos.z, t) * 9 * k * dt;
+  FEEL.shake = Math.max(FEEL.shake, 0.22 * k * (0.6 + 0.4 * Math.abs(windAt(player.pos.z, player.pos.x, t)))); // a steady, smooth buffet
+};
+loadNoise();
+setTimeout(() => { if (window.__game) window.__game._nz = () => ({ NZ, windAt, noiseClouds, shakeOffset }); }, 0);
+
+// ---- 6zb-nav.js ----
+// ===== Recast Navigation (MIT, recast-navigation-js): enemies path around buildings, walls and wreckage =====
+// A navmesh is voxelised from the terrain and every solid collider in a 120 m square around the player. It is rebuilt
+// when the player moves far, and shortly after anything is destroyed. Chasing and returning enemies steer along the
+// Detour straight path, so they go round a house instead of grinding into its wall. Without it they walk straight as before.
+const NAV = { ready: false, failed: false, R: null, G: null, mesh: null, query: null, cx: 1e9, cz: 1e9, y: 0, size: 120, dirtyT: -1, builds: 0, ms: 0, polys: 0, used: 0, buildT: 0 };
+async function loadNav() {
+  try {
+    const [R, G] = await Promise.all([import('@recast-navigation/core'), import('@recast-navigation/generators')]);
+    await R.init(); NAV.R = R; NAV.G = G; NAV.ready = true;
+  } catch (e) { NAV.failed = true; console.warn('Recast unavailable, enemies walk straight at you', e && e.message); }
+}
+function navGeometry(cx, cz, half) {
+  const pos = [], idx = [], step = 2, N = Math.round(half * 2 / step), x0 = cx - half, z0 = cz - half;
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) { const x = x0 + i * step, z = z0 + j * step; pos.push(x, terrainH(x, z), z); }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { const a = j * (N + 1) + i, b = a + 1, c = a + N + 1, d = c + 1; idx.push(a, c, b, b, c, d); }
+  // solid colliders become boxes: their tops are floors (decks, plazas, stairs), their sides are walls
+  let boxes = 0;
+  for (const c of COLL) {
+    if (!c.on || c.hx > 60 || c.hz > 60 || c.y1 - c.y0 < 0.15) continue;
+    const r = Math.max(c.hx, c.hz) * 1.42; if (c.cx + r < x0 || c.cx - r > cx + half || c.cz + r < z0 || c.cz - r > cz + half) continue;
+    const b = pos.length / 3;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = sx * c.hx, lz = sz * c.hz, x = c.cx + lx * c.cos - lz * c.sin, z = c.cz + lx * c.sin + lz * c.cos; pos.push(x, c.y0, z); }
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const lx = sx * c.hx, lz = sz * c.hz, x = c.cx + lx * c.cos - lz * c.sin, z = c.cz + lx * c.sin + lz * c.cos; pos.push(x, c.y1, z); }
+    // top (two windings so it reads as a floor whichever way the box is rotated), sides
+    idx.push(b + 4, b + 6, b + 5, b + 4, b + 7, b + 6, b + 4, b + 5, b + 6, b + 4, b + 6, b + 7);
+    for (let k = 0; k < 4; k++) { const a0 = b + k, a1 = b + ((k + 1) % 4), t0 = a0 + 4, t1 = a1 + 4; idx.push(a0, a1, t1, a0, t1, t0, a0, t1, a1, a0, t0, t1); }
+    boxes++;
+  }
+  return { pos: new Float32Array(pos), idx: new Uint32Array(idx), boxes };
+}
+function buildNav(cx, cz) {
+  if (!NAV.ready) return false;
+  const t0 = performance.now(), half = NAV.size / 2, g = navGeometry(cx, cz, half);
+  const cfg = { cs: 0.4, ch: 0.25, walkableSlopeAngle: 48, walkableHeight: 7, walkableClimb: 2, walkableRadius: 2, maxEdgeLen: 24, maxSimplificationError: 1.3, minRegionArea: 6, mergeRegionArea: 20, maxVertsPerPoly: 6, detailSampleDist: 6, detailSampleMaxError: 1 };
+  let res; try { res = NAV.G.generateSoloNavMesh(g.pos, g.idx, cfg); } catch (e) { console.warn('navmesh build failed', e && e.message); return false; }
+  if (!res || !res.success) { console.warn('navmesh build failed', res && res.error); return false; }
+  if (NAV.query) NAV.query.destroy(); if (NAV.mesh) NAV.mesh.destroy();
+  NAV.mesh = res.navMesh; NAV.query = new NAV.R.NavMeshQuery(NAV.mesh); NAV.cx = cx; NAV.cz = cz; NAV.builds++; NAV.boxes = g.boxes;
+  NAV.ms = Math.round(performance.now() - t0);
+  try { let n = 0; const tiles = NAV.mesh.getMaxTiles(); for (let i = 0; i < tiles; i++) { const t = NAV.mesh.getTile(i), h = t && t.header(); if (h) n += h.polyCount(); } NAV.polys = n; } catch { NAV.polys = -1; }
+  for (const e of ENEMIES) e.nav = null;
+  return true;
+}
+// steer: return the heading along the navmesh path to the target, or `want` unchanged when there is no usable path
+const _nv0 = { x: 0, y: 0, z: 0 }, _nv1 = { x: 0, y: 0, z: 0 }, NAV_EXT = { x: 2.5, y: 6, z: 2.5 };
+function navSteer(e, target, want, dt) {
+  if (!NAV.query) return want;
+  const half = NAV.size / 2 - 3; if (Math.abs(e.pos.x - NAV.cx) > half || Math.abs(e.pos.z - NAV.cz) > half || Math.abs(target.x - NAV.cx) > half || Math.abs(target.z - NAV.cz) > half) return want;
+  const d = Math.hypot(target.x - e.pos.x, target.z - e.pos.z); if (d < 2.2) return want;
+  let n = e.nav; if (!n) n = e.nav = { t: rand() * 0.3, path: null, i: 1 };
+  n.t -= dt || 0.016;
+  if (n.t <= 0 || !n.path) {
+    n.t = 0.35 + rand() * 0.15;
+    _nv0.x = e.pos.x; _nv0.y = e.pos.y + 0.2; _nv0.z = e.pos.z; _nv1.x = target.x; _nv1.y = target.y + 0.2; _nv1.z = target.z;
+    let r; try { r = NAV.query.computePath(_nv0, _nv1, { halfExtents: NAV_EXT }); } catch (x) { r = null; NAV.err = x && x.message; }
+    if (r && !r.success) NAV.fails = (NAV.fails || 0) + 1; else if (r) NAV.paths = (NAV.paths || 0) + 1;
+    n.path = r && r.success && r.path && r.path.length >= 2 ? r.path : null; n.i = 1;
+  }
+  if (!n.path) return want;
+  while (n.i < n.path.length - 1 && Math.hypot(n.path[n.i].x - e.pos.x, n.path[n.i].z - e.pos.z) < 0.9) n.i++;
+  const p = n.path[n.i]; if (n.i < n.path.length - 1) NAV.used++;
+  return Math.atan2(p.x - e.pos.x, p.z - e.pos.z);
+}
+// keep a navmesh around the player while anything is hunting them; rebuild soon after the world changes
+function updateNav(dt) {
+  if (!NAV.ready) return;
+  NAV.buildT -= dt;
+  if (NAV.dirtyT > 0) { NAV.dirtyT -= dt; if (NAV.dirtyT <= 0) { NAV.dirtyT = -1; NAV.cx = 1e9; } }
+  const far = Math.abs(player.pos.x - NAV.cx) > 38 || Math.abs(player.pos.z - NAV.cz) > 38;
+  if (!far || NAV.buildT > 0) return;
+  let hunted = !NAV.mesh; for (const e of ENEMIES) if (!e.dead && e.active && e.aggro) { hunted = true; break; }
+  if (!hunted) return;
+  NAV.buildT = 1.5; buildNav(Math.round(player.pos.x / 4) * 4, Math.round(player.pos.z / 4) * 4);
+}
+const _disableCollNav = disableCollider;
+disableCollider = function (c) { _disableCollNav(c); if (NAV.mesh) NAV.dirtyT = NAV.dirtyT > 0 ? NAV.dirtyT : 0.8; };
+const _updDestructNav = updateDestruct;
+updateDestruct = function (dt) { _updDestructNav(dt); updateNav(dt); };
+loadNav();
+setTimeout(() => { if (window.__game) window.__game._nav = () => ({ NAV, buildNav, navSteer, navGeometry }); }, 0);
+
+// ---- 6zc-jolt.js ----
+// ===== Jolt Physics (MIT, jrouwe/JoltPhysics.js): masonry that really falls down =====
+// When a building collapses, its walls are rebuilt as courses of stone blocks, each a Jolt rigid body standing on a
+// patch of terrain and the colliders around it. The blast knocks the blocks nearest to it out, and the walls above
+// lose their support and come down under gravity. Flying through a pile, a thrown body or another blast scatters it,
+// and fast blocks hurt whoever they land on. Rapier still handles small debris and ragdolls.
+const JOLT = { ready: false, failed: false, J: null, iface: null, sys: null, bi: null, blocks: [], sites: [], acc: 0, total: 0, cap: 420, mesh: null, steps: 0 };
+const L_STATIC = 0, L_MOVING = 1;
+async function loadJolt() {
+  try {
+    const { default: init } = await import('jolt'); const J = await init(); JOLT.J = J;
+    const s = new J.JoltSettings(); s.mMaxBodies = 2048; s.mMaxBodyPairs = 8192; s.mMaxContactConstraints = 4096;
+    const ol = new J.ObjectLayerPairFilterTable(2); ol.EnableCollision(L_STATIC, L_MOVING); ol.EnableCollision(L_MOVING, L_MOVING);
+    const bp = new J.BroadPhaseLayerInterfaceTable(2, 2); bp.MapObjectToBroadPhaseLayer(L_STATIC, new J.BroadPhaseLayer(0)); bp.MapObjectToBroadPhaseLayer(L_MOVING, new J.BroadPhaseLayer(1));
+    s.mObjectLayerPairFilter = ol; s.mBroadPhaseLayerInterface = bp; s.mObjectVsBroadPhaseLayerFilter = new J.ObjectVsBroadPhaseLayerFilterTable(bp, 2, ol, 2);
+    JOLT.iface = new J.JoltInterface(s); J.destroy(s);
+    JOLT.sys = JOLT.iface.GetPhysicsSystem(); JOLT.bi = JOLT.sys.GetBodyInterface(); JOLT.sys.SetGravity(new J.Vec3(0, -22, 0));
+    JOLT.v1 = new J.Vec3(0, 0, 0); JOLT.v2 = new J.Vec3(0, 0, 0); JOLT.ready = true;
+  } catch (e) { JOLT.failed = true; console.warn('Jolt unavailable, collapses use the debris shower only', e && e.message); }
+}
+function joltMesh() {
+  if (JOLT.mesh) return JOLT.mesh;
+  const geo = new THREE.BoxGeometry(1, 1, 1), mat = (typeof MATS !== 'undefined' && MATS.stone) || MAT.stone;
+  const im = new THREE.InstancedMesh(geo, mat, JOLT.cap); im.count = 0; im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false;
+  im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(JOLT.cap * 3).fill(1), 3); scene.add(im);
+  return (JOLT.mesh = im);
+}
+// static ground for one collapse: a terrain/floor patch plus the boxes that are still standing around it
+function joltSite(cx, cz, half, y0) {
+  const J = JOLT.J, tl = new J.TriangleList(), step = 2, N = Math.ceil(half * 2 / step), x0 = cx - half, z0 = cz - half, h = new Float32Array((N + 1) * (N + 1));
+  for (let j = 0; j <= N; j++) for (let i = 0; i <= N; i++) h[j * (N + 1) + i] = groundAt(x0 + i * step, z0 + j * step, y0 + 0.6);
+  const v = (i, j) => new J.Vec3(x0 + i * step, h[j * (N + 1) + i], z0 + j * step);
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { tl.push_back(new J.Triangle(v(i, j), v(i, j + 1), v(i + 1, j))); tl.push_back(new J.Triangle(v(i + 1, j), v(i, j + 1), v(i + 1, j + 1))); }
+  const ms = new J.MeshShapeSettings(tl), sr = ms.Create(), ids = [];
+  if (sr.IsValid()) { const cs = new J.BodyCreationSettings(sr.Get(), new J.RVec3(0, 0, 0), new J.Quat(0, 0, 0, 1), J.EMotionType_Static, L_STATIC); cs.mFriction = 0.9; const b = JOLT.bi.CreateBody(cs); JOLT.bi.AddBody(b.GetID(), J.EActivation_DontActivate); ids.push(b.GetID()); J.destroy(cs); }
+  J.destroy(ms); J.destroy(tl);
+  for (const c of COLL) {
+    if (!c.on || c.hx > 40 || c.hz > 40 || Math.abs(c.cx - cx) > half + c.hx || Math.abs(c.cz - cz) > half + c.hz) continue;
+    const q = new THREE.Quaternion().setFromAxisAngle(UPV, Math.atan2(c.sin, c.cos)), hy = Math.max(0.05, (c.y1 - c.y0) / 2);
+    const cs = new J.BodyCreationSettings(new J.BoxShape(new J.Vec3(Math.max(0.05, c.hx), hy, Math.max(0.05, c.hz)), 0.02, null), new J.RVec3(c.cx, c.y0 + hy, c.cz), new J.Quat(q.x, q.y, q.z, q.w), J.EMotionType_Static, L_STATIC);
+    const b = JOLT.bi.CreateBody(cs); JOLT.bi.AddBody(b.GetID(), J.EActivation_DontActivate); ids.push(b.GetID()); J.destroy(cs);
+  }
+  const site = { ids, n: 0, t: 0 }; JOLT.sites.push(site); return site;
+}
+// rebuild a collapsing building's walls as stone courses, then knock them down from the blast point
+// a building is several colliders (plinth, thin walls, roof slab): measure the whole footprint in the hit box's frame
+function joltFootprint(c) {
+  const R = Math.max(c.hx, c.hz) * 0.9 + 1, near = COLL.filter((o) => o.hx < 40 && o.hz < 40 && Math.hypot(o.cx - c.cx, o.cz - c.cz) < R + Math.max(o.hx, o.hz) && (o === c || o.collapsed || (o.on && o.y0 > c.y0 - 1 && o.y0 < c.y0 + 9)));
+  let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9, top = c.y1;
+  for (const o of near) {
+    if (!o.collapsed && o !== c) continue;
+    for (const [sx, sz] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const wx = o.cx + sx * o.hx * o.cos - sz * o.hz * o.sin - c.cx, wz = o.cz + sx * o.hx * o.sin + sz * o.hz * o.cos - c.cz, lx = wx * c.cos + wz * c.sin, lz = -wx * c.sin + wz * c.cos; x0 = Math.min(x0, lx); x1 = Math.max(x1, lx); z0 = Math.min(z0, lz); z1 = Math.max(z1, lz); }
+  }
+  // roof slabs and upper floors over the footprint count towards the height
+  const area = (x1 - x0) * (z1 - z0) / 4;
+  for (const o of near) { const wx = o.cx - c.cx, wz = o.cz - c.cz, lx = wx * c.cos + wz * c.sin, lz = -wx * c.sin + wz * c.cos; if (lx > x0 - 0.5 && lx < x1 + 0.5 && lz > z0 - 0.5 && lz < z1 + 0.5 && o.hx * o.hz > area * 0.4) top = Math.max(top, o.y1); }
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, cx = c.cx + mx * c.cos - mz * c.sin, cz = c.cz + mx * c.sin + mz * c.cos;
+  const base = Math.max(c.y0, groundAt(cx, cz, c.y0 + 0.5) - 0.05);
+  return { cx, cz, cos: c.cos, sin: c.sin, hx: Math.max(1, (x1 - x0) / 2), hz: Math.max(1, (z1 - z0) / 2), y0: base, h: clamp(top - base, 2.4, 7) };
+}
+function joltCollapse(c0, p) {
+  if (!JOLT.ready) return 0;
+  const c = joltFootprint(c0), J = JOLT.J, h = c.h, y0 = c.y0, free = JOLT.cap - JOLT.blocks.length; JOLT.lastFoot = c; if (free < 20 || h < 1) return 0;
+  const per = 2 * (c.hx * 2 + c.hz * 2); let bl = 1.3, bh = 0.85, thick = 0.55;
+  let count = Math.floor(per / bl) * Math.floor(h / bh);
+  const budget = Math.min(free, 230); if (count > budget) { const k = Math.sqrt(count / budget); bl *= k; bh *= k; thick = Math.min(1.1, thick * k); count = Math.floor(per / bl) * Math.floor(h / bh); }
+  const site = joltSite(c.cx, c.cz, Math.max(c.hx, c.hz) + 16, y0), im = joltMesh();
+  const shape = new J.BoxShape(new J.Vec3(bl / 2 - 0.02, bh / 2 - 0.01, thick / 2), 0.03, null); shape.AddRef();
+  const courses = Math.floor(h / bh), col = new THREE.Color(), base = 0.55 + rand() * 0.15, wallLean = [0, 1, 2, 3].map(() => (rand() < 0.75 ? rr(0.7, 1.3) : rr(-0.2, 0.3))); // most walls fall out, one may stand
+  for (let k = 0; k < courses; k++) {
+    for (const [side, len] of [[0, c.hx * 2], [1, c.hz * 2], [2, c.hx * 2], [3, c.hz * 2]]) {
+      const n = Math.max(1, Math.floor(len / bl)), w = len / n, off = (k % 2) * 0.5 * w;
+      for (let i = 0; i < n; i++) {
+        if (JOLT.blocks.length >= JOLT.cap) break;
+        const s = -len / 2 + w * (i + 0.5) + (i === n - 1 ? 0 : off);
+        let lx, lz, ry;
+        if (side === 0) { lx = s; lz = -c.hz + thick / 2; ry = 0; } else if (side === 1) { lx = c.hx - thick / 2; lz = s; ry = Math.PI / 2; } else if (side === 2) { lx = -s; lz = c.hz - thick / 2; ry = 0; } else { lx = -c.hx + thick / 2; lz = -s; ry = Math.PI / 2; }
+        const x = c.cx + lx * c.cos - lz * c.sin, z = c.cz + lx * c.sin + lz * c.cos, y = y0 + bh * (k + 0.5) + 0.01;
+        const q = new THREE.Quaternion().setFromAxisAngle(UPV, Math.atan2(c.sin, c.cos) + ry);
+        const rp = new J.RVec3(x, y, z), rq = new J.Quat(q.x, q.y, q.z, q.w), cs = new J.BodyCreationSettings(shape, rp, rq, J.EMotionType_Dynamic, L_MOVING); J.destroy(rp); J.destroy(rq);
+        cs.mFriction = 0.75; cs.mRestitution = 0.08; cs.mLinearDamping = 0.05; cs.mAngularDamping = 0.15;
+        const body = JOLT.bi.CreateBody(cs); J.destroy(cs); const id = body.GetID();
+        // the blast throws out what's close and kicks the rest off balance; the higher a block, the more it slumps
+        // the blast blows out what's near it; every wall also topples outward from the top, so the house folds open
+        const dx = x - p.x, dy = y - p.y, dz = z - p.z, dist = Math.hypot(dx, dy, dz) || 1, near = Math.max(0, 1 - dist / 7), up = (y - y0) / h;
+        const ox = x - c.cx, oz = z - c.cz, ol = Math.hypot(ox, oz) || 1, out = up * up * rr(3.5, 6.5) * wallLean[side] + up * rr(0.3, 1.2);
+        const sp = near * near * 18;
+        JOLT.bi.AddBody(id, J.EActivation_Activate);
+        JOLT.v1.Set(dx / dist * sp + ox / ol * out + rr(-0.4, 0.4), near * 6 - up * rr(0, 2), dz / dist * sp + oz / ol * out + rr(-0.4, 0.4)); JOLT.v2.Set(rr(-2, 2) * (near + up), rr(-1, 1), rr(-2, 2) * (near + up)); JOLT.bi.SetLinearAndAngularVelocity(id, JOLT.v1, JOLT.v2);
+        const idx = JOLT.blocks.length; col.setScalar(base + rand() * 0.25).multiply(_jtint.setRGB(1, 0.97, 0.92)); im.setColorAt(idx, col);
+        JOLT.blocks.push({ id, body, site, s: new THREE.Vector3(bl - 0.04, bh - 0.02, thick), t: 0, hitT: 0, pos: new THREE.Vector3(x, y, z), q }); site.n++;
+      }
+    }
+  }
+  shape.Release();
+  im.count = JOLT.blocks.length; im.instanceColor.needsUpdate = true; JOLT.total += site.n;
+  return site.n;
+}
+const _jtint = new THREE.Color(), _jm = new THREE.Matrix4(), _jq = new THREE.Quaternion(), _jv = new THREE.Vector3(), _js = new THREE.Vector3();
+// push blocks away from a point (blasts, thrown bodies, a flyer ploughing through)
+function joltPush(p, r, speed, upK = 0.4) {
+  if (!JOLT.ready || !JOLT.blocks.length) return 0; let n = 0;
+  for (const b of JOLT.blocks) {
+    const dx = b.pos.x - p.x, dy = b.pos.y - p.y, dz = b.pos.z - p.z, d = Math.hypot(dx, dy, dz); if (d > r || d < 0.01) continue;
+    const k = speed * (1 - d / r); JOLT.bi.ActivateBody(b.id); JOLT.v1.Set(dx / d * k, Math.abs(dy / d) * k * upK + k * upK, dz / d * k); JOLT.bi.SetLinearVelocity(b.id, JOLT.v1); n++;
+  }
+  return n;
+}
+function updateJolt(dt) {
+  if (!JOLT.ready || !JOLT.blocks.length) return;
+  const J = JOLT.J; JOLT.acc += Math.min(dt, 0.05);
+  if (JOLT.acc >= 1 / 60) { const steps = Math.min(3, Math.floor(JOLT.acc * 60)); JOLT.iface.Step(steps / 60, steps); JOLT.acc -= steps / 60; JOLT.steps += steps; }
+  const im = JOLT.mesh;
+  for (let i = JOLT.blocks.length - 1; i >= 0; i--) {
+    const b = JOLT.blocks[i]; b.t += dt; b.hitT -= dt;
+    const P = b.body.GetPosition(), Q = b.body.GetRotation(); b.pos.set(P.GetX(), P.GetY(), P.GetZ()); b.q.set(Q.GetX(), Q.GetY(), Q.GetZ(), Q.GetW());
+    // fast blocks hurt foes they land on
+    if (b.hitT <= 0 && b.t < 6) { const v = b.body.GetLinearVelocity(), sp = Math.hypot(v.GetX(), v.GetY(), v.GetZ()); if (sp > 7) for (const e of ENEMIES) { if (e.dead || !e.active) continue; if (Math.abs(e.pos.x - b.pos.x) < e.radius + 0.6 && Math.abs(e.pos.z - b.pos.z) < e.radius + 0.6 && b.pos.y > e.pos.y && b.pos.y < e.pos.y + e.T.height + 0.4) { e.hurt(Math.round(sp * 2.2), v.GetX() / sp, v.GetZ() / sp, 0.8, false, sp > 12); b.hitT = 0.6; break; } } }
+    let sc = 1; if (b.t > 30) sc = Math.max(0, 1 - (b.t - 30) / 4);
+    const gone = sc <= 0 || b.pos.y < -30;
+    if (gone) {
+      JOLT.bi.RemoveBody(b.id); JOLT.bi.DestroyBody(b.id); b.site.n--;
+      const last = JOLT.blocks.pop(); if (last !== b) { JOLT.blocks[i] = last; im.getColorAt(JOLT.blocks.length, _jtint); im.setColorAt(i, _jtint); im.instanceColor.needsUpdate = true; }
+      continue;
+    }
+    _js.copy(b.s).multiplyScalar(sc); _jm.compose(b.pos, b.q, _js); im.setMatrixAt(i, _jm);
+  }
+  im.count = JOLT.blocks.length; im.instanceMatrix.needsUpdate = true;
+  for (let i = JOLT.sites.length - 1; i >= 0; i--) { const s = JOLT.sites[i]; if (s.n > 0) continue; for (const id of s.ids) { JOLT.bi.RemoveBody(id); JOLT.bi.DestroyBody(id); } JOLT.sites.splice(i, 1); }
+  // the flyer and thrown bodies plough through rubble
+  if (typeof FLY !== 'undefined' && FLY.on && FLY.spd > 12) joltPush(player.pos.clone().setY(player.pos.y + 1), 2.2, FLY.spd * 0.6, 0.3);
+  if (typeof THROWN !== 'undefined') for (const T of THROWN) joltPush(T.e.pos.clone().setY(T.e.pos.y + 0.8), 1.8, T.v.length() * 0.7, 0.3);
+}
+// hooks: building collapse spawns the masonry; blasts and impacts shove whatever is already lying about
+const _collapseJolt = collapseBuilding;
+collapseBuilding = function (c, p) { const was = c.collapsed; _collapseJolt(c, p); if (!was && c.collapsed) { const n = joltCollapse(c, p); if (n) { shake(0.4); setTimeout(() => sfx('crumble'), 450); setTimeout(() => sfx('crumble'), 1100); } } };
+const _worldBlastJolt = worldBlast;
+worldBlast = function (hit, radius, dmg, opt = {}) { const r = _worldBlastJolt(hit, radius, dmg, opt); if (hit && hit.p) joltPush(hit.p, radius + 2.5, Math.min(22, 4 + dmg * 0.12), 0.5); return r; };
+const _updDestructJolt = updateDestruct;
+updateDestruct = function (dt) { _updDestructJolt(dt); updateJolt(dt); };
+loadJolt();
+setTimeout(() => { if (window.__game) window.__game._jolt = () => ({ JOLT, joltCollapse, joltPush }); }, 0);
+
+// ---- 6zd-fx.js ----
+// ===== Effekseer for WebGL (MIT, effekseer/EffekseerForWebGL): authored particle effects in the game's render =====
+// The runtime and four sample effects ship in vendor/effekseer and are packed by build.mjs. Effects draw inside the
+// post-processing chain (right after the scene pass, against its depth buffer), so walls hide them and the bloom,
+// grade and film LUT apply to them like everything else.
+//   hits, crits and kills: ToonHit (smaller for ordinary blows)    blasts: ToonHit, plus a fiery shockwave ring for big ones
+//   landings, slams and grapple impacts: Ring1 shockwave              Líkn (heal): Cure1    Ward: Light
+const EFK_PACK = "url:fxpack.txt";
+const EFK = { ready: false, failed: false, ctx: null, files: null, urls: {}, effects: {}, composer: null, pass: null, live: [], played: 0, budget: 0, draws: 0, err: null };
+const EFK_DEFS = {
+  ToonHit: { file: 'effects/ToonHit/ToonHit.efkefc', scale: 0.26 },
+  Cure1: { file: 'effects/Cure1/Cure1.efkefc', scale: 0.7 },
+  Light: { file: 'effects/Light/Light.efkefc', scale: 0.45 },
+  Ring1: { file: 'effects/Ring1/Simple_Ring_Shape1.efk', scale: 0.9 },
+};
+function fxBytes(k) { if (!EFK.files[k]) throw new Error('missing ' + k); return Uint8Array.from(atob(EFK.files[k]), (c) => c.charCodeAt(0)); }
+function fxUrl(k, type) { if (!EFK.urls[k]) EFK.urls[k] = URL.createObjectURL(new Blob([fxBytes(k)], { type: type || 'application/octet-stream' })); return EFK.urls[k]; }
+async function loadFX() {
+  try {
+    let src = EFK_PACK; if (!src) throw new Error('no effect pack in this build');
+    if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error('fxpack ' + r.status); src = await r.text(); }
+    EFK.files = JSON.parse(src);
+    if (typeof effekseer === 'undefined') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = fxUrl('effekseer.min.js', 'text/javascript'); s.onload = res; s.onerror = () => rej(new Error('effekseer.min.js failed to load')); document.head.appendChild(s); });
+    await new Promise((res, rej) => effekseer.initRuntime(fxUrl('effekseer.wasm', 'application/wasm'), res, () => rej(new Error('effekseer wasm failed'))));
+    const ctx = effekseer.createContext(); if (!ctx) throw new Error('no effekseer context');
+    ctx.init(renderer.getContext()); ctx.setRestorationOfStatesFlag(true); EFK.ctx = ctx;
+    EFK.ready = true; EFK.loaded = {};
+    await Promise.all(Object.entries(EFK_DEFS).map(([name, d]) => new Promise((res) => {
+      const dir = d.file.slice(0, d.file.lastIndexOf('/') + 1), buf = fxBytes(d.file).buffer;
+      const redirect = (p) => { const k = dir + p.replace(/^\.?\//, ''); return EFK.files[k] ? fxUrl(k, /\.png$/i.test(k) ? 'image/png' : '') + '#' + k : p; }; // the runtime picks image vs binary by the extension, so keep it on the URL
+      EFK.effects[name] = ctx.loadEffect(buf, d.scale, () => { EFK.loaded[name] = true; res(); }, (why, path) => { console.warn('effekseer: ' + name + ' failed', why, path); EFK.loaded[name] = 'error: ' + why + ' ' + path; res(); }, redirect); setTimeout(res, 8000);
+    })));
+  } catch (e) { EFK.failed = true; EFK.err = e && e.message; console.warn('Effekseer unavailable, keeping the built-in effects', EFK.err); }
+}
+// play an effect at a point; opts: scale, speed, rotY, color [r,g,b,a 0-255], follow (object with .pos), life (s)
+function fxPlay(name, p, o = {}) {
+  if (!EFK.ready || !EFK.effects[name] || !EFK.effects[name].isLoaded || !p) return null;
+  if (EFK.budget > 14 && !o.must) return null; // keep bursts in check (beam ticks, swarms)
+  if (camera.position.distanceToSquared(p) < 2.2 * 2.2 * (o.scale || 1)) return null; // never burst inside the lens
+  const h = EFK.ctx.play(EFK.effects[name], p.x, p.y, p.z); if (!h) return null;
+  EFK.budget++; EFK.played++;
+  if (o.scale) h.setScale(o.scale, o.scale, o.scale); if (o.speed) h.setSpeed(o.speed); if (o.rotY) h.setRotation(0, o.rotY, 0); if (o.color) h.setAllColor(...o.color);
+  if (o.follow) EFK.live.push({ h, follow: o.follow, dy: o.dy || 0, t: o.life || 2 });
+  return h;
+}
+// draw pass: after the scene render, into the same buffer and depth
+function fxInstall() {
+  if (!EFK.ready || !PP.ok || !composer || EFK.composer === composer || !composer.passes) return;
+  const P = PP.lib;
+  class EffekseerPass extends P.Pass {
+    constructor() { super('EffekseerPass'); this.needsSwap = false; }
+    render(r, inputBuffer) {
+      if (!EFK.ready) return;
+      r.setRenderTarget(this.renderToScreen ? null : inputBuffer);
+      EFK.ctx.setProjectionMatrix(camera.projectionMatrix.elements); EFK.ctx.setCameraMatrix(camera.matrixWorldInverse.elements);
+      EFK.ctx.draw(); EFK.draws++; r.resetState();
+    }
+  }
+  EFK.pass = new EffekseerPass(); composer.addPass(EFK.pass, 1); EFK.composer = composer;
+}
+function updateFX(dt) {
+  if (!EFK.ready) return;
+  fxInstall(); EFK.budget = Math.max(0, EFK.budget - dt * 30);
+  for (let i = EFK.live.length - 1; i >= 0; i--) { const L = EFK.live[i]; L.t -= dt; if (L.t <= 0 || !L.h.exists) { EFK.live.splice(i, 1); continue; } L.h.setLocation(L.follow.pos.x, L.follow.pos.y + L.dy, L.follow.pos.z); }
+  EFK.ctx.update(dt * 60);
+}
+// ---------- hooks ----------
+const _fxChest = new THREE.Vector3();
+const _hurtFX = Enemy.prototype.hurt;
+Enemy.prototype.hurt = function (dmg, dx, dz, push, crit, heavy) {
+  const was = this.dead; _hurtFX.call(this, dmg, dx, dz, push, crit, heavy);
+  if (!EFK.ready || was) return;
+  const now = TIME; if (this._fxT && now - this._fxT < 0.22) return; this._fxT = now;
+  _fxChest.set(this.pos.x - (dx || 0) * this.radius * 0.6, this.visY + this.T.height * 0.6, this.pos.z - (dz || 0) * this.radius * 0.6);
+  if (crit || heavy || this.dead) fxPlay('ToonHit', _fxChest, { scale: this.T.boss ? 1.25 : 1, must: this.dead || crit });
+  else fxPlay('ToonHit', _fxChest, { scale: 0.45 + Math.min(0.35, dmg / 120) });
+};
+const _worldBlastFX = worldBlast;
+worldBlast = function (hit, radius, dmg, opt = {}) {
+  const r = _worldBlastFX(hit, radius, dmg, opt);
+  if (EFK.ready && hit && hit.p && dmg >= 30 && hit.kind !== 'foe') { fxPlay('ToonHit', hit.p, { scale: Math.min(2.6, 0.9 + radius * 0.3) }); if (radius >= 2.6) fxPlay('Ring1', _fxChest.set(hit.p.x, groundAt(hit.p.x, hit.p.z, hit.p.y + 1) + 0.1, hit.p.z), { scale: Math.min(4, radius * 0.6), color: [255, 170, 90, 255], must: true }); }
+  return r;
+};
+const _wrestleFX = typeof wrestleImpact === 'function' ? wrestleImpact : null;
+if (_wrestleFX) wrestleImpact = function (e, p, dmg, r, label) { _wrestleFX(e, p, dmg, r, label); fxPlay('Ring1', _fxChest.set(p.x, p.y + 0.1, p.z), { scale: r * 0.6, must: true }); };
+const _superLandFX = typeof superLanding === 'function' ? superLanding : null;
+if (_superLandFX) superLanding = function () { _superLandFX(); const p = player.pos; fxPlay('Ring1', _fxChest.set(p.x, p.y + 0.1, p.z), { scale: 2.6, must: true }); fxPlay('ToonHit', _fxChest.setY(player.pos.y + 0.6), { scale: 2.2, must: true }); };
+const _castFX = castSpell;
+castSpell = function (id, quiet) {
+  const r = _castFX(id, quiet);
+  if (EFK.ready && r) {
+    if (id === 'mend') fxPlay('Cure1', player.pos, { follow: player, life: 2.5, scale: 1.2, must: true });
+    else if (id === 'ward') fxPlay('Light', player.pos, { follow: player, dy: 1, life: 3, must: true });
+  }
+  return r;
+};
+const _updDestructFX = updateDestruct;
+updateDestruct = function (dt) { _updDestructFX(dt); updateFX(dt); };
+loadFX();
+setTimeout(() => { if (window.__game) window.__game._fx = () => ({ EFK, fxPlay, EFK_DEFS }); }, 0);
+
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
 const ENV = { hour: 17.3, day: 1, weather: 'rain', rain: 1, storm: 0, fog: 0, flash: 0, blackout: 0, aurora: 0, auroraUntil: 0, nextBolt: 6, daylight: 1, sunDir: new THREE.Vector3(), lastEnvHour: -99, lastEnvRain: -1, wind: new THREE.Vector3(1.2, 0, 0.6) };
@@ -10794,7 +11190,7 @@ function tick() {
   updateEnv(paused ? 0 : dt, TIME); updateTorches(dt, TIME);
   if (HALL.horn) HALL.horn.visible = !(QUEST.done && flag('DO_OUTCOME') !== 3);
   updateCamera(rdt);
-  if (FEEL.shake > 0.001) { camera.position.x += (Math.random() - 0.5) * FEEL.shake * 0.35; camera.position.y += (Math.random() - 0.5) * FEEL.shake * 0.35; FEEL.shake *= Math.pow(0.002, rdt); }
+  if (FEEL.shake > 0.001) { shakeOffset(rdt); FEEL.shake *= Math.pow(0.002, rdt); }
   updateDialog(rdt); updateLocation(rdt); updateAudio(rdt, TIME); updateCombatHud(rdt);
   hudT -= rdt; HUD_EL += rdt; if (hudT < 0) { hudT = 1 / 20; updateHud(HUD_EL); HUD_EL = 0; drawMinimap(); if (UI_STATE.map) drawFullMap(); }
   if (composer && bloom.enabled !== false) composer.render(); else renderer.render(scene, camera);

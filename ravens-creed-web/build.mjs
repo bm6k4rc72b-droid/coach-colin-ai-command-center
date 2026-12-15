@@ -1,6 +1,6 @@
 // Builds index.html (artifact fragment) and ravens-creed.html (standalone page): concatenates src/*.js into one module
 // and inlines the Drowned Oath dialogue graphs from the Unreal package, so the browser game runs the same JSON.
-import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const here = dirname(fileURLToPath(import.meta.url));
@@ -13,7 +13,14 @@ const code = readdirSync(join(here, 'src')).filter((f) => f.endsWith('.js')).sor
 const tpl = readFileSync(join(here, 'template.html'), 'utf8');
 const glb = (inline) => code.replace(/\/\*__([A-Z]+)_GLB__\*\/ ''/g, (m, name) => { const n = name.toLowerCase(), f = join(here, 'assets', n + '.glb'); return !existsSync(f) ? "''" : inline ? JSON.stringify(readFileSync(f).toString('base64')) : JSON.stringify('url:assets/' + n + '.glb.txt'); });
 // standalone page: one file with the models inlined as base64; artifact page: models published as files beside it
-const html = tpl.replace('/*__GAME__*/', () => glb(true)), lite = tpl.replace('/*__GAME__*/', () => glb(false));
+// Effekseer runtime and effects (vendor/effekseer): one JSON pack of base64 files, inline in the standalone page and
+// published as build/fxpack.txt beside the artifact page
+const fxDir = join(here, 'vendor', 'effekseer'), fx = {};
+const walk = (d, pre) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p, pre + f + '/'); else if (!/\.(md)$|^LICENSE$/.test(f)) fx[pre + f] = readFileSync(p).toString('base64'); } };
+if (existsSync(fxDir)) walk(fxDir, '');
+const fxJson = JSON.stringify(fx); mkdirSync(join(here, 'build'), { recursive: true }); writeFileSync(join(here, 'build', 'fxpack.txt'), fxJson);
+const fxp = (s, inline) => s.replace("/*__FXPACK__*/ ''", () => (inline ? JSON.stringify(fxJson) : JSON.stringify('url:fxpack.txt')));
+const html = fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), lite = fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false);
 writeFileSync(join(here, 'index.html'), lite);
 writeFileSync(join(here, 'ravens-creed.html'), '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>\n' + html + '\n</body></html>\n');
 console.log('index.html', (lite.length / 1024).toFixed(0), 'KB; ravens-creed.html', (html.length / 1024).toFixed(0), 'KB;', Object.keys(dlg).length, 'dialogue graphs');
