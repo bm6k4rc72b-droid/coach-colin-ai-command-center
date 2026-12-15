@@ -1,14 +1,13 @@
 // ===== Effekseer for WebGL (MIT, effekseer/EffekseerForWebGL): authored particle effects in the game's render =====
-// The runtime and five sample effects ship in vendor/effekseer and are packed by build.mjs. Effects draw inside the
+// The runtime and four sample effects ship in vendor/effekseer and are packed by build.mjs. Effects draw inside the
 // post-processing chain (right after the scene pass, against its depth buffer), so walls hide them and the bloom,
 // grade and film LUT apply to them like everything else.
-//   hits: Blow1 for ordinary blows, ToonHit for crits and heavy hits    blasts: Blow1, plus a fiery shockwave ring for big ones
+//   hits, crits and kills: ToonHit (smaller for ordinary blows)    blasts: ToonHit, plus a fiery shockwave ring for big ones
 //   landings, slams and grapple impacts: Ring1 shockwave              Líkn (heal): Cure1    Ward: Light
 const EFK_PACK = /*__FXPACK__*/ '';
 const EFK = { ready: false, failed: false, ctx: null, files: null, urls: {}, effects: {}, composer: null, pass: null, live: [], played: 0, budget: 0, draws: 0, err: null };
 const EFK_DEFS = {
-  Blow1: { file: 'effects/Blow1/Blow1.efkefc', scale: 0.55 },
-  ToonHit: { file: 'effects/ToonHit/ToonHit.efkefc', scale: 0.32 },
+  ToonHit: { file: 'effects/ToonHit/ToonHit.efkefc', scale: 0.26 },
   Cure1: { file: 'effects/Cure1/Cure1.efkefc', scale: 0.7 },
   Light: { file: 'effects/Light/Light.efkefc', scale: 0.45 },
   Ring1: { file: 'effects/Ring1/Simple_Ring_Shape1.efk', scale: 0.9 },
@@ -36,6 +35,7 @@ async function loadFX() {
 function fxPlay(name, p, o = {}) {
   if (!EFK.ready || !EFK.effects[name] || !EFK.effects[name].isLoaded || !p) return null;
   if (EFK.budget > 14 && !o.must) return null; // keep bursts in check (beam ticks, swarms)
+  if (camera.position.distanceToSquared(p) < 2.2 * 2.2 * (o.scale || 1)) return null; // never burst inside the lens
   const h = EFK.ctx.play(EFK.effects[name], p.x, p.y, p.z); if (!h) return null;
   EFK.budget++; EFK.played++;
   if (o.scale) h.setScale(o.scale, o.scale, o.scale); if (o.speed) h.setSpeed(o.speed); if (o.rotY) h.setRotation(0, o.rotY, 0); if (o.color) h.setAllColor(...o.color);
@@ -71,19 +71,19 @@ Enemy.prototype.hurt = function (dmg, dx, dz, push, crit, heavy) {
   if (!EFK.ready || was) return;
   const now = TIME; if (this._fxT && now - this._fxT < 0.22) return; this._fxT = now;
   _fxChest.set(this.pos.x - (dx || 0) * this.radius * 0.6, this.visY + this.T.height * 0.6, this.pos.z - (dz || 0) * this.radius * 0.6);
-  if (crit || heavy || this.dead) fxPlay('ToonHit', _fxChest, { scale: this.T.boss ? 1.4 : 1, must: this.dead || crit });
-  else fxPlay('Blow1', _fxChest, { scale: 0.8 + Math.min(1, dmg / 60) });
+  if (crit || heavy || this.dead) fxPlay('ToonHit', _fxChest, { scale: this.T.boss ? 1.25 : 1, must: this.dead || crit });
+  else fxPlay('ToonHit', _fxChest, { scale: 0.45 + Math.min(0.35, dmg / 120) });
 };
 const _worldBlastFX = worldBlast;
 worldBlast = function (hit, radius, dmg, opt = {}) {
   const r = _worldBlastFX(hit, radius, dmg, opt);
-  if (EFK.ready && hit && hit.p && dmg >= 30 && hit.kind !== 'foe') { fxPlay('Blow1', hit.p, { scale: Math.min(3, 0.8 + radius * 0.35) }); if (radius >= 2.6) fxPlay('Ring1', _fxChest.set(hit.p.x, groundAt(hit.p.x, hit.p.z, hit.p.y + 1) + 0.1, hit.p.z), { scale: Math.min(4, radius * 0.6), color: [255, 170, 90, 255], must: true }); }
+  if (EFK.ready && hit && hit.p && dmg >= 30 && hit.kind !== 'foe') { fxPlay('ToonHit', hit.p, { scale: Math.min(2.6, 0.9 + radius * 0.3) }); if (radius >= 2.6) fxPlay('Ring1', _fxChest.set(hit.p.x, groundAt(hit.p.x, hit.p.z, hit.p.y + 1) + 0.1, hit.p.z), { scale: Math.min(4, radius * 0.6), color: [255, 170, 90, 255], must: true }); }
   return r;
 };
 const _wrestleFX = typeof wrestleImpact === 'function' ? wrestleImpact : null;
 if (_wrestleFX) wrestleImpact = function (e, p, dmg, r, label) { _wrestleFX(e, p, dmg, r, label); fxPlay('Ring1', _fxChest.set(p.x, p.y + 0.1, p.z), { scale: r * 0.6, must: true }); };
 const _superLandFX = typeof superLanding === 'function' ? superLanding : null;
-if (_superLandFX) superLanding = function () { _superLandFX(); const p = player.pos; fxPlay('Ring1', _fxChest.set(p.x, p.y + 0.1, p.z), { scale: 2.6, must: true }); fxPlay('Blow1', _fxChest.setY(player.pos.y + 0.6), { scale: 2.4, must: true }); };
+if (_superLandFX) superLanding = function () { _superLandFX(); const p = player.pos; fxPlay('Ring1', _fxChest.set(p.x, p.y + 0.1, p.z), { scale: 2.6, must: true }); fxPlay('ToonHit', _fxChest.setY(player.pos.y + 0.6), { scale: 2.2, must: true }); };
 const _castFX = castSpell;
 castSpell = function (id, quiet) {
   const r = _castFX(id, quiet);
