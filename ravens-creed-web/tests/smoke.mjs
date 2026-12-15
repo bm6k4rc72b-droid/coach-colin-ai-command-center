@@ -91,6 +91,25 @@ try {
     T.ninja.die(0, 1); g.sim(1); g.teleport(T.C.x, T.C.z - 60); g.sim(1); const boss = !!T.boss; T.boss.die(0, 1); g.sim(1);
     const ok = g._rm().realmAt(T.C.x, T.C.z) === 'tanker' && deck === 8 && onDeck && q2 === 2 && walkers === 2 && up && ninja && boss && o.tkQ() === 5 && o.FLAGS.TK_DONE === 1;
     g.teleport(T.valdOut.x, T.valdOut.z); g.sim(1); return { ok, deck, onDeck, q2, walkers, up, ninja, boss, q: o.tkQ() }; });
+  await check('jolt, recast, effekseer and fastnoise', async () => {
+    const g = window.__game, t = g._t(), A = g._arc(), V = t.THREE.Vector3;
+    for (let i = 0; i < 240 && !(g._nz().NZ.ready && g._nav().NAV.ready && g._jolt().JOLT.ready && g._fx().EFK.ready && Object.keys(g._fx().EFK.loaded || {}).length >= 5); i++) await new Promise((r) => setTimeout(r, 250));
+    const Z = g._nz().NZ, N = g._nav(), J = g._jolt(), F = g._fx(), E = F.EFK;
+    // FastNoise: wind gusts and noise-drawn clouds
+    g.sim(0.3); const noise = Z.ready && Z.clouds > 10 && t.ENV.wind.length() > 0.05;
+    // Recast: a navmesh round a house, and a path from one side of it to the other that bends round the walls
+    const h = A.COLL.filter((c) => c.on && !c.collapsed && c.hx > 5 && Math.hypot(c.cx - 140, c.cz - 6) < 1).sort((a, b) => a.y0 - b.y0)[0];
+    g.teleport(h.cx, h.cz + h.hz + 3, g._gnd(h.cx, h.cz + h.hz + 3, h.y0 + 1)); g.sim(0.1);
+    const built = N.buildNav(h.cx, h.cz), a = { x: h.cx, y: g._gnd(h.cx, h.cz - h.hz - 3, h.y0 + 1), z: h.cz - h.hz - 3 }, b = { x: h.cx, y: g._gnd(h.cx, h.cz + h.hz + 3, h.y0 + 1), z: h.cz + h.hz + 3 };
+    const pr = N.NAV.query.computePath(a, b), bends = pr.success && pr.path.some((p) => Math.abs(p.x - h.cx) > h.hx * 0.6);
+    // Jolt: collapse a house and see the masonry fall
+    const c = A.COLL.filter((c) => c.on && !c.collapsed && c.hx > 5 && Math.hypot(c.cx - 140, c.cz + 12) < 1).sort((a, b) => a.y0 - b.y0)[0];
+    A.collapseBuilding(c, { x: c.cx, y: c.y0 + 2, z: c.cz + c.hz }); const n0 = J.JOLT.blocks.length, f = J.JOLT.lastFoot; g.sim(3);
+    let low = 0; for (const k of J.JOLT.blocks) if (k.pos.y < f.y0 + 1.3) low++;
+    // Effekseer: effects play and the pass draws inside the composer
+    const d0 = E.draws, hnd = F.fxPlay('ToonHit', new V(t.player.pos.x, t.player.pos.y + 1, t.player.pos.z), { must: true }); g.sim(0.2); await new Promise((r) => setTimeout(r, 1500));
+    return { ok: noise && built && bends && n0 > 60 && low > n0 * 0.35 && E.ready && !!hnd && !!E.pass && E.draws > d0, noise, clouds: Z.clouds, nav: { built, ms: N.NAV.ms, polys: N.NAV.polys, bends }, jolt: { blocks: n0, low, steps: J.JOLT.steps }, fx: { loaded: Object.keys(E.loaded), draws: E.draws - d0 } };
+  });
   await check('stormflight and grapples', () => { const g = window.__game, F = g._fly(), t = g._t(), A = g._arc(), V = t.THREE.Vector3, P = t.player;
     g.teleport(20, 60); g.sim(0.3); F.takeOff(); F.KEYS.KeyW = true; g.look(0, -0.2, 6); g.sim(1.2); const fly = F.FLY.on && F.FLY.spd > 12 && P.pos.y - g._gnd(P.pos.x, P.pos.z, P.pos.y) > 2, cape = F.CAPE.on || F.gearCape();
     F.KEYS.ShiftLeft = true; g.sim(1.4); const fast = F.FLY.spd > 40; F.KEYS.ShiftLeft = false; F.KEYS.KeyW = false; F.land(false); g.sim(1.5);

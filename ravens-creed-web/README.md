@@ -14,6 +14,22 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Jolt, Recast, Effekseer and FastNoise Lite
+
+Four open-source engine libraries now run inside the browser game:
+
+- **Jolt Physics** (JoltPhysics.js, MIT): when a building collapses, its walls are rebuilt as courses of stone blocks,
+  each a Jolt rigid body. The blast knocks out the blocks nearest to it and the rest lose their support and come down.
+  Flying through the pile, thrown bodies and later blasts scatter the rubble, and falling blocks hurt foes underneath.
+- **Recast Navigation** (recast-navigation-js, MIT): a navmesh of the terrain and every solid collider within 60 m of
+  you is built while anything is hunting you and rebuilt after destruction. Enemies path around houses, walls and
+  wreckage instead of walking into them.
+- **Effekseer for WebGL** (MIT): authored particle effects drawn inside the post-processing chain, so walls hide them
+  and the grade applies. Hits, crits and kills, big blasts, landings and grapple slams, and the Líkn and Skjaldborg
+  spells all use them. Runtime and sample effects are in `vendor/effekseer`.
+- **FastNoise Lite** (MIT): gusting wind for cloth, sails and rain, a smooth camera shake, noise-drawn clouds and
+  turbulence while flying fast.
+
 ## What's new: Stormflight and the grapple
 
 - **Flight:** press **Space** again in mid-air, or press **7**, to take off.

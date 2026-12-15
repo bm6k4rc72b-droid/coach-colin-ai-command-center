@@ -147,16 +147,16 @@ Enemy.prototype.update = function (dt) {
     else if (this.state === 'recover') { if (this.timer <= 0) this.state = 'idle'; }
     else if (this.aggro) {
       want = toP; const tok = this.tgtAlly ? true : hasToken(this);
-      if (this.invader && ((!this.chasing && !this.tgtAlly) || this.viaGate)) { move = d > 1.2 ? T.speed : 0; }
+      if (this.invader && ((!this.chasing && !this.tgtAlly) || this.viaGate)) { move = d > 1.2 ? T.speed : 0; if (move && !this.viaGate && typeof navSteer === 'function') want = navSteer(this, TG, want, dt); }
       else if (T.boss && (this.slamT -= dt) <= 0 && d < 9) { this.slamT = rr(6, 9); this.state = 'windup'; this.special = 'slam'; this.kind = 'red'; ch.windup = 0.95; this.timer = 0.95; ch.play('slam', 1.5); telegraph(this.pos, 5.5, 0.95); glint(this, 0xff2a1a, 0.95); sfx('warnRed'); }
       else if (tok && d < T.reach + 0.4 && this.cool <= 0) this.startStrike();
-      else if (tok && d > T.reach * 0.8) move = T.speed;
+      else if (tok && d > T.reach * 0.8) { move = T.speed; if (typeof navSteer === 'function') want = navSteer(this, TG, want, dt); }
       else if (!tok) {
         this.sideT -= dt; if (this.sideT < 0) { this.side *= -1; this.sideT = rr(2, 5); }
         const radial = d - this.ring; mdir = toP + (radial > 0.7 ? 0 : radial < -0.7 ? Math.PI : this.side * Math.PI / 2); move = Math.abs(radial) > 0.7 ? 2.4 : 1.2;
       }
     } else {
-      if (home > 3) { want = Math.atan2(this.spawn.x - this.pos.x, this.spawn.z - this.pos.z); move = 1.4; }
+      if (home > 3) { want = Math.atan2(this.spawn.x - this.pos.x, this.spawn.z - this.pos.z); if (typeof navSteer === 'function') want = navSteer(this, this.spawn, want, dt); move = 1.4; }
       else if (this.timer < 0) { this.timer = rr(2, 5); this.yaw += rr(-1, 1); }
     }
     this.yaw += angDiff(this.yaw, want) * Math.min(1, dt * (this.state === 'windup' ? 3 : 7));

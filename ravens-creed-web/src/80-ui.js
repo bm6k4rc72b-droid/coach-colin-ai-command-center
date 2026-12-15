@@ -130,7 +130,7 @@ function tick() {
   updateEnv(paused ? 0 : dt, TIME); updateTorches(dt, TIME);
   if (HALL.horn) HALL.horn.visible = !(QUEST.done && flag('DO_OUTCOME') !== 3);
   updateCamera(rdt);
-  if (FEEL.shake > 0.001) { camera.position.x += (Math.random() - 0.5) * FEEL.shake * 0.35; camera.position.y += (Math.random() - 0.5) * FEEL.shake * 0.35; FEEL.shake *= Math.pow(0.002, rdt); }
+  if (FEEL.shake > 0.001) { shakeOffset(rdt); FEEL.shake *= Math.pow(0.002, rdt); }
   updateDialog(rdt); updateLocation(rdt); updateAudio(rdt, TIME); updateCombatHud(rdt);
   hudT -= rdt; HUD_EL += rdt; if (hudT < 0) { hudT = 1 / 20; updateHud(HUD_EL); HUD_EL = 0; drawMinimap(); if (UI_STATE.map) drawFullMap(); }
   if (composer && bloom.enabled !== false) composer.render(); else renderer.render(scene, camera);
