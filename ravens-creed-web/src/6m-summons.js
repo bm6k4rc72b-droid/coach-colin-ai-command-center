@@ -1,7 +1,7 @@
 // ===== Summons: press 4 (or the ✦ button) to open the summoning wheel and call one of four great spirits, each with
 // its own cinematic: the camera leaves Bjorn, the spirit arrives in its own way, strikes everything near the target and
 // is gone. Foes hold still while it plays. Original designs:
-//  * Hár, the Thunder-Elder: comes down a pillar of light out of the storm, raises his staff, judgment falls as lightning;
+//  * Hár, the Thunder-Elder: now the Storm-Colossus, whose cinematic lives in 6ze-summon2.js;
 //  * Surtr, the Ember-Lord: rises from a lake of fire in the earth, leaps and comes down as a sun of flame;
 //  * Skaði, the Frost-Queen: grows from a cocoon of ice that shatters, and spears of rime burst from the ground;
 //  * Níðhöggr, the Abyss Wyrm: drops out of a black vortex, gathers the dark in its jaws and burns the field white. =====

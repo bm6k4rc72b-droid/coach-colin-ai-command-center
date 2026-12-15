@@ -117,6 +117,7 @@ Char.prototype.pose = function (state, v) {
 };
 
 // ---------------------------------------------------------------- summons arrive like a set-piece
+const SUMMON_CINE_LIGHT = new THREE.PointLight(0xffffff, 0, 40, 1.4); scene.add(SUMMON_CINE_LIGHT);
 const _startSummonCine = startSummon;
 startSummon = function (i) {
   const before = SUMMON.on; _startSummonCine(i); if (!SUMMON.on || SUMMON.on === before) return;
@@ -124,8 +125,9 @@ startSummon = function (i) {
   if (typeof cine === 'function') cine(player.yaw + Math.PI * 0.72, 10, 0.32, 2.4);
   impactKick(0.5); ENV.flash = Math.max(ENV.flash, 0.35);
   for (let k = 0; k < 3; k++) setTimeout(() => { if (typeof ringFx === 'function') ringFx(player.pos, rgb, 6 + k * 4, 1.1); }, k * 220);
-  const L = new THREE.PointLight(new THREE.Color(...rgb).multiplyScalar(0.6), 0, 40, 1.4); L.position.copy(player.pos).add(_v.set(0, 3, 0)); scene.add(L);
-  const t0 = performance.now(), tick = () => { const k = (performance.now() - t0) / 2600; L.intensity = 120 * Math.sin(Math.min(1, k) * Math.PI); if (k < 1) requestAnimationFrame(tick); else scene.remove(L); }; tick();
+  // one light kept in the scene for every summon: adding and removing a light makes three.js recompile every material
+  const L = SUMMON_CINE_LIGHT; L.color.setRGB(...rgb).multiplyScalar(0.6); L.position.copy(player.pos).add(_v.set(0, 3, 0));
+  const t0 = performance.now(), tick = () => { const k = (performance.now() - t0) / 2600; L.intensity = 120 * Math.sin(Math.min(1, k) * Math.PI); if (k < 1) requestAnimationFrame(tick); else L.intensity = 0; }; tick();
   sfx('ward');
 };
 
