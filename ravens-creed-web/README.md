@@ -14,6 +14,31 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: charbaby digital-human skin
+
+The characters use the skin and hair shading from [charbaby](https://github.com/directed-games/charbaby) (MIT), an
+open-source realistic character engine for Three.js.
+
+- `src/46a-charbaby.js` is charbaby's `web/charbaby-materials.js`, vendored unchanged apart from removing `export`.
+  Any model exported by charbaby (glTF `extras.charbaby`) gets its own skin, cornea, iris, tearline, eye-occlusion and
+  two-pass hair-card shaders when it loads.
+- `src/46b-charskin.js` applies the same shading to the game's existing cast. Each textured model's albedo is read once
+  into a skin and cavity mask, the way charbaby's `skin_zone_mask` and `cavity_ao` work. The material then becomes
+  physical, and on skin only it gets:
+  - charbaby's chromatic wrap-diffuse subsurface scattering
+  - an oil clearcoat and sheen
+  - cavity occlusion
+  - a distance-faded micro-pore normal
+
+  Armour, cloth and leather are left as they were.
+- The shapes-built townsfolk get the same scattering on skin, plus charbaby's dual-lobe Kajiya-Kay strand highlights on
+  hair, beards and fur.
+- On phones and with `?lite`, the clearcoat and sheen are dropped. `?nocharbaby` turns the whole thing off.
+
+charbaby's Python photo-to-character pipeline installs (`pip install -e .`, then `charbaby doctor`), but a full build
+needs an NVIDIA GPU and Blender 5.3 with MPFB2. This repository's cloud container has neither, so no new characters were
+generated with it here.
+
 ## What's new: summons that break the land
 
 The summons are now interactive, and every one of them tears up the terrain. Code: `src/6ze-summon2.js`.
