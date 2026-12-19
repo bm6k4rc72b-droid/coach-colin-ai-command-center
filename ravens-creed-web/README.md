@@ -14,6 +14,19 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the sound upgrade (nine audio repos, saber first)
+
+- **Saber swings that follow the blade.** A SmoothSwing-style engine: two designed swing loops crossfade as the blade
+  keeps turning, their level and pitch rise with how fast it turns, the hum ducks under them and the bank's own hum is
+  bent into the swing. Accent swings still fire on fast cuts, now with an energy-blade swish layered on top.
+- **Clash, lock-up and deflect.** Clashes add a frying sizzle and an arc snap; a block while guarding binds the blades
+  in a lock-up crackle; deflected bolts zap and ricochet. The whole saber is placed in 3D at the blade tip (HRTF).
+- **The world.** Thunder, spells, blinks, runes and sparks have recorded layers (Howler.js); wind, sea and hearth are
+  binaural and turn with the camera (Omnitone); a Walzer score, "Fjord", plays while you explore and rises with storms
+  and danger; Tone.js war drums, drone and horns swell when a fight starts.
+- Sounds designed with sfx-skill and rendered with Lumina SFX; how to re-render them and what each repo does:
+  `tools/audio-repos/README.md`. Add `?nomusic` to the URL to keep the old ambient notes instead of the score.
+
 ## What's new: the Iron Warden, the Jade Ronin and their arsenal
 
 Two more playable heroes (hero select), built in Blender without image-to-3D by

@@ -22,7 +22,11 @@
   },
   "devDependencies": {
     "@gltf-transform/cli": "^4.5.1",
+    "howler": "2.2.4",
+    "omnitone": "2.0.0",
     "playwright": "1.63.0",
-    "vite": "8.3.8"
+    "tone": "15.1.22",
+    "vite": "8.3.8",
+    "walzerjs": "0.2.0"
   }
 }
