@@ -9550,12 +9550,12 @@ const SL_EMITTERS = ['Classic · clean swing', 'Banshee · raised sweep', 'Thund
 const SL_CORES = ['Stable · steady idle', 'Overcharged · raised idle pitch', 'Abyss · deep filtered idle'];
 const SL_POMMELS = ['Sealed · short punch', 'Vented · metallic resonance', 'Cathedral · long echo'];
 const SL_MODES = { single: 'Single blade', staff: 'Double-bladed staff', dual: 'Dual wield · two sabers' };
-const SL_BANKS = { auto: 'Match the hilt and crystal', revenant: 'Revenant · aggressive', bright: 'Brightsaber · clean', ember: 'Ember Knight · unstable crackle', engine: 'Old Engine · deep pulse', dusk: 'Duskwarden · dark filtered', afterglow: 'Afterglow · airy shimmer' };
+const SL_BANKS = { unicorn: 'Unicorn · Saberwave (default)', auto: 'Match the hilt and crystal', orig: 'Aggressive · original recording', lost: 'Lost & Found', bright: 'Brightsaber', red: 'Red Knight', generator: 'Generator', dusk: 'Duskwarden', afterglow: 'Afterglow · new recording', tierfon: 'Tierfon Protocol · new recording' };
 const SL_KEY = 'rc-saberlab-v1';
-const SABERLAB = { crystal: 'revenant', hilt: 0, emitter: 0, core: 0, pommel: 0, mode: 'single', finish: 'chrome', bank: 'auto', open: false, ign: 0, on: false, offhand: null, lastTip: new THREE.Vector3(), spd: 0, swingT: 0, auraT: 0, motion: false, hand: null, train: null, blocks: 0 };
+const SABERLAB = { crystal: 'revenant', hilt: 0, emitter: 0, core: 0, pommel: 0, mode: 'single', finish: 'chrome', bank: 'unicorn', open: false, ign: 0, on: false, offhand: null, lastTip: new THREE.Vector3(), spd: 0, swingT: 0, auraT: 0, motion: false, hand: null, train: null, blocks: 0 };
 try { Object.assign(SABERLAB, JSON.parse(localStorage.getItem(SL_KEY) || '{}'), { open: false, ign: 0, on: false, offhand: null, motion: false, hand: null, train: null }); } catch (e) { /* private mode */ }
-if (!SL_CRYSTALS[SABERLAB.crystal]) SABERLAB.crystal = 'revenant'; if (!SL_MODES[SABERLAB.mode]) SABERLAB.mode = 'single'; if (!SL_BANKS[SABERLAB.bank]) SABERLAB.bank = 'auto';
-function slSave() { try { const { crystal, hilt, emitter, core, pommel, mode, finish, bank } = SABERLAB; localStorage.setItem(SL_KEY, JSON.stringify({ crystal, hilt, emitter, core, pommel, mode, finish, bank })); } catch (e) { /* private mode */ } }
+if (!SL_CRYSTALS[SABERLAB.crystal]) SABERLAB.crystal = 'revenant'; if (!SL_MODES[SABERLAB.mode]) SABERLAB.mode = 'single'; if (!SABERLAB.bv) SABERLAB.bank = 'unicorn'; SABERLAB.bv = 2; if (!SL_BANKS[SABERLAB.bank]) SABERLAB.bank = 'unicorn'; // Unicorn became the default sound (bv 2) // banks saved before the recordings
+function slSave() { try { const { crystal, hilt, emitter, core, pommel, mode, finish, bank, bv } = SABERLAB; localStorage.setItem(SL_KEY, JSON.stringify({ crystal, hilt, emitter, core, pommel, mode, finish, bank, bv })); } catch (e) { /* private mode */ } }
 const slHexRGB = (hex, k = 2.2) => { const c = new THREE.Color(hex); return [c.r * k, c.g * k, c.b * k]; };
 const _slA = new THREE.Vector3(), _slB = new THREE.Vector3();
 
@@ -9658,19 +9658,29 @@ const slCfgKey = () => [SABERLAB.crystal, SABERLAB.hilt, SABERLAB.mode, SABERLAB
 const _sheatheSL = sheathe;
 sheathe = function (on) { _sheatheSL(on); try { slOffhand(); } catch (e) { /* hero not ready */ } };
 
-// ---------------------------------------------------------------- the sound engine (the lab's SaberAudio, synthesised banks)
-const SL_BANK_P = {
-  revenant: { f0: 84, det: 1.018, sub: 0.55, drive: 3.2, cut: 900, crack: 0.15, air: 0.12, swing: 1.0 },
-  bright: { f0: 118, det: 1.006, sub: 0.25, drive: 1.4, cut: 1500, crack: 0.0, air: 0.2, swing: 1.15 },
-  ember: { f0: 72, det: 1.03, sub: 0.6, drive: 5.5, cut: 760, crack: 0.75, air: 0.08, swing: 0.92 },
-  engine: { f0: 60, det: 1.012, sub: 0.9, drive: 2.4, cut: 620, crack: 0.1, air: 0.05, swing: 0.85, pulse: 6 },
-  dusk: { f0: 92, det: 1.022, sub: 0.45, drive: 2.0, cut: 520, crack: 0.05, air: 0.04, swing: 0.95 },
-  afterglow: { f0: 104, det: 1.009, sub: 0.3, drive: 1.6, cut: 1900, crack: 0.0, air: 0.38, swing: 1.1 },
-};
+// ---------------------------------------------------------------- the sound engine (the lab's SaberAudio and its recordings)
+// The lab plays recorded saber clips, not a synth: the user-supplied Saberwave / "Lost & Found" sound-font demo excerpts
+// (vendor/saber-audio, lossless FLAC of the lab's WAVs, credits in source.json). They ship as one base64 pack, inline in
+// the standalone page and as saberpack.txt beside the artifact. Bank logic, rates, gains, echoes and the ignition hum
+// sweep follow the lab's saber-audio.mjs line for line. If the pack can't load, the old synthesised bank stands in.
+const SL_PACK = "url:saberpack.txt";
+// Unicorn (the default) is cut from Saberwave FX's "Unicorn" sound-font sneak-peek reel the user picked: it carries
+// three swings, its own clash and its own power-off, which the lab's banks borrow from the base set
+const SL_REC_BANKS = ['unicorn', 'lost', 'bright', 'red', 'generator', 'dusk', 'afterglow', 'tierfon'];
+const SL_BANK_EXTRA = { unicorn: ['swing3', 'clash', 'retract'] };
+const SL_SAMPLES = ['ignite', 'hum', 'swing-1-aggressive', 'swing-2-aggressive', 'swing-3-aggressive', 'clash', 'retract', 'training-blaster', ...SL_REC_BANKS.flatMap((b) => ['ignite', 'hum', 'swing1', 'swing2', 'block', ...(SL_BANK_EXTRA[b] || [])].map((k) => b + '-' + k))];
+const SL_BANK_P = { orig: { f0: 84, det: 1.018, sub: 0.55, drive: 3.2, cut: 900, crack: 0.15, air: 0.12, swing: 1.0 } }; // the synth fallback's voice
 function slAutoBank() {
   if (SABERLAB.bank !== 'auto') return SABERLAB.bank; const w = slWeapon();
-  if (w && w.id === 'tvieggr') return ['revenant', 'engine', 'bright', 'ember'][SABERLAB.hilt | 0] || 'revenant';
-  return { inferno: 'ember', tempest: 'bright', aegis: 'afterglow', revenant: 'revenant', obsidian: 'dusk', white: 'bright' }[slCrystalOf(w)] || 'revenant';
+  if (w && w.id === 'tvieggr') return ['orig', 'red', 'generator', 'red'][SABERLAB.hilt | 0] || 'orig'; // the lab's own hilt → bank picks
+  return { inferno: 'red', tempest: 'bright', aegis: 'afterglow', revenant: 'orig', obsidian: 'dusk', white: 'tierfon' }[slCrystalOf(w)] || 'orig';
+}
+async function slLoadSamples(ctx) {
+  let src = SL_PACK; if (!src) throw new Error('no saber sound pack in this build');
+  if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error('saberpack ' + r.status); src = await r.text(); }
+  const pack = JSON.parse(src), out = {};
+  await Promise.all(SL_SAMPLES.map(async (name) => { if (!pack[name]) throw new Error('missing ' + name); const bytes = Uint8Array.from(atob(pack[name]), (ch) => ch.charCodeAt(0)); out[name] = await ctx.decodeAudioData(bytes.buffer); }));
+  return out;
 }
 // render a buffer offline from a node graph
 async function slRender(sr, dur, build) {
@@ -9688,7 +9698,7 @@ function slHumVoice(oc, out, P, t0, dur, fMul = 1) { // the bank's hum: detuned 
   return { oscs, lp, g };
 }
 async function slSynthBank(sr, name) {
-  const P = SL_BANK_P[name] || SL_BANK_P.revenant, B = {};
+  const P = SL_BANK_P[name] || SL_BANK_P.orig, B = {};
   // hum: rendered long, then the tail crossfaded into the head so it loops without a seam
   const hum = await slRender(sr, 1.35, (oc, out) => { slHumVoice(oc, out, P, 0, 1.35); });
   { const N = Math.floor(sr * 1.15), X = Math.floor(sr * 0.2), src = hum.getChannelData(0), b = new AudioBuffer({ length: N, sampleRate: sr, numberOfChannels: 1 }), d = b.getChannelData(0); for (let i = 0; i < N; i++) d[i] = src[i]; for (let i = 0; i < X; i++) { const k = i / X; d[i] = src[i] * k + src[N + i] * (1 - k); } B.hum = b; }
@@ -9721,39 +9731,48 @@ async function slSynthBank(sr, name) {
   B.blaster = await slRender(sr, 0.4, (oc, out) => { const o = oc.createOscillator(); o.type = 'square'; o.frequency.setValueAtTime(1700, 0); o.frequency.exponentialRampToValueAtTime(200, 0.28); const lp = oc.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3000; const g = oc.createGain(); g.gain.setValueAtTime(0.35, 0); g.gain.exponentialRampToValueAtTime(0.001, 0.34); o.connect(lp); lp.connect(g); g.connect(out); o.start(0); o.stop(0.4); });
   return B;
 }
+async function slSynthFallback(sr) { const B = await slSynthBank(sr, 'orig'); return { ignite: B.ignite, hum: B.hum, retract: B.retract, 'swing-1-aggressive': B.swing0, 'swing-2-aggressive': B.swing1, 'swing-3-aggressive': B.swing2, clash: B.clash, 'training-blaster': B.blaster }; }
 class SLAudio {
-  constructor() { this.ctx = null; this.banks = {}; this.loading = {}; this.bank = null; this.voices = []; this.powerVoices = []; this.swingIndex = 0; this.igniteAt = -10; this.igniteDuration = 1; this.humSource = null; }
+  constructor() { this.ctx = null; this.buffers = {}; this.loading = null; this.recorded = false; this.bank = 'orig'; this.voices = []; this.powerVoices = []; this.swingIndex = 0; this.igniteAt = -10; this.igniteDuration = 1; this.humSource = null; }
   build() {
     const c = (this.ctx = AUD.ctx); this.out = c.createGain(); this.out.gain.value = 0.5;
     const limit = c.createDynamicsCompressor(); limit.threshold.value = -12; limit.knee.value = 10; limit.ratio.value = 6; limit.attack.value = 0.003; limit.release.value = 0.16; this.out.connect(limit);
     const ceiling = c.createWaveShaper(), curve = new Float32Array(4097); for (let i = 0; i < curve.length; i++) { const x = i * 2 / (curve.length - 1) - 1, a = Math.abs(x); curve[i] = Math.sign(x) * (a <= 0.75 ? a : 0.75 + 0.23 * Math.tanh((a - 0.75) / 0.23)); } ceiling.curve = curve; ceiling.oversample = '2x';
     limit.connect(ceiling); ceiling.connect(AUD.master);
     this.hum = c.createGain(); this.hum.gain.value = 0; this.humFilter = c.createBiquadFilter(); this.humFilter.type = 'lowpass'; this.humFilter.frequency.value = 18000; this.hum.connect(this.humFilter); this.humFilter.connect(this.out);
+    this.loading = slLoadSamples(c).then((b) => { this.recorded = true; return b; }).catch((e) => { console.warn('saber recordings unavailable, synthesising', e && e.message); return slSynthFallback(c.sampleRate); })
+      .then((b) => { this.buffers = b; this.startHum(); return b; });
   }
-  ready() { if (!AUD.ctx) return false; if (!this.ctx) this.build(); const name = slAutoBank(); if (name !== this.bank) this.setBank(name); return !!this.banks[this.bank]; }
-  setBank(name) {
-    this.bank = name; if (!this.banks[name] && !this.loading[name]) this.loading[name] = slSynthBank(this.ctx.sampleRate, name).then((b) => { this.banks[name] = b; if (this.bank === name) this.startHum(); }).catch((e) => console.warn('saber bank', e && e.message));
-    else if (this.banks[name]) this.startHum();
-  }
-  startHum() { if (this.humSource) { try { this.humSource.stop(); } catch (e) { /* stopped */ } this.humSource.disconnect(); } const s = (this.humSource = this.ctx.createBufferSource()); s.buffer = this.banks[this.bank].hum; s.loop = true; s.connect(this.hum); s.start(); }
+  ready() { if (!AUD.ctx) return false; if (!this.ctx) this.build(); const name = slAutoBank(); if (name !== this.bank) this.setBank(name); return !!this.buffers.hum; }
+  setBank(bank) { this.bank = SL_REC_BANKS.includes(bank) ? bank : 'orig'; if (this.buffers.hum) this.startHum(); }
+  humBuffer() { return this.buffers[this.bank + '-hum'] || this.buffers.hum; }
+  startHum() { if (this.humSource) { try { this.humSource.stop(); } catch (e) { /* stopped */ } this.humSource.disconnect(); } const s = (this.humSource = this.ctx.createBufferSource()); s.buffer = this.humBuffer(); s.loop = true; s.connect(this.hum); s.start(); }
   profile() { const w = slWeapon(); return { hilt: w && w.id === 'tvieggr' ? SABERLAB.hilt | 0 : 0, crystal: SL_CRYSTALS[slCrystalOf(w)].pitch, emitter: SABERLAB.emitter | 0, core: SABERLAB.core | 0, pommel: SABERLAB.pommel | 0 }; }
   rate() { const p = this.profile(); return Math.max(0.65, Math.min(1.5, (p.crystal / 0.9) * (1 + p.hilt * 0.025) * (p.core === 2 ? 0.88 : p.core === 1 ? 1.08 : 1))); }
   update(speed, ignited) {
-    if (!this.ready()) return; const t = this.ctx.currentTime, p = this.profile(), k = clamp(speed / 14, 0, 1);
+    if (!this.ready()) return; const t = this.ctx.currentTime, p = this.profile();
     const u = Math.max(0, Math.min(1, (t - this.igniteAt) / this.igniteDuration)), duck = 0.12 + 0.43 * u * u * (3 - 2 * u);
-    this.hum.gain.setTargetAtTime(ignited ? duck * (0.75 + 0.6 * k) : 0, t, 0.09);
-    if (this.humSource) this.humSource.playbackRate.setTargetAtTime(this.rate() * (1 + 0.1 * k), t, 0.06);
+    this.hum.gain.setTargetAtTime(ignited ? duck : 0, t, 0.09);
+    if (this.humSource) this.humSource.playbackRate.setTargetAtTime(this.rate(), t, 0.12);
     this.humFilter.frequency.setTargetAtTime(p.core === 2 ? 2800 : 18000, t, 0.1);
   }
+  // which recording a cue plays, exactly as the lab picks it (the game's own 'hit' borrows the clash)
+  sampleFor(kind) {
+    let name = kind; if (kind === 'swing') name = 'swing-' + (1 + (this.swingIndex++ % 3)) + '-aggressive';
+    const own = this.buffers[this.bank + '-swing3'] ? 3 : 2; // Unicorn cycles three swings, the lab's banks two
+    if (this.bank !== 'orig' && kind === 'swing') name = this.bank + '-swing' + (1 + ((this.swingIndex - 1) % own));
+    if (['clash', 'saber-block', 'blaster-block', 'lightning', 'hit'].includes(kind)) name = this.bank === 'orig' ? 'clash' : this.bank + '-block';
+    if (['clash', 'lightning', 'hit'].includes(kind) && this.buffers[this.bank + '-clash']) name = this.bank + '-clash';
+    if (kind === 'blaster') name = 'training-blaster';
+    return this.buffers[name] || this.buffers[{ swing: 'swing-1-aggressive', blaster: 'training-blaster' }[kind] || 'clash'];
+  }
   event(kind, intensity = 1) {
-    if (!this.ready()) return; const B = this.banks[this.bank]; if (kind === 'ignite' || kind === 'retract') { this.powerSound(kind); return; }
-    const c = this.ctx, t = c.currentTime, p = this.profile(); let buffer = null;
-    if (kind === 'swing') buffer = B['swing' + (this.swingIndex++ % 3)];
-    else if (kind === 'clash' || kind === 'lightning' || kind === 'hit') buffer = B.clash; else if (kind === 'saber-block' || kind === 'blaster-block') buffer = B.block; else if (kind === 'blaster') buffer = B.blaster;
+    if (!this.ready()) return; if (kind === 'ignite' || kind === 'retract') { this.powerSound(kind); return; }
+    const c = this.ctx, t = c.currentTime, p = this.profile(), buffer = this.sampleFor(kind);
     if (!buffer) return;
     while (this.voices.length >= 6) { const oldest = this.voices.shift(); try { oldest.stop(); } catch (e) { /* stopped */ } }
     const source = c.createBufferSource(), gain = c.createGain(), filter = c.createBiquadFilter(); source.buffer = buffer;
-    let rate = this.rate() * (kind === 'swing' ? (p.emitter === 1 ? 1.08 : p.emitter === 2 ? 0.78 : 0.9) : 1); if (kind === 'lightning') rate *= 1.28; if (kind === 'blaster-block') rate *= 1.22; if (kind === 'saber-block') rate *= 0.83; if (kind === 'hit') rate *= 0.7; if (kind === 'blaster') rate = 1;
+    let rate = this.rate() * (kind === 'swing' ? (p.emitter === 1 ? 1.08 : p.emitter === 2 ? 0.78 : 0.9) : 1); if (kind === 'lightning') rate *= 1.28; if (kind === 'blaster-block') rate *= 1.22; if (kind === 'saber-block') rate *= 0.83; if (kind === 'hit') rate *= 0.7;
     source.playbackRate.value = rate; filter.type = 'lowpass'; filter.frequency.value = p.emitter === 2 && kind === 'swing' ? 4200 : 18000;
     gain.gain.value = kind === 'swing' ? 1.0 + clamp(intensity, 0, 1) * 0.5 : ['clash', 'saber-block', 'blaster-block'].includes(kind) ? 1.1 : kind === 'hit' ? 0.7 : 0.85;
     source.connect(filter); filter.connect(gain); gain.connect(this.out);
@@ -9761,9 +9780,9 @@ class SLAudio {
     this.voices.push(source); source.start(); source.onended = () => { this.voices = this.voices.filter((v) => v !== source); source.disconnect(); filter.disconnect(); setTimeout(() => { gain.disconnect(); if (delay) delay.disconnect(); if (echo) echo.disconnect(); }, 550); };
   }
   powerSound(kind) {
-    const c = this.ctx, t = c.currentTime, ignite = kind === 'ignite', B = this.banks[this.bank];
+    const c = this.ctx, t = c.currentTime, ignite = kind === 'ignite';
     for (const v of this.powerVoices) { v.gain.gain.cancelScheduledValues(t); v.gain.gain.setTargetAtTime(0, t, 0.018); try { v.source.stop(t + 0.09); } catch (e) { /* stopped */ } }
-    this.powerVoices = []; const buffer = B[kind]; if (!buffer) return;
+    this.powerVoices = []; const buffer = this.buffers[this.bank !== 'orig' ? this.bank + '-' + kind : kind] || this.buffers[kind]; // the lab's banks have no power-off of their own: base retract if (!buffer) return;
     const rate = this.rate() * (ignite ? 0.96 : 1.02), duration = buffer.duration / rate;
     if (ignite) { this.igniteAt = t; this.igniteDuration = duration; } else this.hum.gain.setTargetAtTime(0, t, 0.12);
     const play = (buf, level, lowpass, layer = false) => {
@@ -9775,7 +9794,7 @@ class SLAudio {
       const delay = c.createDelay(0.3), echo = c.createGain(); delay.delayTime.value = ignite ? 0.085 : 0.065; echo.gain.value = ignite ? 0.14 : 0.07; gain.connect(delay); delay.connect(echo); echo.connect(this.out);
       const voice = { source, gain }; this.powerVoices.push(voice); source.start(t); source.stop(t + length + 0.01); source.onended = () => { this.powerVoices = this.powerVoices.filter((v) => v !== voice); source.disconnect(); filter.disconnect(); setTimeout(() => { gain.disconnect(); delay.disconnect(); echo.disconnect(); }, 300); };
     };
-    play(buffer, ignite ? 1.4 : 0.95, ignite ? 11000 : 6500); play(B.hum, ignite ? 0.8 : 0.38, 1200, true);
+    play(buffer, ignite ? 1.4 : 0.95, ignite ? 11000 : 6500); play(this.humBuffer(), ignite ? 0.8 : 0.38, 1200, true);
   }
 }
 const slAudio = new SLAudio();
@@ -9959,7 +9978,7 @@ function closeSaberLab() { SABERLAB.open = false; const el = $('saberLab'); if (
   on('slHilt', (e) => { SABERLAB.hilt = +e.target.value; applySaberLab(); }); on('slCrystal', (e) => { SABERLAB.crystal = e.target.value; applySaberLab(); });
   on('slMode', (e) => { SABERLAB.mode = e.target.value; applySaberLab(); }); on('slFinish', (e) => { SABERLAB.finish = e.target.value; applySaberLab(); });
   on('slEmitter', (e) => { SABERLAB.emitter = +e.target.value; slSave(); slAudio.event('swing', 1); }); on('slCore', (e) => { SABERLAB.core = +e.target.value; slSave(); });
-  on('slPommel', (e) => { SABERLAB.pommel = +e.target.value; slSave(); slAudio.event('clash'); }); on('slBank', (e) => { SABERLAB.bank = e.target.value; slSave(); $('slSt').textContent = 'Sound bank: ' + SL_BANKS[SABERLAB.bank]; });
+  on('slPommel', (e) => { SABERLAB.pommel = +e.target.value; slSave(); slAudio.event('clash'); }); on('slBank', (e) => { SABERLAB.bank = e.target.value; slSave(); $('slSt').textContent = 'Sound bank: ' + SL_BANKS[slAutoBank()] + (slAudio.recorded ? ' · recorded' : ''); slAudio.event('swing'); });
   document.querySelectorAll('#slSw i').forEach((i) => i.addEventListener('click', () => { SABERLAB.crystal = i.dataset.k; applySaberLab(); }));
   const click = (id, f) => { const e = $(id); if (e) e.addEventListener('click', (ev) => { ev.preventDefault(); f(); }); };
   click('slEquip', () => { GEAR.owned.add('weapon:tvieggr'); setGear('weapon', 'tvieggr', true); saveLoadout(); sheathe(false); slOffhand(); slRefreshPanel(); $('slSt').textContent = 'Tvíeggr in hand.'; });
@@ -10001,7 +10020,7 @@ function slUpdate(dt) {
   if (on && slCrystalOf(w) === 'obsidian' && SABERLAB.auraT <= 0) { SABERLAB.auraT = 0.6; for (const e of ENEMIES) { if (e.dead || !e.active || e.T.lawful === false) continue; if (Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z) < 2.4 && e.aggro) { e.hurt(4, 0, 0, 0, false, false); sparks(_slB.set(e.pos.x, (e.visY ?? e.pos.y) + e.T.height * 0.6, e.pos.z), 6, [1.6, 1.3, 2.4]); } } }
   updateTraining(dt);
 }
-setTimeout(() => { if (window.__game) window.__game._saber = () => ({ SABERLAB, SL_CRYSTALS, SL_BANKS, slAudio, openSaberLab, closeSaberLab, applySaberLab, startSaberTraining, stopSaberTraining, slTryDeflectShot, slAutoBank, slBladesOf }); }, 0);
+setTimeout(() => { if (window.__game) window.__game._saber = () => ({ SABERLAB, SL_CRYSTALS, SL_BANKS, slAudio, openSaberLab, closeSaberLab, applySaberLab, startSaberTraining, stopSaberTraining, slTryDeflectShot, slAutoBank, slBladesOf, initAudio, AUD, SL_SAMPLES }); }, 0);
 
 // ---- 6v-dreamkeys.js ----
 // ===== Draumheim grows: "The Lanterns of Draumheim". Three new districts (the Clockwork Quarter, the Starsea
@@ -12227,6 +12246,39 @@ updateEnv = function (dt, time) {
   overcast.material.opacity = Math.max(overcast.material.opacity, 0.9 * k); overcast.material.color.lerp(_sxD.set(0.08, 0.09, 0.12), k);
 };
 setTimeout(() => { if (window.__game) window.__game._sumx = () => ({ SUMX, beginAim, confirmAim, cancelAim, summonNow, comp: () => (typeof composer !== "undefined" ? composer : null), summonDestroy, digMany }); }, 0);
+
+// ---- 6zf-crimson.js ----
+// ===== The Crimson Raven: a playable hero built without image-to-3D. An original caped vigilante in black and
+// blood-red scaled armour, a cowl crowned with swept-back raven feathers, red eye slits, red rune-veins and a
+// raven-and-lightning sigil on chest and cape. The body is Microsoft Rocketbox's Sports_Male_01 (MIT, through
+// ch-bas/rocketbox-threejs); the armour, cowl, crests and cape are grown off it and baked in Blender by
+// tools/mifblender/models/crimson_raven.py, then rigged with char_rig.py like the rest of the cast. =====
+const CRIMSON_GLB = "url:assets/crimson.glb.txt";
+const CRIMSON = { id: 'crimson', k: 1.07, hud: 'The Crimson Raven', glowT: 0 };
+HEROES.push({ id: 'crimson', name: 'The Crimson Raven', blurb: 'A night-hunter in black scale and blood-red plate: a feather-crowned cowl, eyes like embers, rune-veins that burn when he fights and a torn cape that bears the raven and the bolt.', glyph: 'ᚺ', col: '#8a1018' });
+GEAR.owned.add('hero:crimson');
+const _heroModelCrimson = heroModel;
+heroModel = async function (id) {
+  if (id !== 'crimson') return _heroModelCrimson(id);
+  if (HERO_SEL.models.crimson) return HERO_SEL.models.crimson;
+  if (!CRIMSON_GLB) return null;
+  const m = await parseCharGLB(CRIMSON_GLB, new THREE.Matrix4().makeScale(CRIMSON.k, CRIMSON.k, CRIMSON.k));
+  // the baked glow is already blood-red: light it white so it stays red (the cast default is an ember orange)
+  if (m && m.mat) { m.mat.emissive = new THREE.Color(1, 0.55, 0.5); m.mat.emissiveIntensity = 2.6; CRIMSON.mat = m.mat; }
+  return HERO_SEL.models.crimson = m;
+};
+const _heroHudCrimson = heroHud;
+heroHud = function () { _heroHudCrimson(); const el = document.querySelector('#stats .hero'); if (GEAR.hero === 'crimson' && el) el.textContent = CRIMSON.hud; };
+// his veins and eyes flare when he strikes or is struck, then settle to a slow ember pulse
+const _updateCharFxCrimson = updateCharFx;
+updateCharFx = function () {
+  _updateCharFxCrimson();
+  const m = CRIMSON.mat; if (!m || GEAR.hero !== 'crimson') return;
+  const t = performance.now() / 1000, hit = (typeof COMBAT !== 'undefined' && COMBAT.atk) ? 1 : 0;
+  CRIMSON.glowT += ((hit ? 1 : 0) - CRIMSON.glowT) * 0.12;
+  m.emissiveIntensity = 2.1 + 0.5 * Math.sin(t * 2.2) + 2.4 * CRIMSON.glowT;
+};
+setTimeout(() => { if (window.__game) window.__game._crimson = () => ({ CRIMSON, HERO_SEL, setHero, heroModel }); }, 0);
 
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====

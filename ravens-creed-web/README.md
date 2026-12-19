@@ -14,6 +14,20 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Crimson Raven and real saber sound
+
+- **The Crimson Raven** (hero select): an original caped vigilante in black scaled armour with crimson veins, glowing
+  eye slits, raven-feather crests, a raven-and-lightning sigil on the chest and cape, and a tattered cape. Built
+  without image-to-3D: `tools/mifblender/models/crimson_raven.py` grows the armour from a Rocketbox body in Blender and
+  bakes it, and `char_rig.py` rigs it (the cape hangs from the torso bones, so it no longer flares with the arms).
+  The eyes and veins pulse and flare in combat.
+- **Recorded saber sounds**: the Saber Lab now plays real recorded clips instead of synthesis, with the bank logic,
+  rates, echoes and ignition sweep of the lab's `saber-audio.mjs`. The default bank, **Unicorn**, is cut from the
+  Saberwave FX "Unicorn" sound-font sneak peek: ignition, looping hum, three swings, clash, block and power-off. The
+  lab's eight banks (aggressive original, Lost & Found, Brightsaber, Red Knight, Generator, Duskwarden, Afterglow,
+  Tierfon Protocol) are in the Saber Lab's *Sound bank* menu. Clips and credits: `vendor/saber-audio/` (they are
+  third-party sound-font demos: get permission before hosting them publicly).
+
 ## What's new: charbaby digital-human skin
 
 The characters use the skin and hair shading from [charbaby](https://github.com/directed-games/charbaby) (MIT), an

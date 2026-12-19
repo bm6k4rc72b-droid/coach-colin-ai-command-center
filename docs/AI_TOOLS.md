@@ -239,6 +239,14 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 17: game-production repos
+
+Nine repos for characters, mocap, physics and VFX, pinned and installed by `tools/game-repos/setup.sh` into
+`tools/game-repos/vendor/` (gitignored). What runs here and what needs your PC: `tools/game-repos/README.md`.
+rocketbox-threejs, reverse-animate-anything, humanoit, swingverse and WeedsJS install with npm; physika's Python engine
+installs from PyPI; the mocap pipeline and physika's Blender add-on need a newer Blender; UE-VFX-Skill and
+photo-to-playable-metahuman need Unreal Engine 5 on Windows.
+
 ## Batch 16: MifBlender
 
 | Repo | How it's connected |
