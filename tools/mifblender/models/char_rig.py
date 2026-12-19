@@ -126,15 +126,41 @@ for v in me.data.vertices:
         if dist < bd: best, bd = n, dist
     groups[best].add([v.index], 1.0, 'REPLACE'); filled += 1
 
+# cloth tagged in COLOR_0 (red, e.g. a cape) hangs from the torso alone: chest at the shoulders, easing to spine and hips
+cape_n = 0
+if me.data.color_attributes:
+    ca = me.data.color_attributes[0]
+    red = np.zeros(len(me.data.vertices))
+    if ca.domain == 'POINT':
+        for i, d in enumerate(ca.data): red[i] = d.color[0]
+    else:
+        for l, d in zip(me.data.loops, ca.data): red[l.vertex_index] = max(red[l.vertex_index], d.color[0])
+    zc, zs, zh = J['chest'][2], J['spine'][2], J['hips'][2]
+    for v in me.data.vertices:
+        if red[v.index] < 0.5: continue
+        for g in list(v.groups): me.vertex_groups[g.group].remove([v.index])
+        z = v.co.z
+        if z >= zc: w = {'chest': 1.0}
+        elif z >= zs: t = (z - zs) / max(zc - zs, 1e-6); w = {'chest': t, 'spine': 1 - t}
+        else: t = min(max((z - zh) / max(zs - zh, 1e-6), 0), 1); w = {'spine': 0.4 + 0.3 * t, 'hips': 0.6 - 0.3 * t}
+        for n, wt in w.items(): groups[n].add([v.index], wt, 'REPLACE')
+        cape_n += 1
+    while me.data.color_attributes: me.data.color_attributes.remove(me.data.color_attributes[0])
+
 base = None
 for n in me.active_material.node_tree.nodes:
-    if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links: base = n.inputs['Base Color'].links[0].from_node.image
+    if n.type == 'BSDF_PRINCIPLED' and n.inputs['Base Color'].links:
+        fn = n.inputs['Base Color'].links[0].from_node
+        if fn.type != 'TEX_IMAGE':  # the importer multiplies in COLOR_0: wire the texture straight back
+            fn = next(l.from_node for i in fn.inputs for l in i.links if l.from_node.type == 'TEX_IMAGE')
+            me.active_material.node_tree.links.new(fn.outputs['Color'], n.inputs['Base Color'])
+        base = fn.image
 for im in bpy.data.images:
-    if im.size[0] > 0: im.scale(1024, 1024) if (im is base or 'normal' in im.name.lower()) else im.scale(512, 512)
+    if im.size[0] > 0: im.scale(1024, 1024) if (im is base or 'normal' in im.name.lower() or 'emissive' in im.name.lower()) else im.scale(512, 512)
 
 bpy.ops.object.select_all(action='DESELECT'); me.select_set(True); rig.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT, use_selection=True, export_format='GLB', export_image_format='JPEG', export_jpeg_quality=88,
                           export_skins=True, export_animations=False, export_morph=False, export_yup=True)
 import json
 json.dump(J, open(OUT.replace('_rig.glb', '_j.json'), 'w'))
-result = {'joints': J, 'dress': bool(dress), 'crotch': None if crotch is None else float(crotch), 'filled': filled, 'scale': float(s)}
+result = {'joints': J, 'dress': bool(dress), 'crotch': None if crotch is None else float(crotch), 'filled': filled, 'cloth': cape_n, 'scale': float(s)}

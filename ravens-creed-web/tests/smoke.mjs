@@ -56,15 +56,25 @@ try {
   await check('dream and raven realms', () => { const { REALM, realmAt } = window.__game._rm(), g = window.__game._gnd; return { ok: REALM.built && realmAt(1600, 0) === 'dream' && realmAt(-1600, 0) === 'raven' && Math.abs(g(1600, 160, 2)) < 0.3 && REALM.foes.length >= 10 && !!REALM.boss && Object.keys(REALM.doors).length >= 2, foes: REALM.foes.length }; });
   await check('galdraholl and undercroft', () => { const { GAL, realmAt } = window.__game._gal(), g = window.__game._gnd, W = window.__game._z().WEAPONS; return { ok: GAL.built && realmAt(2600, 0) === 'galdra' && realmAt(2600, 560) === 'galdra' && Math.abs(g(2600, 150, 2)) < 0.3 && GAL.foes.length > 10 && !!GAL.boss && ['stjornustafr', 'hrimstafr', 'eldstafr', 'ormstafr'].every((id) => W.some((w) => w.id === id)), foes: GAL.foes.length }; });
   await check('phantom combat and plasma blades', () => { const P = window.__game._ph(), W = window.__game._z().WEAPONS, A = window.__game._arm().ARMOUR_SETS; return { ok: typeof P.phantomFlurry === 'function' && P.PH.max === 100 && ['skuggeldr', 'himinbrandr', 'grasvigr', 'fjolubrandr'].every((id) => W.some((w) => w.id === id && w.plasma)) && !!(A.shogun && A.shogun.src) }; });
+  await check('saber lab recordings', async () => { const S = window.__game._saber(), A = S.slAudio, L = S.SABERLAB;
+    if (!S.AUD.ctx) S.initAudio(); if (!S.AUD.ctx) return { ok: true, skipped: 'no AudioContext' };
+    A.ready(); await A.loading; const names = S.SL_SAMPLES.filter((n) => A.buffers[n] && A.buffers[n].duration > 0.2);
+    const old = L.bank, picks = {};
+    for (const b of ['unicorn', 'orig', 'lost', 'red', 'tierfon']) { L.bank = b; A.ready(); const before = A.swingIndex; const s1 = A.sampleFor('swing'), s2 = A.sampleFor('swing'), bl = A.sampleFor('saber-block'); A.swingIndex = before;
+      picks[b] = [s1, s2, bl].map((x) => Object.keys(A.buffers).find((k) => A.buffers[k] === x)).join(','); }
+    L.bank = old; A.ready(); let threw = null; try { for (const k of ['ignite', 'swing', 'clash', 'blaster', 'blaster-block', 'lightning', 'hit', 'retract']) A.event(k); } catch (e) { threw = e.message; }
+    const hum = A.humBuffer() && A.humBuffer().duration;
+    return { ok: A.recorded && names.length === S.SL_SAMPLES.length && names.length === 51 && picks.unicorn === 'unicorn-swing1,unicorn-swing2,unicorn-block' && picks.orig === 'swing-1-aggressive,swing-2-aggressive,clash' && picks.red === 'red-swing1,red-swing2,red-block' && picks.tierfon.startsWith('tierfon-swing1') && !threw && hum > 0.4,
+      recorded: A.recorded, n: names.length, picks, threw, hum }; });
   await check('saber lab', async () => { const g = window.__game, S = g._saber(), Z = g._z(), L = S.SABERLAB, T = g._t();
     Z.setGear('weapon', 'tvieggr', true); L.mode = 'staff'; L.crystal = 'obsidian'; L.hilt = 0; S.applySaberLab(); S.openSaberLab(); S.closeSaberLab();
     g.sim(0.6); const sw = T.COMBAT.sword, n = S.slBladesOf(sw).length, aura = !!S.slBladesOf(sw)[0].userData.aura, caps = S.slBladesOf(sw)[0].userData.inner.children.filter((o) => o.isMesh).length, ign = L.ign;
     L.mode = 'dual'; L.crystal = 'tempest'; S.applySaberLab(); const off = !!L.offhand;
     T.COMBAT.block = true; T.COMBAT.parryT = T.COMBAT.now; const p = T.player.pos, from = new T.THREE.Vector3(p.x + Math.sin(T.player.yaw) * 10, p.y + 1.4, p.z + Math.cos(T.player.yaw) * 10); const hp = T.COMBAT.hp; const def = S.slTryDeflectShot(from, 9, [2.4, 1.7, 0.6]); T.COMBAT.block = false;
     S.startSaberTraining(); const tr = !!L.train; g.sim(3); S.stopSaberTraining(true);
-    let bank = null; if (S.slAudio.ready() || window.__game) { const k = Object.keys(S.slAudio.loading)[0]; if (k) { await S.slAudio.loading[k]; bank = S.slAudio.banks[k] && Object.keys(S.slAudio.banks[k]).length; } }
+    let bank = null; S.slAudio.ready(); if (S.slAudio.loading) { await S.slAudio.loading; bank = Object.keys(S.slAudio.buffers).length; }
     L.mode = 'single'; L.crystal = 'revenant'; S.applySaberLab(); Z.setGear('weapon', 'axe', true);
-    return { ok: n === 2 && aura && caps === 7 && ign > 0.5 && off && def && T.COMBAT.hp === hp && tr && !L.train && (bank === null || bank >= 9), n, aura, caps, ign: +ign.toFixed(2), off, def, bank }; });
+    return { ok: n === 2 && aura && caps === 7 && ign > 0.5 && off && def && T.COMBAT.hp === hp && tr && !L.train && (bank === null || bank >= 8), n, aura, caps, ign: +ign.toFixed(2), off, def, bank }; });
   await check('draumheim quest', () => { const g = window.__game, D = g._dk(), T = g._t(), K = D.DK;
     const cast = ['DkQueen', 'DkBersi', 'DkVigdis', 'DkSaeunn', 'DkDagny', 'DkFolvi'].every((id) => !!D.PEOPLE[id]);
     g.teleport(K.cw.x, K.cw.z + 6); D.scriptEvent('DK_Start'); const s1 = D.dkQ();
@@ -139,6 +149,15 @@ try {
     while (S.on && n++ < 2000) g.sim(1 / 30); g.sim(1.5);
     const h1 = g.heights(tg.x, tg.z, tg.z)[0][1], st = X.SUMX.stats;
     return { ok: aimed && cancelled && on && colo && charge > 0.6 && dark > 0.6 && st.craters >= 5 && st.collapsed >= 1 && st.fissures >= 10 && h1 < h0 - 1 && !S.on && X.SUMX.dark < 0.2, aimed, cancelled, on, colo, charge: +charge.toFixed(2), dark: +dark.toFixed(2), dug: +(h0 - h1).toFixed(2), stats: st, darkAfter: +X.SUMX.dark.toFixed(2) };
+  });
+  await check('crimson raven hero', async () => {
+    const g = window.__game, C = g._crimson(), ch = g._t().player.ch;
+    await C.setHero('crimson'); g.sim(0.5);
+    const m = C.HERO_SEL.models.crimson, on = !!m && ch.model === m, mat = ch.mesh.material;
+    const glow = !!mat.emissiveMap, bones = ch.mesh.skeleton.bones.length, hud = document.querySelector('#stats .hero')?.textContent;
+    const y = ch.J.hips.position.y;
+    await C.setHero('bjorn');
+    return { ok: on && glow && bones >= 15 && hud === 'The Crimson Raven' && y > 0.6 && y < 1.1 && ch.model === C.HERO_SEL.models.bjorn, on, glow, bones, hud, hipY: +y.toFixed(3) };
   });
   await check('charbaby skin and hair shaders', async () => {
     const g = window.__game, t = g._t(), CB = g._charbaby;

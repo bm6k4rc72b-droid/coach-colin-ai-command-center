@@ -20,7 +20,12 @@ const walk = (d, pre) => { for (const f of readdirSync(d)) { const p = join(d, f
 if (existsSync(fxDir)) walk(fxDir, '');
 const fxJson = JSON.stringify(fx); mkdirSync(join(here, 'build'), { recursive: true }); writeFileSync(join(here, 'build', 'fxpack.txt'), fxJson);
 const fxp = (s, inline) => s.replace("/*__FXPACK__*/ ''", () => (inline ? JSON.stringify(fxJson) : JSON.stringify('url:fxpack.txt')));
-const html = fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), lite = fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false);
+// the Saber Lab's recorded sound font (vendor/saber-audio, lossless FLAC): same scheme, build/saberpack.txt beside the artifact
+const sbDir = join(here, 'vendor', 'saber-audio'), sb = {};
+if (existsSync(sbDir)) for (const f of readdirSync(sbDir).filter((f) => f.endsWith('.flac')).sort()) sb[f.replace(/\.flac$/, '')] = readFileSync(join(sbDir, f)).toString('base64');
+const sbJson = JSON.stringify(sb); writeFileSync(join(here, 'build', 'saberpack.txt'), sbJson);
+const sbp = (s, inline) => s.replace("/*__SABERPACK__*/ ''", () => (inline ? JSON.stringify(sbJson) : JSON.stringify('url:saberpack.txt')));
+const html = sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), true), lite = sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false), false);
 writeFileSync(join(here, 'index.html'), lite);
 writeFileSync(join(here, 'ravens-creed.html'), '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>\n' + html + '\n</body></html>\n');
 console.log('index.html', (lite.length / 1024).toFixed(0), 'KB; ravens-creed.html', (html.length / 1024).toFixed(0), 'KB;', Object.keys(dlg).length, 'dialogue graphs');
