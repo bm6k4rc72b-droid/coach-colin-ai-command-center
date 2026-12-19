@@ -12714,7 +12714,26 @@ updateSaber = function (dt) {
 
 // ---------------------------------------------------------------- buses and the listener
 const _initAudioS = initAudio;
-initAudio = function () { const fresh = !AUD.ctx; _initAudioS(); if (fresh && AUD.ctx) sonicStart(); };
+initAudio = function () { sonicUnlock(); const fresh = !AUD.ctx; _initAudioS(); if (fresh && AUD.ctx) { try { sonicStart(); } catch (e) { SONIC.errors.start = String((e && e.message) || e); } sonicWatch(); } };
+// iPhone/iPad: Web Audio is silenced by the ring/silent switch unless the page holds a media session, so on the first
+// tap the page asks for a playback session (Safari 17+) and loops a silent <audio> clip (older iOS); every later tap
+// or key also wakes the AudioContext if the browser suspended or interrupted it (calls, app switches, tab changes)
+function sonicSilentWav() {
+  const n = 4000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  return URL.createObjectURL(new Blob([b], { type: 'audio/wav' }));
+}
+function sonicUnlock() {
+  try { if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback'; } catch (e) { /* not offered */ }
+  const ios = /iP(hone|ad|od)/.test(navigator.platform || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) || /iPhone|iPad/.test(navigator.userAgent);
+  if (ios) try { if (!SONIC.silent) { const a = (SONIC.silent = new Audio(sonicSilentWav())); a.loop = true; a.setAttribute('playsinline', ''); a.volume = 1; } const p = SONIC.silent.paused && SONIC.silent.play(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* no media element */ }
+  try { if (AUD.ctx && AUD.ctx.state !== 'running') AUD.ctx.resume(); } catch (e) { /* closed */ }
+}
+for (const ev of ['pointerdown', 'touchend', 'keydown', 'click']) window.addEventListener(ev, () => { if (AUD.ctx && (AUD.ctx.state !== 'running' || (SONIC.silent && SONIC.silent.paused))) sonicUnlock(); }, { capture: true, passive: true });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && AUD.ctx) sonicUnlock(); });
+function sonicWatch() { // still silent a moment after Start: say so, once, and how to fix it
+  setTimeout(() => { if (AUD.ctx && AUD.ctx.state !== 'running' && !SONIC.warned) { SONIC.warned = true; toast('No sound? Tap the screen once, check the volume, and on iPhone flip off the silent switch.'); } }, 1500);
+}
 function sonicStart() {
   const c = AUD.ctx;
   SONIC.sfxBus = c.createGain(); SONIC.sfxBus.gain.value = 0.9; SONIC.sfxBus.connect(AUD.master);
