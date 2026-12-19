@@ -239,6 +239,14 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 18: audio repos (saber sound first)
+
+`tools/audio-repos/setup.sh` pins and installs Howler.js, Tone.js, Omnitone, sfx-skill, Lumina SFX, Walzer, ReelCue,
+Steam Audio and miniaudio into `tools/audio-repos/vendor/` (gitignored). In Raven's Creed (`ravens-creed-web/src/7a-sonic.js`):
+SmoothSwing-style saber swings, lock-up and clash layers designed with sfx-skill and rendered with Lumina SFX, an HRTF
+blade; Omnitone binaural ambience; Howler.js world one-shots; Walzer exploration score; Tone.js combat drums. Steam Audio
+and miniaudio are for native/Unreal builds; ReelCue for scoring trailers. Details: `tools/audio-repos/README.md`.
+
 ## Batch 17: game-production repos
 
 Nine repos for characters, mocap, physics and VFX, pinned and installed by `tools/game-repos/setup.sh` into

@@ -1,0 +1,19 @@
+# Lumina SFX recipes rendered for Raven's Creed (variant 01 unless noted) -> file in ravens-creed-web/vendor/
+energy-blade-swing (01, 02) saber-audio/lu-blade-swing, lu-blade-swing2
+light-blade-swish           saber-audio/lu-blade-swish
+electrical-arc-snap         saber-audio/lu-arc-snap
+energy-shield-block         saber-audio/lu-shield-block
+metal-ricochet              saber-audio/lu-ricochet (01), game-audio/ricochet (02)
+ion-blaster-shot            saber-audio/lu-ion-blaster
+close-lightning-thunder     game-audio/thunder-near
+distant-rolling-thunder     game-audio/thunder-far
+frost-spell-cast            game-audio/spell-frost
+shadow-spell-cast           game-audio/spell-shadow
+healing-spell-bloom         game-audio/spell-heal
+blink-teleport              game-audio/blink
+rune-puzzle-solved          game-audio/rune
+melee-swing (01, 02)        game-audio/melee-swing, melee-swing2
+spark-shower-across-steel-grating game-audio/sparks
+electrical-arc-loop         game-audio/arc-loop
+beam-cutter-strike          game-audio/beam
+duel-air-whistle            game-audio/air-whistle

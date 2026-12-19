@@ -14,10 +14,11 @@ const CDN = 'https://cdn.jsdelivr.net/npm/';
 const srv = createServer(async (q, r) => {
   try {
     if (q.url.startsWith('/nm/')) {
-      const f = join(here, 'node_modules', decodeURIComponent(q.url.slice(4).split('?')[0]));
-      r.writeHead(200, { 'content-type': f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript' }); r.end(await readFile(f)); return;
+      const f = join(here, 'node_modules', decodeURIComponent(q.url.slice(4).split('?')[0])), body = await readFile(f);
+      r.writeHead(200, { 'content-type': f.endsWith('.wasm') ? 'application/wasm' : 'text/javascript', 'access-control-allow-origin': '*' }); r.end(body); return;
     }
     // CDN URLs → local packages (versions are pinned in package.json to match the importmap)
+    if (q.url !== '/' && !q.url.startsWith('/?')) { r.writeHead(404); r.end(); return; }
     const html = (await readFile(join(here, 'ravens-creed.html'), 'utf8')).replace(/https:\/\/cdn\.jsdelivr\.net\/npm\/((?:@[^/@]+\/)?[^/@]+)@[^/]+\//g, '/nm/$1/');
     r.writeHead(200, { 'content-type': 'text/html' }); r.end(html);
   } catch { r.writeHead(404); r.end(); }
@@ -64,8 +65,20 @@ try {
       picks[b] = [s1, s2, bl].map((x) => Object.keys(A.buffers).find((k) => A.buffers[k] === x)).join(','); }
     L.bank = old; A.ready(); let threw = null; try { for (const k of ['ignite', 'swing', 'clash', 'blaster', 'blaster-block', 'lightning', 'hit', 'retract']) A.event(k); } catch (e) { threw = e.message; }
     const hum = A.humBuffer() && A.humBuffer().duration;
-    return { ok: A.recorded && names.length === S.SL_SAMPLES.length && names.length === 51 && picks.unicorn === 'unicorn-swing1,unicorn-swing2,unicorn-block' && picks.orig === 'swing-1-aggressive,swing-2-aggressive,clash' && picks.red === 'red-swing1,red-swing2,red-block' && picks.tierfon.startsWith('tierfon-swing1') && !threw && hum > 0.4,
+    return { ok: A.recorded && names.length === S.SL_SAMPLES.length && names.length === 63 && picks.unicorn === 'unicorn-swing1,unicorn-swing2,unicorn-block' && picks.orig === 'swing-1-aggressive,swing-2-aggressive,clash' && picks.red === 'red-swing1,red-swing2,red-block' && picks.tierfon.startsWith('tierfon-swing1') && !threw && hum > 0.4,
       recorded: A.recorded, n: names.length, picks, threw, hum }; });
+  await check('audio repos: smoothswing, howler, omnitone, walzer, tone', async () => { const g = window.__game, S = g._sonic(), N = S.SONIC, Z = g._z(), T = g._t(), A = S.slAudio;
+    if (!S.AUD.ctx) S.initAudio(); if (!S.AUD.ctx) return { ok: true, skipped: 'no AudioContext' };
+    A.ready(); await A.loading; const fx = ['fx-swing-a', 'fx-swing-b', 'fx-lockup', 'fx-clash-sizzle', 'lu-blade-swish', 'lu-shield-block'].filter((k) => A.buffers[k] && A.buffers[k].duration > 0.2).length;
+    Z.setGear('weapon', 'tvieggr', true); g.sim(0.6); const loops = !!(A.ssSrc && A.ssSrc.a && A.ssSrc.b && A.ssSrc.h && A.ssSrc.lock);
+    N.omega = 650; A.update(20, true); const swing = +N.swing.toFixed(2); N.omega = 0; A.update(0, true); const still = N.swing;
+    T.COMBAT.block = true; let threw = null; try { A.event('saber-block'); A.event('clash'); A.event('blaster-block'); } catch (e) { threw = e.message; } const lock = N.lockT > 0; T.COMBAT.block = false;
+    Z.setGear('weapon', 'axe', true); g.sim(0.2);
+    const libs = ['howler', 'omnitone', 'walzer', 'tone'], settled = () => libs.every((k) => N.ready[k] || N.errors[k]);
+    for (let t0 = performance.now(); !settled() && performance.now() - t0 < 40000;) await new Promise((r) => setTimeout(r, 250));
+    const thunder = S.sonicPlay('thunderNear') !== null, spell = S.sonicPlay('ice') !== null; g.sim(0.3);
+    return { ok: fx === 6 && loops && swing > 0.3 && still === 0 && lock && !threw && libs.every((k) => N.ready[k]) && thunder && spell && !!N.saberPan && !!N.amb,
+      fx, loops, swing, still, lock, threw, ready: N.ready, errors: N.errors, thunder, spell, sounds: Object.keys(N.howls).length }; });
   await check('saber lab', async () => { const g = window.__game, S = g._saber(), Z = g._z(), L = S.SABERLAB, T = g._t();
     Z.setGear('weapon', 'tvieggr', true); L.mode = 'staff'; L.crystal = 'obsidian'; L.hilt = 0; S.applySaberLab(); S.openSaberLab(); S.closeSaberLab();
     g.sim(0.6); const sw = T.COMBAT.sword, n = S.slBladesOf(sw).length, aura = !!S.slBladesOf(sw)[0].userData.aura, caps = S.slBladesOf(sw)[0].userData.inner.children.filter((o) => o.isMesh).length, ign = L.ign;
