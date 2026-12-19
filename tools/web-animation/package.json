@@ -1,0 +1,16 @@
+{
+  "name": "web-animation",
+  "private": true,
+  "type": "module",
+  "description": "Web animation libraries from the nateherkai '14 repos' reel, for HyperFrames and code-made videos",
+  "dependencies": {
+    "lottie-web": "5.13.0",
+    "motion": "15.0.3",
+    "animejs": "5.1.0",
+    "ola": "1.2.2",
+    "konva": "10.14.0",
+    "tweenjs": "1.0.2",
+    "shifty": "3.0.9",
+    "lume": "0.3.0-alpha.46"
+  }
+}

@@ -1,0 +1,10 @@
+<!doctype html><html><body style="margin:0">
+<script src="/node_modules/konva/konva.min.js"></script>
+<script src="/node_modules/lottie-web/build/player/lottie.min.js"></script>
+<script src="/node_modules/motion/dist/motion.js"></script>
+<script src="/node_modules/shifty/dist/shifty.js"></script>
+<script src="/node_modules/tweenjs/lib/tweenjs.js"></script>
+<script type="module">
+const a=await import('/node_modules/animejs/dist/modules/index.js');
+window.R={anime:typeof a.animate,konva:typeof Konva.Stage,lottie:typeof lottie.loadAnimation,motion:typeof Motion.animate,shifty:typeof (window.shifty&&shifty.tween),tweenjs:typeof (window.createjs&&createjs.Tween)};
+</script></body></html>

@@ -386,3 +386,10 @@ voice changer, dubbing, music, sound effects, agents) and the hosted MCP server 
   (header `xi-api-key`) in the environment settings. Never paste it in chat.
 - The MCP server needs a browser OAuth sign-in (`claude mcp login plugin:elevenlabs:elevenlabs` or `/mcp`), which works
   in local Claude Code; cloud sessions cannot run it, so use the skills + key there.
+
+## Batch 17: web animation libraries (`tools/web-animation/`)
+
+From the nateherkai "14 repos" reel. Install with `tools/web-animation/setup.sh`; details in
+`tools/web-animation/README.md`. Added: lottie-web, motion, anime.js, Konva, TweenJS, Shifty, ola, Lume and affectUI
+(all MIT). Manim and Motion Canvas were already installed (Batch 15). Three repos in the reel were cut off in the
+screenshots and aren't identified.
