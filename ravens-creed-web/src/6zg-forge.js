@@ -6,10 +6,10 @@
 // Weapons (grip at the origin, along +y): the Warden's Thunder-Pistol (a heavy sidearm with a serrated bayonet seax:
 // cut up close, fire at range) and his Gutting Seax; the Ronin's Jade Long-rifle (bayonet rifle) and the Tide-fork
 // trident. =====
-const WARDEN_GLB = /*__WARDEN_GLB__*/ '';
+const IRONWARDEN_GLB = /*__IRONWARDEN_GLB__*/ ''; // not warden.glb: that is the Night Warden boss
 const RONIN_GLB = /*__RONIN_GLB__*/ '';
 const FORGE = {
-  warden: { glb: () => WARDEN_GLB, hud: 'The Iron Warden', k: 1.07, glow: [1, 0.6, 0.55], gi: 2.2, weapon: 'thunderwarden' },
+  warden: { glb: () => IRONWARDEN_GLB, hud: 'The Iron Warden', k: 1.07, glow: [1, 0.6, 0.55], gi: 2.2, weapon: 'thunderwarden' },
   ronin: { glb: () => RONIN_GLB, hud: 'The Jade Ronin', k: 1.07, glow: [1, 0.75, 0.55], gi: 1.8, weapon: 'jadelongrifle' },
 };
 HEROES.push(
