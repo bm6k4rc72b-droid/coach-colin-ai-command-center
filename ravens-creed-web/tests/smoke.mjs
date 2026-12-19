@@ -150,6 +150,23 @@ try {
     const h1 = g.heights(tg.x, tg.z, tg.z)[0][1], st = X.SUMX.stats;
     return { ok: aimed && cancelled && on && colo && charge > 0.6 && dark > 0.6 && st.craters >= 5 && st.collapsed >= 1 && st.fissures >= 10 && h1 < h0 - 1 && !S.on && X.SUMX.dark < 0.2, aimed, cancelled, on, colo, charge: +charge.toFixed(2), dark: +dark.toFixed(2), dug: +(h0 - h1).toFixed(2), stats: st, darkAfter: +X.SUMX.dark.toFixed(2) };
   });
+  await check('iron warden and jade ronin', async () => {
+    const g = window.__game, F = g._forge(), ch = g._t().player.ch, out = {};
+    for (const id of ['warden', 'ronin']) {
+      await F.setHero(id); g.sim(0.4);
+      const m = F.HERO_SEL.models[id], mat = ch.mesh.material;
+      out[id] = { on: !!m && ch.model === m, glow: !!mat.emissiveMap, bones: ch.mesh.skeleton.bones.length, hud: document.querySelector('#stats .hero')?.textContent, hipY: +ch.J.hips.position.y.toFixed(3) };
+    }
+    await F.setHero('bjorn');
+    const weps = {};
+    for (const id of ['thunderwarden', 'gutseax', 'jadelongrifle', 'tidefork']) {
+      F.setGear('weapon', id); g.sim(0.2); const sw = F.COMBAT.sword, w = F.WEAPONS.find((x) => x.id === id);
+      weps[id] = !!sw && !!sw.userData.tip && (w.kind !== 'gunblade' || !!sw.userData.muzzle);
+    }
+    F.setGear('weapon', 'axe'); g.sim(0.2);
+    const ok = ['warden', 'ronin'].every((id) => out[id].on && out[id].glow && out[id].bones >= 15 && out[id].hud === F.FORGE[id].hud && out[id].hipY > 0.6 && out[id].hipY < 1.1) && Object.values(weps).every(Boolean);
+    return { ok, ...out, weps };
+  });
   await check('crimson raven hero', async () => {
     const g = window.__game, C = g._crimson(), ch = g._t().player.ch;
     await C.setHero('crimson'); g.sim(0.5);

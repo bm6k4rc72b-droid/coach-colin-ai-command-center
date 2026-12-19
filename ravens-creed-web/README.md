@@ -14,6 +14,24 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Iron Warden, the Jade Ronin and their arsenal
+
+Two more playable heroes (hero select), built in Blender without image-to-3D by
+`tools/mifblender/models/forge_heroes.py` (KIND=warden / ronin) on the Rocketbox body, then rigged with `char_rig.py`.
+Both are original designs; no faction emblems or existing helmets are copied.
+
+- **The Iron Warden**: a hulking siege-trooper in worn gunmetal power plate, with great domed pauldrons and red studs,
+  a grilled helm with red lenses, a gold winged-raven crest, a backpack reactor, pouches, a leather tabard, a gold knee
+  guard and a hanging chain. Weapons: the **Warden's Thunder-Pistol** (a heavy sidearm with a serrated bayonet seax:
+  cut up close, Heavy fires charged rounds at range) and the **Gutting Seax** (very fast, bleeds).
+- **The Jade Ronin**: a gun-samurai in jade lamellar and bronze, with a crested helm, a lit slit visor, maroon cheek
+  plates and a rangefinder, a bandolier of rounds, layered shoulder plates and a lamellar skirt over dark cloth.
+  Weapons: the **Jade Long-rifle** (a scoped bayonet rifle with long-range rounds) and the **Tide-fork** (a barbed
+  trident with long, wide sweeps).
+
+Pick either hero in the creator with the starting axe and he takes up his signature weapon; all four weapons are in
+the armoury for any hero.
+
 ## What's new: the Crimson Raven and real saber sound
 
 - **The Crimson Raven** (hero select): an original caped vigilante in black scaled armour with crimson veins, glowing
