@@ -122,6 +122,8 @@ function sonicWatch() { // still silent a moment after Start: say so, once, and 
 }
 function sonicStart() {
   const c = AUD.ctx;
+  // the game owns this context: no library may close it (the libraries share it rather than making their own)
+  c.close = () => Promise.resolve();
   SONIC.sfxBus = c.createGain(); SONIC.sfxBus.gain.value = 0.9; SONIC.sfxBus.connect(AUD.master);
   SONIC.musicBus = c.createGain(); SONIC.musicBus.gain.value = 0.5; SONIC.musicBus.connect(AUD.master);
   SONIC.walzerBus = c.createGain(); SONIC.walzerBus.gain.value = 0; SONIC.walzerBus.connect(SONIC.musicBus);
@@ -148,7 +150,10 @@ async function sonicHowler() {
   try {
     const Howl = mod.Howl || (mod.default && mod.default.Howl), Howler = mod.Howler || (mod.default && mod.default.Howler);
     // share the game's AudioContext (one context, one master, one mute) instead of Howler's own
-    Howler.autoSuspend = false; Howler.ctx = AUD.ctx; Howler.usingWebAudio = true; Howler.masterGain = AUD.ctx.createGain(); Howler.masterGain.connect(SONIC.sfxBus); if (Howler._setup) Howler._setup();
+    // Howler's mobile unlock closes and replaces any context not running at 44.1 kHz (most laptops run 48 kHz), which
+    // killed every sound in the game: mark it unlocked so it never does, and never let it unload the shared context
+    Howler.autoSuspend = false; Howler.autoUnlock = false; Howler._mobileUnloaded = true; Howler._audioUnlocked = true; Howler.unload = function () { return Howler; };
+    Howler.ctx = AUD.ctx; Howler.usingWebAudio = true; Howler.masterGain = AUD.ctx.createGain(); Howler.masterGain.connect(SONIC.sfxBus); if (Howler._setup) Howler._setup();
     let src = SFX_PACK; if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error('sfxpack ' + r.status); src = await r.text(); }
     const pack = JSON.parse(src);
     await Promise.all(Object.keys(pack).map((k) => new Promise((res) => { const h = new Howl({ src: ['data:audio/flac;base64,' + pack[k]], format: ['flac'], preload: true, onload: res, onloaderror: (id, e) => { SONIC.errors['sfx:' + k] = String(e); res(); } }); SONIC.howls[k] = h; })));
