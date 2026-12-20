@@ -128,7 +128,7 @@ function sonicStart() {
   SONIC.musicBus = c.createGain(); SONIC.musicBus.gain.value = 0.5; SONIC.musicBus.connect(AUD.master);
   SONIC.walzerBus = c.createGain(); SONIC.walzerBus.gain.value = 0; SONIC.walzerBus.connect(SONIC.musicBus);
   SONIC.toneBus = c.createGain(); SONIC.toneBus.gain.value = 0; SONIC.toneBus.connect(SONIC.musicBus);
-  sonicHowler(); sonicAmbisonics();
+  sonicHowler(); sonicAmbisonics(); sonicCombatTrackLoad();
   if (SONIC.enabled) { sonicWalzer(); sonicTone(); }
 }
 function sonicListener() {
@@ -145,6 +145,9 @@ const SONIC_SFX = { // the game's cue → [Lumina SFX render, volume, rate sprea
   dodge: ['blink', 0.35, 0.1], phantom: ['blink', 0.5, 0.06], whoosh: ['air-whistle', 0.4, 0.1], swing: ['melee-swing', 0.45, 0.08], eswing: ['melee-swing2', 0.35, 0.1, true],
   deflect: ['ricochet', 0.5, 0.08], guardBreak: ['sparks', 0.55, 0.05], crumble: ['sparks', 0.3, 0.1], missile: ['beam', 0.5, 0.08], meteor: ['thunder-near', 0.6, 0.12, true],
 };
+function sonicPack() {
+  return SONIC.pack || (SONIC.pack = (async () => { let src = SFX_PACK; if (!src) throw new Error('no sfx pack in this build'); if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error('sfxpack ' + r.status); src = await r.text(); } return JSON.parse(src); })());
+}
 async function sonicHowler() {
   if (!SFX_PACK) return; const mod = await sonicLib('howler'); if (!mod) return;
   try {
@@ -154,9 +157,8 @@ async function sonicHowler() {
     // killed every sound in the game: mark it unlocked so it never does, and never let it unload the shared context
     Howler.autoSuspend = false; Howler.autoUnlock = false; Howler._mobileUnloaded = true; Howler._audioUnlocked = true; Howler.unload = function () { return Howler; };
     Howler.ctx = AUD.ctx; Howler.usingWebAudio = true; Howler.masterGain = AUD.ctx.createGain(); Howler.masterGain.connect(SONIC.sfxBus); if (Howler._setup) Howler._setup();
-    let src = SFX_PACK; if (src.startsWith('url:')) { const r = await fetch(new URL(src.slice(4), document.baseURI)); if (!r.ok) throw new Error('sfxpack ' + r.status); src = await r.text(); }
-    const pack = JSON.parse(src);
-    await Promise.all(Object.keys(pack).map((k) => new Promise((res) => { const h = new Howl({ src: ['data:audio/flac;base64,' + pack[k]], format: ['flac'], preload: true, onload: res, onloaderror: (id, e) => { SONIC.errors['sfx:' + k] = String(e); res(); } }); SONIC.howls[k] = h; })));
+    const pack = await sonicPack();
+    await Promise.all(Object.keys(pack).filter((k) => !k.startsWith('music-')).map((k) => new Promise((res) => { const h = new Howl({ src: ['data:audio/flac;base64,' + pack[k]], format: ['flac'], preload: true, onload: res, onloaderror: (id, e) => { SONIC.errors['sfx:' + k] = String(e); res(); } }); SONIC.howls[k] = h; })));
     SONIC.Howler = Howler; SONIC.ready.howler = true;
   } catch (e) { SONIC.errors.howler = String((e && e.message) || e); }
 }
@@ -242,7 +244,9 @@ function sonicMusic(dt, time) {
   let n = 0, boss = false; for (const e of ENEMIES) { if (e.dead || !e.active || !e.aggro) continue; if (Math.hypot(e.pos.x - player.pos.x, e.pos.z - player.pos.z) < 32) { n++; if (e.T && (e.T.boss || e.boss)) boss = true; } }
   const want = SONIC.forceCombat ?? (boss ? 1 : clamp(n / 4, 0, 1) + (n ? 0.25 : 0));
   M.combat += (clamp(want, 0, 1) - M.combat) * Math.min(1, dt * (want > M.combat ? 1.6 : 0.25));
-  if (SONIC.tone) {
+  if (SONIC.trackSrc && !SONIC.trackEnd) M.combat = Math.max(M.combat, 0.9);
+  if (SONIC.tone && SONIC.track) { if (SONIC.tone.tr.state === 'started') SONIC.tone.tr.stop(); SONIC.toneBus.gain.setTargetAtTime(0, t, 0.2); } // the user's track is the combat music now
+  else if (SONIC.tone) {
     const tr = SONIC.tone.tr;
     if (M.combat > 0.05 && tr.state !== 'started') tr.start(); else if (M.combat < 0.02 && tr.state === 'started') tr.stop();
     tr.bpm.value = 88 + 32 * M.combat; SONIC.toneBus.gain.setTargetAtTime(Math.min(1, M.combat * 1.4), t, 0.4);
@@ -254,10 +258,49 @@ function sonicMusic(dt, time) {
     AUD.nextNote = time + 10; // the procedural pentatonic notes rest while the score plays
   }
 }
+// ---------------------------------------------------------------- the combat track (the user's own, "Still More Fighting")
+// Replaces the synthesised metal band and the Tone.js drums whenever a fight is on: it plays its intro once, then loops
+// a bar-aligned 43 s body (7.9 s → 51.0 s, crossfaded at the seam), fades out when the fight ends and picks up where it
+// left off if another fight starts soon after. Bosses and big brawls open its top end. U still toggles combat music.
+const SONIC_TRACK = { loopStart: 7.915, loopEnd: 50.9866, vol: 0.5, hardVol: 0.62 };
+async function sonicCombatTrackLoad() {
+  try {
+    const pack = await sonicPack(); if (!pack['music-combat']) return;
+    const bytes = Uint8Array.from(atob(pack['music-combat']), (ch) => ch.charCodeAt(0)), c = AUD.ctx;
+    const buf = await c.decodeAudioData(bytes.buffer);
+    SONIC.trackGain = c.createGain(); SONIC.trackGain.gain.value = 0; SONIC.trackFilter = c.createBiquadFilter(); SONIC.trackFilter.type = 'lowpass'; SONIC.trackFilter.frequency.value = 9000; SONIC.trackFilter.Q.value = 0.5;
+    SONIC.trackFilter.connect(SONIC.trackGain); SONIC.trackGain.connect(AUD.master); SONIC.track = buf; SONIC_TRACK.loopEnd = Math.min(SONIC_TRACK.loopEnd, buf.duration - 0.005); SONIC.ready.track = true;
+  } catch (e) { SONIC.errors.track = String((e && e.message) || e); }
+}
+function sonicTrack(want, hard) {
+  const T = SONIC, c = AUD.ctx, t = c.currentTime, L = SONIC_TRACK;
+  if (want) {
+    if (!T.trackSrc) {
+      const s = c.createBufferSource(); s.buffer = T.track; s.loop = true; s.loopStart = L.loopStart; s.loopEnd = Math.min(L.loopEnd, T.track.duration - 0.005); s.connect(T.trackFilter);
+      const off = T.trackOff != null && t - T.trackStopT < 20 ? T.trackOff : 0; s.start(t, off); T.trackSrc = s; T.trackT0 = t - off;
+      T.trackGain.gain.cancelScheduledValues(t); T.trackGain.gain.setValueAtTime(off ? 0 : hard ? L.hardVol : L.vol, t); T.trackEnd = 0;
+    }
+    T.trackEnd = 0; T.trackGain.gain.setTargetAtTime(hard ? L.hardVol : L.vol, t, 0.35); T.trackFilter.frequency.setTargetAtTime(hard ? 20000 : 9000, t, 0.6);
+  } else if (T.trackSrc) {
+    if (!T.trackEnd) { T.trackEnd = t + 4.5; T.trackGain.gain.setTargetAtTime(0, t, 1.1); }
+    else if (t > T.trackEnd) {
+      const el = t - T.trackT0; T.trackOff = el < L.loopEnd ? el : L.loopStart + ((el - L.loopStart) % (L.loopEnd - L.loopStart)); T.trackStopT = t;
+      try { T.trackSrc.stop(); } catch (e) { /* stopped */ } T.trackSrc.disconnect(); T.trackSrc = null; T.trackEnd = 0;
+    }
+  }
+}
+const _updateMetalS = updateMetal;
+updateMetal = function (dt) {
+  const c = AUD.ctx; if (!SONIC.track || !c || !UI_STATE.started) return _updateMetalS(dt);
+  if (METAL.bus) METAL.bus.gain.setTargetAtTime(0, c.currentTime, 0.1); // the synth band steps aside for the track
+  const h = fightHeat(); METAL.hold = h.fight && !COMBAT.dead ? 4 : Math.max(0, METAL.hold - dt);
+  const want = (METAL.on && !AUD.muted && METAL.hold > 0) || SONIC.forceCombat > 0.5;
+  sonicTrack(want, h.hard || SONIC.forceCombat > 0.9); METAL.want = want; METAL.state = SONIC.trackSrc ? 'play' : 'off';
+};
 const _updateAudioS = updateAudio;
 updateAudio = function (dt, time) {
   _updateAudioS(dt, time);
   if (!AUD.ctx) return;
   sonicListener(); sonicAmbUpdate(time); sonicMusic(dt, time);
 };
-setTimeout(() => { if (window.__game) window.__game._sonic = () => ({ SONIC, SONIC_SS, SONIC_SFX, SONIC_CDN, sonicPlay, initAudio, AUD, slAudio, sheathe, ENV }); }, 0);
+setTimeout(() => { if (window.__game) window.__game._sonic = () => ({ SONIC, SONIC_SS, SONIC_SFX, SONIC_CDN, sonicPlay, initAudio, AUD, slAudio, sheathe, ENV, sonicTrack, SONIC_TRACK, METAL }); }, 0);
