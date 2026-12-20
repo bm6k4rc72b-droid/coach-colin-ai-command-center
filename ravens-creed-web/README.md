@@ -14,6 +14,13 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: your combat track
+
+Fights now play "Still More Fighting" (metal orchestra) instead of the synthesised band: the intro once, then a
+seamless loop for as long as the fight lasts; bosses and big brawls open up its top end, it fades when the fight ends
+and resumes where it left off if another fight starts soon after. U still toggles combat music. If the track can't
+load, the old synthesised score comes back.
+
 ## What's new: the sound upgrade (nine audio repos, saber first)
 
 - **Saber swings that follow the blade.** A SmoothSwing-style engine: two designed swing loops crossfade as the blade

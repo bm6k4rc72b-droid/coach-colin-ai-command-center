@@ -74,12 +74,16 @@ try {
     N.omega = 650; A.update(20, true); const swing = +N.swing.toFixed(2); N.omega = 0; A.update(0, true); const still = N.swing;
     T.COMBAT.block = true; let threw = null; try { A.event('saber-block'); A.event('clash'); A.event('blaster-block'); } catch (e) { threw = e.message; } const lock = N.lockT > 0; T.COMBAT.block = false;
     Z.setGear('weapon', 'axe', true); g.sim(0.2);
-    const libs = ['howler', 'omnitone', 'walzer', 'tone'], settled = () => libs.every((k) => N.ready[k] || N.errors[k]);
+    const libs = ['howler', 'omnitone', 'walzer', 'tone', 'track'], settled = () => libs.every((k) => N.ready[k] || N.errors[k]);
     for (let t0 = performance.now(); !settled() && performance.now() - t0 < 40000;) await new Promise((r) => setTimeout(r, 250));
     const thunder = S.sonicPlay('thunderNear') !== null, spell = S.sonicPlay('ice') !== null; g.sim(0.3);
+    let track = null; if (N.track) { const tick = async (ms) => { for (let i = 0; i < ms / 50; i++) { g.sim(0.05); await new Promise((r) => setTimeout(r, 50)); } };
+      N.forceCombat = 1; await tick(600); const on = !!N.trackSrc && N.trackGain.gain.value > 0.2 && T.COMBAT && S.METAL.state === 'play';
+      N.forceCombat = 0; await tick(200); N.trackEnd = S.AUD.ctx.currentTime - 1; await tick(200); delete N.forceCombat;
+      track = { dur: +N.track.duration.toFixed(2), on, off: !N.trackSrc, loop: S.SONIC_TRACK.loopEnd <= N.track.duration && S.SONIC_TRACK.loopStart > 5 }; }
     try { N.Howler._unlockAudio(); N.Howler.unload(); S.AUD.ctx.close(); } catch (e) { /* guarded */ } await new Promise((r) => setTimeout(r, 300)); const alive = S.AUD.ctx.state === 'running' && N.Howler.ctx === S.AUD.ctx && !!N.howls.rune;
-    return { ok: fx === 6 && loops && swing > 0.3 && still === 0 && lock && !threw && libs.every((k) => N.ready[k]) && thunder && spell && !!N.saberPan && !!N.amb && alive,
-      alive, rate: S.AUD.ctx.sampleRate, fx, loops, swing, still, lock, threw, ready: N.ready, errors: N.errors, thunder, spell, sounds: Object.keys(N.howls).length }; });
+    return { ok: fx === 6 && loops && swing > 0.3 && still === 0 && lock && !threw && libs.every((k) => N.ready[k]) && thunder && spell && !!N.saberPan && !!N.amb && alive && track && track.on && track.off && track.loop && track.dur > 50,
+      track, alive, rate: S.AUD.ctx.sampleRate, fx, loops, swing, still, lock, threw, ready: N.ready, errors: N.errors, thunder, spell, sounds: Object.keys(N.howls).length }; });
   await check('saber lab', async () => { const g = window.__game, S = g._saber(), Z = g._z(), L = S.SABERLAB, T = g._t();
     Z.setGear('weapon', 'tvieggr', true); L.mode = 'staff'; L.crystal = 'obsidian'; L.hilt = 0; S.applySaberLab(); S.openSaberLab(); S.closeSaberLab();
     g.sim(0.6); const sw = T.COMBAT.sword, n = S.slBladesOf(sw).length, aura = !!S.slBladesOf(sw)[0].userData.aura, caps = S.slBladesOf(sw)[0].userData.inner.children.filter((o) => o.isMesh).length, ign = L.ign;

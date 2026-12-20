@@ -27,7 +27,7 @@ const sbJson = JSON.stringify(sb); writeFileSync(join(here, 'build', 'saberpack.
 const sbp = (s, inline) => s.replace("/*__SABERPACK__*/ ''", () => (inline ? JSON.stringify(sbJson) : JSON.stringify('url:saberpack.txt')));
 // the recorded world one-shots Howler.js plays (vendor/game-audio: Lumina SFX renders, FLAC): build/sfxpack.txt
 const gaDir = join(here, 'vendor', 'game-audio'), ga = {};
-if (existsSync(gaDir)) for (const f of readdirSync(gaDir).filter((f) => f.endsWith('.flac')).sort()) ga[f.replace(/\.flac$/, '')] = readFileSync(join(gaDir, f)).toString('base64');
+if (existsSync(gaDir)) for (const f of readdirSync(gaDir).filter((f) => /\.(flac|mp3)$/.test(f)).sort()) ga[f.replace(/\.(flac|mp3)$/, '')] = readFileSync(join(gaDir, f)).toString('base64');
 const gaJson = JSON.stringify(ga); writeFileSync(join(here, 'build', 'sfxpack.txt'), gaJson);
 const gap = (s, inline) => s.replace("/*__SFXPACK__*/ ''", () => (inline ? JSON.stringify(gaJson) : JSON.stringify('url:sfxpack.txt')));
 const html = gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), true), true), lite = gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false), false), false);
