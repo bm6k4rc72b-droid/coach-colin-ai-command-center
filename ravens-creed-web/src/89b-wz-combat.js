@@ -13,8 +13,10 @@ const WZ_KIND = {
 };
 const WZ_LOOKS = {
   legion: () => ({ style: 'legion', prim: [0x5c6646, 0x4a5636, 0x6a705a, 0x7a7e84][rand() * 4 | 0], sec: 0x2e3328, visor: [0xd8a030, 0xff8a30, 0xb8c4cc][rand() * 3 | 0], attach: rand() < 0.3 ? 'antenna' : 'none' }),
-  bastion: () => ({ style: 'bastion', prim: 0x1e3a7a, sec: 0x9aa0a8, trim: 0xd8b050, glow: 0xff2a20, H: 2.25 }),
-  hunter: () => ({ style: 'hunter', prim: 0xb8c4cc, sec: 0x5a3a2a, cloth: 0x5a3a2a, visor: 0x111214, glow: 0xff3020, attach: 'rangefinder' }),
+  bastion: () => ({ style: 'bastion', prim: [0x6c6e6a, 0x5e605c, 0x1e3a7a][rand() * 3 | 0], sec: 0x3a3c3e, trim: 0xd8b050, glow: 0xff2a20, cloth: 0x5a3424, H: 2.25 }),
+  hunter: () => ({ style: 'hunter', prim: [0x3f6f63, 0x4a7a6a, 0xb8c4cc][rand() * 3 | 0], sec: 0x6a2a2a, trim: 0xc8a040, cloth: 0x4a3426, visor: 0x111214, glow: 0xff3020, attach: 'rangefinder' }),
+  crimson: () => ({ style: 'crimson', prim: 0x7a1418, sec: 0x2a1214, under: 0x1a1416, trim: 0xe8e0d8, visor: 0xff2030, glow: 0xff2030 }),
+  aegis: () => ({ style: 'aegis', prim: 0x17181b, sec: 0x2c2d31, under: 0x101113, trim: 0xd8a838, visor: 0x111214, glow: 0xff2a20, H: 1.92 }),
   skrel: () => ({ alien: 'skrel', H: 1.35 }), vharr: () => ({ alien: 'vharr', H: 2.3 }), zealot: () => ({ alien: 'vharr', prim: 0x8a7020, glow: 0xffa020, trim: 0xf0d080, H: 2.35 }),
   gorrak: () => ({ alien: 'gorrak', H: 2.6 }), kyth: () => ({ alien: 'kyth', H: 1.0 }), hierarch: () => ({ alien: 'hierarch', H: 3.4 }),
 };
@@ -332,7 +334,7 @@ function wzBuildPlayerModels() {
   if (WZ.vm) camera.remove(WZ.vm); WZ.vm = wzViewModel(S.id, L, E.coat[S.id] || 'std'); camera.add(WZ.vm); if (!camera.parent) scene.add(camera);
   WZ.vm.visible = WZ.on && WZ.view === 'first';
 }
-function wzPlayerLook() { const E = WZ.prof.equip; return { style: E.parts.chest, parts: E.parts, prim: E.prim, sec: E.sec, visor: WZ_VISORS[E.visor] || 0xd8a030, attach: E.attach, glow: E.parts.helmet === 'bastion' ? 0xff2a20 : 0xff3020, cloth: E.sec, H: E.parts.chest === 'bastion' ? 2.1 : 1.86 }; }
+function wzPlayerLook() { const E = WZ.prof.equip; return { style: E.parts.chest, parts: E.parts, prim: E.prim, sec: E.sec, visor: WZ_VISORS[E.visor] || 0xd8a030, attach: E.attach, glow: E.parts.helmet === 'bastion' || E.parts.helmet === 'aegis' ? 0xff2a20 : 0xff3020, trim: E.parts.chest === 'crimson' ? 0xe8e0d8 : 0xd8a838, cloth: E.sec, H: E.parts.chest === 'bastion' ? 2.1 : E.parts.chest === 'aegis' ? 1.92 : 1.86 }; }
 function wzCurW() { const S = WZ.wpn[WZ.slot]; return S ? WZ_WPN[S.id] : WZ_WPN.storm; }
 function wzSwap(i) {
   if (WZ.dead) return; const n = i ?? (WZ.slot + 1) % WZ.wpn.length; if (n === WZ.slot || !WZ.wpn[n]) return;

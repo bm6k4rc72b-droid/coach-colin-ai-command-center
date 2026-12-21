@@ -14,6 +14,15 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: new armour in the Arc of Aurvangr
+
+The war zone's soldiers wear armour modelled in Blender (bevelled, smooth-shaded pieces from
+`tools/mifblender/models/wzkit.py`) with Poly Haven CC0 PBR textures and a real sky HDRI in the reflections.
+Five sets, all original designs: **Aegis-C Command Plate** (black and gold, a gold C on the chest, red cyber eye; the
+default armour), **Bastion** (grey veteran power armour, gold raven wings, belt pouches, leather tabard, gold knee guard),
+**Hunter** (teal samurai plate with a layered skirt and shoulder lames), **Crimson Veinplate** (ribbed red plate with
+glowing energy veins; rank 8) and the **Legion** assault plate.
+
 ## What's new: the Ring-Gate and the Arc of Aurvangr (sci-fi war zone)
 
 A Ring-Gate now stands on Valdrheim's square, last in the row of realm doors after the Neon Rift (E to step through). It opens on the **Arc of Aurvangr**, a

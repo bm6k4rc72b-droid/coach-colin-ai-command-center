@@ -239,6 +239,18 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 20: 3D pipeline repos and OpenCode
+
+| Tool | Where | Status |
+| --- | --- | --- |
+| MapAnything (facebookresearch/map-anything, Apache-2.0 weights) | `tools/3d-repos/` | Cloned and pinned; needs an NVIDIA GPU (`setup.sh --gpu`) |
+| Blender MCP (ahujasid/blender-mcp) | `tools/3d-repos/`, `tools/blender/` | Add-on installed into Blender |
+| Hunyuan3D-2 (Tencent-Hunyuan) | `tools/3d-repos/` | Cloned and pinned; needs a 6–16 GB NVIDIA GPU |
+| UniRig (VAST-AI-Research) | `tools/3d-repos/` | Cloned and pinned; needs an 8 GB+ CUDA GPU |
+| Poly Haven Assets add-on (Poly-Haven/polyhavenassets) | `tools/3d-repos/` | Add-on installed; CC0 textures + HDRI used in the Arc of Aurvangr |
+| Blender 4.0 (headless) | apt | Modelled the Arc armour kit (`tools/mifblender/models/wzkit.py`) |
+| OpenCode 1.19.6 (`opencode-ai`) + NVIDIA Nemotron 3 Ultra via OpenRouter | `tools/opencode/`, `opencode.json` | Installed; needs your free OpenRouter key (`opencode auth login`) |
+
 ## Batch 19: war-zone libraries (the Arc of Aurvangr)
 
 Three open-source JavaScript libraries for the sci-fi war zone in Raven's Creed (`ravens-creed-web/src/89*-wz-*.js`),

@@ -41,7 +41,7 @@ function wzMat(color, rough = 0.5, metal = 0.3, extra = {}) {
 }
 const WZG = {};
 const wg = (k, f) => WZG[k] || (WZG[k] = f());
-const G_SPH = () => wg('sph', () => new THREE.SphereGeometry(1, 16, 12)), G_HEMI = () => wg('hemi', () => new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2)), G_BOX = () => wg('box', () => new THREE.BoxGeometry(1, 1, 1)),
+const G_SPH = () => wg('sph', () => new THREE.SphereGeometry(1, 16, 12)), G_HEMI = () => wg('hemi', () => new THREE.SphereGeometry(1, 16, 8, 0, TAU, 0, Math.PI / 2)), G_BOX = () => wg('box', () => wzRoundBox(0.09)),
   G_CYL = () => wg('cyl', () => new THREE.CylinderGeometry(1, 1, 1, 12)), G_CAP = () => wg('cap', () => new THREE.CapsuleGeometry(1, 1, 4, 10)), G_CONE = () => wg('cone', () => new THREE.ConeGeometry(1, 1, 10)), G_TOR = () => wg('tor', () => new THREE.TorusGeometry(1, 0.12, 8, 24));
 function wm(parent, geo, mat, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, rx = 0, ry = 0, rz = 0) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.set(rx, ry, rz); m.castShadow = true; parent.add(m); return m; }
 const wgp = () => new THREE.Group();
@@ -49,12 +49,12 @@ const wgp = () => new THREE.Group();
 // ---------------------------------------------------------------- armour looks
 const WZ_PALETTE = [0x5c6646, 0x3c4a2e, 0x7a7e84, 0xd8dde2, 0x1c1e22, 0xb8a074, 0x2c4a7a, 0x1e3a5a, 0x7a2020, 0xb03028, 0xd88a2a, 0xd8b050, 0x4a2a6a, 0x2a7a6a, 0x9a9ea6, 0x5a3a2a, 0xe8e0c8, 0x40a0d8];
 const WZ_VISORS = { gold: 0xd8a030, silver: 0xb8c4cc, cyan: 0x3ad8e8, crimson: 0xc02028, emerald: 0x20b068, black: 0x111214, violet: 0x8a40e0, sunset: 0xff7a30 };
-const WZ_ARMOR_SETS = { legion: 'Einherjar Mk VII Assault Plate', hunter: 'Hunter Clan Duraplate', bastion: 'Bastion Chapter Power Armour' };
+const WZ_ARMOR_SETS = { legion: 'Einherjar Mk VII Assault Plate', hunter: 'Hunter Clan Duraplate', bastion: 'Bastion Chapter Power Armour', crimson: 'Crimson Veinplate', aegis: 'Aegis-C Command Plate' };
 const WZ_ATTACH = { none: 'None', antenna: 'Comms antenna', crest: 'Raven-feather crest', horns: 'Valdrheim horns', plume: 'Centurion plume', halo: 'Hard-light halo', rangefinder: 'Hunter rangefinder' };
 function wzLookMats(L) {
   const coat = L.coat ? WZ_COATS[L.coat] : null;
   return {
-    p: wzMat(L.prim ?? 0x5c6646, L.style === 'hunter' ? 0.22 : 0.45, L.style === 'hunter' ? 0.92 : 0.45), s: wzMat(L.sec ?? 0x2e3328, 0.5, 0.35), u: wzMat(L.under || 0x23262a, 0.85, 0.1),
+    p: wzMat(L.prim ?? 0x5c6646, ...({ hunter: [0.32, 0.62], aegis: [0.28, 0.75], crimson: [0.35, 0.55] }[L.style] || [0.45, 0.45])), s: wzMat(L.sec ?? 0x2e3328, 0.5, 0.35), u: wzMat(L.under || 0x23262a, 0.85, 0.1),
     v: wzMat(L.visor ?? (L.style === "bastion" ? 0xc02018 : 0xd8a030), 0.08, 1), t: wzMat(L.trim || 0xc8a040, 0.3, 0.95), gl: wzMat(L.glow || 0xff3020, 0, 0, { basic: true }), cloth: wzMat(L.cloth || L.sec || 0x3a3630, 0.95, 0, { side: THREE.DoubleSide }),
   };
 }
@@ -87,7 +87,7 @@ const WZ_PARTS = {
   },
   back: {
     legion(g, M) { wm(g, G_BOX(), M.s, 0, 0.36, -0.16, 0.3, 0.32, 0.12); return []; },
-    hunter(g, M, R) { const n = []; for (const s of [-1, 1]) { wm(g, G_CYL(), M.p, s * 0.075, 0.36, -0.17, 0.055, 0.3, 0.055); wm(g, G_CONE(), M.s, s * 0.075, 0.55, -0.17, 0.055, 0.08, 0.055); const f = wm(g, G_CONE(), wzMat(0x40a0ff, 0, 0, { basic: true, boost: 3 }), s * 0.075, 0.12, -0.17, 0.05, 0.3, 0.05, Math.PI); f.visible = false; f.castShadow = false; n.push(f); } const cape = new THREE.Mesh(wg('cape', () => { const c = new THREE.PlaneGeometry(0.46, 0.95, 1, 6); c.translate(0, -0.475, 0); return c; }), M.cloth); cape.position.set(0, 0.56, -0.2); cape.castShadow = true; g.add(cape); R.cape = cape; return n; },
+    hunter(g, M, R, kit) { const n = []; for (const s of [-1, 1]) { if (!kit) { wm(g, G_CYL(), M.p, s * 0.075, 0.36, -0.17, 0.055, 0.3, 0.055); wm(g, G_CONE(), M.s, s * 0.075, 0.55, -0.17, 0.055, 0.08, 0.055); } const f = wm(g, G_CONE(), wzMat(0x40a0ff, 0, 0, { basic: true, boost: 3 }), s * 0.075, 0.12, -0.17, 0.05, 0.3, 0.05, Math.PI); f.visible = false; f.castShadow = false; n.push(f); } const cape = new THREE.Mesh(wg('cape', () => { const c = new THREE.PlaneGeometry(0.46, 0.95, 1, 6); c.translate(0, -0.475, 0); return c; }), M.cloth); cape.position.set(0, 0.56, -0.2); cape.castShadow = true; g.add(cape); R.cape = cape; return n; },
     bastion(g, M) { wm(g, G_BOX(), M.p, 0, 0.42, -0.25, 0.5, 0.42, 0.24); for (const s of [-1, 1]) { wm(g, G_CYL(), M.u, s * 0.15, 0.7, -0.31, 0.05, 0.26, 0.05); wm(g, G_CYL(), M.t, s * 0.15, 0.84, -0.31, 0.055, 0.02, 0.055); } for (let k = 0; k < 3; k++) wm(g, G_BOX(), M.u, 0, 0.32 + k * 0.08, -0.375, 0.3, 0.03, 0.02); return []; },
   },
   attach: {
@@ -108,20 +108,31 @@ function wzRig(L) {
   R.hips.add(R.tL, R.tR); R.tL.position.set(0.11, 0, 0); R.tR.position.set(-0.11, 0, 0); R.tL.add(R.kL); R.tR.add(R.kR); R.kL.position.y = -0.44; R.kR.position.y = -0.44;
   R.torso.add(R.gun); R.gun.position.set(-0.13, 0.33, 0.24);
   if (L.alien) WZ_ALIEN[L.alien](R, L);
-  else {
-    const P = L.parts || { helmet: L.style, chest: L.style, shoulders: L.style, arms: L.style, legs: L.style, back: L.style };
-    wm(R.hips, G_BOX(), M.u, 0, -0.02, 0, 0.3, 0.16, 0.2); if (P.chest === 'bastion') wm(R.hips, G_BOX(), M.p, 0, 0.0, 0, 0.34, 0.14, 0.24);
-    WZ_PARTS.helmet[P.helmet](R.head, M); if (L.attach && WZ_PARTS.attach[L.attach]) WZ_PARTS.attach[L.attach](R.head, M);
-    WZ_PARTS.chest[P.chest](R.torso, M);
-    WZ_PARTS.shoulder[P.shoulders](R.sL, M, 1); WZ_PARTS.shoulder[P.shoulders](R.sR, M, -1);
-    WZ_PARTS.arm[P.arms](R.sL, R.eL, M); WZ_PARTS.arm[P.arms](R.sR, R.eR, M);
-    WZ_PARTS.leg[P.legs](R.tL, R.kL, M); WZ_PARTS.leg[P.legs](R.tR, R.kR, M);
-    R.jets = WZ_PARTS.back[P.back](R.torso, M, R) || [];
-    if (P.chest === 'bastion') R.bulk = 1.12;
-  }
+  else wzDress(R, L);
   const k = R.H / 1.86; R.root.scale.set(k * (R.bulk || 1), k, k * (R.bulk || 1));
   R.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
   return R;
+}
+// the armour on a rig: the Blender-modelled kit pieces (assets/wzkit.glb) where they are loaded, the primitive builds otherwise
+function wzDress(R, L) {
+  const M = R.M, P = L.parts || { helmet: L.style, chest: L.style, shoulders: L.style, arms: L.style, legs: L.style, back: L.style };
+  wm(R.hips, G_BOX(), M.u, 0, -0.02, 0, 0.3, 0.16, 0.2); if (P.chest === 'bastion') wm(R.hips, G_BOX(), M.p, 0, 0.0, 0, 0.34, 0.14, 0.24);
+  wzKit(R.hips, 'hips_' + P.chest, M);
+  if (!wzKit(R.head, 'helm_' + P.helmet, M)) WZ_PARTS.helmet[P.helmet](R.head, M); if (L.attach && WZ_PARTS.attach[L.attach]) WZ_PARTS.attach[L.attach](R.head, M);
+  if (!wzKit(R.torso, 'chest_' + P.chest, M)) WZ_PARTS.chest[P.chest](R.torso, M);
+  const sh = P.shoulders;
+  if (!wzKit(R.sL, 'shoulder_' + sh, M)) WZ_PARTS.shoulder[sh](R.sL, M, 1);
+  if (!wzKit(R.sR, sh === 'hunter' ? 'shoulder_hunterR' : 'shoulder_' + sh, M, true)) WZ_PARTS.shoulder[sh](R.sR, M, -1);
+  for (const [u, f] of [[R.sL, R.eL], [R.sR, R.eR]]) if (!(wzKit(u, 'arm_' + P.arms + '_up', M) && wzKit(f, 'arm_' + P.arms + '_fo', M))) WZ_PARTS.arm[P.arms](u, f, M);
+  for (const [t, k] of [[R.tL, R.kL], [R.tR, R.kR]]) if (!(wzKit(t, 'leg_' + P.legs + '_th', M) && wzKit(k, 'leg_' + P.legs + '_kn', M))) WZ_PARTS.leg[P.legs](t, k, M);
+  R.jets = (P.back === 'hunter' ? WZ_PARTS.back.hunter(R.torso, M, R, wzKit(R.torso, 'back_hunter', M)) : wzKit(R.torso, 'back_' + P.back, M) ? [] : WZ_PARTS.back[P.back](R.torso, M, R)) || [];
+  R.bulk = P.chest === 'bastion' ? 1.12 : P.chest === 'aegis' ? 1.06 : 1;
+}
+// swap the armour on a live rig (when the kit finishes loading after units were already on the field)
+function wzRedress(R) {
+  if (!R || R.L.alien) return;
+  for (const k of ['hips', 'torso', 'head', 'sL', 'sR', 'eL', 'eR', 'tL', 'tR', 'kL', 'kR']) for (const c of [...R[k].children]) if (c.isMesh || c.userData.kit) R[k].remove(c);
+  R.cape = null; wzDress(R, R.L); R.root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
 }
 // the Vharr Dominion
 const WZ_ALIEN = {
