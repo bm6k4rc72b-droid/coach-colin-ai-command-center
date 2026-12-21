@@ -140,3 +140,27 @@ function wzSovereignUpdate(m, dt) {
 { const _sm = wzStartMission; wzStartMission = function (i, replay = false) { if (WZ_MISSIONS[i] && WZ_MISSIONS[i].id === 'sovereign') wzIvoryReset(); WZ.sovWard = false; return _sm(i, replay); }; }
 setTimeout(() => { if (window.__game && window.__game._wz) { const _w = window.__game._wz; window.__game._wz = () => ({ ..._w(), WZ_IVORY, wzSovereignStart }); } }, 0);
 WZ_VOICE.SOVEREIGN = { col: '#f4e6b8', pitch: 0.5, rate: 0.85 }; WZ_NAMES.SOVEREIGN = 'The Pale Sovereign';
+
+// ---------------------------------------------------------------- straight in from the title screen
+// "Fight the Pale Sovereign" starts the game, drops you at the Ivory Court's steps and starts mission 6 at once. The whole
+// Arc campaign is open from the start (pick any mission in the War Room, Tab), and the Sovereign's regalia is yours to wear.
+function wzJumpToSovereign() {
+  const go = () => {
+    const at = wzSite('ivory').add(new THREE.Vector3(0, 0.3, 36)); WZ.checkpoint = at.clone();
+    if (typeof MOUNT !== 'undefined' && MOUNT.on && window.__game._x) try { window.__game._x().dismount(); } catch (e) { /* on foot already */ }
+    window.__game.teleport(at.x, at.z, at.y + 0.05); cam.yaw = 0; // facing north, up the aisle to the throne
+    let n = 0; const wait = setInterval(() => { if (++n > 100) return clearInterval(wait); if (!WZ.on) return; clearInterval(wait); WZ.ff = null; wzStartMission(WZ_MISSIONS.findIndex((M) => M.id === 'sovereign'), true); }, 100);
+  };
+  if (!UI_STATE.started) { startGame(); setTimeout(go, 50); } else go();
+}
+(function sovereignTitleButton() {
+  const st = document.createElement('style'); st.textContent = '#titleSov { margin: 0; font-family: var(--f-display); letter-spacing: 0.1em; font-size: 14px; padding: 9px 22px; border-radius: 999px; border: 1px solid rgba(255, 226, 150, 0.85); background: linear-gradient(180deg, rgba(255, 244, 214, 0.22), rgba(216, 176, 80, 0.18)); color: #fff6dc; cursor: pointer; box-shadow: 0 0 18px rgba(216, 176, 80, 0.35); } #titleSov:hover { background: rgba(255, 236, 180, 0.3); }';
+  document.head.appendChild(st);
+  const b = document.createElement('button'); b.id = 'titleSov'; b.hidden = true; b.textContent = '♛ Fight the Pale Sovereign';
+  b.addEventListener('click', (e) => { e.stopPropagation(); wzJumpToSovereign(); });
+  const sub = document.querySelector('#title .sub'), anchor = document.getElementById('titleForge') || document.getElementById('startBtn');
+  if (sub) { const w = document.createElement('div'); w.style.cssText = 'text-align:center;margin:10px 0 4px'; w.appendChild(b); sub.insertAdjacentElement('afterend', w); } else if (anchor) anchor.insertAdjacentElement('afterend', b); // at the top of the title card, where it is seen
+  setInterval(() => { const s = document.getElementById('startBtn'); b.hidden = !s || s.hidden || UI_STATE.started; }, 300);
+})();
+// every mission is open in the War Room from the start, and the regalia is owned
+{ const _load = wzLoad; wzLoad = function () { const p = _load(); p.ffUnlocked = true; if (p.owned && p.owned.set && !p.owned.set.includes('sovereign')) p.owned.set.push('sovereign'); return p; }; }
