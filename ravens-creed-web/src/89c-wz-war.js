@@ -122,14 +122,14 @@ function wzBossUpdate(m, dt) {
 // ---------------------------------------------------------------- the mission director
 function wzStartMission(i, replay = false) {
   for (const u of WZ.foes.slice()) if (u.mi != null) u.remove();
-  WZ.mi = i; const M = WZ_MISSIONS[i]; WZ.m = { M, i, kills: 0, deaths: 0, t: 0, startXp: WZ.prof.xp, medals: 0, replay };
+  WZ.mi = i; const M = WZ_MISSIONS[i]; WZ.m = { M, i, kills: 0, deaths: 0, t: 0, el: 0, startXp: WZ.prof.xp, medals: 0, replay };
   if (i === 2) for (const k of ['batA', 'batB', 'batC']) { const S = WZ.sites[k]; if (!S.alive && replay) { S.alive = true; S.g.visible = true; S.planted = 0; } }
   if (i === 4) { WZ.gateWall.open = false; WZ.gateWall.c.on = true; WZ.gateWall.m.visible = true; for (const p of WZ.pylons) { p.g.visible = false; p.link.visible = false; p.c.on = false; } }
   M.start(WZ.m); wzRadio(M.intro); wzHud.title(`MISSION ${i + 1}`, M.title, M.sub); WZ.cine = Math.max(WZ.cine, 3.2); wzHud.objective();
 }
 function wzMissionUpdate(dt) {
   if (WZ.ff) return wzFirefightUpdate(dt);
-  const m = WZ.m; if (!m) return; m.t += dt;
+  const m = WZ.m; if (!m) return; m.el += dt; // the mission's own clock; m.t is each mission's countdown
   let done = false; try { done = m.M.update(m, dt); } catch (e) { console.warn('mission', e); }
   if (!done) return;
   const M = m.M, P = WZ.prof; if (M.done) M.done(m);

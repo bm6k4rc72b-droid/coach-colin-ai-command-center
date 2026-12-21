@@ -43,7 +43,7 @@ function wzKitLoad() {
       })());
       if (WZPACK_SRC) jobs.push((async () => {
         let txt = WZPACK_SRC; if (txt.startsWith('url:')) { const r = await fetch(new URL(txt.slice(4), document.baseURI)); if (!r.ok) throw new Error('wzpack ' + r.status); txt = await r.text(); }
-        const pack = JSON.parse(txt), tex = {}, ld = new THREE.TextureLoader();
+        const pack = JSON.parse(txt), tex = {}, ld = new THREE.TextureLoader(); WZK.art = {}; for (const k in pack) if (k.startsWith('art_')) { WZK.art[k.slice(4)] = 'data:image/jpeg;base64,' + pack[k]; delete pack[k]; }
         await Promise.all(Object.entries(pack).map(async ([k, b64]) => {
           const t = await ld.loadAsync('data:image/jpeg;base64,' + b64); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4;
           if (k.endsWith('_d') || k === 'sky_env') t.colorSpace = THREE.SRGBColorSpace; tex[k] = t;
@@ -119,3 +119,13 @@ WZ_SUBS.push(() => wzKitEnvUpdate());
 for (const cat of ['helmet', 'chest', 'shoulder', 'arm', 'leg', 'back']) { WZ_PARTS[cat].crimson = WZ_PARTS[cat].legion; WZ_PARTS[cat].aegis = WZ_PARTS[cat].bastion; }
 if (WZ_RANK_UNLOCKS[8]) WZ_RANK_UNLOCKS[8].push('set:crimson');
 { const _load = wzLoad; wzLoad = function () { const p = _load(); if (p.owned && p.owned.set && !p.owned.set.includes('aegis')) p.owned.set.push('aegis'); return p; }; }
+
+// the Armory's character sheets: concept art for each armour set (made locally with Open Generative AI's free engine,
+// stable-diffusion.cpp + Z-Image Turbo), the set's name and bonus; a click equips the whole set
+const WZ_SET_LINES = { legion: 'Balanced assault plate · faster shields', hunter: 'Clan samurai plate · speed and jetpack fuel', bastion: 'Veteran power armour · health and melee', crimson: 'Ribbed plate with energy veins · jetpack fuel', aegis: 'Black-and-gold command plate · faster shields', sovereign: 'Hooded white regalia · defeat the Pale Sovereign to claim it' };
+function wzSheetHTML(sets, E) {
+  const cards = sets.map((s) => { const own = wzOwns('set', s), on = Object.values(E.parts).every((p) => p === s), art = WZK.art && WZK.art[s], pr = WZ_PRICES.set[s];
+    return `<button class="it sheet${on ? ' on' : ''}${own ? '' : ' lock'}" data-fullset="${s}">${art ? `<img src="${art}" alt="">` : ''}<b>${WZ_ARMOR_SETS[s]}</b><small>${WZ_SET_LINES[s] || ''}${own ? '' : ` · ${wzLockText('set', s)}${pr ? ` or ${pr} cr` : ''}`}</small></button>`; }).join('');
+  return `<h4>Armour sets</h4><div class="sheets">${cards}</div>`;
+}
+{ const st = document.createElement('style'); st.textContent = '#wzUI .sheets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#wzUI .sheet{display:flex;flex-direction:column;gap:4px;padding:6px}#wzUI .sheet img{width:100%;aspect-ratio:2/3;object-fit:cover;background:#0b0d10;border:1px solid rgba(127,227,255,.2)}#wzUI .sheet b{font-size:13px}'; document.head.appendChild(st); }

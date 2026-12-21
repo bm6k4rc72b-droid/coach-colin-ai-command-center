@@ -459,6 +459,75 @@ for s in (-1, 1):
         box(X, 'u', (0.06, 0.08, 0.05), (s * (0.12 + k * 0.07), -0.02, 0.13 - k * 0.075), rot=(0, s * (0.35 + k * 0.5), 0), bevel=0.012)
         box(X, 't', (0.062, 0.012, 0.052), (s * (0.12 + k * 0.07), 0.02, 0.13 - k * 0.075), rot=(0, s * (0.35 + k * 0.5), 0), bevel=0.003)
 
+# The Pale Sovereign (original design inspired by the user's reference of a hooded, masked ruler in white): a deep white
+# hood over a pewter mask with eye slits and a grille, white plate with gold collar, straps and belt, a long white robe
+# and cape, gold-ringed greaves. Slots: p white plate, s pewter mask, t gold, cloth white cloth, u dark recesses.
+S = 'sovereign'
+H = 'helm_' + S
+ell(H, 'cloth', (0.172, 0.2, 0.19), (0, 0.15, -0.025), keep=lambda x, y, z: z < 0.5 or y > 0.75, solid=0.016, u=40)
+ell(H, 'cloth', (0.21, 0.2, 0.2), (0, -0.02, -0.05), keep=lambda x, y, z: y < 0.35 and z < 0.35, solid=0.014, u=40)
+ell(H, 's', (0.112, 0.138, 0.11), (0, 0.11, 0.03), keep=front(-0.05), solid=0.01)
+box(H, 's', (0.2, 0.03, 0.06), (0, 0.17, 0.1), rot=(0.3, 0, 0), bevel=0.01)
+for sd in (-1, 1): box(H, 'gl', (0.045, 0.011, 0.012), (sd * 0.042, 0.138, 0.135), rot=(0, sd * 0.25, sd * -0.12), bevel=0.003)
+for k in (-1, 0, 1): box(H, 'u', (0.008, 0.045, 0.01), (k * 0.022, 0.05, 0.134), bevel=0.002)
+box(H, 's', (0.012, 0.07, 0.012), (0, 0.1, 0.14), bevel=0.003)
+C = 'chest_' + S
+cyl(C, 'cloth', 0.16, 0.48, (0, 0.25, 0), taper=1.15, bevel=0.02, n=28, rz=0.13)
+box(C, 'p', (0.4, 0.24, 0.25), (0, 0.42, 0.01), bevel=0.07, seg=5, taper=(1.05, 0.95))
+tor(C, 't', 0.12, 0.028, (0, 0.575, 0.01), scale=(1.1, 1, 1.15))
+for sd in (-1, 1): box(C, 't', (0.035, 0.26, 0.014), (sd * 0.08, 0.42, 0.14), rot=(0, 0, sd * 0.35), bevel=0.005)
+box(C, 't', (0.09, 0.06, 0.018), (0, 0.5, 0.145), bevel=0.008)
+band(C, 't', 0.175, 0.14, 0.1, 0.15, -math.pi, math.pi, thick=0.014, n=40)
+box(C, 't', (0.11, 0.07, 0.025), (0, 0.125, 0.155), bevel=0.01)
+X = 'hips_' + S
+cyl(X, 'cloth', 0.3, 0.82, (0, -0.42, 0), taper=0.58, bevel=0.01, n=40, rz=0.26)
+box(X, 'cloth', (0.2, 0.8, 0.02), (0, -0.42, 0.2), rot=(-0.1, 0, 0), bevel=0.004, taper=(0.8, 1))
+box(X, 't', (0.2, 0.025, 0.022), (0, -0.82, 0.24), rot=(-0.1, 0, 0), bevel=0.005)
+B = 'back_' + S
+box(B, 'cloth', (0.56, 1.45, 0.022), (0, -0.1, -0.2), rot=(0.08, 0, 0), bevel=0.004, taper=(0.75, 1))
+for sd in (-1, 1): ell(B, 't', (0.035, 0.035, 0.02), (sd * 0.2, 0.56, 0.06))
+P = 'shoulder_' + S
+ell(P, 'p', (0.13, 0.1, 0.14), (0.03, 0.03, 0), rot=(0, 0, -0.3), keep=upper(-0.05), solid=0.014)
+band(P, 't', 0.131, 0.141, -0.025, -0.005, -math.pi, math.pi, thick=0.008, n=40).location = (0.03, 0.03, 0)
+box(P, 'cloth', (0.16, 0.22, 0.012), (0.1, -0.1, 0.0), rot=(0, 0, -0.25), bevel=0.003, taper=(0.8, 1))
+A = 'arm_%s_up' % S
+cyl(A, 'cloth', 0.06, 0.24, (0, -0.13, 0), taper=0.8, bevel=0.01, n=20)
+ell(A, 's', (0.055, 0.055, 0.055), (0, -0.28, 0))
+A = 'arm_%s_fo' % S
+box(A, 'p', (0.1, 0.23, 0.105), (0, -0.12, 0), bevel=0.03, seg=4, taper=(1.18, 1.18))
+tor(A, 't', 0.065, 0.008, (0, -0.03, 0), n=20, m=6)
+box(A, 'p', (0.075, 0.085, 0.09), (0, -0.275, 0.01), bevel=0.026, seg=3)
+L = 'leg_%s_th' % S
+cyl(L, 'cloth', 0.08, 0.32, (0, -0.2, 0), taper=1.1, bevel=0.012, n=24)
+L = 'leg_%s_kn' % S
+arctor(L, 't', 0.055, 0.014, math.radians(0), math.radians(360), (0, 0.0, 0.07))
+ell(L, 'p', (0.065, 0.07, 0.06), (0, 0, 0.055))
+box(L, 'p', (0.115, 0.34, 0.12), (0, -0.21, 0.01), bevel=0.035, seg=4, taper=(1.15, 1.2))
+box(L, 'p', (0.12, 0.085, 0.26), (0, -0.425, 0.05), bevel=0.03, seg=3, taper=(0.95, 0.9))
+box(L, 't', (0.115, 0.012, 0.03), (0, -0.39, 0.17), bevel=0.004)
+
+# The Ivory Throne (scene piece, metres, facing +z): marble dais and throne, a gold ring halo with a dark disc behind it.
+# Slots: m marble, g gold, c cloth cushion, d dark stone
+T = 'ivory_throne'
+for k, (w, d) in enumerate(((7.0, 6.0), (5.6, 4.8), (4.2, 3.6))):
+    box(T, 'm', (w, 0.3, d), (0, 0.15 + k * 0.3, -0.4 - k * 0.3), bevel=0.04)
+    box(T, 'g', (w + 0.02, 0.04, 0.04), (0, 0.29 + k * 0.3, -0.4 - k * 0.3 + d / 2), bevel=0.01)
+box(T, 'm', (1.9, 0.62, 1.35), (0, 1.21, -1.25), bevel=0.06)
+box(T, 'c', (1.6, 0.14, 1.2), (0, 1.58, -1.2), bevel=0.05, seg=4)
+box(T, 'm', (1.85, 2.9, 0.4), (0, 2.9, -1.95), bevel=0.08, taper=(0.82, 1))
+box(T, 'g', (1.5, 0.1, 0.06), (0, 2.0, -1.73), bevel=0.02)
+for sd in (-1, 1):
+    box(T, 'm', (0.32, 0.26, 1.35), (sd * 1.05, 1.95, -1.2), bevel=0.06)
+    ell(T, 'g', (0.17, 0.17, 0.17), (sd * 1.05, 2.1, -0.5))
+    cyl(T, 'm', 0.2, 2.9, (sd * 1.15, 2.35, -1.95), bevel=0.02, n=20)
+    cyl(T, 'g', 0.24, 0.12, (sd * 1.15, 3.85, -1.95), bevel=0.02, n=20)
+tor(T, 'g', 2.05, 0.16, (0, 3.9, -2.25), rot=(math.pi / 2, 0, 0), n=64, m=12)
+tor(T, 'g', 1.75, 0.05, (0, 3.9, -2.24), rot=(math.pi / 2, 0, 0), n=64, m=8)
+cyl(T, 'd', 2.0, 0.1, (0, 3.9, -2.32), rot=(math.pi / 2, 0, 0), bevel=0.01, n=64)
+for k in range(16):
+    a = k / 16 * 2 * math.pi
+    ell(T, 'g', (0.1, 0.1, 0.07), (math.cos(a) * 2.05, 3.9 + math.sin(a) * 2.05, -2.08))
+
 # ------------------------------------------------------------------ merge, UV, rotate into Blender's frame, export
 toY = Matrix.Rotation(math.pi / 2, 4, 'X')  # game (x, y, z) -> Blender (x, -z, y), which the glTF exporter turns back
 for (piece, slot), obs in PARTS.items():

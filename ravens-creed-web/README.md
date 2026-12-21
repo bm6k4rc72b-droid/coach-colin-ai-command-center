@@ -14,6 +14,23 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Pale Sovereign and the Armory character sheets
+
+- **Mission 6, The Pale Sovereign.** After the Hierarch falls, a summons comes from the Ivory Court on the Arc's eastern
+  ridge: a marble colonnade with white banners, braziers and six statues lining a crimson aisle to an ivory throne
+  with a gold ring halo. On the throne sits the Pale Sovereign. He is an original hooded tyrant-king in white robes,
+  white plate and gold, with an iron mask and glowing eye slits (`89f-wz-sovereign.js`; throne and regalia modelled in
+  Blender, `tools/mifblender/models/wzkit.py`).
+  - He rises when you approach.
+  - He fires doom-bolt barrages and knocks you back with a shockwave when you get close.
+  - From 60% health he fires rings of bolts, and the statues step down as Ivory Sentinels. While they stand, they
+    ward him from all damage.
+  - Beating him unlocks his **Ivory Sovereign Regalia** as a sixth armour set.
+- **Armory character sheets.** The Armour tab opens with a concept-art card for every set; one click equips the whole
+  set. The art was made locally with Open Generative AI's free engine (`tools/open-generative-ai`).
+- **Fix:** mission countdowns (the Squad Hel evac and the Hierarch gate breach) now run. The director's clock used to
+  cancel them out.
+
 ## What's new: new armour in the Arc of Aurvangr
 
 The war zone's soldiers wear armour modelled in Blender (bevelled, smooth-shaded pieces from

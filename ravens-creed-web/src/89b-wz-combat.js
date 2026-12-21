@@ -334,7 +334,7 @@ function wzBuildPlayerModels() {
   if (WZ.vm) camera.remove(WZ.vm); WZ.vm = wzViewModel(S.id, L, E.coat[S.id] || 'std'); camera.add(WZ.vm); if (!camera.parent) scene.add(camera);
   WZ.vm.visible = WZ.on && WZ.view === 'first';
 }
-function wzPlayerLook() { const E = WZ.prof.equip; return { style: E.parts.chest, parts: E.parts, prim: E.prim, sec: E.sec, visor: WZ_VISORS[E.visor] || 0xd8a030, attach: E.attach, glow: E.parts.helmet === 'bastion' || E.parts.helmet === 'aegis' ? 0xff2a20 : 0xff3020, trim: E.parts.chest === 'crimson' ? 0xe8e0d8 : 0xd8a838, cloth: E.sec, H: E.parts.chest === 'bastion' ? 2.1 : E.parts.chest === 'aegis' ? 1.92 : 1.86 }; }
+function wzPlayerLook() { const E = WZ.prof.equip; return { style: E.parts.chest, parts: E.parts, prim: E.prim, sec: E.sec, visor: WZ_VISORS[E.visor] || 0xd8a030, attach: E.attach, glow: E.parts.helmet === 'bastion' || E.parts.helmet === 'aegis' ? 0xff2a20 : E.parts.helmet === 'sovereign' ? 0xfff0c0 : 0xff3020, trim: E.parts.chest === 'crimson' ? 0xe8e0d8 : 0xd8a838, cloth: E.sec, H: E.parts.chest === 'bastion' ? 2.1 : E.parts.chest === 'aegis' ? 1.92 : 1.86 }; }
 function wzCurW() { const S = WZ.wpn[WZ.slot]; return S ? WZ_WPN[S.id] : WZ_WPN.storm; }
 function wzSwap(i) {
   if (WZ.dead) return; const n = i ?? (WZ.slot + 1) % WZ.wpn.length; if (n === WZ.slot || !WZ.wpn[n]) return;
