@@ -30,7 +30,7 @@ const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 const errors = []; page.on('pageerror', (e) => errors.push(e.message));
 const results = []; let failed = 0;
 const check = async (name, fn) => {
-  if (process.env.ONLY && !name.includes(process.env.ONLY)) return; // ONLY=<part of a name> runs just the matching checks
+  if (process.env.ONLY && !process.env.ONLY.split('|').some((o) => name.includes(o))) return; // ONLY=<part of a name>[|<another>] runs just the matching checks
   try { const out = await page.evaluate(fn); const ok = out && out.ok; results.push([ok ? 'PASS' : 'FAIL', name, JSON.stringify(out)]); if (!ok) failed++; }
   catch (e) { results.push(['FAIL', name, e.message.split('\n')[0]]); failed++; }
   if (shotsDir) await page.screenshot({ path: join(shotsDir, name.replace(/\W+/g, '-') + '.png') });
@@ -216,6 +216,28 @@ try {
     document.getElementById('speakIn').value = 'let me carry the rest up for you'; document.getElementById('speakForm').requestSubmit();
     await new Promise((r) => setTimeout(r, 400)); const d = g.dialog(); g.force.embed = null;
     return { ok: shown && d && d.node === 'H_HELPED', node: d && d.node };
+  });
+  await check('arc war zone', async () => {
+    const g = window.__game, Z = g._wz(), W = Z.WZ, t = g._t(), V = t.THREE.Vector3;
+    if (g._x().MOUNT.on) g._x().dismount();
+    g.teleport(W.spawn.x, W.spawn.z, W.spawn.y + 0.05); t.cam.yaw = 0; t.cam.pitch = 0.04; g.sim(0.3);
+    for (let i = 0; i < 60 && !(W.Y && W.bvh); i++) { await new Promise((r) => setTimeout(r, 100)); g.sim(0.1); }
+    const entered = W.on && document.body.classList.contains('wz') && W.allies.length >= 10 && !!W.m;
+    // a Vharr warrior 12 m ahead: the rifle hits it, then a headshot finishes it
+    const p = t.player.pos, u = new Z.WzUnit('vharr', new V(p.x, p.y, p.z - 12)); const hp0 = u.hp + u.sh, k0 = W.prof.kills, xp0 = W.prof.xp + W.prof.lvl * 1e6;
+    const aim = () => { const c = u.center(new V()).sub(t.camera.position); t.cam.yaw = Math.atan2(-c.x, -c.z); t.cam.pitch = -Math.asin(c.y / c.length()); };
+    W.trig = true; W.trigEdge = true; for (let i = 0; i < 12; i++) { aim(); g.sim(0.05); } W.trig = false; const hurt = u.dead || u.hp + u.sh < hp0;
+    for (let i = 0; i < 3 && !u.dead; i++) Z.wzDamage(u, 999, { from: 'player', wpn: Z.WZ_WPN.storm, head: true, type: 'ballistic' }); g.sim(0.2);
+    const scored = u.dead && W.prof.kills === k0 + 1 && W.prof.xp + W.prof.lvl * 1e6 > xp0 && W.prof.medals.head > 0;
+    // first person, the Armory and the save
+    Z.wzToggleView(); g.sim(0.1); const fp = W.view === 'first' && W.vm.visible && !W.rig.root.visible; Z.wzToggleView(); g.sim(0.1);
+    Z.wzOpenUI('armour'); Z.wzUIClick({ visor: 'silver' }); Z.wzUIClick({ tab: 'medals' }); const ui = !document.getElementById('wzUI').hidden && document.querySelectorAll('#wzUI .mg img').length > 25; Z.wzCloseUI();
+    let saved = null; try { saved = JSON.parse(localStorage.getItem('rc-wz-v1')).equip.visor; } catch (e) { /* none */ }
+    // the war goes on: landers bring the Vharr in
+    let foes = 0; for (let i = 0; i < 36; i++) { g.sim(0.5); foes = Math.max(foes, W.foes.filter((f) => !f.dead).length); } const war = foes >= 3;
+    const grade = window.__game._grade().IMAX.war > 0.5;
+    g.teleport(W.gate.out.x, W.gate.out.z, W.gate.out.y + 0.05); g.sim(0.3); const left = !W.on && !document.body.classList.contains('wz');
+    return { ok: entered && hurt && scored && fp && ui && saved === 'silver' && war && left, entered, hurt, scored, fp, ui, saved, war, grade, left, foes, allies: W.allies.length, mission: W.m && W.m.M.id };
   });
 } catch (e) { results.push(['FAIL', 'boot', e.message.split('\n')[0]]); failed++; }
 if (errors.length) { results.push(['FAIL', 'page errors', errors.slice(0, 5).join(' | ')]); failed++; }
