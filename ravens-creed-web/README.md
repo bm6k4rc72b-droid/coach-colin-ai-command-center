@@ -14,6 +14,34 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Ring-Gate and the Arc of Aurvangr (sci-fi war zone)
+
+A Ring-Gate now stands on Valdrheim's square, last in the row of realm doors after the Neon Rift (E to step through). It opens on the **Arc of Aurvangr**, a
+ring-world whose band climbs into the sky past a gas giant, where a war is already under way when you arrive: Legion
+dropships land troops, Vharr landers drop squads, capital ships trade fire overhead, and allied soldiers fight beside you.
+All names and designs are original, inspired by the genres you asked for:
+
+- **Einherjar Legion** sealed assault plate (inspired by Halo), **Hunter clan** duraplate with a T-slit helm, jetpack and
+  cape (inspired by The Mandalorian), **Bastion Chapter** power armour (inspired by Warhammer 40K), and you can mix pieces.
+- **Weapons**: Legion rifles, burst carbine, sidearm, shotgun, sniper and rocket launcher; Hunter ion lance, blaster,
+  flamer and wrist darts; Bastion bolter, bolt pistol, plasma gun and chainblade; plus Vharr weapons you pick up.
+- **Shooting**: first person and third person (V), aim-down-sights and scopes, recoil and bloom, recharging shields with
+  health underneath, frag and sticky grenades, melee and back assassinations, armour abilities (jetpack, thruster,
+  overshield, active camo, barrier dome).
+- **Story**: five missions start the moment you arrive (Hold the Gate, Echoes on the Wire, Break the Mortar Line, Squad
+  Hel, The Hierarch Falls), voiced over radio by your helmet AI MUNINN and your squad, ending in a boss fight. Then
+  Firefight: endless waves.
+- **Progression**: 60 ranks plus Ascension, credits, 30+ medals, weapon commendations that unlock coatings, rotating
+  challenges, an Armory for armour pieces, colours, visors, attachments, weapons, abilities and perks, and a service record.
+- **Look**: a Nolan-style large-format grade inside the Arc: hard contrast, teal shadows, warm fire and skin, muted
+  greens, film grain, vignette and 2.20:1 bars during cinematic beats.
+- **Libraries**: Yuka (squad AI), three-mesh-bvh (fast bullet raycasts) and ZzFX (every weapon and shield sound,
+  synthesised). The characters and the map are built procedurally in code.
+
+Controls in the Arc: mouse to aim, click to fire, right-click to aim or zoom, R reload, Q or 1/2 switch weapon, F melee,
+G frag, T sticky, X ability, Space jump (hold in the air to fly with a jetpack), E use or pick up, V first/third person,
+B Armory, Tab War Room (missions, Firefight, difficulty, challenges), H help.
+
 ## What's new: your combat track
 
 Fights now play "Still More Fighting" (metal orchestra) instead of the synthesised band: the intro once, then a

@@ -239,6 +239,20 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 19: war-zone libraries (the Arc of Aurvangr)
+
+Three open-source JavaScript libraries for the sci-fi war zone in Raven's Creed (`ravens-creed-web/src/89*-wz-*.js`),
+pinned in its `package.json`; the shipped page loads the same versions from jsDelivr only when you enter the Arc.
+
+| Library | Version | What it does in the game |
+|---|---|---|
+| [Mugen87/yuka](https://github.com/Mugen87/yuka) (MIT) | 0.7.8 | Squad AI steering: every Legion trooper and Vharr soldier is a Yuka vehicle with arrive and separation behaviours, so squads advance, spread out and hold positions instead of stacking (falls back to simple steering if it can't load) |
+| [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) (MIT) | 0.10.1 | Bounding-volume hierarchy over the war zone's terrain and structures, so hitscan bullets, sniper shots and AI line-of-sight raycasts stay fast with dozens of soldiers firing |
+| [KilledByAPixel/ZzFX](https://github.com/KilledByAPixel/ZzFX) (`zzfx`, MIT) | 1.4.0 | Embedded sound generator: every rifle, plasma bolt, ion lance, flamer, shield pop, recharge, medal chime and the distant-battle bed is synthesised at load time (no audio files), then placed in 3D with distance filtering and speed-of-sound delay |
+
+Nothing in a browser replaces Blender or Unreal for authoring; the Arc's soldiers, armour, weapons and terrain are built
+procedurally in code with Three.js.
+
 ## Batch 18: audio repos (saber sound first)
 
 `tools/audio-repos/setup.sh` pins and installs Howler.js, Tone.js, Omnitone, sfx-skill, Lumina SFX, Walzer, ReelCue,
