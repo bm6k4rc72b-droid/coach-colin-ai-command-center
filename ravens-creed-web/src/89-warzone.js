@@ -33,6 +33,7 @@ const WZ_SITES = {
   base: { x: 0, z: 236, r: 46, h: 6 }, relay: { x: 0, z: -6, r: 21, h: 8.5 }, batA: { x: -150, z: -40, r: 15, h: 9 },
   batB: { x: 156, z: -86, r: 15, h: 10 }, batC: { x: -58, z: -152, r: 15, h: 9.5 }, crash: { x: 176, z: 72, r: 22, h: 5.5 },
   citadel: { x: 0, z: -248, r: 56, h: 12 }, west: { x: -170, z: 150, r: 14, h: 6 },
+  ivory: { x: 165, z: -195, r: 30, h: 9 },
 };
 const WZ_SITE_LIST = Object.values(WZ_SITES), WZ_CRATERS = [];
 { let s = 7; const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;

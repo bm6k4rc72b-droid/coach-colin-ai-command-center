@@ -15,7 +15,7 @@ const WZ_RANK_UNLOCKS = {
   8: ['weapon:longspear', 'visor:crimson'], 9: ['weapon:chainblade', 'perk:brawler'], 10: ['set:bastion', 'attach:plume', 'abil:overshield', 'color:4'], 11: ['perk:bandolier'], 12: ['weapon:plasma', 'abil:barrier'], 13: ['visor:emerald', 'attach:horns'], 14: ['weapon:fenrir', 'perk:deepshield'],
   15: ['abil:camo', 'perk:marathon', 'color:2'], 16: ['weapon:flamer'], 18: ['weapon:darts', 'perk:scavenger'], 20: ['visor:violet', 'slot:perk3'], 25: ['visor:sunset', 'attach:halo'], 30: ['fx:lightning'], 40: ['fx:embers'], 50: ['fx:ravens'],
 };
-const WZ_PRICES = { set: { hunter: 1500, bastion: 3000 }, attach: { crest: 400, rangefinder: 400, plume: 600, horns: 800, halo: 2000 }, visor: { cyan: 250, black: 300, crimson: 300, emerald: 350, violet: 500, sunset: 800 }, abil: { thruster: 1200, overshield: 1800, barrier: 2000, camo: 2200 }, perk: { quickcharge: 600, steady: 800, brawler: 800, bandolier: 900, deepshield: 1000, marathon: 1000, scavenger: 1200 }, coat: { raven: 600 } };
+const WZ_PRICES = { set: { hunter: 1500, bastion: 3000, crimson: 2500, aegis: 0, sovereign: 9000 }, attach: { crest: 400, rangefinder: 400, plume: 600, horns: 800, halo: 2000 }, visor: { cyan: 250, black: 300, crimson: 300, emerald: 350, violet: 500, sunset: 800 }, abil: { thruster: 1200, overshield: 1800, barrier: 2000, camo: 2200 }, perk: { quickcharge: 600, steady: 800, brawler: 800, bandolier: 900, deepshield: 1000, marathon: 1000, scavenger: 1200 }, coat: { raven: 600 } };
 const WZ_MEDALS = {
   double: ['Double Kill', 50, 1, '×2'], triple: ['Triple Kill', 100, 2, '×3'], quad: ['Quad Kill', 160, 3, '×4'], massacre: ['Massacre', 260, 4, '×5'],
   spree: ['Killing Spree', 100, 1, '5'], rampage: ['Rampage', 200, 2, '10'], unstoppable: ['Unstoppable', 320, 3, '15'], untouchable: ['Untouchable', 500, 4, '20'], legend: ['Legend of the Arc', 1000, 5, '30'],
@@ -200,7 +200,7 @@ const wzHud = {
   xpPop(n, why) { const e = wzHud.q('.xpp'); wzHud.xpAcc = (WZ.t - (wzHud.xpT || -9) < 2.5 ? wzHud.xpAcc || 0 : 0) + n; wzHud.xpT = WZ.t; e.textContent = `+${wzHud.xpAcc} XP${why ? ' · ' + why : ''}`; e.style.opacity = 1; clearTimeout(wzHud.xpTO); wzHud.xpTO = setTimeout(() => (e.style.opacity = 0), 2400); },
   unlock(tag) { const e = wzHud.q('.unl'); e.innerHTML = 'Unlocked: ' + wzUnlockName(tag); clearTimeout(wzHud.uT); wzHud.uT = setTimeout(() => (e.innerHTML = ''), 4000); },
   boss(B) { const b = wzHud.q('.boss'); b.hidden = !B; wzHud.bossU = B; if (B) b.querySelector('.bn').textContent = B.name; },
-  summary(m) { const s = wzHud.q('.sumw'), P = WZ.prof; s.innerHTML = `<div class="sum"><h3>Mission complete · ${m.M.title}</h3><div><span>Kills</span><b>${m.kills}</b></div><div><span>Medals</span><b>${m.medals}</b></div><div><span>Deaths</span><b>${m.deaths}</b></div><div><span>Time</span><b>${Math.floor(m.t / 60)}:${String(Math.floor(m.t % 60)).padStart(2, '0')}</b></div><div><span>Rank</span><b>${wzRankName(P.lvl)}${P.asc ? ' ★' + P.asc : ''}</b></div><div><span>Credits</span><b>${P.rc}</b></div></div>`; setTimeout(() => { s.innerHTML = ''; }, 9000); },
+  summary(m) { const s = wzHud.q('.sumw'), P = WZ.prof; s.innerHTML = `<div class="sum"><h3>Mission complete · ${m.M.title}</h3><div><span>Kills</span><b>${m.kills}</b></div><div><span>Medals</span><b>${m.medals}</b></div><div><span>Deaths</span><b>${m.deaths}</b></div><div><span>Time</span><b>${Math.floor(m.el / 60)}:${String(Math.floor(m.el % 60)).padStart(2, '0')}</b></div><div><span>Rank</span><b>${wzRankName(P.lvl)}${P.asc ? ' ★' + P.asc : ''}</b></div><div><span>Credits</span><b>${P.rc}</b></div></div>`; setTimeout(() => { s.innerHTML = ''; }, 9000); },
   update(dt) {
     if (!wzHud.el || wzHud.el.hidden) return; const P = WZ.prof, S = WZ.wpn[WZ.slot], W = wzCurW();
     const sh = wzHud.q('.sh'); sh.querySelector('i').style.transform = `scaleX(${clamp(WZ.sh / WZ.maxSh, 0, 1)})`; sh.querySelector('b').style.width = (clamp(WZ.abil.os / 100, 0, 1) * 100) + '%'; sh.classList.toggle('low', WZ.sh <= 0 && !WZ.dead);
@@ -257,10 +257,11 @@ function wzRenderUI() {
   }
   if (tab === 'armour') {
     const sets = Object.keys(WZ_ARMOR_SETS);
+    h.push(wzSheetHTML(sets, E));
     for (const [slot, label] of [['helmet', 'Helmet'], ['chest', 'Chest (sets your class bonus)'], ['shoulders', 'Shoulders'], ['arms', 'Arms'], ['legs', 'Legs'], ['back', 'Back']]) { h.push(`<h4>${label}</h4><div class="grid">`); for (const s of sets) { const own = wzOwns('set', s), pr = WZ_PRICES.set[s]; h.push(item(E.parts[slot] === s, !own, WZ_ARMOR_SETS[s].split(' ').slice(0, 2).join(' '), own ? '' : `${wzLockText('set', s)} or <span class="buy">${pr} cr</span>`, `data-part="${slot}" data-set="${s}"`)); } h.push('</div>'); }
     h.push('<h4>Helmet attachment</h4><div class="grid">'); for (const a in WZ_ATTACH) { const own = wzOwns('attach', a), pr = WZ_PRICES.attach[a]; h.push(item(E.attach === a, !own, WZ_ATTACH[a], own ? '' : `${wzLockText('attach', a)}${pr ? ` or <span class="buy">${pr} cr</span>` : ''}`, `data-attach="${a}"`)); } h.push('</div>');
     h.push(`<h4>Armour effect</h4><div class="grid">${Object.keys(WZ_FX).map((f) => item(E.fx === f, !wzOwns('fx', f), WZ_FX[f].split(' (')[0], wzOwns('fx', f) ? '' : wzLockText('fx', f), `data-fx="${f}"`)).join('')}</div>`);
-    h.push(`<h4>Class bonus</h4><div style="font-size:13px;opacity:.85">${{ legion: 'Legion: faster shield recharge, balanced movement.', hunter: 'Hunter: +12% speed and +25% jetpack fuel.', bastion: 'Bastion: +40 health, heavier steps, melee +20%.' }[E.parts.chest]}</div>`);
+    h.push(`<h4>Class bonus</h4><div style="font-size:13px;opacity:.85">${{ legion: 'Legion: faster shield recharge, balanced movement.', hunter: 'Hunter: +12% speed and +25% jetpack fuel.', bastion: 'Bastion: +40 health, heavier steps, melee +20%.', crimson: 'Crimson: +25% jetpack fuel and a fast, light frame.', aegis: 'Aegis-C: faster shield recharge and a heavier command frame.', sovereign: 'Sovereign: faster shield recharge; the regalia of the Ivory Court.' }[E.parts.chest]}</div>`);
   }
   if (tab === 'colours') {
     const sw = (key) => `<div class="sw">${WZ_PALETTE.map((c, i) => `<button style="background:#${c.toString(16).padStart(6, '0')}" class="${E[key] === c ? 'on' : ''}${i >= P.colors ? ' lock' : ''}" ${i < P.colors ? `data-col="${key}" data-c="${c}"` : ''} aria-label="colour ${i + 1}"></button>`).join('')}</div>`;
@@ -291,7 +292,7 @@ function wzUIClick(d) {
   const P = WZ.prof, E = P.equip; let rebuild = false;
   if (d.close) return wzCloseUI();
   if (d.tab) { WZ.ui = d.tab; return wzRenderUI(); }
-  if (d.mis) { wzCloseUI(); WZ.ff = null; const i = +d.mis; const at = i === 0 ? WZ.spawn : i === 1 || i === 2 ? wzSite('relay').add(new THREE.Vector3(0, 0.3, 40)) : i === 3 ? wzSite('relay').add(new THREE.Vector3(30, 0, 10)) : wzSite('relay').add(new THREE.Vector3(0, 0, -40)); window.__game.teleport(at.x, at.z); wzStartMission(i, true); return; }
+  if (d.mis) { wzCloseUI(); WZ.ff = null; const i = +d.mis; const at = i === 0 ? WZ.spawn : i === 1 || i === 2 ? wzSite('relay').add(new THREE.Vector3(0, 0.3, 40)) : i === 3 ? wzSite('relay').add(new THREE.Vector3(30, 0, 10)) : i === 5 ? wzSite('ivory').add(new THREE.Vector3(0, 0.3, 38)) : wzSite('relay').add(new THREE.Vector3(0, 0, -40)); window.__game.teleport(at.x, at.z); wzStartMission(i, true); return; }
   if (d.ff) { wzCloseUI(); wzStartFirefight(); return; }
   if (d.diff) { P.diff = +d.diff; WZ.diff = P.diff; }
   if (d.reroll) { if (P.rc >= 50) { P.rc -= 50; P.ch = []; wzFillChallenges(); } else wzToast('Not enough credits.'); }
@@ -299,6 +300,7 @@ function wzUIClick(d) {
   if (d.view) wzToggleView();
   if (d.sens) P.sens = P.sens >= 2 ? 0.5 : Math.round((P.sens + 0.25) * 100) / 100;
   if (d.part) { if (!wzOwns('set', d.set) && !wzBuy('set', d.set, WZ_PRICES.set[d.set])) return; E.parts[d.part] = d.set; rebuild = true; }
+  if (d.fullset) { if (!wzOwns('set', d.fullset) && !wzBuy('set', d.fullset, WZ_PRICES.set[d.fullset])) return; for (const k in E.parts) E.parts[k] = d.fullset; rebuild = true; }
   if (d.attach) { if (!wzOwns('attach', d.attach)) { const pr = WZ_PRICES.attach[d.attach]; if (!pr || !wzBuy('attach', d.attach, pr)) return; } E.attach = d.attach; rebuild = true; }
   if (d.fx) { if (!wzOwns('fx', d.fx)) return; E.fx = d.fx; }
   if (d.col) { E[d.col] = +d.c; rebuild = true; }
@@ -422,7 +424,7 @@ function wzPlayerUpdate(dt) {
   const P = WZ.prof, A = WZ.abil, W = wzCurW(), S = WZ.wpn[WZ.slot];
   if (WZ.dead) { WZ.deadT += dt; if (WZ.deadT > 5) { if (WZ.ff) { WZ.ff.lives--; if (WZ.ff.lives < 0) { wzHud.title('FIREFIGHT OVER', 'You held for ' + (WZ.ff.wave - 1) + ' waves', 'Best: wave ' + P.ffBest); WZ.ff = null; for (const u of WZ.foes.slice()) if (u.mi === -2) u.remove(); } } wzRespawn(); } return; }
   // shields and health
-  WZ.shT += dt; const delay = (wzPerk('quickcharge') ? 2.6 : 4) - (P.equip.parts.chest === 'legion' || P.equip.parts.chest === 'aegis' ? 0.5 : 0);
+  WZ.shT += dt; const delay = (wzPerk('quickcharge') ? 2.6 : 4) - (P.equip.parts.chest === 'legion' || P.equip.parts.chest === 'aegis' || P.equip.parts.chest === 'sovereign' ? 0.5 : 0);
   if (WZ.shT > delay && WZ.sh < WZ.maxSh) { if (!WZ.rechargeOn) { WZ.rechargeOn = true; wzSound('recharge', 0.4); } WZ.sh = Math.min(WZ.maxSh, WZ.sh + WZ.maxSh * 0.5 * dt); }
   if (WZ.shT > 7 && WZ.hp < WZ.maxHp) WZ.hp = Math.min(WZ.maxHp, WZ.hp + 12 * dt);
   if (WZ.sh <= 0) { WZ.lowT = (WZ.lowT || 0) - dt; if (WZ.lowT <= 0) { WZ.lowT = 0.5; wzSound('shieldLow', 0.25); } }

@@ -49,7 +49,7 @@ const wgp = () => new THREE.Group();
 // ---------------------------------------------------------------- armour looks
 const WZ_PALETTE = [0x5c6646, 0x3c4a2e, 0x7a7e84, 0xd8dde2, 0x1c1e22, 0xb8a074, 0x2c4a7a, 0x1e3a5a, 0x7a2020, 0xb03028, 0xd88a2a, 0xd8b050, 0x4a2a6a, 0x2a7a6a, 0x9a9ea6, 0x5a3a2a, 0xe8e0c8, 0x40a0d8];
 const WZ_VISORS = { gold: 0xd8a030, silver: 0xb8c4cc, cyan: 0x3ad8e8, crimson: 0xc02028, emerald: 0x20b068, black: 0x111214, violet: 0x8a40e0, sunset: 0xff7a30 };
-const WZ_ARMOR_SETS = { legion: 'Einherjar Mk VII Assault Plate', hunter: 'Hunter Clan Duraplate', bastion: 'Bastion Chapter Power Armour', crimson: 'Crimson Veinplate', aegis: 'Aegis-C Command Plate' };
+const WZ_ARMOR_SETS = { legion: 'Einherjar Mk VII Assault Plate', hunter: 'Hunter Clan Duraplate', bastion: 'Bastion Chapter Power Armour', crimson: 'Crimson Veinplate', aegis: 'Aegis-C Command Plate', sovereign: 'Ivory Sovereign Regalia' };
 const WZ_ATTACH = { none: 'None', antenna: 'Comms antenna', crest: 'Raven-feather crest', horns: 'Valdrheim horns', plume: 'Centurion plume', halo: 'Hard-light halo', rangefinder: 'Hunter rangefinder' };
 function wzLookMats(L) {
   const coat = L.coat ? WZ_COATS[L.coat] : null;

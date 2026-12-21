@@ -239,6 +239,14 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 21: Open Generative AI (local, free)
+
+| Tool | Where | Status |
+| --- | --- | --- |
+| Open Generative AI (Anil-matcha/Open-Generative-AI, MIT, `b71e92f`) | `tools/open-generative-ai/` | App cloned + `npm ci`. Cloud studios need a paid MuAPI key; the local engine below is free |
+| stable-diffusion.cpp (leejet, `b76a6c3`), the app's local engine | `tools/open-generative-ai/vendor/` | Built for CPU here (`setup.sh --cuda` on an NVIDIA PC) |
+| Z-Image Turbo Q4 + Qwen3-4B encoder + FLUX VAE | `tools/open-generative-ai/vendor/models/` | Downloaded; `gen.sh "prompt" out.png` makes an image in about 6 min on this CPU, no API key. Made the Arc Armory concept art |
+
 ## Batch 20: 3D pipeline repos and OpenCode
 
 | Tool | Where | Status |
