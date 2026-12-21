@@ -15717,7 +15717,7 @@ WZ_MISSIONS.push({ id: 'sovereign', title: 'The Pale Sovereign', sub: 'A summons
   intro: [['MUNINN', 'A signal on the eastern ridge. Old, older than the Vharr. It is coming from the Ivory Court of Aurvangr.'], ['VARN', 'That court has been sealed for a thousand years. Something on that throne has been watching our war like a play.'], ['MUNINN', 'It is addressing you by name, Einherjar. It says: "Come and kneel."']],
   outro: [['MUNINN', 'The Sovereign is gone. The court is silent... and his regalia answers to you now.'], ['VARN', 'Two kings in one day. The Arc will sing about this, Einherjar.']],
   start(m) { m.ph = 'approach'; m.sentinels = []; wzIvoryReset(); WZ.allyAt = WZ.sites.ivory.clone().add(new THREE.Vector3(0, 0, 30)); WZ.foeAt = WZ.sites.ivory.clone();
-    for (const k of ['sentinel', 'sentinel', 'vharr', 'vharr', 'skrel', 'skrel']) { const u = new WzUnit(k, WZ.sites.ivory.clone().add(new THREE.Vector3(rr(-14, 14), 0, rr(20, 38)))); u.mi = WZ.mi; u.anchor.copy(WZ.sites.ivory).add(new THREE.Vector3(0, 0, 26)); } },
+    for (const k of ['sentinel', 'sentinel', 'vharr', 'vharr', 'skrel', 'skrel']) { const u = new WzUnit(k, WZ.sites.ivory.clone().add(new THREE.Vector3(rr(-12, 12), 0, rr(-8, 6)))); u.mi = WZ.mi; u.anchor.copy(WZ.sites.ivory); } },
   update(m, dt) {
     const C = WZ.sites.ivory;
     if (m.ph === 'approach' && player.pos.distanceTo(C) < 30) { m.ph = 'audience'; m.t = 6.5; WZ.allyAt = C.clone().add(new THREE.Vector3(0, 0, 14)); WZ.cine = 7;
@@ -15768,13 +15768,33 @@ WZ_VOICE.SOVEREIGN = { col: '#f4e6b8', pitch: 0.5, rate: 0.85 }; WZ_NAMES.SOVERE
 // Arc campaign is open from the start (pick any mission in the War Room, Tab), and the Sovereign's regalia is yours to wear.
 function wzJumpToSovereign() {
   const go = () => {
-    const at = wzSite('ivory').add(new THREE.Vector3(0, 0.3, 36)); WZ.checkpoint = at.clone();
+    const at = wzSite('ivory').add(new THREE.Vector3(0, 0.3, 36)); WZ.checkpoint = at.clone(); WZ.staging = 'sovereign';
     if (typeof MOUNT !== 'undefined' && MOUNT.on && window.__game._x) try { window.__game._x().dismount(); } catch (e) { /* on foot already */ }
     window.__game.teleport(at.x, at.z, at.y + 0.05); cam.yaw = 0; // facing north, up the aisle to the throne
-    let n = 0; const wait = setInterval(() => { if (++n > 100) return clearInterval(wait); if (!WZ.on) return; clearInterval(wait); WZ.ff = null; wzStartMission(WZ_MISSIONS.findIndex((M) => M.id === 'sovereign'), true); }, 100);
+    // nothing starts yet: clear stray patrols, then open the Armory so armour and weapons come first
+    let n = 0; const wait = setInterval(() => { if (++n > 100) return clearInterval(wait); if (!WZ.on) return; clearInterval(wait); WZ.ff = null;
+      for (const u of WZ.foes.slice()) if (u.mi == null && u.pos.distanceTo(at) < 160) u.remove();
+      wzOpenUI('armour'); WZ.stagingOpen = true; }, 100);
   };
   if (!UI_STATE.started) { startGame(); setTimeout(go, 50); } else go();
 }
+function wzSovereignGo() { WZ.staging = null; WZ.stagingOpen = false; wzCloseUI(); wzStartMission(WZ_MISSIONS.findIndex((M) => M.id === 'sovereign'), true); }
+// while staging, the Armory carries a banner and its close button becomes "Start the fight"
+{ const _r = wzRenderUI; wzRenderUI = function () { _r(); if (!WZ.staging) return; const ui = wzHud.ui, pane = ui && ui.querySelector('.pane'); if (!pane) return;
+  if (!pane.querySelector('.sovstage')) { const d = document.createElement('div'); d.className = 'sovstage'; d.innerHTML = '<b>♛ The Pale Sovereign awaits.</b> Choose your armour (Armour tab) and your guns (Weapons tab). Nothing will attack until you press <b>Start the fight</b>.'; const head = pane.querySelector('.head'); head ? head.insertAdjacentElement('afterend', d) : pane.prepend(d); }
+  const c = ui.querySelector('.foot [data-close]'); if (c) { c.textContent = '▶ Start the fight'; c.classList.add('sovgo'); } const sp = ui.querySelector('.foot span'); if (sp) sp.textContent = 'Closing the Armory also starts the fight'; }; }
+{ const _c = wzUIClick; wzUIClick = function (d) { if (WZ.staging && d && d.close) return wzSovereignGo(); return _c(d); }; }
+// the arrival auto-start never fires over the staging; picking a mission in the War Room ends it
+{ const _sm2 = wzStartMission; wzStartMission = function (i, replay = false) { if (WZ.staging && !replay) return; WZ.staging = null; return _sm2(i, replay); }; }
+{ const st = document.createElement('style'); st.textContent = '#wzUI .sovstage { margin: 8px 0 10px; padding: 10px 14px; border: 1px solid rgba(255, 226, 150, 0.7); border-radius: 8px; background: rgba(216, 176, 80, 0.14); color: #fff3d0; font-size: 14px; line-height: 1.4; } #wzUI .foot .sovgo { background: linear-gradient(180deg, #f4dc9a, #c8963a) !important; color: #1a1406 !important; font-weight: 700; border-color: #ffe7a8 !important; box-shadow: 0 0 16px rgba(216, 176, 80, 0.6); }'; document.head.appendChild(st); }
+
+// closing the Armory any other way (Esc, B) also starts the fight
+WZ_SUBS.push(() => { if (WZ.staging && WZ.stagingOpen && !WZ.ui) wzSovereignGo(); });
+// a ceasefire as every mission begins: foes hold their fire and nothing hurts you for the first seconds
+WZ.grace = 0;
+{ const _sm3 = wzStartMission; wzStartMission = function (i, replay = false) { const r = _sm3(i, replay); if (WZ.m) WZ.grace = WZ_MISSIONS[i] && WZ_MISSIONS[i].id === 'sovereign' ? 12 : 8; return r; }; }
+{ const _h = wzHurt; wzHurt = function (...a) { if (WZ.grace > 0) return; return _h(...a); }; }
+WZ_SUBS.push((dt) => { if (WZ.grace <= 0) return; WZ.grace -= dt; for (const u of WZ.foes) if (!u.dead) { u.fireT = Math.max(u.fireT, 0.6); u.burst = 0; } });
 (function sovereignTitleButton() {
   const st = document.createElement('style'); st.textContent = '#titleSov { margin: 0; font-family: var(--f-display); letter-spacing: 0.1em; font-size: 14px; padding: 9px 22px; border-radius: 999px; border: 1px solid rgba(255, 226, 150, 0.85); background: linear-gradient(180deg, rgba(255, 244, 214, 0.22), rgba(216, 176, 80, 0.18)); color: #fff6dc; cursor: pointer; box-shadow: 0 0 18px rgba(216, 176, 80, 0.35); } #titleSov:hover { background: rgba(255, 236, 180, 0.3); }';
   document.head.appendChild(st);

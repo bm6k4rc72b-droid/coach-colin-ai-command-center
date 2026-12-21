@@ -17,7 +17,8 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
 ## What's new: the Pale Sovereign and the Armory character sheets
 
 - **Play it straight away:** the title screen has a **♛ Fight the Pale Sovereign** button under the name. It drops you
-  at the Ivory Court and starts the fight. Every Arc mission is open in the War Room (Tab) from the start, and his
+  at the Ivory Court with the Armory open: choose armour and weapons, then press **Start the fight**. Nothing attacks
+  while you choose, and every mission begins with a short ceasefire (12 s for the Sovereign, 8 s for the others). Every Arc mission is open in the War Room (Tab) from the start, and his
   regalia is in the Armory (B) for everyone.
 - **Mission 6, The Pale Sovereign.** After the Hierarch falls, a summons comes from the Ivory Court on the Arc's eastern
   ridge: a marble colonnade with white banners, braziers and six statues lining a crimson aisle to an ivory throne
