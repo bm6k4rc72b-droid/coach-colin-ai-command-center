@@ -30,7 +30,12 @@ const gaDir = join(here, 'vendor', 'game-audio'), ga = {};
 if (existsSync(gaDir)) for (const f of readdirSync(gaDir).filter((f) => /\.(flac|mp3)$/.test(f)).sort()) ga[f.replace(/\.(flac|mp3)$/, '')] = readFileSync(join(gaDir, f)).toString('base64');
 const gaJson = JSON.stringify(ga); writeFileSync(join(here, 'build', 'sfxpack.txt'), gaJson);
 const gap = (s, inline) => s.replace("/*__SFXPACK__*/ ''", () => (inline ? JSON.stringify(gaJson) : JSON.stringify('url:sfxpack.txt')));
-const html = gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), true), true), lite = gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false), false), false);
+// the Arc of Aurvangr's Poly Haven CC0 textures (vendor/polyhaven, JPEG): build/wzpack.txt
+const phDir = join(here, 'vendor', 'polyhaven'), ph = {};
+if (existsSync(phDir)) for (const f of readdirSync(phDir).filter((f) => f.endsWith('.jpg')).sort()) ph[f.replace(/\.jpg$/, '')] = readFileSync(join(phDir, f)).toString('base64');
+const phJson = JSON.stringify(ph); writeFileSync(join(here, 'build', 'wzpack.txt'), phJson);
+const php = (s, inline) => s.replace("/*__WZPACK__*/ ''", () => (inline ? JSON.stringify(phJson) : JSON.stringify('url:wzpack.txt')));
+const html = php(gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(true)), true), true), true), true), lite = php(gap(sbp(fxp(tpl.replace('/*__GAME__*/', () => glb(false)), false), false), false), false);
 writeFileSync(join(here, 'index.html'), lite);
 writeFileSync(join(here, 'ravens-creed.html'), '<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"></head><body>\n' + html + '\n</body></html>\n');
 console.log('index.html', (lite.length / 1024).toFixed(0), 'KB; ravens-creed.html', (html.length / 1024).toFixed(0), 'KB;', Object.keys(dlg).length, 'dialogue graphs');

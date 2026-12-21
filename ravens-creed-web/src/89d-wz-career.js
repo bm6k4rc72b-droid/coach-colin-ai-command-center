@@ -30,8 +30,8 @@ const WZ_CHAL = [
 ];
 function wzDefaultProf() {
   return { v: 1, xp: 0, lvl: 1, asc: 0, rc: 300, kills: 0, deaths: 0, shots: 0, heads: 0, medals: {}, wk: {}, best: { streak: 0 },
-    owned: { weapon: ['storm', 'carbine', 'magnum'], set: ['legion'], attach: ['none', 'antenna'], visor: ['gold', 'silver'], abil: ['jetpack'], perk: ['fasthands'], fx: ['none'], coat: [] }, colors: 8, perkSlots: 2,
-    equip: { weapons: ['storm', 'magnum'], parts: { helmet: 'legion', chest: 'legion', shoulders: 'legion', arms: 'legion', legs: 'legion', back: 'legion' }, prim: 0x5c6646, sec: 0x2e3328, visor: 'gold', attach: 'none', coat: {}, ability: 'jetpack', perks: ['fasthands'], fx: 'none' },
+    owned: { weapon: ['storm', 'carbine', 'magnum'], set: ['legion', 'aegis'], attach: ['none', 'antenna'], visor: ['gold', 'silver', 'black'], abil: ['jetpack'], perk: ['fasthands'], fx: ['none'], coat: [] }, colors: 8, perkSlots: 2,
+    equip: { weapons: ['storm', 'magnum'], parts: { helmet: 'aegis', chest: 'aegis', shoulders: 'aegis', arms: 'aegis', legs: 'aegis', back: 'aegis' }, prim: 0x1c1e22, sec: 0x2c2d31, visor: 'black', attach: 'none', coat: {}, ability: 'jetpack', perks: ['fasthands'], fx: 'none' },
     mis: 0, done: [], ch: [], ffBest: 0, ffUnlocked: false, diff: 1, voice: true, sens: 1, view: 'third' };
 }
 function wzLoad() { let p = null; try { p = JSON.parse(localStorage.getItem(WZ_KEY) || 'null'); } catch (e) { p = null; } const d = wzDefaultProf(); if (!p || p.v !== 1) return d; for (const k in d) if (p[k] === undefined) p[k] = d[k]; for (const k in d.owned) if (!p.owned[k]) p.owned[k] = d.owned[k]; for (const k in d.equip) if (p.equip[k] === undefined) p.equip[k] = d.equip[k]; return p; }
@@ -422,7 +422,7 @@ function wzPlayerUpdate(dt) {
   const P = WZ.prof, A = WZ.abil, W = wzCurW(), S = WZ.wpn[WZ.slot];
   if (WZ.dead) { WZ.deadT += dt; if (WZ.deadT > 5) { if (WZ.ff) { WZ.ff.lives--; if (WZ.ff.lives < 0) { wzHud.title('FIREFIGHT OVER', 'You held for ' + (WZ.ff.wave - 1) + ' waves', 'Best: wave ' + P.ffBest); WZ.ff = null; for (const u of WZ.foes.slice()) if (u.mi === -2) u.remove(); } } wzRespawn(); } return; }
   // shields and health
-  WZ.shT += dt; const delay = (wzPerk('quickcharge') ? 2.6 : 4) - (P.equip.parts.chest === 'legion' ? 0.5 : 0);
+  WZ.shT += dt; const delay = (wzPerk('quickcharge') ? 2.6 : 4) - (P.equip.parts.chest === 'legion' || P.equip.parts.chest === 'aegis' ? 0.5 : 0);
   if (WZ.shT > delay && WZ.sh < WZ.maxSh) { if (!WZ.rechargeOn) { WZ.rechargeOn = true; wzSound('recharge', 0.4); } WZ.sh = Math.min(WZ.maxSh, WZ.sh + WZ.maxSh * 0.5 * dt); }
   if (WZ.shT > 7 && WZ.hp < WZ.maxHp) WZ.hp = Math.min(WZ.maxHp, WZ.hp + 12 * dt);
   if (WZ.sh <= 0) { WZ.lowT = (WZ.lowT || 0) - dt; if (WZ.lowT <= 0) { WZ.lowT = 0.5; wzSound('shieldLow', 0.25); } }
@@ -430,7 +430,7 @@ function wzPlayerUpdate(dt) {
   if (WZ.barrier) { WZ.barrier.t -= dt; WZ.barrier.m.material.uniforms.uT.value = WZ.t; WZ.barrier.m.material.uniforms.uA.value = Math.min(0.8, WZ.barrier.t); if (WZ.barrier.t <= 0) { scene.remove(WZ.barrier.m); WZ.barrier = null; } }
   // jetpack
   const jet = P.equip.ability === 'jetpack' && WZ.jetHeld && !player.onGround && A.fuel > 0 && player.air > 0.12;
-  if (jet) { player.vy = Math.min(player.vy + 34 * dt, 6.5); A.fuel = Math.max(0, A.fuel - dt / ((P.equip.parts.chest === 'hunter' ? 1.25 : 1) * (wzPerk('marathon') ? 1.4 : 1) * 2.6)); WZ.jetSnd = (WZ.jetSnd || 0) - dt; if (WZ.jetSnd <= 0) { WZ.jetSnd = 0.25; wzSound('jet', 0.25, 1.2); } for (let k = 0; k < 2; k++) wzEmit('add', _ra.set(player.pos.x + rr(-0.15, 0.15), player.pos.y + 0.9, player.pos.z + rr(-0.15, 0.15)), _rb.set(rr(-0.5, 0.5), -6, rr(-0.5, 0.5)), 0.25, 0.25, [0.8, 1.6, 3.4], { drag: 2 }); }
+  if (jet) { player.vy = Math.min(player.vy + 34 * dt, 6.5); A.fuel = Math.max(0, A.fuel - dt / ((P.equip.parts.chest === 'hunter' || P.equip.parts.chest === 'crimson' ? 1.25 : 1) * (wzPerk('marathon') ? 1.4 : 1) * 2.6)); WZ.jetSnd = (WZ.jetSnd || 0) - dt; if (WZ.jetSnd <= 0) { WZ.jetSnd = 0.25; wzSound('jet', 0.25, 1.2); } for (let k = 0; k < 2; k++) wzEmit('add', _ra.set(player.pos.x + rr(-0.15, 0.15), player.pos.y + 0.9, player.pos.z + rr(-0.15, 0.15)), _rb.set(rr(-0.5, 0.5), -6, rr(-0.5, 0.5)), 0.25, 0.25, [0.8, 1.6, 3.4], { drag: 2 }); }
   else if (player.onGround) A.fuel = Math.min(1, A.fuel + dt * 0.4);
   WZ.jetOn = jet;
   // weapon timers
@@ -482,4 +482,4 @@ function wzUpdate(dt) {
 }
 const _updHudWz = updateCombatHud;
 updateCombatHud = function (dt) { try { wzUpdate(dt); } catch (e) { console.warn('Arc', e && e.stack); } _updHudWz(dt); };
-setTimeout(() => { if (window.__game) window.__game._wz = () => ({ WZ, WZ_WPN, WZ_MISSIONS, WZ_MEDALS, WzUnit, wzStartMission, wzStartFirefight, wzFire, wzFireOne, wzThrow, wzAward, wzGain, wzOpenUI, wzCloseUI, wzUIClick, wzToggleView, wzLoadout, wzKill, wzDamage, wzHurt, wzSite, wzRayUnit, wzRayWorld, wzAimRay, inWarzone, wzSave, wzLoad, wzDefaultProf, wzRankName, wzExplode, wzRadio, wzAbility, wzSwap, wzReload, wzMelee }); }, 0);
+setTimeout(() => { if (window.__game) window.__game._wz = () => ({ WZ, WZ_WPN, WZ_MISSIONS, WZ_MEDALS, WzUnit, wzStartMission, wzStartFirefight, wzFire, wzFireOne, wzThrow, wzAward, wzGain, wzOpenUI, wzCloseUI, wzUIClick, wzToggleView, wzLoadout, wzKill, wzDamage, wzHurt, wzSite, wzRayUnit, wzRayWorld, wzAimRay, inWarzone, wzSave, wzLoad, wzDefaultProf, wzRankName, wzExplode, wzRadio, wzAbility, wzSwap, wzReload, wzMelee, WZK, wzKitLoad }); }, 0);

@@ -163,6 +163,8 @@ function wzSpawnAllies() {
   new WzUnit('bastion', B.clone().add(new THREE.Vector3(-6, 0, -10)), { hero: 'VANE', name: 'Brother-Captain Aldric Vane', look: { style: 'bastion', prim: 0x7a1a1a, sec: 0x1a1a1e, trim: 0xd8b050, glow: 0x40ff60, attach: 'plume', H: 2.3 } });
   new WzUnit('hunter', B.clone().add(new THREE.Vector3(8, 0, -8)), { hero: 'ROOK', name: 'Saxa Rook' });
   new WzUnit('bastion', B.clone().add(new THREE.Vector3(-10, 0, -14)));
+  new WzUnit('marine', B.clone().add(new THREE.Vector3(12, 0, -16)), { hero: 'CROWE', name: 'Vigil Sera Crowe', wpn: 'carbine', look: WZ_LOOKS.crimson() });
+  new WzUnit('bastion', B.clone().add(new THREE.Vector3(0, 0, -12)), { hero: 'CALDER', name: 'Commander Calder', look: WZ_LOOKS.aegis(), hpMul: 1.2 });
   for (let i = 0; i < 8; i++) new WzUnit('marine', B.clone().add(new THREE.Vector3(rr(-14, 14), 0, rr(-30, -18))));
 }
 function wzAlliesUpdate(dt) {
