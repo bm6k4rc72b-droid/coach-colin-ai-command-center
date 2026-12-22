@@ -120,7 +120,7 @@ function wzBuildTerrain() {
   }
   geo.setAttribute('color', new THREE.BufferAttribute(col, 3)); geo.computeVertexNormals();
   const detail = wzTex(256, 256, (g, w, h) => { g.fillStyle = '#9a9a9a'; g.fillRect(0, 0, w, h); wzNoise(g, w, h, 60, 220, 5000, 2); for (let i = 0; i < 50; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '40,40,40' : '200,200,200'},0.25)`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, 2 + Math.random() * 6, 0, TAU); g.fill(); } }, 110);
-  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, map: detail, roughness: 0.97 });
+  const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(1.7, 1.62, 1.5), vertexColors: true, map: detail, roughness: 0.97 });
   const mesh = new THREE.Mesh(geo, mat); mesh.position.set(WZ.C.x, 0, WZ.C.z); mesh.receiveShadow = true; scene.add(mesh); WZ.terrain = mesh; WZ.solid.push(mesh);
   // boundary walls behind the ridge line
   for (const [x, z, hx, hz] of [[0, -WZ.R, WZ.R, 2], [0, WZ.R, WZ.R, 2], [-WZ.R, 0, 2, WZ.R], [WZ.R, 0, 2, WZ.R]]) wzCol(x, z, hx, hz, 0, -5, 80);

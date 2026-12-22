@@ -14,6 +14,18 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: the Arc, second pass (`src/89g-wz-polish.js`)
+
+- **Light and picture:** the war is colour-graded once instead of twice, with sky fill and a cool rim light, so armour
+  reads instead of turning into a black silhouette. The Ivory Court has veined marble and a tiled floor.
+- **Speed:** each soldier is baked into one skinned mesh with two lighter distance levels, and the realms you can't see
+  are not drawn. In the gate battle, draw calls fell from 1998 to 411; at the Ivory Court, from 1218 to 184.
+- **The Pale Sovereign fights by rules you can read:** circles burn on the floor before pillars of light fall on them, and
+  a gold wave rolls out that you jump over. Beams show which sentinels ward him; break them all and he kneels for five
+  seconds, taking double damage. In the last phase he fights from the air.
+- **HUD:** no more overlapping titles, and changing mission clears the old boss bar and radio.
+- **Armour:** an undersuit fills the gaps at the joints.
+
 ## What's new: the Pale Sovereign and the Armory character sheets
 
 - **Play it straight away:** the title screen has a **♛ Fight the Pale Sovereign** button under the name. It drops you
