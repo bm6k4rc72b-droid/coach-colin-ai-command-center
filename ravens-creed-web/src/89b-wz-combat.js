@@ -304,7 +304,7 @@ function wzUnitsUpdate(dt) {
     const R = u.rig;
     if (u.dead) {
       u.deathT += dt; u.dv.y -= 18 * dt; u.pos.addScaledVector(u.dv, dt); const g = groundAt(u.pos.x, u.pos.z, u.pos.y + 0.5); if (u.pos.y < g) { u.pos.y = g; u.dv.y = Math.abs(u.dv.y) > 3 ? -u.dv.y * 0.25 : 0; u.dv.x *= 0.7; u.dv.z *= 0.7; }
-      if (u.K.fly) { R.root.rotation.z += dt * 6; } else { const fall = Math.min(1, u.deathT * 2.6); R.root.rotation.x = (u.fallDir || 1) * -fall * Math.PI / 2 * 0.95; R.root.rotation.y = u.yaw + u.spin * Math.min(1, u.deathT); }
+      if (u.K.fly) { R.root.rotation.z += dt * 6; } else { const ft = Math.min(1, u.deathT * 1.55), fall = ft < 1 ? ft * ft * ft : 1 - Math.max(0, 0.05 * Math.sin((u.deathT - 0.645) * 22) * Math.exp(-(u.deathT - 0.645) * 9)); R.root.rotation.x = (u.fallDir || 1) * -fall * Math.PI / 2 * 0.95; R.root.rotation.y = u.yaw + u.spin * Math.min(1, u.deathT); }
       R.root.position.copy(u.pos); if (u.deathT < 1) wzAnim(R, dt, { vx: 0, vz: 0, yaw: u.yaw, pitch: 0.4, dead: true, unarmed: true });
       if (u.deathT > 14) { R.root.position.y -= (u.deathT - 14) * 0.6; if (u.deathT > 16) u.remove(); }
       continue;

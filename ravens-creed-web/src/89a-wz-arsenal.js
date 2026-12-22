@@ -101,11 +101,11 @@ const WZ_PARTS = {
 };
 // a full soldier rig: root > hips > torso > (head, shoulders > elbows), hips > thighs > knees
 function wzRig(L) {
-  const R = { root: wgp(), hips: wgp(), torso: wgp(), head: wgp(), sL: wgp(), sR: wgp(), eL: wgp(), eR: wgp(), tL: wgp(), tR: wgp(), kL: wgp(), kR: wgp(), gun: wgp(), jets: [], L, H: L.H || 1.86, alien: L.alien || null, phase: rand() * TAU };
+  const R = { root: wgp(), hips: wgp(), torso: wgp(), head: wgp(), sL: wgp(), sR: wgp(), eL: wgp(), eR: wgp(), tL: wgp(), tR: wgp(), kL: wgp(), kR: wgp(), fL: wgp(), fR: wgp(), gun: wgp(), jets: [], L, H: L.H || 1.86, alien: L.alien || null, phase: rand() * TAU };
   const M = wzLookMats(L); R.M = M;
   R.root.add(R.hips); R.hips.position.y = 0.95; R.hips.add(R.torso); R.torso.position.y = 0.06; R.torso.add(R.head); R.head.position.y = 0.6;
   R.torso.add(R.sL, R.sR); R.sL.position.set(0.21, 0.5, 0); R.sR.position.set(-0.21, 0.5, 0); R.sL.add(R.eL); R.sR.add(R.eR); R.eL.position.y = -0.28; R.eR.position.y = -0.28;
-  R.hips.add(R.tL, R.tR); R.tL.position.set(0.11, 0, 0); R.tR.position.set(-0.11, 0, 0); R.tL.add(R.kL); R.tR.add(R.kR); R.kL.position.y = -0.44; R.kR.position.y = -0.44;
+  R.hips.add(R.tL, R.tR); R.tL.position.set(0.11, 0, 0); R.tR.position.set(-0.11, 0, 0); R.tL.add(R.kL); R.tR.add(R.kR); R.kL.position.y = -0.44; R.kR.position.y = -0.44; R.kL.add(R.fL); R.kR.add(R.fR); R.fL.position.y = R.fR.position.y = -0.4; // ankles: the baked mesh bends its boots on these
   R.torso.add(R.gun); R.gun.position.set(-0.13, 0.33, 0.24);
   if (L.alien) WZ_ALIEN[L.alien](R, L);
   else wzDress(R, L);

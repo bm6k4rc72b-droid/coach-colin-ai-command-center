@@ -32,7 +32,7 @@ WZ_SUBS.push((dt) => { if (WZ_FAR.list) return; WZ_FAR.t += dt; if (WZ_FAR.t > 1
 // A rig is 11 body groups holding 30 to 70 small meshes. Baking merges them into a single skinned mesh, one draw per
 // material, with the groups as its bones, so the animator is untouched. Bodies built from the same parts share geometry,
 // and meshoptimizer adds two lighter levels for distance.
-const WZ_BONES = ['hips', 'torso', 'head', 'sL', 'sR', 'eL', 'eR', 'tL', 'tR', 'kL', 'kR', 'gun'];
+const WZ_BONES = ['hips', 'torso', 'head', 'sL', 'sR', 'eL', 'eR', 'tL', 'tR', 'kL', 'kR', 'gun', 'fL', 'fR'];
 const WZ_BAKE = { geo: new Map(), mat: new Map(), rigs: new Set(), near: IS_TOUCH ? 14 : 22, far: IS_TOUCH ? 34 : 55 };
 // the baked copy of a material, with a rim of light so silhouettes read against dark ground: cool for friends, warm for foes
 function wzBakedMat(m, foe) {
@@ -66,6 +66,7 @@ function wzBake(R, foe, withGun = true) {
     for (const c of R[name].children) walk(c);
   });
   if (parts.length < 4) return null;
+  const ankles = !R.alien;
   const key = sig.join(); let lods = WZ_BAKE.geo.get(key);
   if (!lods) {
     let nv = 0, ni = 0; for (const p of parts) { const g = p.o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
@@ -73,7 +74,8 @@ function wzBake(R, foe, withGun = true) {
     let vo = 0, io = 0;
     for (let mi = 0; mi < mats.length; mi++) { const start = io;
       for (const p of parts) { if (p.mi !== mi) continue; const s = p.o.geometry, P = s.attributes.position, Q = s.attributes.normal, U = s.attributes.uv, flip = p.m.determinant() < 0; N.getNormalMatrix(p.m);
-        for (let i = 0; i < P.count; i++) { const k = vo + i; v.fromBufferAttribute(P, i).applyMatrix4(p.m); pos[k * 3] = v.x; pos[k * 3 + 1] = v.y; pos[k * 3 + 2] = v.z; if (Q) { v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); nor[k * 3] = v.x; nor[k * 3 + 1] = v.y; nor[k * 3 + 2] = v.z; } if (U) { uv[k * 2] = U.getX(i); uv[k * 2 + 1] = U.getY(i); } si[k * 4] = p.bi; sw[k * 4] = 255; }
+        for (let i = 0; i < P.count; i++) { const k = vo + i; v.fromBufferAttribute(P, i).applyMatrix4(p.m); pos[k * 3] = v.x; pos[k * 3 + 1] = v.y; pos[k * 3 + 2] = v.z; if (Q) { v.fromBufferAttribute(Q, i).applyMatrix3(N).normalize(); nor[k * 3] = v.x; nor[k * 3 + 1] = v.y; nor[k * 3 + 2] = v.z; } if (U) { uv[k * 2] = U.getX(i); uv[k * 2 + 1] = U.getY(i); } si[k * 4] = p.bi; sw[k * 4] = 255;
+          if (ankles && (p.bi === 9 || p.bi === 10)) { const f = Math.round(255 * smooth(-0.355, -0.4, pos[k * 3 + 1])); si[k * 4 + 1] = p.bi + 3; sw[k * 4 + 1] = f; sw[k * 4] = 255 - f; } }
         const n = s.index ? s.index.count : P.count; for (let i = 0; i < n; i += 3) { const a = s.index ? s.index.getX(i) : i, b = s.index ? s.index.getX(i + 1) : i + 1, c = s.index ? s.index.getX(i + 2) : i + 2; idx[io++] = vo + a; idx[io++] = vo + (flip ? c : b); idx[io++] = vo + (flip ? b : c); }
         vo += P.count; }
       g.addGroup(start, io - start, mi); }
@@ -83,7 +85,7 @@ function wzBake(R, foe, withGun = true) {
   }
   const bones = WZ_BONES.map((k) => R[k]), mesh = new THREE.SkinnedMesh(lods[0], mats.map((m) => wzBakedMat(m, foe)));
   mesh.boundingSphere = lods[0].boundingSphere.clone(); mesh.castShadow = true; mesh.receiveShadow = true; R.root.add(mesh); mesh.updateMatrixWorld(true);
-  mesh.bind(new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())), new THREE.Matrix4());
+  mesh.bind(new THREE.Skeleton(bones, bones.map((_, i) => (i > 11 ? new THREE.Matrix4().makeTranslation(0, 0.4, 0) : new THREE.Matrix4()))), new THREE.Matrix4());
   const gun = []; for (const p of parts) { if (p.bi === 11) gun.push([p.o, p.o.parent]); p.o.parent.remove(p.o); }
   R.baked = { mesh, lods, level: 0, gun, foe }; WZ_BAKE.rigs.add(R); return R.baked;
 }

@@ -14,6 +14,40 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Solmar rebuilt
+
+Solmar, the neon coastal city, has been rebuilt as a modern open-world crime sandbox. The city, people, brands and story are original.
+
+- **City** (`src/89i-sol-city.js`, kit from `tools/mifblender/models/solkit.py`): Blender-made hotels, towers, palms, street
+  furniture and signs, a patterned promenade, a warm sunset arrival and lamps, windows and neon that come on at night.
+- **People** (`src/89l-sol-people.js`, `tools/mifblender/models/people.py`): two leads, Marisol Vega and Dex Okafor, with three
+  outfits each, plus townsfolk, police, agents, soldiers and a rival crew. Bodies and faces start from MakeHuman's CC0 base;
+  clothes, hair and kit are modelled in Blender.
+- **Cars and boats** (`src/89j-sol-cars.js`): thirteen new Blender vehicles with weight, grip, handbrake drift, tyre smoke, skid
+  marks, damage, headlights and four synth radio stations. Traffic obeys the lights.
+- **Play** (`src/89k-sol-play.js`): over-the-shoulder gunplay with seven weapons, witnesses who phone the police, rotating radar
+  with a route, a phone (jobs, map, garage, feed, leads), shops, robberies and five story jobs.
+
+| Control | Does |
+| --- | --- |
+| Right mouse / left mouse | Aim / fire |
+| R | Reload; next radio station in a car |
+| Tab, 1 to 7 | Weapon wheel, pick a weapon |
+| P | Phone |
+| E | Get in or out, talk, use |
+| Space | Handbrake |
+| H | Siren in a police car |
+
+## What's new: soldiers that move properly, and real ground in the Arc
+
+`src/89h-wz-motion.js` replaces the Arc's soldier animation and dresses its battlefield.
+
+- **Movement**: the foot on the ground stays put while the body passes over it (sliding fell from about 0.7 m per metre walked
+  to under 0.1 m; at a flat sprint it is 0.3 m). Feet follow slopes, bodies lean into acceleration and dip on landing.
+- **Weapons**: both hands hold the gun, which recoils, lowers between fights and tilts for reloads. Melee has a wind-up and a cut.
+- **Ground**: wind-blown grass and stones around you, colour variation and rock on the slopes.
+- Aliens, winged units and anyone past 60 m keep the lighter animation.
+
 ## What's new: the Arc, second pass (`src/89g-wz-polish.js`)
 
 - **Light and picture:** the war is colour-graded once instead of twice, with sky fill and a cool rim light, so armour
