@@ -59,107 +59,101 @@ function armCop(e) {
 }
 
 // ---------------------------------------------------------------- the city
-function solFacade(base, lit, rows = 8, cols = 8, glass = false) {
-  const map = rcCanvas(512, 512, (g) => {
-    g.fillStyle = base; g.fillRect(0, 0, 512, 512); const cw = 512 / cols, rh = 512 / rows;
-    for (let y = 0; y < rows; y++) { if (!glass) { g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(0, y * rh, 512, 4); } for (let x = 0; x < cols; x++) { g.fillStyle = glass ? `rgba(${20 + Math.random() * 40},${60 + Math.random() * 60},${90 + Math.random() * 70},1)` : 'rgba(30,60,80,0.85)'; g.fillRect(x * cw + (glass ? 2 : cw * 0.18), y * rh + (glass ? 2 : rh * 0.25), cw - (glass ? 4 : cw * 0.36), rh - (glass ? 4 : rh * 0.45)); } }
-  });
-  const em = rcCanvas(512, 512, (g) => {
-    g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512); const cw = 512 / cols, rh = 512 / rows;
-    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (Math.random() < lit) { const w = Math.random(); g.fillStyle = w < 0.6 ? '#ffd8a0' : w < 0.8 ? '#9ae8ff' : '#ff8ad8'; g.fillRect(x * cw + (glass ? 2 : cw * 0.18), y * rh + (glass ? 2 : rh * 0.25), cw - (glass ? 4 : cw * 0.36), rh - (glass ? 4 : rh * 0.45)); }
-  });
-  return new THREE.MeshStandardMaterial({ map, emissiveMap: em, emissive: 0xffffff, emissiveIntensity: 0.9, roughness: glass ? 0.15 : 0.7, metalness: glass ? 0.6 : 0.05 });
-}
 const solNeon = (rgb) => new THREE.MeshBasicMaterial({ color: new THREE.Color(...rgb), toneMapped: false });
 function solSign(text, col, w = 512, h = 128) {
   const t = rcCanvas(w, h, (g) => { g.clearRect(0, 0, w, h); g.font = `italic bold ${Math.round(h * 0.62)}px "Trebuchet MS", Arial, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.shadowColor = col; g.shadowBlur = 18; g.fillStyle = col; g.fillText(text, w / 2, h / 2); g.shadowBlur = 0; g.fillStyle = '#fff'; g.globalAlpha = 0.65; g.fillText(text, w / 2, h / 2); });
   return new THREE.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false, depthWrite: false, side: THREE.DoubleSide, color: new THREE.Color(1.8, 1.8, 1.8) });
 }
-function solPlane(mat, x, y, z, w, h, ry = 0) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; scene.add(m); return m; }
-function solPalm(b, trunkM, leafM, x, z, h = rr(7, 11)) {
-  const lean = rr(-0.25, 0.25), dir = rand() * TAU; let px = x, pz = z, py = 0.2; const n = 5;
-  for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, nx = x + Math.sin(dir) * lean * h * t * t, nz = z + Math.cos(dir) * lean * h * t * t; b.add(trunkM, new THREE.CylinderGeometry(0.2 - i * 0.02, 0.24 - i * 0.02, h / n + 0.1, 7), xform((px + nx) / 2, py + h / n / 2, (pz + nz) / 2, 0, Math.sin(dir) * lean * t, 0)); px = nx; pz = nz; py += h / n; }
-  for (let k = 0; k < 8; k++) { const a = k / 8 * TAU + rr(-0.2, 0.2), g = new THREE.BoxGeometry(0.7, 0.05, 3.4); g.translate(0, 0, 1.6); b.add(leafM, g, xform(px, py, pz, a, 0.35 + rr(0, 0.25), 0)); }
-  addCollider(x, z, 0.3, 0.3, 0, 0, h * 0.7);
-}
-
 // just east of the Timeline Door, on the square where Bjorn wakes
 const NEON_GATE = [88, 46, 3.75];
 function buildSolmar() {
-  const C = SOL.C, b = new Batch('solmar'), P = (x, z) => [C.x + x, C.z + z];
-  const asphalt = new THREE.MeshStandardMaterial({ color: 0x2a2c30, roughness: 0.5, metalness: 0.1, map: TEX.rock });
-  if (asphalt.map) { asphalt.map = asphalt.map.clone(); asphalt.map.wrapS = asphalt.map.wrapT = THREE.RepeatWrapping; asphalt.map.repeat.set(80, 80); asphalt.map.needsUpdate = true; }
-  const walk = new THREE.MeshStandardMaterial({ color: 0xd8d0c4, roughness: 0.8, map: TEX.rock }), sand = new THREE.MeshStandardMaterial({ color: 0xf0dcaa, roughness: 0.95 });
-  const yellow = solNeon([1.6, 1.3, 0.3]), white = new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.7 });
-  const trunkM = new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 0.9, map: TEX.wood }), leafM = new THREE.MeshStandardMaterial({ color: 0x2f8a3a, roughness: 0.8, side: THREE.DoubleSide });
-  const pastel = ['#f6c6d8', '#bfe8e0', '#fff0c0', '#d8c8f4', '#ffd8b8', '#c8e4ff', '#f8f4ec'].map((c, i) => solFacade(c, 0.35, 6, 6));
-  const glass = [solFacade('#2a4a62', 0.45, 16, 10, true), solFacade('#24404a', 0.4, 16, 10, true), solFacade('#3a3a5a', 0.5, 16, 10, true)];
-  const neonCols = [[2.4, 0.4, 1.6], [0.3, 2.2, 2.4], [1.4, 0.5, 2.6], [2.6, 1.2, 0.3], [0.5, 2.4, 0.9]].map(solNeon);
-  const steel = new THREE.MeshStandardMaterial({ color: 0x5a5e66, metalness: 0.7, roughness: 0.4 });
+  // the plan: what stands where, with its colliders. src/89i-sol-city.js turns it into meshes the first time you arrive
+  const C = SOL.C, P = (x, z) => [C.x + x, C.z + z], plan = (SOL.plan = { b: [], props: [], neon: [], signs: [], solid: [] });
+  let sd = 90210; const R = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }, q = (a, b) => a + (b - a) * R(), pk = (a) => a[Math.floor(R() * a.length)];
+  const PASTEL = [0xf4b8cc, 0xa8dcd2, 0xfbe6a8, 0xcdbbec, 0xfbc49c, 0xb4d6f4, 0xf6f0e4, 0xf29f8c], NEONS = [[2.6, 0.35, 1.5], [0.25, 2.1, 2.5], [1.4, 0.45, 2.7], [2.7, 1.15, 0.25], [0.45, 2.5, 0.9]];
+  // st: 0 deco stucco, 1 glass tower, 2 balcony condo, 3 brick and plain, 5 container, 6 metal shed. gh: height of the shop floor
+  const bld = (x, z, w, h, d, o = {}) => { const e = { x, z, w, h, d, y: 0.2, st: 0, col: 0xffffff, seed: R() * 97, gh: 4.2, ...o }; plan.b.push(e); if (o.col3 !== false) addCollider(x, z, w / 2, d / 2, 0, e.y, e.y + h); return e; };
+  const prop = (k, x, z, ry = 0, o = {}) => { plan.props.push({ k, x, y: 0.2, z, ry, s: 1, ...o }); if (o.r) addCollider(x, z, o.r, o.r2 || o.r, 0, 0, o.h || 1.2); };
+  const neon = (x, y, z, sx, sy, sz, c) => plan.neon.push([x, y, z, sx, sy, sz, c]), solid = (x, y, z, sx, sy, sz, c, r = 0.8) => plan.solid.push([x, y, z, sx, sy, sz, c, r]), sign = (text, col, x, y, z, w, h, ry) => plan.signs.push({ text, col, x, y, z, w, h, ry });
+  const palm = (x, z) => { const k = pk(['palm_a', 'palm_a', 'palm_b', 'palm_c']); prop(k, x, z, q(0, TAU), { s: q(0.8, 1.15), r: 0.28, h: 6 }); };
+  const roof = (e) => { const top = e.y + e.h, a = e.w * e.d; solid(e.x, top + 0.35, e.z + e.d / 2 - 0.15, e.w, 0.7, 0.3, 0xe8e2d6); solid(e.x, top + 0.35, e.z - e.d / 2 + 0.15, e.w, 0.7, 0.3, 0xe8e2d6); solid(e.x + e.w / 2 - 0.15, top + 0.35, e.z, 0.3, 0.7, e.d, 0xe8e2d6); solid(e.x - e.w / 2 + 0.15, top + 0.35, e.z, 0.3, 0.7, e.d, 0xe8e2d6);
+    for (let k = 0; k < Math.min(5, a / 130); k++) prop(pk(['roofac', 'roofac', 'vent', 'dish']), e.x + q(-0.34, 0.34) * e.w, e.z + q(-0.32, 0.32) * e.d, pk([0, Math.PI / 2, Math.PI]), { y: top, far: 1 }); if (a > 300 && R() < 0.3) prop('watertank', e.x + e.w * 0.26, e.z - e.d * 0.22, 0, { y: top, far: 1 }); };
 
-  // the ground, the beach and the sea
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(760, 760), asphalt); ground.rotation.x = -Math.PI / 2; ground.position.set(C.x, 0.01, C.z); ground.receiveShadow = true; scene.add(ground);
   addCollider(C.x, C.z, 380, 380, 0, -2, 0); realmFence(C, 350);
-  const beach = new THREE.Mesh(new THREE.PlaneGeometry(190, 720), sand); beach.rotation.x = -Math.PI / 2; beach.position.set(C.x + 282, 0.03, C.z); beach.receiveShadow = true; scene.add(beach);
-  const ocean = new THREE.Mesh(new THREE.PlaneGeometry(2400, 2400), new THREE.MeshStandardMaterial({ color: 0x1aa8b8, roughness: 0.05, metalness: 0.4, transparent: true, opacity: 0.86, emissive: 0x0a3a48, emissiveIntensity: 0.4 }));
-  ocean.rotation.x = -Math.PI / 2; ocean.position.set(C.x + 1452, 0.18, C.z); scene.add(ocean); SOL.ocean = ocean;
-  const foam = new THREE.Mesh(new THREE.PlaneGeometry(4, 720), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false })); foam.rotation.x = -Math.PI / 2; foam.position.set(C.x + 254, 0.2, C.z); scene.add(foam); SOL.foam = foam;
   // a skyline of far towers past the fence on the land sides
-  for (let i = 0; i < 70; i++) { const a = Math.PI * 0.5 + i / 70 * Math.PI, r = rr(370, 430), [x, z] = P(Math.cos(a) * r - 60, Math.sin(a) * r * 1.1), w = rr(16, 30); B(b, glass[i % 3], x, 0, z, w, rr(40, 150), w, a, false, 40); }
+  for (let i = 0; i < 76; i++) { const a = Math.PI * 0.5 + i / 76 * Math.PI, r = q(385, 520), [x, z] = P(Math.cos(a) * r - 60, Math.sin(a) * r * 1.1), w = q(18, 34); bld(x, z, w, q(36, 165), w * q(0.8, 1.2), { st: pk([1, 1, 2]), col: pk([0x5f8a9c, 0x4a6c80, 0x8a8fb0, 0xe6e0d4]), col3: false, y: 0 }); }
 
-  // road paint: a double yellow down every road, white edge lines
-  for (const x of SOL_AX) { b.add(yellow, new THREE.BoxGeometry(0.35, 0.03, 500), xform(C.x + x, 0.03, C.z)); }
-  for (const z of SOL_AZ) { b.add(yellow, new THREE.BoxGeometry(440, 0.03, 0.35), xform(C.x - 30, 0.03, C.z + z)); }
-  // blocks
-  const blockSpecial = { '-150,-210': 'police', '-90,210': 'hospital', '90,150': 'respray', '-30,30': 'park', '30,-150': 'mall' };
-  const HOTELS = ['AURORA', 'SEABREEZE', 'CORALINE', 'VELVET', 'LUNA', 'SUNSET', 'MARLIN', 'PALMETTO'];
-  let hi = 0; const towers = [];
+  const blockSpecial = { '-150,-210': 'police', '-90,210': 'hospital', '90,150': 'respray', '-30,30': 'park', '30,-150': 'mall', '90,-150': 'guns', '-150,30': 'club', '-90,-150': 'bank', '30,150': 'clothes', '-150,150': 'store', '90,-210': 'store' };
+  const HOTELS = ['AURORA', 'SEABREEZE', 'CORALINE', 'VELVET', 'LUNA', 'SUNSET', 'MARLIN', 'PALMETTO', 'TIDEWAY', 'SOLANA', 'FLAMINGO', 'LAGUNA', 'MIRADOR', 'BISCAYA', 'CORSAIR', 'TROPICA'], SIGNC = ['#ff6ad0', '#60f0ff', '#c080ff', '#ffb040', '#70ff9a'];
+  let hi = 0; const towers = []; SOL.shops = [];
+  const shop = (id, x, z, label) => { const pos = new THREE.Vector3(x, 0.2, z); SOL.shops.push({ id, pos }); INTERACT.push({ id: 'sol_' + id, pos: pos.clone().setY(1), r: 2.6, label }); return pos; };
   for (let i = 0; i < SOL_AX.length - 1; i++) for (let j = 0; j < SOL_AZ.length - 1; j++) {
-    const cx = (SOL_AX[i] + SOL_AX[i + 1]) / 2, cz = (SOL_AZ[j] + SOL_AZ[j + 1]) / 2, [x, z] = P(cx, cz), kind = blockSpecial[cx + ',' + cz];
-    B(b, walk, x, 0, z, 46, 0.2, 46, 0, true, 6);
-    // palms and lamps round the edge of every block
-    for (const s of [-1, 1]) for (const t of [-15, 0, 15]) { if (rand() < 0.55) solPalm(b, trunkM, leafM, x + s * 21.5, z + t + rr(-2, 2)); if (rand() < 0.55) solPalm(b, trunkM, leafM, x + t + rr(-2, 2), z + s * 21.5); }
-    for (const [lx, lz] of [[-21, -21], [21, -21], [-21, 21], [21, 21]]) { B(b, steel, x + lx, 0.2, z + lz, 0.25, 7, 0.25, 0, true); b.add(neonCols[1], new THREE.BoxGeometry(1.4, 0.18, 0.4), xform(x + lx, 7.2, z + lz)); }
-    if (kind === 'park') { b.add(MAT.grass || leafM, new THREE.BoxGeometry(40, 0.1, 40), xform(x, 0.25, z)); cyl(b, white, x, 0.2, z, 6, 6, 1, 24); cyl(b, neonCols[1], x, 1.0, z, 5.4, 5.4, 0.05, 24); addCollider(x, z, 5, 5, 0, 0, 1.1); for (let k = 0; k < 10; k++) solPalm(b, trunkM, leafM, x + rr(-17, 17), z + rr(-17, 17)); continue; }
-    if (kind === 'police') {
-      B(b, pastel[5], x - 10, 0.2, z, 22, 14, 40, 0, true, 18); b.add(neonCols[1], new THREE.BoxGeometry(0.3, 1.2, 30), xform(x + 1.2, 11, z));
-      const s = solSign('POLICE', '#6ad8ff'); solPlane(s, x + 1.3, 8, z, 18, 4.5, Math.PI / 2);
-      cyl(b, new THREE.MeshStandardMaterial({ color: 0x3a3e44, roughness: 0.6 }), x + 12, 0.2, z, 8, 8, 0.15, 32); b.add(yellow, new THREE.BoxGeometry(1, 0.05, 7), xform(x + 12, 0.38, z)); b.add(yellow, new THREE.BoxGeometry(5, 0.05, 1), xform(x + 12, 0.38, z));
-      SOL.police = new THREE.Vector3(x, 0.2, z); continue;
-    }
-    if (kind === 'hospital') { B(b, white, x, 0.2, z - 4, 40, 26, 30, 0, true, 18); b.add(solNeon([2.6, 0.3, 0.3]), new THREE.BoxGeometry(6, 1.6, 0.4), xform(x, 22, z + 11.1)); b.add(solNeon([2.6, 0.3, 0.3]), new THREE.BoxGeometry(1.6, 6, 0.4), xform(x, 22, z + 11.1)); solPlane(solSign('SOLMAR GENERAL', '#ff7070'), x, 16, z + 11.2, 26, 4, 0); SOL.hospital = new THREE.Vector3(x, 0.2, z + 17); continue; }
-    if (kind === 'respray') { B(b, pastel[1], x, 0.2, z - 8, 36, 9, 26, 0, true, 12); solPlane(solSign('NEON RESPRAY', '#ff5ae0'), x, 7, z + 5.2, 20, 4, 0); B(b, MAT.black, x, 0.2, z + 5.1, 10, 6, 0.2, 0, false); SOL.respray = new THREE.Vector3(x, 0.2, z + 14); continue; }
-    if (kind === 'mall') { B(b, pastel[3], x, 0.2, z, 40, 12, 40, 0, true, 16); cyl(b, glass[0], x, 12.2, z, 10, 12, 8, 24); solPlane(solSign('SOLMAR MALL', '#ffd060'), x, 9, z + 20.2, 24, 4.5, 0); continue; }
-    if (cx === 150) { // Ocean Drive's art-deco hotels, facing the sea
-      for (const oz of [-11, 11]) { const h = rr(14, 26), m = pastel[hi % pastel.length]; B(b, m, x - 2, 0.2, z + oz, 34, h, 20, 0, true, 18); B(b, white, x - 2, 0.2 + h, z + oz, 30, 2.4, 16, 0, false, 8);
-        const nc = neonCols[hi % neonCols.length]; b.add(nc, new THREE.BoxGeometry(0.3, 0.3, 20), xform(x + 15.2, h * 0.33, z + oz)); b.add(nc, new THREE.BoxGeometry(0.3, 0.3, 20), xform(x + 15.2, h * 0.66, z + oz)); b.add(nc, new THREE.BoxGeometry(0.4, h - 2, 1.4), xform(x + 15.3, h / 2 + 0.2, z + oz));
-        const sg = solSign(HOTELS[hi % HOTELS.length], ['#ff6ad0', '#60f0ff', '#c080ff', '#ffb040', '#70ff9a'][hi % 5]); const pl = solPlane(sg, x + 15.6, h - 2.5, z + oz, 16, 4, Math.PI / 2); SOL.signs.push(pl); hi++; }
+    const cx = (SOL_AX[i] + SOL_AX[i + 1]) / 2, cz = (SOL_AZ[j] + SOL_AZ[j + 1]) / 2, [x, z] = P(cx, cz), kind = blockSpecial[cx + ',' + cz], front = cx === 150;
+    addCollider(x, z, 23, 23, 0, 0, 0.2);
+    // lamps, palms and street furniture round the kerb
+    for (const s of [-1, 1]) for (const t of [-21, 0, 21]) prop('lamp', x + s * 21.6, z + t, s > 0 ? 0 : Math.PI, { r: 0.18, h: 7, far: 1 });
+    for (const s of [-1, 1]) for (const t of [-14, -7, 7, 14]) { if (R() < 0.62) palm(x + s * 21.2, z + t + q(-1, 1)); if (R() < 0.5) palm(x + t + q(-1, 1), z + s * 21.2); }
+    for (let k = 0; k < 9; k++) { const s = pk([-1, 1]), t = q(-18, 18), side = R() < 0.5, px = side ? x + s * 21.9 : x + t, pz = side ? z + t : z + s * 21.9, ry = side ? (s > 0 ? Math.PI / 2 : -Math.PI / 2) : s > 0 ? 0 : Math.PI, kd = pk(['hydrant', 'bin', 'meter', 'meter', 'mailbox', 'newsbox', 'bench', 'planter', 'bin']); prop(kd, px, pz, ry, { r: kd === 'meter' ? 0.1 : 0.3, h: 1.1 }); if (kd === 'planter') prop('shrub', px, pz, q(0, 6), { y: 0.72, s: 1.1 }); }
+    if (R() < 0.28) prop('shelter', x + 20.6, z + q(-10, 10), Math.PI / 2, { r: 0.8, r2: 1.9, h: 2.4 });
+    const F = z + 23; // the south kerb, where the shops look out
+    if (kind === 'park') { plan.park = [x, z]; prop('fountain', x, z, 0, { far: 1 }); addCollider(x, z, 5, 5, 0, 0, 1.1); for (let k = 0; k < 14; k++) palm(x + q(-17, 17) + 0.01, z + pk([-1, 1]) * q(8, 17)); for (let k = 0; k < 34; k++) { const a = q(0, TAU), r = q(7, 19); prop('shrub', x + Math.cos(a) * r, z + Math.sin(a) * r, a, { s: q(0.8, 1.7) }); } for (let k = 0; k < 8; k++) { const a = k / 8 * TAU; prop('bench', x + Math.cos(a) * 8, z + Math.sin(a) * 8, -a - Math.PI / 2, { r: 0.5, h: 0.9 }); } continue; }
+    if (kind === 'police') { roof(bld(x - 10, z, 22, 14, 40, { st: 3, col: 0xdfe6ee, gh: 4.2 })); neon(x + 1.2, 11.2, z, 0.3, 0.25, 30, NEONS[1]); sign('POLICE', '#6ad8ff', x + 1.3, 8, z, 18, 4.5, Math.PI / 2); solid(x + 12, 0.28, z, 15, 0.16, 15, 0x34383e); neon(x + 12, 0.38, z, 1, 0.03, 7, [1.6, 1.3, 0.3]); neon(x + 9.5, 0.38, z, 1, 0.03, 8, [1.6, 1.3, 0.3]); neon(x + 14.5, 0.38, z, 1, 0.03, 8, [1.6, 1.3, 0.3]); SOL.police = new THREE.Vector3(x, 0.2, z); continue; }
+    if (kind === 'hospital') { roof(bld(x, z - 4, 40, 26, 30, { st: 2, col: 0xf4f6f6 })); neon(x, 22, z + 11.2, 6, 1.6, 0.4, [2.6, 0.3, 0.3]); neon(x, 22, z + 11.2, 1.6, 6, 0.4, [2.6, 0.3, 0.3]); sign('SOLMAR GENERAL', '#ff7070', x, 16, z + 11.6, 26, 4, 0); SOL.hospital = new THREE.Vector3(x, 0.2, z + 17); continue; }
+    if (kind === 'respray') { bld(x, z - 8, 36, 9, 26, { st: 6, col: 0x9fdcd0, gh: 0 }); sign('NEON RESPRAY', '#ff5ae0', x, 7.4, z + 5.4, 20, 3.4, 0); solid(x, 2.9, z + 5.1, 10, 5.6, 0.2, 0x16181c, 0.4); for (const s of [-1, 1]) neon(x + s * 5.3, 2.9, z + 5.25, 0.2, 5.8, 0.2, NEONS[0]); neon(x, 5.9, z + 5.25, 10.8, 0.2, 0.2, NEONS[0]); SOL.respray = new THREE.Vector3(x, 0.2, z + 14); continue; }
+    if (kind === 'mall') { roof(bld(x, z, 40, 12, 38, { st: 3, col: 0xe3d6f2, gh: 5 })); bld(x, z, 18, 8, 18, { y: 12.2, st: 1, col: 0x6fa8b8, gh: 0, col3: false }); sign('SOLMAR MALL', '#ffd060', x, 9.6, z + 19.4, 22, 4, 0); continue; }
+    const SH = { guns: ['IRONCLAD ARMS', '#ffb040', 'guns', 'Browse the gun shop'], clothes: ['THREADS', '#c080ff', 'clothes', 'Change your outfit'], store: ['QUICK STOP', '#70ff9a', 'store', 'Quick Stop corner store'], bank: ['CORAL TRUST', '#60f0ff', 'bank', 'Coral Trust bank'], club: ['CLUB PRISMA', '#ff6ad0', 'club', 'Club Prisma'] }[kind];
+    if (SH) { const h = kind === 'club' ? 11 : kind === 'bank' ? 18 : q(9, 13), e = bld(x, z - 2, 38, h, 38, { st: kind === 'bank' ? 1 : kind === 'club' ? 6 : 0, col: { guns: 0x8f8a7c, clothes: 0xf6f0e4, store: 0xfbe6a8, bank: 0x7fa0a8, club: 0x2a2036 }[kind], gh: 4.4 }); roof(e); sign(SH[0], SH[1], x, 6.1, z + 17.3, 20, 3.4, 0); neon(x, 4.35, z + 17.15, 38, 0.18, 0.22, NEONS[(i + j) % 5]); for (let k = -2; k <= 2; k++) prop('awning', x + k * 7.4, z + 17, 0, { c: { guns: 0x7a2a20, clothes: 0x6a3aa0, store: 0x1f8a4a, bank: 0x1a5a7a, club: 0xc02a8a }[kind] }); shop(SH[2], x, z + 19, SH[3]); if (kind === 'club') for (let k = 0; k < 6; k++) neon(x - 15 + k * 6, 8, z + 17.15, 0.25, 5, 0.2, NEONS[k % 5]); continue; }
+    if (front) { // Ocean Drive's art-deco hotels, facing the sea across a cafe terrace
+      for (const oz of [-11.5, 11.5]) {
+        const fl = Math.floor(q(3, 7)), h = 4.6 + fl * 3.3, col = PASTEL[hi % PASTEL.length], fx = x + 14, e = bld(x - 3, z + oz, 34, h, 20.6, { col, gh: 4.2 }), nc = NEONS[hi % 5], top = 0.2 + h; roof(e);
+        for (let k = 0; k <= fl; k++) prop('eyebrow', fx, z + oz, Math.PI / 2, { y: 4.35 + k * 3.3, sx: 20.6 / 4, far: 1 });
+        for (let k = 0; k < fl; k++) neon(fx + 0.66, 4.3 + k * 3.3 + 3.2, z + oz, 0.07, 0.07, 20.2, nc);
+        prop('fin', fx - 0.6, z + oz, Math.PI / 2, { y: 0.2, sx: 1.7, sy: h + 3.6, far: 1 }); neon(fx + 0.75, h * 0.5 + 3.4, z + oz - 0.52, 0.1, h - 2.6, 0.1, nc); neon(fx + 0.75, h * 0.5 + 3.4, z + oz + 0.52, 0.1, h - 2.6, 0.1, nc);
+        solid(fx - 0.5, top + 1.0, z + oz, 1, 2, 9, col); solid(fx - 0.5, top + 0.6, z + oz, 1, 1.2, 14, col);
+        for (let k = 0; k < fl; k++) for (const s of [-7.6, -4.4, 4.4, 7.6]) if (R() < 0.75) prop('balcony', fx, z + oz + s, Math.PI / 2, { y: 4.5 + k * 3.3, sx: 0.92, far: 1 });
+        for (const s of [-6.6, 6.6]) prop('awning', fx, z + oz + s, Math.PI / 2, { sx: 1.35, c: pk([0xc83a5a, 0x1f8a9a, 0xe08a2a, 0x3a4aa0, 0x2f8a5a]) });
+        sign(HOTELS[hi % HOTELS.length], SIGNC[hi % 5], fx + 1.0, top - 0.6, z + oz, 11, 2.7, Math.PI / 2);
+        for (const s of [-7, -3.6, 3.6, 7]) if (R() < 0.85) { prop('cafe', x + 18.4, z + oz + s, q(0, 3), { r: 0.5, h: 1 }); if (R() < 0.7) prop('umbrella', x + 18.4, z + oz + s, 0, { c: pk([0xe05070, 0x30a8b8, 0xf0b040, 0x7a60c8]) }); }
+        hi++;
+      }
       continue;
     }
-    if (Math.abs(cx) <= 90 && Math.abs(cz) <= 90) { // downtown: glass towers
-      const h = rr(60, 140), w = rr(24, 34); B(b, glass[(i + j) % 3], x, 0.2, z, w, h, w, 0, true, 48); B(b, steel, x, h + 0.2, z, w * 0.7, 5, w * 0.7, 0, false); towers.push([x, z, h]);
-      b.add(neonCols[(i * 3 + j) % 5], new THREE.BoxGeometry(w + 0.4, 0.5, w + 0.4), xform(x, h * 0.5, z)); b.add(solNeon([2.6, 0.2, 0.2]), new THREE.SphereGeometry(0.6, 8, 6), xform(x, h + 6, z)); continue;
+    if (Math.abs(cx) <= 90 && Math.abs(cz) <= 90) { // downtown: a shop podium with a tower on it
+      const pod = bld(x, z, 40, 9, 40, { st: 3, col: pk([0xd9d2c6, 0xbfc6cc, 0xe8dcc8]), gh: 5 }); roof(pod); const h = q(58, 142), w = q(24, 32), st = pk([1, 1, 1, 2]), c = pk([0x6f9fb4, 0x5d8494, 0x8f94bc, 0x7fa89c, 0xb8a890]), e = bld(x, z, w, h - 9, w, { y: 9.2, st, col: st === 2 ? 0xf2eee6 : c, gh: 0 }); roof(e); towers.push([x, z, h]);
+      bld(x, z, w * 0.62, 9, w * 0.62, { y: h + 0.2, st, col: c, gh: 0, col3: false }); neon(x, h + 0.4, z, w + 0.5, 0.3, w + 0.5, NEONS[(i * 3 + j) % 5]); neon(x, h + 14, z, 0.5, 0.5, 0.5, [3, 0.2, 0.2]); solid(x, h + 11.5, z, 0.25, 5, 0.25, 0x33363c, 0.4);
+      neon(x, 5.3, z + 20.1, 40, 0.14, 0.14, NEONS[(i + j * 2) % 5]); neon(x, 5.3, z - 20.1, 40, 0.14, 0.14, NEONS[(i + j * 2) % 5]); for (let k = -2; k <= 2; k++) { prop('awning', x + k * 7.6, z + 20, 0, { c: pk([0x2a5a7a, 0x7a2a3a, 0x2f7a5a]) }); prop('awning', x + k * 7.6, z - 20, Math.PI, { c: pk([0x2a5a7a, 0x7a2a3a, 0x2f7a5a]) }); }
+      continue;
     }
-    // everywhere else: two to four low deco buildings
-    const n = 2 + Math.floor(rand() * 3);
-    const slots = n === 2 ? [[-10, 0, 18, 38], [10, 0, 18, 38]] : n === 3 ? [[-10, -10, 18, 18], [10, -10, 18, 18], [0, 10, 38, 18]] : [[-10, -10, 18, 18], [10, -10, 18, 18], [-10, 10, 18, 18], [10, 10, 18, 18]];
-    for (const [ox, oz, sw, sd] of slots) { const h = rr(8, 26), m = pastel[Math.floor(rand() * pastel.length)]; B(b, m, x + ox, 0.2, z + oz, sw, h, sd, 0, true, 18); B(b, white, x + ox, 0.2 + h, z + oz, sw + 0.6, 0.8, sd + 0.6, 0, false); if (rand() < 0.5) b.add(neonCols[Math.floor(rand() * 5)], new THREE.BoxGeometry(sw + 0.3, 0.25, sd + 0.3), xform(x + ox, 3.4, z + oz)); }
+    // everywhere else: two to four mid-rise blocks round a service yard
+    const n = 2 + Math.floor(R() * 3), slots = n === 2 ? [[-10, 0, 17, 37], [10, 0, 17, 37]] : n === 3 ? [[-10, -10, 17, 17], [10, -10, 17, 17], [0, 10, 37, 17]] : [[-10, -10, 17, 17], [10, -10, 17, 17], [-10, 10, 17, 17], [10, 10, 17, 17]];
+    for (const [ox, oz, sw, sd2] of slots) {
+      const fl = Math.floor(q(1, 7)), h = 4.6 + fl * 3.3, st = pk([0, 0, 2, 3]), e = bld(x + ox, z + oz, sw, h, sd2, { st, col: st === 3 ? pk([0xb5705a, 0xc89a78, 0xa8a090]) : pk(PASTEL), gh: R() < 0.7 ? 4.2 : 0 }); roof(e); const s = oz >= 0 ? 1 : -1, fz = z + oz + s * sd2 / 2, ry = s > 0 ? 0 : Math.PI;
+      if (st !== 3) for (let k = 0; k <= fl; k++) prop('eyebrow', x + ox, fz, ry, { y: 4.35 + k * 3.3, sx: sw / 4, far: 1 });
+      if (st === 2) for (let k = 0; k < fl; k++) for (let m = -1; m <= 1; m++) prop('balcony', x + ox + m * sw * 0.3, fz, ry, { y: 4.5 + k * 3.3, sx: sw / 17, far: 1 });
+      if (e.gh) for (const m of [-0.25, 0.25]) prop('awning', x + ox + m * sw, fz, ry, { sx: sw / 17, c: pk([0xc83a5a, 0x1f8a9a, 0xe08a2a, 0x3a4aa0, 0x2f8a5a]) });
+      if (R() < 0.4) neon(x + ox, 4.6, fz + s * 0.1, sw, 0.12, 0.12, pk(NEONS)); if (R() < 0.12 && fl < 4) prop('billboard', x + ox, z + oz, ry, { y: 0.2 + h, far: 1, ad: Math.floor(R() * 6) });
+    }
+    for (let k = 0; k < 2; k++) prop('dumpster', x + q(-1.5, 1.5), z + pk([-1, 1]) * q(1, 14), Math.PI / 2, { r: 0.9, h: 1.3 });
   }
   SOL.towers = towers;
-  // the promenade and the beach: palms, lifeguard huts, umbrellas
-  B(b, walk, C.x + 197, 0, C.z, 20, 0.2, 500, 0, true, 6);
-  for (let z = -240; z <= 240; z += 12) solPalm(b, trunkM, leafM, C.x + 192 + rr(-1, 1), C.z + z + rr(-2, 2));
-  for (let z = -220; z <= 220; z += 55) { const [x, zz] = P(232, z); B(b, pastel[(z / 55 + 4) % 7 | 0], x, 1.6, zz, 4, 3, 4, 0, true, 4); for (const [lx, lz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) b.add(white, new THREE.BoxGeometry(0.2, 1.6, 0.2), xform(x + lx, 0.8, zz + lz)); }
-  const umb = [0xff5a8a, 0x40c8e0, 0xffd040, 0xffffff].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
-  for (let k = 0; k < 40; k++) { const x = C.x + rr(212, 248), z = C.z + rr(-230, 230); b.add(white, new THREE.CylinderGeometry(0.05, 0.05, 2.4, 5), xform(x, 1.2, z)); b.add(umb[k % 4], new THREE.ConeGeometry(1.6, 0.7, 10, 1, true), xform(x, 2.5, z)); b.add(umb[(k + 1) % 4], new THREE.BoxGeometry(0.8, 0.1, 1.9), xform(x + 1.2, 0.25, z, rr(0, 1))); }
+  // traffic signals: one for each way into each junction, on its far right corner, the arm over the lanes
+  plan.signals = [];
+  for (let i = 0; i < SOL_AX.length; i++) for (let j = 0; j < SOL_AZ.length; j++) for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    if (i - di < 0 || i - di >= SOL_AX.length || j - dj < 0 || j - dj >= SOL_AZ.length) continue; const [nx, nz] = P(SOL_AX[i], SOL_AZ[j]), x = nx + di * 8.4 + dj * 8.4, z = nz + dj * 8.4 - di * 8.4;
+    prop('signal', x, z, Math.atan2(-di, -dj), { r: 0.15, h: 6, far: 1 }); plan.signals.push({ i, j, ax: di ? 0 : 1, x, z, ry: Math.atan2(-di, -dj) });
+  }
+  // the promenade and the beach
+  addCollider(C.x + 197, C.z, 10, 250, 0, 0, 0.2);
+  for (let z = -244; z <= 244; z += 9) { palm(C.x + 189.5 + q(-0.4, 0.4), C.z + z); if (R() < 0.7) palm(C.x + 205 + q(-0.4, 0.4), C.z + z + 4); }
+  for (let z = -236; z <= 236; z += 18) { prop('lamp', C.x + 188.4, C.z + z, Math.PI, { r: 0.18, h: 7, far: 1 }); if (Math.abs(z) > 14) prop('bench', C.x + 203.4, C.z + z + 6, Math.PI / 2, { r: 0.4, r2: 0.9, h: 0.9 }); if (R() < 0.6) prop('bin', C.x + 203.6, C.z + z + 9, 0, { r: 0.28, h: 1 }); }
+  for (let z = -220; z <= 220; z += 55) { prop('lifeguard', C.x + 234, C.z + z, 0, { y: 0, c: PASTEL[(z / 55 + 8) % 8 | 0], far: 1 }); addCollider(C.x + 234, C.z + z, 1.9, 1.8, 0, 0, 4); }
+  for (let k = 0; k < 92; k++) { const x = C.x + q(211, 247), z = C.z + q(-238, 238); if (Math.abs((((z - C.z + 220) % 55) + 55) % 55 - 27.5) > 23) continue; const c = pk([0xe05070, 0x30a8b8, 0xf0b040, 0x7a60c8, 0x3a9a5a]); prop('umbrella', x, z, q(0, 1), { y: 0, c }); prop('lounger', x + 0.3, z + 1.1, Math.PI / 2 + q(-0.15, 0.15), { y: 0, c }); if (R() < 0.6) prop('lounger', x + 0.3, z - 1.1, Math.PI / 2 + q(-0.15, 0.15), { y: 0, c }); }
   // the container port to the west
-  const boxM = [0xc0392b, 0x2a6fb0, 0x2f8a4a, 0xd8a020, 0x6a3a8a].map((c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6, metalness: 0.4, map: TEX.rock }));
-  for (let z = -230; z <= 230; z += 20) for (const x of [-300, -285, -270]) { if (rand() < 0.3) continue; const s = 1 + Math.floor(rand() * 3); for (let k = 0; k < s; k++) B(b, boxM[Math.floor(rand() * 5)], C.x + x, k * 2.6, C.z + z, 12, 2.6, 2.5, 0, true, 4); }
+  for (let z = -230; z <= 230; z += 20) for (const x of [-304, -288, -272]) { if (R() < 0.3) continue; const s = 1 + Math.floor(R() * 4); for (let k = 0; k < s; k++) bld(C.x + x, C.z + z, 12, 2.6, 2.5, { y: k * 2.6, st: 5, col: pk([0x8f2a20, 0x1f5488, 0x27693a, 0xb07a18, 0x4a5a66, 0xb8b2a4]), gh: 0 }); }
   // the air base: a runway, hangars and a control tower
-  const runway = new THREE.Mesh(new THREE.PlaneGeometry(460, 32), new THREE.MeshStandardMaterial({ color: 0x3a3c40, roughness: 0.7 })); runway.rotation.x = -Math.PI / 2; runway.position.set(C.x - 100, 0.04, C.z + 306); scene.add(runway);
-  for (let x = -320; x < 120; x += 24) b.add(white, new THREE.BoxGeometry(12, 0.03, 0.8), xform(C.x + x, 0.06, C.z + 306));
-  for (const x of [-300, -240, -180]) { B(b, steel, C.x + x, 0, C.z + 272, 40, 12, 18, 0, true, 10); }
-  B(b, white, C.x + 60, 0, C.z + 272, 7, 24, 7, 0, true, 8); B(b, glass[0], C.x + 60, 24, C.z + 272, 11, 5, 11, 0, true, 8);
+  for (let x = -320; x < 120; x += 24) solid(C.x + x, 0.05, C.z + 306, 12, 0.02, 0.8, 0xe8e8e8);
+  for (const x of [-300, -240, -180]) bld(C.x + x, C.z + 272, 40, 12, 18, { y: 0, st: 6, col: 0x7f8a90, gh: 0 });
+  bld(C.x + 60, C.z + 272, 7, 24, 7, { y: 0, st: 3, col: 0xe8e4dc, gh: 0 }); bld(C.x + 60, C.z + 272, 11, 5, 11, { y: 24, st: 1, col: 0x5f8a9c, gh: 0 });
   SOL.base = new THREE.Vector3(C.x - 280, 0, C.z + 306);
 
   // the Neon Rift home, on the promenade
@@ -169,16 +163,15 @@ function buildSolmar() {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(2.55, 0.14, 8, 48), solNeon([2.4, 0.5, 2])); ring.position.copy(disc.position); ring.rotation.y = Math.PI / 2; ring.scale.set(1, 1.3, 1); scene.add(ring);
   INTERACT.push({ id: 'solHome', pos: new THREE.Vector3(C.x + 205, 1, C.z), r: 3.4, label: 'Step back through the Neon Rift' });
   SOL.spawn = new THREE.Vector3(C.x + 199, 0.25, C.z + 4);
-  // food stands on the promenade heal you for a little silver; the respray shop wipes your stars
-  for (const z of [-60, 70, -170, 170]) { const [x, zz] = P(200, z); B(b, pastel[(z + 400) % 7 | 0], x, 0.2, zz, 3, 2.6, 4, 0, true, 3); b.add(neonCols[3], new THREE.BoxGeometry(3.4, 0.2, 4.4), xform(x, 2.9, zz)); INTERACT.push({ id: 'solFood', pos: new THREE.Vector3(x - 2.4, 1, zz), r: 2.6, label: 'Buy a mango-shrimp taco (5 silver)' }); }
-  INTERACT.push({ id: 'solRespray', pos: SOL.respray.clone(), r: 6, label: 'Neon Respray: lose your stars (60 silver, in a car)' });
+  // taco trucks on the promenade heal you for a little cash; the respray shop wipes your stars
+  for (const z of [-60, 70, -170, 170]) { const [x, zz] = P(200, z); prop('foodtruck', x, zz, Math.PI, { c: pk([0xf29f8c, 0x58c0b8, 0xf0c050, 0xe070a0]), far: 1 }); addCollider(x, zz, 1.3, 3.2, 0, 0, 2.8); INTERACT.push({ id: 'solFood', pos: new THREE.Vector3(x - 2.6, 1, zz + 0.7), r: 2.6, label: 'Buy a mango-shrimp taco ($5)' }); }
+  INTERACT.push({ id: 'solRespray', pos: SOL.respray.clone(), r: 6, label: 'Neon Respray: lose your stars ($60, in a car)' });
   const lt = new THREE.PointLight(0xff9ad8, 0, 60, 1.6); scene.add(lt); SOL.light = lt;
-  b.build(scene);
 
   // the road network the traffic and the law run on
   for (const x of SOL_AX) for (const z of SOL_AZ) SOL.nodes.push(new THREE.Vector3(C.x + x, 0, C.z + z));
   // the Neon Rift in Ravenmoor
-  const R = REALM.raven, rx = R.x - 44, rz = R.z + 150;
+  const RV = REALM.raven, rx = RV.x - 44, rz = RV.z + 150;
   const d2 = new THREE.Mesh(new THREE.CircleGeometry(2.4, 48), disc.material); d2.position.set(rx, 3.2, rz); d2.scale.set(1, 1.3, 1); scene.add(d2); SOL.ravenDisc = d2;
   const r2 = ring.clone(); r2.position.copy(d2.position); r2.rotation.y = 0; scene.add(r2);
   INTERACT.push({ id: 'solRift', pos: new THREE.Vector3(rx, 1, rz), r: 3.4, label: 'Step into the Neon Rift' });
@@ -383,11 +376,11 @@ useThing = function (it) {
   const hop = (text, to, yaw) => { fade(900, text, () => { window.__game.teleport(to.x, to.z, to.y + 0.05); player.yaw = yaw; cam.yaw = yaw + Math.PI; }); sfx('rune'); };
   if (it.id === 'solRift' || it.id === 'solGate') { SOL.from = it.id === 'solGate' ? 'vald' : 'raven'; return hop('Through the Neon Rift, into another time…', SOL.spawn, -Math.PI / 2); }
   if (it.id === 'solHome') { if (VEH.drive) exitVehicle(); clearWanted(); return SOL.from === 'raven' ? hop('Back through the rift, into the rain…', SOL.ravenOut, 0) : hop('Back through the rift, home to Valdrheim…', SOL.valdOut, SOL.valdYaw); }
-  if (it.id === 'solFood') { if (flag('SILVER') < 5) { toast('Five silver for a taco. You are short.'); return; } FLAGS.SILVER = flag('SILVER') - 5; COMBAT.hp = Math.min(COMBAT.maxHp, COMBAT.hp + 45); sfx('choice'); toast('Mango-shrimp taco. Hot sauce, lime, sea air. You feel better.'); return; }
+  if (it.id === 'solFood') { if (flag('SILVER') < 5) { toast('Five dollars for a taco. You are short.'); return; } FLAGS.SILVER = flag('SILVER') - 5; COMBAT.hp = Math.min(COMBAT.maxHp, COMBAT.hp + 45); sfx('choice'); toast('Mango-shrimp taco. Hot sauce, lime, sea air. You feel better.'); return; }
   if (it.id === 'solRespray') {
     if (!VEH.drive || VEH.drive.spec.kind !== 'car') { toast('Drive a car in here and they will spray it a new colour, no questions asked.'); return; }
     if (WANTED.stars === 0) { toast('"Car is clean, friend. Come back when somebody is looking for it."'); return; }
-    if (flag('SILVER') < 60) { toast('"Sixty silver. No silver, no paint."'); return; }
+    if (flag('SILVER') < 60) { toast('"Sixty dollars. No cash, no paint."'); return; }
     FLAGS.SILVER = flag('SILVER') - 60; const v = VEH.drive; v.tintRGB = [rr(0.2, 1), rr(0.2, 1), rr(0.2, 1)]; if (v.body) { v.body.material = v.body.material.clone(); v.body.material.color = new THREE.Color(...v.tintRGB); } v.hp = v.maxHp;
     fade(1200, 'Neon Respray…', () => clearWanted('New paint, new plates, hull patched. Nobody is looking for you now.')); return;
   }
@@ -395,7 +388,7 @@ useThing = function (it) {
 };
 const _respawnSol = respawn;
 respawn = function () {
-  if (inSolmar(player.pos.x, player.pos.z) && SOL.hospital) { COMBAT.dead = false; COMBAT.hp = COMBAT.maxHp; COMBAT.st = COMBAT.maxSt; $('death').hidden = true; if (VEH.drive) exitVehicle(); clearWanted(); const lose = Math.min(flag('SILVER'), 50); FLAGS.SILVER = flag('SILVER') - lose; window.__game.teleport(SOL.hospital.x, SOL.hospital.z); player.yaw = 0; toast(`You wake on a gurney outside Solmar General. The bill: ${lose} silver.`); return; }
+  if (inSolmar(player.pos.x, player.pos.z) && SOL.hospital) { COMBAT.dead = false; COMBAT.hp = COMBAT.maxHp; COMBAT.st = COMBAT.maxSt; $('death').hidden = true; if (VEH.drive) exitVehicle(); clearWanted(); const lose = Math.min(flag('SILVER'), 50); FLAGS.SILVER = flag('SILVER') - lose; window.__game.teleport(SOL.hospital.x, SOL.hospital.z); player.yaw = 0; toast(`You wake on a gurney outside Solmar General. The bill: $${lose}.`); return; }
   return _respawnSol();
 };
 // the respray shop answers while you sit in a car
@@ -415,7 +408,7 @@ function updateSolmar(dt) {
   for (const d of [SOL.homeDisc, SOL.ravenDisc]) if (d) d.rotation.z += dt * 1.2;
   if (here !== SOL.here) {
     SOL.here = here;
-    if (here) { SOL.saved = { hour: ENV.hour, weather: ENV.weather }; ENV.hour = 18.3; setWeather('clear', true); toast('Solmar. Warm wind, salt air, neon coming on along the shore. A different time altogether.'); }
+    if (here) { SOL.saved = { hour: ENV.hour, weather: ENV.weather }; ENV.hour = 17.1; setWeather('clear', true); toast('Solmar. Warm wind, salt air, neon coming on along the shore. A different time altogether.'); }
     else { if (SOL.saved) { ENV.hour = SOL.saved.hour; setWeather(SOL.saved.weather, true); SOL.saved = null; } clearWanted(); for (const e of [...SOL.crew]) dropCop(e); }
   }
   wantedHud(); WANTED.flash = Math.max(0, WANTED.flash - dt);
@@ -434,6 +427,6 @@ updateCombatHud = function (dt) { try { updateSolmar(dt); } catch (e) { console.
 defineCrowd('solmar', { count: 40,
   points: () => { const C = SOL.C, P = []; for (let i = 0; i < SOL_AX.length - 1; i++) for (let j = 0; j < SOL_AZ.length - 1; j++) { const cx = C.x + (SOL_AX[i] + SOL_AX[i + 1]) / 2, cz = C.z + (SOL_AZ[j] + SOL_AZ[j + 1]) / 2; for (let k = 0; k < 6; k++) { const s = pick([-1, 1]), t = rr(-20, 20), [x, z] = rand() < 0.5 ? [cx + s * 21.8, cz + t] : [cx + t, cz + s * 21.8]; if (!pointBlocked(x, 1, z)) P.push(new THREE.Vector3(x, 0.2, z)); } } for (let k = 0; k < 80; k++) { const x = C.x + rr(190, 250), z = C.z + rr(-230, 230); if (!pointBlocked(x, 1, z)) P.push(new THREE.Vector3(x, 0.2, z)); } return P; },
   look: () => { const beach = rand() < 0.3; return { height: rr(1.6, 1.92), skin: pick(SKINS), hair: pick(HAIRS), hairStyle: pick(['short', 'long', 'bun']), eyes: 0x2a1a10, top: _hx([0xff6aa0, 0x5ad8e8, 0xffd84a, 0xffffff, 0x8a5ad8, 0xff8a40, 0x40c870, 0x222222]), sleeve: _hx([0xffffff, 0xf0e8d8, 0x2a2a2a]), pants: _hx([0xe8dcc0, 0x3a4a8a, 0xffffff, 0x2a2a30, 0x5ac8e0]), boots: _hx([0xffffff, 0x2a2a2a, 0xd8a878]), trim: _hx([0xffd84a, 0xff5a8a, 0x40d0e0]), belt: 0x3a2a1a, gloves: 0xd8a888, bareArms: beach || rand() < 0.6 }; },
-  lines: ['Nice coat. Bit warm for it, no?', 'You lost? The beach is that way. Everything is that way.', 'Do not jaywalk in front of the cops. They have had a long week.', 'The respray guy on 4th does not ask questions. That is his whole business.', 'Somebody stole a fighter jet from Fort Coral last month. Last month!', 'Best tacos are on the promenade. Five silver. Yes, they take silver here. Do not ask me why.', 'There is a pink light by the beach that hums. Tourists walk into it all the time.', 'My cousin drives a cab. He has been hit by the same bus twice.'] });
+  lines: ['Nice coat. Bit warm for it, no?', 'You lost? The beach is that way. Everything is that way.', 'Do not jaywalk in front of the cops. They have had a long week.', 'The respray guy on 4th does not ask questions. That is his whole business.', 'Somebody stole a fighter jet from Fort Coral last month. Last month!', 'Best tacos are on the promenade. Five dollars, and worth twice that.', 'There is a pink light by the beach that hums. Tourists walk into it all the time.', 'My cousin drives a cab. He has been hit by the same bus twice.'] });
 
 setTimeout(() => { if (window.__game) { window.__game._solmar = () => ({ SOL, WANTED, VEH, CROWD, pointBlocked, setHeat, clearWanted, spawnLawCar, lawHeli, lawJet }); } }, 0);
