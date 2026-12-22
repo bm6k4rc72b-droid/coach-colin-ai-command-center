@@ -29,7 +29,7 @@ const LUT_LOOKS = {
   bleach(c) { const l = _lum(c), ov = c.map((x) => (l < 0.5 ? 2 * x * l : 1 - 2 * (1 - x) * (1 - l))); c = c.map((x, i) => x + (ov[i] - x) * 0.5); c = c.map((x) => _film(x, 1.22, 0.002)); c = _hueWork(c, { greenShift: 6, greenDesat: 0.35, greenDark: 0.06, skinSat: 0, skyShift: 5, skySat: 0, redSat: 0.25, nonRedDesat: 0.3 }); return _split(c, [-0.006, 0.004, 0.016], [0.012, 0.01, 0.0]); },
   night(c) { c = c.map((x) => _film(x, 1.1, 0.003)); let [h, s, v] = _hsv(c); const fire = _band(h, 10, 50, 12) * smooth(0.35, 0.7, v); s *= 1 - 0.32 * (1 - fire); c = _rgb(h, s, v); return _split(c, [-0.014, 0.004, 0.04], [-0.006, 0.004, 0.018], 1); },
   // large-format film for the Arc: hard contrast, cool teal shadows, warm skin and fire, desaturated greens and skies
-  nolan(c) { c = c.map((x) => _film(x, 1.22, 0.006)); c = _hueWork(c, { greenShift: 14, greenDesat: 0.35, greenDark: 0.1, skinSat: 0.05, skyShift: 6, skySat: -0.18, redSat: -0.05 }); c = _split(c, [-0.03, 0, 0.035], [0.035, 0.018, -0.02]); return _sat(c, 0.78); },
+  nolan(c) { c = c.map((x) => _film(Math.pow(x, 0.9), 1.12, 0.012)); c = _hueWork(c, { greenShift: 14, greenDesat: 0.35, greenDark: 0.1, skinSat: 0.05, skyShift: 6, skySat: -0.18, redSat: -0.05 }); c = _split(c, [-0.03, 0, 0.035], [0.035, 0.018, -0.02]); return _sat(c, 0.94); },
   fight(c) { c = c.map((x) => _film(x, 1.14, 0.002)); c = _hueWork(c, { greenShift: 0, greenDesat: 0.22, greenDark: 0.05, skinSat: 0, skyShift: 0, skySat: -0.1, redSat: 0.35, nonRedDesat: 0.16 }); return _split(c, [-0.004, 0.002, 0.012], [0.024, 0.006, -0.012]); },
 };
 function makeLut(fn) {
@@ -47,7 +47,7 @@ const IMAX_FRAG = `uniform highp sampler3D lutA; uniform highp sampler3D lutN; u
   void mainImage(const in vec4 inputColor, const in vec2 uv, out vec4 outputColor) {
     vec3 c = pow(clamp(inputColor.rgb, 0.0, 1.0), vec3(1.0 / 2.2));
     vec3 g = lut(lutA, c); g = mix(g, lut(lutN, g), uNight); g = mix(g, lut(lutF, g), uFight);
-    g = mix(g, lut(lutW, g), uWar);
+    g = mix(g, lut(lutW, mix(c, g, 0.25)), uWar); // graded from the source: stacking contrast curves crushed the shadows
     c = mix(c, g, uAmt);
     if (uWar > 0.001) { vec2 q = uv - 0.5; c *= mix(1.0, 1.0 - dot(q, q) * 1.15, uWar);
       vec2 gp = floor(uv * vec2(960.0, 540.0)) + fract(uTime * 23.0) * 517.0; float n = fract(sin(dot(gp, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
