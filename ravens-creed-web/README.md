@@ -14,6 +14,30 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: Solmar rebuilt
+
+Solmar, the neon coastal city, has been rebuilt as a modern open-world crime sandbox. The city, people, brands and story are original.
+
+- **City** (`src/89i-sol-city.js`, kit from `tools/mifblender/models/solkit.py`): Blender-made hotels, towers, palms, street
+  furniture and signs, a patterned promenade, a warm sunset arrival and lamps, windows and neon that come on at night.
+- **People** (`src/89l-sol-people.js`, `tools/mifblender/models/people.py`): two leads, Marisol Vega and Dex Okafor, with three
+  outfits each, plus townsfolk, police, agents, soldiers and a rival crew. Bodies and faces start from MakeHuman's CC0 base;
+  clothes, hair and kit are modelled in Blender.
+- **Cars and boats** (`src/89j-sol-cars.js`): thirteen new Blender vehicles with weight, grip, handbrake drift, tyre smoke, skid
+  marks, damage, headlights and four synth radio stations. Traffic obeys the lights.
+- **Play** (`src/89k-sol-play.js`): over-the-shoulder gunplay with seven weapons, witnesses who phone the police, rotating radar
+  with a route, a phone (jobs, map, garage, feed, leads), shops, robberies and five story jobs.
+
+| Control | Does |
+| --- | --- |
+| Right mouse / left mouse | Aim / fire |
+| R | Reload; next radio station in a car |
+| Tab, 1 to 7 | Weapon wheel, pick a weapon |
+| P | Phone |
+| E | Get in or out, talk, use |
+| Space | Handbrake |
+| H | Siren in a police car |
+
 ## What's new: soldiers that move properly, and real ground in the Arc
 
 `src/89h-wz-motion.js` replaces the Arc's soldier animation and dresses its battlefield.

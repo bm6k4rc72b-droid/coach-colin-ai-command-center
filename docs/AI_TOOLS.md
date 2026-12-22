@@ -436,3 +436,12 @@ voice changer, dubbing, music, sound effects, agents) and the hosted MCP server 
   (header `xi-api-key`) in the environment settings. Never paste it in chat.
 - The MCP server needs a browser OAuth sign-in (`claude mcp login plugin:elevenlabs:elevenlabs` or `/mcp`), which works
   in local Claude Code; cloud sessions cannot run it, so use the skills + key there.
+
+## Solmar people and city kit (Blender)
+
+| Tool | How it is used |
+| --- | --- |
+| [makehumancommunity/makehuman](https://github.com/makehumancommunity/makehuman) (base mesh, targets and weights are CC0) | Source of the bodies and faces in `ravens-creed-web/assets/solpeople.glb`. Clone it anywhere, then `MH=<clone>/makehuman/data blender -b --factory-startup --python tools/mifblender/models/people.py -- people.glb`. Clothes, hair and kit are built by the script. |
+| Blender, `tools/mifblender/models/solkit.py` | Builds the city and vehicle kit in `ravens-creed-web/assets/solkit.glb`. |
+
+Compress either file with `npx gltf-transform meshopt in.glb out.glb --level high`.
