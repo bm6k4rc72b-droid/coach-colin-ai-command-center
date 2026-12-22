@@ -52,3 +52,17 @@ python3 Tools/validate_dialogue.py
 
 Your concept art carried an existing franchise's branding. Everything here uses original names, symbols and terms (the
 Raven Wardens, the Gullbrand Circle, Raven Sight, Raven's Plunge, the wrist-seax), so the game stands on its own.
+
+## Let Claude control Unreal (Unreal MCP)
+
+Epic ships an experimental plugin, **Unreal MCP**, that lets Claude Code drive the editor. The setup below follows
+[Epic's guide](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor), written for UE 5.9. This project
+asks for UE 5.4, so open it in 5.9 and let Unreal convert it. None of this has been tested here, and the C++ has never been compiled.
+
+1. Install Unreal Engine on your own computer and open `RavensCreed.uproject`.
+2. **Edit > Plugins**: turn on **Unreal MCP** and **All Toolsets**, then restart the editor. The project file already asks for
+   Unreal MCP and opens without it if your version lacks the plugin.
+3. The server starts with the editor at `http://127.0.0.1:8000/mcp`. `.mcp.json` in this folder already points there.
+4. With the editor open, run `claude` in this folder on the same computer.
+
+The server only answers the computer it runs on, so a cloud session cannot reach it.

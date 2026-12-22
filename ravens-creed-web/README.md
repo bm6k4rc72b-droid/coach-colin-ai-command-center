@@ -14,6 +14,16 @@ on the oath-horn at Valdrheim, and play through the vertical-slice quest **The D
   smoke test in headless Chromium). Libraries are pinned in `package.json`; see `../docs/AI_TOOLS.md` Batch 14.
 - The engine (character rig, controls, touch controls, sky, HUD, combat) is shared with `../kaye-realm` and `../aurum-city`.
 
+## What's new: soldiers that move properly, and real ground in the Arc
+
+`src/89h-wz-motion.js` replaces the Arc's soldier animation and dresses its battlefield.
+
+- **Movement**: the foot on the ground stays put while the body passes over it (sliding fell from about 0.7 m per metre walked
+  to under 0.1 m; at a flat sprint it is 0.3 m). Feet follow slopes, bodies lean into acceleration and dip on landing.
+- **Weapons**: both hands hold the gun, which recoils, lowers between fights and tilts for reloads. Melee has a wind-up and a cut.
+- **Ground**: wind-blown grass and stones around you, colour variation and rock on the slopes.
+- Aliens, winged units and anyone past 60 m keep the lighter animation.
+
 ## What's new: the Arc, second pass (`src/89g-wz-polish.js`)
 
 - **Light and picture:** the war is colour-graded once instead of twice, with sky fill and a cool rim light, so armour
