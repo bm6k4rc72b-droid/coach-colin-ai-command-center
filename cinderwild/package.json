@@ -1,0 +1,1 @@
+{ "name": "cinderwild", "private": true, "type": "module", "scripts": { "models": "blender -b --factory-startup --python tools/models.py -- assets/models.bin", "build": "node build.mjs", "test": "node tests/play.mjs" }, "devDependencies": { "@fontsource/alegreya-sans": "^5.0.0", "@fontsource/grenze-gotisch": "^5.0.0", "esbuild": "^0.24.0", "three": "0.160.0" } }

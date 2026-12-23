@@ -191,6 +191,13 @@ jobs:
           mkdir -p dist/gilded-circuit
           cp aurum-city/gilded-circuit.html dist/gilded-circuit/index.html
 
+      # Cinderwild is a single self-contained HTML file; publish it under /cinderwild/.
+      - name: Copy Cinderwild
+        run: |
+          rm -rf dist/cinderwild
+          mkdir -p dist/cinderwild
+          cp cinderwild/cinderwild.html dist/cinderwild/index.html
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |
