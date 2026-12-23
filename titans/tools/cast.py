@@ -96,6 +96,107 @@ def assize():   # the Assize itself: a judge of black stone, a bronze balance wh
     b.sheet(lambda u, v: ((u - .5) * (.5 + .55 * v), 1.46 - 1.32 * v, -.18 - .16 * v + .02 * math.sin(u * 20) * v), 26, 16, 0x24090d, thick=.012, bind=['cp1', 'cp2', 'cp3'], **CLO)
     m = Mdl('w_gavel'); m.tube([(0, -.25, 0, .022), (0, .2, 0, .02), (0, 1.0, 0, .024)], 0x2a1710, 10, **LEAT); m.lathe([(.05, -.30), (.13, -.29), (.14, -.25), (.115, -.2), (.105, -.1), (.12, 0), (.105, .1), (.115, .2), (.14, .25), (.13, .29), (.05, .30)], (0, 1.08, 0), 0x35333a, 22, rot=(pi / 2, 0, 0), **STO)
     for q in (-.25, 0, .25): m.lathe([(.12, -.014), (.148, 0), (.12, .014)], (0, 1.08, q), 0xe2c07a, 22, rot=(pi / 2, 0, 0), **MET)
+# ---------------------------------------------------------------- the second sitting: an ice-cutter, a drum-runner, an heir with no throne, and two suits
+def oona():   # Oona Frostmark, who cuts winter into blocks and sells it back to summer
+    b = Body('oona', 'female', mixd(EA, CA, .3), .8, .25, [HF('round', .35), ('nose/nose-scale-horiz-incr', .15)], .95, (1.10, 1.08)); y = b.fc[:, 1]
+    b.skin(0xc98f6e, 0x9a4c44, 0x5f8f9c, sel=(y > 1.36) | (b.w('hdL', 'hdR') > .3), brow=0xb8bcc0)
+    h = b.hairline(); b.hair(0xc4c9cf, h, 460, .12, (0, .1, -1), .014, .0046, drop=.3, base=.008)
+    for g in (1, -1):   # two silver plaits brought forward
+        for i in range(3):
+            P = []
+            for t in np.linspace(0, 1, 22): a = t * 22 + i * 2.09; r = .013; P.append((g * (.085 + .045 * math.sin(t * 2)) + math.cos(a) * r, 1.62 - .40 * t, .01 + .15 * math.sin(min(1, t * 1.5) * pi / 2) + math.sin(a) * r, .0105 * (1 - t * .4)))
+            b.tube(P, 0xc4c9cf, 6, bind=['head', 'chest'], **HAI)
+        b.lathe([(.012, -.02), (.02, -.012), (.02, .012), (.012, .02)], (g * .126, 1.24, .155), 0xb4552d, 10, bind='chest', **MET)
+    b.cut((y > .90) & (y < 1.50) & (b.w('hdL', 'hdR') < .3), 0xb4552d, off=.028, fold=.010, smooth=5, thick=.014, **CLO); b.coat(0xb4552d, .99, .52, 1.42, (pi / 2, .22), .04, .044, trim=0xe9dfcd)
+    for q in (1.36, 1.27, 1.18, 1.09): b.tube([(*p, .0055) for p in b.around(q, 40, .034)], 0x8a3d20, 6, bind='skin', cap=False, **CLO)   # quilting
+    for q in (1.33, 1.225, 1.125): p = b.at(0, q, off=.042); b.tube([(p[0] - .035, p[1], p[2], .006), (p[0], p[1], p[2] + .008, .010), (p[0] + .035, p[1], p[2], .006)], 0xe9dfcd, 8, bind='chest' if q > 1.2 else 'spine', rough=.5)
+    R = np.random.default_rng(5)
+    def fur(P, r, col, n, bind, ln=.05):
+        b.tube([(*p, r) for p in P], col, 9, bind=bind, cap=False, jit=.12, **HAI)
+        for i in range(n): p = np.array(P[R.integers(len(P))][:3]) + R.normal(0, r * .4, 3); d = R.normal(0, 1, 3); d[1] = -abs(d[1]) * .5; d /= np.linalg.norm(d); b.tube([(*(p + d * r * .5), .006), (*(p + d * (r + ln * .6)), .0045), (*(p + d * (r + ln) - [0, .015, 0]), .0006)], col, 4, bind=bind, **HAI)
+    fur(b.around(1.475, 28, .035), .042, 0xeeeae2, 260, 'chest')
+    for S in 'LR':
+        p = b.limb('fa' + S, 'hd' + S, .74); q = b.J('hd' + S) - b.J('fa' + S); q /= np.linalg.norm(q); u = np.cross(q, [0, 0, 1]); u /= np.linalg.norm(u); w = np.cross(q, u); fur([p + (u * math.cos(a) + w * math.sin(a)) * .05 for a in np.linspace(0, 2 * pi, 14)], .024, 0xeeeae2, 70, 'fa' + S, .03); b.cuff('fa' + S, 'hd' + S, .80, 1.30, .05, 0x4a3324, prof=[.05, .054, .056, .058, .05, .03], bind='hd' + S, **LEAT)
+    b.cut((y < 1.0) & (y > .10) & (b.w('hips', 'spine', 'thL', 'thR', 'shL', 'shR') > .5), 0x4b4640, off=.020, fold=.012, smooth=4, **CLO); b.boots(0x3a2a20, .40, trim=0xeeeae2); b.belt(1.0, 0x4a3324, 0x9fb7bd, off=.052, h=.07)
+    for g in (1, -1): b.lathe([(.001, 0), (.03, .004), (.034, -.03), (.03, -.07), (.012, -.08)], (g * .17, .93, .10), 0xbfe2ea, 6, bind='hips', rough=.1, glow=.18, flat=15)
+    m = Mdl('w_icesaw'); m.tube([(0, -.16, 0, .018), (0, .10, 0, .017), (0, .24, 0, .020)], 0x5a3a24, 10, **LEAT); m.tube([(-.09, -.05, 0, .013), (0, -.03, 0, .015), (.09, -.05, 0, .013)], 0x5a3a24, 8, **LEAT)
+    m.sheet(lambda u, v: ((v - .32) * (.15 - .05 * u) + .02 * math.sin(u * 2.4), .22 + 1.02 * u, 0), 16, 3, 0xc7d0d4, thick=.010, **MET)
+    for i in range(13): t = i / 12; m.box((.06, .050, .012), ((.68) * (.15 - .05 * t) + .02 * math.sin(t * 2.4) + .012, .27 + .94 * t, 0), 0xe6f2f5, rot=(0, 0, .5), taper=(.2, 1), bevel=.002, **MET)
+    m = Mdl('icecut')
+    for i in range(4): m.box((.50, .44, .46), (0, .22 + i * .44, 0), 0xa9dbe6, rot=(0, .12 * (i % 2) - .06, 0), bevel=.03, rough=.06, glow=.16, flat=15, edge=.9)
+def bassa():   # Bassa Kindle, who ran the drums from village to village the year the roads went under
+    b = Body('bassa', 'male', AF, .72, -.4, [HF('oval', .2), ('mouth/mouth-scale-horiz-incr', .35), ('eyes/l-eye-scale-incr', .2), ('eyes/r-eye-scale-incr', .2)], .9, (1.02, 1.0)); y = b.fc[:, 1]
+    b.skin(0x6b4029, 0x5a2a26, 0x3a1f10, sel=(y > 1.0) | (y < .52) | arms(b), brow=0x120b08)
+    h = b.hairline(.060); b.cut(h, 0x15100e, off=.006, **HAI); R = np.random.default_rng(12); idx = np.nonzero(h)[0]
+    for i in range(34):   # long thin braids swept back and tied, teal beads at the ends
+        a = (i - 16.5) / 16.5; st = np.array([a * .075, b.em[1] + .085 - abs(a) * .05, b.em[2] - .03 - .05 * abs(a)]); P = []
+        for t in np.linspace(0, 1, 14): P.append((st[0] * (1 - t * .3) + .012 * math.sin(i + t * 4), st[1] + .055 * math.sin(min(1, t * 2.2) * pi / 2) - .42 * max(0, t - .32) ** 1.25, st[2] - .20 * math.sin(min(1, t * 1.6) * pi / 2) - .02 * t, .0082 * (1 - t * .3)))
+        b.tube(P, 0x1c1512, 6, bind=['head', 'chest'], **HAI); b.lathe([(.007, -.016), (.0125, -.008), (.0125, .008), (.007, .016)], tuple(P[-1][:3]), 0x2fb7a6 if i % 3 else 0xf1e6cf, 8, bind='chest', rough=.3)
+    b.cut((y > .50) & (y < 1.02) & (b.w('hips', 'spine', 'thL', 'thR', 'shL', 'shR') > .5), 0x5c3a86, off=lambda v: .022 + .034 * sm(.90, .58, v[:, 1]), fold=.016, smooth=3, thick=.01, **CLO)
+    for S in 'LR':
+        p = b.limb('sh' + S, 'ft' + S, .12); b.ring(.52, .016, 0xf1e6cf, off=.018, c=[b.limb('sh' + S, 'ft' + S, .1)[0], .52, b.limb('sh' + S, 'ft' + S, .1)[2]], n=20, bind='sh' + S, **CLO); wrap(b, 'sh' + S, 'ft' + S, .55, .95, 0xf1e6cf, 5); c = b.limb('sh' + S, 'ft' + S, .74)
+        for i in range(9): a = i / 9 * 2 * pi; b.ico(.013, (c[0] + math.cos(a) * .066, c[1], c[2] + math.sin(a) * .070), 0xd9a441, 2, bind='sh' + S, **MET)
+        wrap(b, 'fa' + S, 'hd' + S, .20, .95, 0xf1e6cf, 9); b.cuff('ua' + S, 'fa' + S, .34, .44, .062, 0x2fb7a6, rough=.35)
+    b.cut((y > 1.0) & (y < 1.18) & (b.w('uaL', 'uaR', 'faL', 'faR') < .2), 0xf1e6cf, off=.016, fold=.012, smooth=3, thick=.01, **CLO); b.belt(1.03, 0x5c3a86, off=.036, h=.07, **CLO)
+    b.sheet(lambda u, v: (.10 + .10 * u + .02 * math.sin(v * 5), .99 - .46 * v, .235 + .10 * v - .02 * u + .008 * math.sin(u * 12)), 7, 12, 0x2fb7a6, thick=.008, bind='apron', **CLO)
+    P = []   # a sash across the chest and the hand drum on it
+    for t in np.linspace(0, 1, 40): a = t * 2 * pi; x = .15 * math.cos(a); yy = 1.25 + .20 * math.cos(a); q = b.at(x, yy, back=math.sin(a) < 0, off=.014) if abs(math.sin(a)) > .22 else np.array([x * 1.1, yy, .10 * math.sin(a)]); P.append((*q, .019))
+    b.tube(P, 0xf1e6cf, 8, sq=.6, bind='skin', **CLO)
+    b.lathe([(.105, -.075), (.118, -.07), (.095, 0), (.118, .07), (.105, .075)], (-.03, 1.10, -.235), 0x7a3f22, 18, rot=(pi / 2, 0, .4), bind='spine', **LEAT); b.lathe([(.001, .078), (.10, .078), (.112, .070)], (-.03, 1.10, -.235), 0xf1e6cf, 18, rot=(pi / 2, 0, .4), bind='spine', rough=.7)
+    P = b.around(1.485, 24, .012); [b.ico(.014, tuple(p - [0, .012, 0]), (0x2fb7a6, 0xf1e6cf, 0xd9a441)[i % 3], 1, bind='chest', rough=.4) for i, p in enumerate(P)]
+    m = Mdl('drumring'); m.lathe([(.40, -.05), (.43, -.055), (.45, 0), (.43, .055), (.40, .05), (.385, 0), (.40, -.05)], (0, 0, 0), 0xff4f9a, 36, glow=1.6)
+    for i in range(12): a = i / 12 * 2 * pi; m.box((.05, .09, .03), (math.cos(a) * .47, 0, math.sin(a) * .47), 0xffd9a0, rot=(0, -a, 0), bevel=.008, glow=1.2)
+def isaura():   # Isaura Vant, heir to a crown the sea took before the coronation
+    b = Body('isaura', 'female', mixd(CA, AF, .25), .45, -.4, [HF('diamond', .4), ('chin/chin-width-decr', .2), ('nose/nose-scale-vert-incr', .15)], .85, (.99, 1.0)); y = b.fc[:, 1]
+    b.skin(0xb98564, 0x7a3230, 0xb8863a, sel=(y > 1.40) | (b.w('hdL') > .3), brow=0x120e10, browt=.9)
+    h = b.hairline(.058); st = np.abs(b.fc[:, 0] - .035) < .016; b.hair(0x17131a, h & ~st, 520, .065, (.25, .10, -1), .020, .0046, drop=.25, base=.010); b.hair(0xd7dade, h & st, 90, .085, (.2, .12, -1), .026, .0048, drop=.2, base=.012, seed=8)
+    b.cut((y > .94) & (y < 1.49) & (b.w('hdL', 'hdR') < .3), 0x1d4a37, off=.014, fold=.005, smooth=4, thick=.01, **CLO); b.cut((y > 1.10) & (y < 1.44) & (b.w('uaL', 'uaR', 'faL', 'faR') < .1) & (np.abs(b.fc[:, 0]) < .075) & (b.fc[:, 2] > 0), 0xe7dfd0, off=.028, smooth=4, thick=.008, **CLO)
+    for i in range(6):
+        for g in (1, -1): b.ico(.0085, tuple(b.at(g * .068, 1.40 - i * .055, off=.036)), 0xc4703c, 1, bind='chest' if i < 4 else 'spine', **MET)
+    b.tube([(*(p + [0, .012, 0]), .021) for p in b.around(1.49, 26, .014)], 0xc4703c, 8, bind='chest', cap=False, sq=1.5, **ENG)
+    b.cut((y < 1.0) & (y > .12) & (b.w('hips', 'spine', 'thL', 'thR', 'shL', 'shR') > .5), 0x2a2430, off=.009, fold=.005, smooth=3, **CLO); b.boots(0x1f1917, .52, trim=0xc4703c); b.belt(1.03, 0x1f1917, 0xc4703c, off=.026, h=.055); b.coat(0x1d4a37, .99, .56, 1.38, (pi / 2, .95), .05, .026, trim=0xc4703c)
+    # the half-cape hangs from the left shoulder only
+    b.sheet(lambda u, v: (.27 - .36 * u + .05 * v, 1.47 - 1.02 * v + .05 * math.sin(u * 2.6), -.10 - .15 * v - .05 * math.sin(u * 3) + .02 * math.sin(u * 17) * v), 18, 14, 0x123024, thick=.010, bind=['cp1', 'cp2', 'cp3'], **CLO); b.sheet(lambda u, v: (.27 - .36 * u + .05 * v, .47 - .02 * v + .05 * math.sin(u * 2.6), -.252 - .05 * math.sin(u * 3) + .02 * math.sin(u * 17)), 18, 1, 0xc4703c, thick=.014, bind='cp3', **ENG)
+    b.tube([(.20, 1.475, .06, .014), (.24, 1.485, -.02, .018), (.19, 1.48, -.12, .014)], 0xc4703c, 8, bind='chest', **ENG); b.lathe([(.001, .016), (.024, .013), (.032, 0)], tuple(b.at(.13, 1.42, off=.022)), 0xc4703c, 8, rot=(pi / 2, 0, 0), bind='chest', **MET)
+    # the mirrored gauntlet
+    M = dict(metal=.9, rough=.10, paint=.02, edge=.3); b.cuff('faR', 'hdR', -.02, 1.02, .06, 0xd98a52, prof=[.070, .080, .074, .064, .056, .050, .052], n=20, bind='faR', **M); b.cuff('faR', 'hdR', .98, 1.42, .05, 0xd98a52, prof=[.052, .058, .060, .056, .040, .012], n=16, bind='hdR', **M); b.cuff('uaR', 'faR', -.15, .30, .10, 0xd98a52, prof=[.02, .085, .102, .106, .098, .084], n=20, bind='uaR', **M)
+    m = Mdl('w_rapier'); m.tube([(0, -.10, 0, .012), (0, .06, 0, .011)], 0x1f1917, 8, **LEAT); m.ico(.020, (0, -.12, 0), 0xc4703c, 2, **MET); m.tube([(0, .06, 0, .009), (0, .7, 0, .0065), (0, 1.10, 0, .0008)], 0xe3e6ea, 6, sq=.45, **MET)
+    for q in range(5): a = q / 5 * 2 * pi; m.tube([(math.cos(a) * .012, .07, math.sin(a) * .012, .005), (math.cos(a) * .062, .045, math.sin(a) * .062, .006), (math.cos(a) * .055, -.03, math.sin(a) * .055, .005), (math.cos(a) * .012, -.09, math.sin(a) * .012, .004)], 0xc4703c, 6, **MET)
+    m = Mdl('mirrorl'); m.sheet(lambda u, v: ((v - .5) * .15 * math.sin(pi * min(1, .12 + u * .95)) ** .7, u * 1.35, 0), 18, 2, 0xe9c9ae, thick=.014, metal=.9, rough=.05, glow=.10); m.tube([(0, 0, 0, .010), (0, 1.32, 0, .004)], 0xd98a52, 6, **MET)
+def clogs(b, col, sole):   # plain rounded sabatons, no toes
+    for S in 'LR':
+        v = b.SB[b.sw[:, b.b.index('ft' + S)] > .5]; lo, hi = v.min(0), v.max(0); x, z0, z1 = (lo[0] + hi[0]) / 2, lo[2], hi[2]; L = z1 - z0
+        b.tube([(x, .055, z0 - .02, .030), (x, .070, z0 + .02, .066), (x, .078, z0 + L * .35, .078), (x, .060, z0 + L * .7, .076), (x, .050, z1, .060), (x, .045, z1 + .035, .012)], col, 14, bind='ft' + S, rough=.32, edge=.5); b.cuff('sh' + S, 'ft' + S, .84, 1.06, .075, col, prof=[.076, .082, .084, .07], bind='ft' + S, rough=.32); b.box((hi[0] - lo[0] + .05, .03, L + .07), (x, .010, (z0 + z1) / 2 + .01), sole, bevel=.012, bind='ft' + S, rough=.8)
+def suit_reef():   # Reefplate: a salvage suit the sea has been adding to for a century
+    b = Body('suit_reef', 'male', CA, .85, .1, [], 1.0, (1.12, 1.12)); y = b.fc[:, 1]; e = b.em; b.cut(b.w('ftL', 'ftR') < .5, 0x24323a, off=.012, fold=.006, smooth=2, hem=False, **CLO); C, D, T = 0xe07a5f, 0xf0e4d2, 0x1f6f78
+    PL = dict(metal=0, rough=.32, paint=.16, edge=.5); b.lathe([(.10, -.16), (.150, -.13), (.158, -.02), (.150, .07), (.115, .14), (.06, .175), (.001, .185)], (0, e[1] - .005, e[2] - .085), D, 24, bind='head', **PL); b.lathe([(.001, .03), (.055, .024), (.075, .008), (.078, 0)], (0, e[1] - .01, e[2] + .062), 0x9ff2df, 24, rot=(pi / 2, 0, 0), bind='head', rough=.08, glow=.9); b.lathe([(.074, -.01), (.092, 0), (.090, .018), (.074, .022)], (0, e[1] - .01, e[2] + .058), 0xb98a3e, 24, rot=(pi / 2, 0, 0), bind='head', **MET)
+    R = np.random.default_rng(4)
+    for i in range(11):   # a coral crest
+        a = (i - 5) * .30; p = np.array([math.sin(a) * .13, e[1] + .12 + .05 * math.cos(a), e[2] - .10]); d = np.array([math.sin(a), .9, -.35]); P = [(*p, .013)]
+        for k in range(3): p = p + d * .05 + R.normal(0, .010, 3); P.append((*p, .012 - .003 * k)); b.tube([(*p, .007), (*(p + R.normal(0, .03, 3) + [0, .03, 0]), .003)], C, 5, bind='head', rough=.8)
+        b.tube(P, C, 6, bind='head', rough=.8)
+    b.cut((y > 1.10) & (y < 1.47) & (b.w('uaL', 'uaR', 'faL', 'faR') < .2), D, off=.045, smooth=9, thick=.016, **PL); b.cut((y > .96) & (y < 1.12) & (b.w('uaL', 'uaR', 'faL', 'faR', 'hdL', 'hdR') < .2), T, off=.032, smooth=6, thick=.014, **PL); b.belt(1.0, 0xb98a3e, 0x9ff2df, off=.042, h=.07, **MET); b.tube([(*(p + [0, .01, 0]), .026) for p in b.around(1.475, 28, .055)], 0xb98a3e, 10, bind='chest', cap=False, **ENG)
+    for S, g in (('L', 1), ('R', -1)):
+        for k in range(3): b.cuff('ua' + S, 'fa' + S, -.24 + k * .17, .10 + k * .17, .13, (C, D, C)[k], prof=[.02 if k == 0 else .11, .125 - .008 * k, .138 - .010 * k, .142 - .012 * k], n=20, bind='ua' + S, **PL)
+        b.cuff('fa' + S, 'hd' + S, .06, .92, .07, D, prof=[.076, .086, .078, .066, .060, .066], **PL); b.cuff('ua' + S, 'fa' + S, .80, 1.14, .075, T, prof=[.070, .084, .092, .092, .084, .070], n=20, bind='fa' + S, **PL); b.cuff('th' + S, 'sh' + S, .10, .86, .1, T, prof=[.118, .122, .114, .100, .088], **PL); b.cuff('sh' + S, 'ft' + S, -.10, .10, .08, C, prof=[.05, .088, .096, .088, .05], bind='sh' + S, **PL); b.cuff('sh' + S, 'ft' + S, .12, .90, .08, D, prof=[.080, .092, .086, .072, .076], **PL)
+        for i in range(9): t = R.uniform(.15, .85); a = R.uniform(0, 6.3); p = b.limb('fa' + S, 'hd' + S, t); b.lathe([(.020, 0), (.014, .016), (.007, .020), (.006, .010)], tuple(p + np.array([math.cos(a), 0, math.sin(a)]) * .070), D, 7, rot=(math.sin(a) * 1.4, 0, -math.cos(a) * 1.4), bind='fa' + S, rough=.9)
+    clogs(b, T, 0x3a2f28); b.sheet(lambda u, v: ((u - .5) * (.22 + .06 * v), .95 - .40 * v, .20 + .05 * v - .05 * (2 * u - 1) ** 2), 10, 8, T, thick=.01, bind='apron', **CLO)
+def suit_kiln():   # Kilnplate: fired-clay tile over quilting, with the fire still in the helm
+    b = Body('suit_kiln', 'male', CA, .95, .1, [], 1.0, (1.14, 1.12)); y = b.fc[:, 1]; e = b.em; b.cut(b.w('ftL', 'ftR') < .5, 0x3b2f2a, off=.012, fold=.006, smooth=2, hem=False, **CLO); TC, GL, CR = 0xa84a2a, 0x2f5a78, 0xe8d7b8; PL = dict(metal=0, rough=.42, paint=.2, edge=.6); GZ = dict(metal=0, rough=.12, paint=.12, edge=.5)
+    b.lathe([(.095, -.15), (.128, -.12), (.136, -.02), (.140, .05), (.118, .12), (.070, .17), (.052, .19), (.052, .27), (.062, .28), (.040, .285)], (0, e[1] - .01, e[2] - .085), TC, 14, sq=1.05, bind='head', **PL)
+    for k in range(3): b.box((.030, .062 - .012 * abs(k - 1), .03), ((k - 1) * .042, e[1] - .005, e[2] + .050 - .010 * abs(k - 1)), 0xffa030, bevel=.008, bind='head', glow=2.6)
+    b.tube([(math.sin(a) * .142, e[1] + .055, e[2] - .085 + math.cos(a) * .150, .012) for a in np.linspace(0, 2 * pi, 28)], GL, 8, bind='head', cap=False, **GZ); b.box((.17, .018, .03), (0, e[1] + .048, e[2] + .058), GL, bevel=.006, bind='head', **GZ)
+    def tiles(y0, y1, rows, off, cols, bind):
+        for r in range(rows):
+            yy = y0 - (y0 - y1) * r / max(1, rows - 1); P = b.around(yy, 15, off + .006 * (r % 2))
+            for i in range(14): p = P[i]; a = i / 14 * 2 * pi; b.box((.092, .074, .016), tuple(p), cols[(i + r) % len(cols)], rot=(-.10, a, 0), bevel=.006, bind=bind, **(GZ if cols[(i + r) % len(cols)] == GL else PL))
+    tiles(1.40, 1.16, 4, .040, (TC, TC, GL, CR), 'chest'); tiles(1.11, .99, 2, .040, (TC, CR), 'spine'); b.belt(.99, 0x2a1b14, CR, off=.05, h=.07)
+    for k in range(3): b.box((.030, .065, .02), ((k - 1) * .05, 1.29, .205), 0xffa030, bevel=.006, bind='chest', glow=2.2)
+    for S, g in (('L', 1), ('R', -1)):
+        for k in range(3): b.cuff('ua' + S, 'fa' + S, -.26 + k * .20, .02 + k * .20, .14, (TC, GL, CR)[k], prof=[.03 if k == 0 else .115, .130 - .008 * k, .148 - .012 * k, .152 - .014 * k], n=9, bind='ua' + S, flat=20, **{q: v for q, v in PL.items()})
+        b.cuff('fa' + S, 'hd' + S, .06, .92, .07, TC, prof=[.080, .088, .080, .070, .066], n=9, flat=20, **PL); b.cuff('th' + S, 'sh' + S, .06, .84, .1, TC, prof=[.124, .126, .116, .100, .090], n=10, flat=20, **PL); b.cuff('sh' + S, 'ft' + S, -.12, .10, .08, GL, prof=[.05, .092, .102, .090, .05], n=10, bind='sh' + S, **GZ); b.cuff('sh' + S, 'ft' + S, .12, .90, .08, CR, prof=[.086, .096, .088, .076, .080], n=9, flat=20, **PL)
+        b.tube([(g * .13, 1.42, -.17, .030), (g * .15, 1.56, -.21, .032), (g * .17, 1.66, -.20, .036)], 0x4b4a4c, 12, bind='chest', **MET); b.lathe([(.001, 0), (.026, .002)], (g * .172, 1.668, -.20), 0xffa030, 12, bind='chest', glow=2.4)
+    clogs(b, TC, 0x2a1b14)
 # ---------------------------------------------------------------- Faultborn
 def hesk():   # Hesk, last of the hill-masons. Quiet, huge; anger opens glowing faults across the skin.
     b = Body('hesk', 'male', mixd(AF, CA, .45), 1, .12, [HF('square', .4), ('nose/nose-scale-horiz-incr', .25), ('chin/chin-width-incr', .3)], .95, (1.13, 1.08)); y = b.fc[:, 1]; seams = np.random.default_rng(8)

@@ -59,8 +59,9 @@ function paint(o = {}) {
   }; m.customProgramCacheKey = () => o.fine ? 'fine' : 'paint'; return m;
 }
 const MAT = paint(), GEO = {}, HEAD = {};
+const unpack = async b64 => { const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return buf; };
 async function loadModels(b64) {
-  const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), hl = new DataView(buf).getUint32(0, true);
+  const buf = await unpack(b64), hl = new DataView(buf).getUint32(0, true);
   const HD = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); Object.assign(HEAD, HD); const base = 4 + hl, al = n => n + (-n & 3);
   for (const k in HD) {
     const e = HEAD[k], n = e.n, g = new THREE.BufferGeometry(); let o = base + e.o; const P = new Uint16Array(buf, o, n * 3), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; p[i] = e.lo[a] + P[i] / 65535 * (e.hi[a] - e.lo[a]); } o = al(o + n * 6 - base - e.o) + base + e.o;
@@ -68,6 +69,6 @@ async function loadModels(b64) {
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(step(Int8Array, 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(step(Uint8Array, 3), 3, true)); g.setAttribute('aM', new THREE.BufferAttribute(step(Uint8Array, 4), 4, true));
     if (e.rig) { const I = step(Uint8Array, 2), W = step(Uint8Array, 1), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { si[i * 4] = I[i * 2]; si[i * 4 + 1] = I[i * 2 + 1]; sw[i * 4] = W[i] / 255; sw[i * 4 + 1] = 1 - W[i] / 255; } g.setAttribute('skinIndex', new THREE.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(sw, 4)); }
     g.setIndex(new THREE.BufferAttribute(e.wide ? new Uint32Array(buf, o, e.t * 3) : new Uint16Array(buf, o, e.t * 3), 1)); g.computeBoundingSphere(); GEO[k] = g;
-  }
+  } return Object.keys(HD);
 }
 const G = { mode: 'title', t: 0, slow: 0, stop: 0, shake: 0 };
