@@ -465,5 +465,6 @@ Two original browser games. Build, tests and the full credits are in `titans/REA
 | --- | --- |
 | [Rapier](https://github.com/dimforge/rapier) (Apache-2.0) | Used for falling stone and debris |
 | [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0 base mesh) and Blender | Used to build every character |
+| [Lumina SFX](https://github.com/LuminaBench/lumina-sfx) (sounds: Lumina Open Game Audio License 1.0) | Used for some light-blade sounds, already rendered for Raven's Creed |
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
 | [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |
