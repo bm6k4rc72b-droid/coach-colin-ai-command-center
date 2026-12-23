@@ -53,6 +53,16 @@ python3 Tools/validate_dialogue.py
 Your concept art carried an existing franchise's branding. Everything here uses original names, symbols and terms (the
 Raven Wardens, the Gullbrand Circle, Raven Sight, Raven's Plunge, the wrist-seax), so the game stands on its own.
 
+## Solmar in Unreal: models and a first street
+
+`Import/Solmar` holds the browser game's Solmar models as FBX: 58 kit pieces (cars, wheels, palms, street furniture, guns) and
+21 people with their own 17-bone skeletons. In the editor, run **Tools > Execute Python Script...** and pick
+`Tools/import_solmar.py`. It imports everything to `/Game/Solmar`, makes the materials and lays out one block of Ocean Drive in
+`/Game/Solmar/L_SolmarStreet`. The hotels are plain stand-in blocks, and nothing moves yet: no animation, driving or shooting.
+
+The FBX files were checked by loading a sample back into Blender. The import script has **not been run in Unreal**.
+Rebuild the files with `tools/mifblender/models/to_unreal.py`.
+
 ## Let Claude control Unreal (Unreal MCP)
 
 Epic ships an experimental plugin, **Unreal MCP**, that lets Claude Code drive the editor. The setup below follows
