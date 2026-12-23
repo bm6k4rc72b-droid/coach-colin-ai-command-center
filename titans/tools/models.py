@@ -1,0 +1,126 @@
+# Fighters and folk of Last Assize and Faultborn: original designs. Bodies and faces start from the MakeHuman base mesh and
+# targets (CC0); every garment, plate, hair strand and prop is built here in headless Blender.
+#   MH=/path/to/makehuman/makehuman/data blender -b --factory-startup --python tools/models.py -- assets/x.bin '' name,name
+import sys, os, math, numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = HERE + '/../../'
+SRC = open(ROOT + 'cinderwild/tools/models.py').read()
+SRC = SRC.replace("c = np.tile(p['col'], (len(P), 1))", "c = np.asarray(p['col'](P, N), float) if callable(p['col']) else np.tile(p['col'], (len(P), 1))").replace("col=hexc(col) if isinstance(col, int) else np.asarray(col, float)", "col=hexc(col) if isinstance(col, int) else col if callable(col) else np.asarray(col, float)")
+exec(compile(SRC[:SRC.index('heroW();')], 'cw', 'exec')); TAIL = SRC[SRC.index("blob = b''"):]; TAIL = TAIL[:TAIL.index('if PREV:')]
+P_ = open(ROOT + 'tools/mifblender/models/people.py').read(); PE = {}; exec(compile(P_[:P_.index('class M:')], 'pe', 'exec'), PE); exec(compile(P_[P_.index('def normals('):P_.index('def to_bm')], 'pe', 'exec'), PE)
+from mathutils.kdtree import KDTree
+pbones = PE['BONES']; NBV = PE['NB']; L3 = lambda a, b, t: np.asarray(a, float) * (1 - t) + np.asarray(b, float) * t
+_bo = bones_of
+def bones_of(m, V, bind):
+    if bind != 'skin': return _bo(m, V, bind)
+    I = np.zeros((len(V), 2), int); W = np.zeros((len(V), 2))
+    for i, p in enumerate(V):
+        near = m.kd.find_n(Vector(p), 4); k = np.array([1 / (d + 1e-4) for _, _, d in near]); w = (m.sw[[q for _, q, _ in near]] * (k / k.sum())[:, None]).sum(0); a = np.argsort(-w)[:2]; I[i] = a; W[i] = w[a] / (w[a].sum() + 1e-9)
+    return I, W
+# metal marks the shader knows: .1 skin, .15 cloth, .2 hair, .5 cracked stone that burns with anger, .8 engraved metal, .9 plain metal
+SKN = dict(metal=.1, rough=.55, paint=.04, edge=.06, flat=80); CLO = dict(metal=.15, rough=.9, paint=.12, edge=.25, flat=70); HAI = dict(metal=.2, rough=.55, paint=.12, edge=.4, flat=80); LEAT = dict(rough=.62, paint=.18, edge=.6, flat=60)
+MET = dict(metal=.9, rough=.3, paint=.1, edge=.5); ENG = dict(metal=.8, rough=.36, paint=.1, edge=.5); STO = dict(metal=.5, rough=.75, paint=.12, edge=.4, flat=70)
+def gauss(v, c, s): return np.exp(-(np.linalg.norm(v - c, axis=1) / s) ** 2)
+class Body(Mdl):
+    def __init__(s, name, sex, eth, muscle, weight, face=(), curl=.9, wide=(1, 1), cape=False):
+        V, P = PE['body'](sex, eth, muscle, weight, 0, face, curl); W = PE['W'].copy(); W[:, pbones.index('hdL')] = W[:, pbones.index('faL')] * PE['HAND']; W[:, pbones.index('hdR')] = W[:, pbones.index('faR')] * PE['HAND']; W[:, pbones.index('faL')] *= 1 - PE['HAND']; W[:, pbones.index('faR')] *= 1 - PE['HAND']; W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
+        B, J = PE['SK']['bones'], None; w = lambda b: W[:, pbones.index(b)]
+        # turn the arms and legs down to the rest pose every clip was written for
+        for S, g in (('L', 1), ('R', -1)):
+            for chain, dirs in ((('ua', 'fa', 'hd'), ((.42, -.95, .0), (.36, -.93, .06))), (('th', 'sh', 'ft'), ((.05, -1, .02), (.03, -1, -.05)))):
+                a, b, c = [q + S for q in chain]
+                for j, k, d, move in ((a, b, dirs[0], (a, b, c)), (b, c, dirs[1], (b, c))):
+                    d = np.array([d[0] * g, d[1], d[2]]); d /= np.linalg.norm(d); u = P[k] - P[j]; u = u / np.linalg.norm(u); ax = np.cross(u, d); n = np.linalg.norm(ax)
+                    if n < 1e-5: continue
+                    R = PE['rot'](ax, math.asin(min(1, n))); wt = sum(w(q) for q in move)[:, None]; o = P[j]; V = V + (((V - o) @ R.T + o) - V) * np.clip(wt, 0, 1)
+                    for q in move[1:]: P[q] = (P[q] - o) @ R.T + o
+        lo = V[:NBV, 1].min(); V[:, 1] -= lo; P = {k: v - [0, lo, 0] for k, v in P.items()}; sc = np.array([wide[0], 1, wide[1]]); V = V * sc; P = {k: v * sc for k, v in P.items()}
+        r = {b: P[b] for b in pbones}; r['hips'] = r['hips'] * [0, 1, 1]
+        for b, y, z in (('cp1', r['chest'][1] + .12, -.15), ('cp2', 1.0, -.22), ('cp3', .6, -.26)): r[b] = np.array([0, y, z * wide[1]])
+        r = {k: r[k] for k in HUM}; super().__init__(name, r, HPAR); s.V = V; s.SB = V[:NBV]; s.F = PE['BODY']; s.sw = np.zeros((NBV, len(s.b))); [s.sw.__setitem__((slice(None), s.b.index(b)), W[:NBV, pbones.index(b)]) for b in pbones]
+        s.kd = KDTree(NBV); [s.kd.insert(Vector(p), i) for i, p in enumerate(s.SB)]; s.kd.balance(); s.N = PE['normals'](s.SB, s.F); s.bv = BVHTree.FromPolygons([tuple(q) for q in s.SB], s.F)
+        s.eye = {'L': V[14598:14670].mean(0), 'R': V[14670:14742].mean(0)}; s.em = (s.eye['L'] + s.eye['R']) / 2; s.top = s.SB[:, 1].max(); s.fc = np.array([s.SB[f].mean(0) for f in s.F]); s.fw = np.array([s.sw[f].mean(0) for f in s.F]); s.lip = PE['LIP'][:NBV]
+    def w(s, *b): return sum(s.fw[:, s.b.index(q)] for q in b)
+    def cut(s, sel, col, off=0, fold=0, thick=0, smooth=0, bind='skin', hem=True, **k):   # a shell cut from the body, eased off the skin
+        f = [s.F[i] for i in np.nonzero(sel)[0]]
+        if not f: return
+        u = sorted({e for q in f for e in q}); ix = {e: i for i, e in enumerate(u)}; v = s.SB[u].copy(); n = s.N[u]; f = [[ix[e] for e in q] for q in f]
+        if smooth: v = PE['lap'](v, f, smooth, .5); n = PE['normals'](v, f)
+        o = off(v) if callable(off) else off; o = np.asarray(o) if np.ndim(o) else np.full(len(v), o)
+        if fold: o = o + fold * np.array([noise.noise(Vector((p[0] * 7, p[1] * 26 + p[0] * 14, p[2] * 7))) for p in v])
+        v = v + n * o[:, None]
+        for _ in range(10 if hem else 0):   # iron the cut edge
+            r = PE['rim'](f); nb = {}; [(nb.setdefault(a, []).append(b), nb.setdefault(b, []).append(a)) for a, b in r]
+            if not nb: break
+            i = np.array(list(nb)); v[i] = v[i] * .4 + np.array([v[nb[q]].mean(0) for q in i]) * .6
+        if thick: r = PE['rim'](f); m = len(v); v = np.vstack([v, v - n * thick]); f = f + [[a, a + m, b + m, b][::-1] for a, b in r]
+        s.add(v, f, col, bind=bind, **k)
+    def at(s, x, y, back=False, off=.0):   # the point on the skin seen from the front or the back
+        d = -1 if not back else 1; h = s.bv.ray_cast(Vector((x, y, -d * 2)), Vector((0, 0, d)))
+        if h[0] is None: h = s.bv.find_nearest(Vector((x, y, -d * .12)))
+        return np.array(h[0]) + np.array(h[1]) * off
+    def around(s, y, n=28, off=.01, bone=None, c=None, a0=0, a1=2 * pi):   # a loop of points on the skin at height y
+        c = np.array([0, y, s.J(bone)[2] if bone else 0]) if c is None else np.asarray(c, float); P = []
+        for a in np.linspace(a0, a1, n):
+            d = Vector((math.sin(a), 0, math.cos(a))); h = s.bv.ray_cast(Vector(c), d, .6); P.append((np.array(h[0]) if h[0] is not None else c + np.array(d) * .12) + np.array(d) * off)
+        return np.array(P)
+    def ring(s, y, r, col, off=.008, c=None, bind='skin', n=32, sq=1, **k): P = s.around(y, n, off, c=c); s.tube([(*p, r) for p in P], col, 8, bind=bind, cap=False, sq=sq, **k)
+    def limb(s, a, b, t): return L3(s.J(a), s.J(b), t)
+    def cuff(s, a, b, t0, t1, r, col, n=18, flare=(1, 1), bulge=0, prof=None, sq=1, bind=None, **k):   # a round plate about a limb
+        p, q = s.limb(a, b, t0), s.limb(a, b, t1); N = 9 if not prof else len(prof); s.tube([(*L3(p, q, i / (N - 1)), (prof[i] if prof else r * (flare[0] + (flare[1] - flare[0]) * i / (N - 1) + bulge * math.sin(pi * i / (N - 1))))) for i in range(N)], col, n, sq=sq, bind=bind or a, **k)
+    # ---- skin, eyes, brows, lips
+    def skin(s, base, lip=None, eye=0x4a2a12, sel=None, paint=None, brow=0x15100c, browt=1.0, glow=0, stub=0, mat=None):
+        base = hexc(base); lipc = hexc(lip) if lip else base * [.80, .50, .48]; e = s.eye; hd = s.kd; lipw = s.lip; em = s.em
+        def col(P, N):
+            c = np.tile(base, (len(P), 1)); y = P[:, 1] - em[1]; z = P[:, 2] - em[2]; head = (P[:, 1] > em[1] - .16); lw = np.array([lipw[hd.find(Vector(p))[1]] if (h and abs(p[0]) < .05 and -.10 < p[1] - em[1] < -.04) else 0 for p, h in zip(P, head)])
+            red = sum(gauss(P, e[q] + [g * .018, -.040, .01], .026) for q, g in (('L', 1), ('R', -1))) + gauss(P, em + [0, -.036, .045], .022); c = c * (1 + red[:, None] * [.10, -.10, -.10]); sh = sum(gauss(P, e[q] + [0, .002, .012], .022) for q in 'LR'); c = c * (1 - .30 * sh[:, None])
+            lw = np.clip((lw - .42) * 3.2, 0, 1); c = c * (1 - lw[:, None]) + lipc * lw[:, None]
+            if stub: b = np.clip(1.4 * np.exp(-((y + .088) / .04) ** 2) * (z > -.07) * (N[:, 2] > -.6) - lw * 3, 0, 1) * head; c = c * (1 - stub * b[:, None] * [.55, .5, .42])
+            return paint(P, N, c) if paint else c
+        s.cut(np.ones(len(s.F), bool) if sel is None else sel, col, hem=False, **(mat or SKN))
+        for q, g in (('L', 1), ('R', -1)):
+            c = e[q]; r = .0148
+            def ec(P, N, c=c, g=g):
+                d = P - c; a = np.arctan2(np.hypot(d[:, 0] - 0, d[:, 1] + .0006), d[:, 2]); o = np.tile(hexc(0xd6ccc2), (len(P), 1)); o[a < .47] = hexc(eye); o[(a < .47) & (a > .40)] *= .35; o[a < .20] = [.004, .004, .004]; return o
+            bmx = s.ico(r, tuple(c), 0, 4, bind='head', rough=.08, paint=0, edge=0, ao=0, glow=0); s.parts[-1]['col'] = ec
+            if glow: s.ico((.0066, .0066, .003), tuple(c + [0, 0, r * .92]), eye, 2, bind='head', glow=glow, paint=0, edge=0, ao=0)
+            if browt:
+                for i in range(46):
+                    t = i / 45; x = -.016 + .049 * t; y = .0165 + .0085 * math.sin(min(1, t * 1.25) * 2.0) - .004 * t + rng.uniform(-.0024, .0024) * browt; p = s.at(c[0] + g * x, c[1] + y, off=.0004); d = np.array([g * .008, .0035 * (1 - 1.6 * t), 0]); p2 = s.at(*(p + d)[:2], off=.0016); s.tube([(*p, .0013 * browt), (*((p + p2) / 2 + [0, 0, .0012]), .0015 * browt), (*p2, .0004)], brow, 4, bind='head', **HAI)
+            for g2 in ('helper-%s-eyelashes-%d' % (q.lower(), k) for k in (1, 2)):
+                f = PE['BF'].get(g2, []); 
+                if f and browt: u = sorted({i for a in f for i in a}); ix = {a: i for i, a in enumerate(u)}; s.add(s.V[u], [[ix[a] for a in w] for w in f], 0x0c0806, bind='head', **HAI)
+    def hairline(s, front=.062, side=.02, nape=-.055):   # which faces of the head carry hair
+        c = s.fc - s.em; az = np.arctan2(np.abs(c[:, 0]), c[:, 2] + .085); line = np.interp(az, [0, .7, 1.15, 1.45, 1.75, 2.2, pi], [front, front + .004, front - .012, side, side - .012, nape + .02, nape]); return (s.w('head', 'neck') > .7) & (c[:, 1] > line)
+    def hair(s, col, sel, n=420, ln=.12, flow=(0, .3, -1), lift=.012, r=.0042, wave=.0, base=.006, drop=.6, seed=3, stick=1.0):   # tufts laid along the skull, falling at the ends
+        s.cut(sel, col, off=base, smooth=1, **HAI); R = np.random.default_rng(seed); idx = np.nonzero(sel)[0]; fl = np.array(flow, float); cen = s.em + [0, .03, -.085]
+        for i in R.choice(idx, n, replace=n > len(idx)):
+            p = s.fc[i] + R.uniform(-.004, .004, 3); m = (p - cen); m /= np.linalg.norm(m); d = fl - m * (fl @ m); d /= np.linalg.norm(d) + 1e-6; q = p + m * base * .5; P = []; L = ln * R.uniform(.75, 1.2); ph = R.uniform(0, 6)
+            for t in np.linspace(0, 1, 7):
+                P.append((*(q + m * lift * math.sin(min(1, t * 1.2) * pi * .75)), r * R.uniform(.9, 1.1) * (1 - t ** 2.2) + .0005)); q = q + d * L / 6 + np.array([math.sin(ph + t * 7) * wave, 0, math.cos(ph + t * 6) * wave]); h = s.bv.find_nearest(Vector(q))
+                if h[3] is not None and stick:
+                    out = (q - np.array(h[0])) @ np.array(h[1])
+                    if out < base * .8: q = np.array(h[0]) + np.array(h[1]) * base
+                m2 = q - cen; m2 /= np.linalg.norm(m2); m = m2; d = d * (1 - .16 * drop) + np.array([0, -1, 0]) * .16 * drop * t * 2; k_ = d @ m; d -= m * k_ * (.7 if k_ < 0 else .92); d /= np.linalg.norm(d)
+            s.tube(P, col, 5, sq=.6, bind='head' if ln < .2 else 'skin', **HAI)
+    def beard(s, col, n=360, ln=.05, low=-.13, r=.003, wide=1.0, top=-.062):
+        R = np.random.default_rng(9); c = s.fc - s.em; az = np.arctan2(np.abs(c[:, 0]), c[:, 2] + .085); lp = np.array([s.lip[f].mean() for f in s.F]); up = np.interp(az, [0, .25, .5, .9, 1.3], [top, top, -.052, -.035, -.005]); sel = (s.w('head', 'neck') > .7) & (c[:, 1] < up) & (c[:, 1] > low) & (az < 1.35 * wide) & (lp < .12) & (c[:, 2] > -.11)
+        s.cut(sel, col, off=.003, smooth=1, **HAI); idx = np.nonzero(sel)[0]
+        for i in R.choice(idx, n): p = s.fc[i]; f = np.array(s.N[s.F[i]]).mean(0); d = f * .5 + np.array([p[0] * 2, -1, .25]); d /= np.linalg.norm(d); L = ln * R.uniform(.6, 1.2); s.tube([(*(p + d * L * t + f * .004 * math.sin(t * pi) + [0, 0, .004 * t * t]), r * (1 - t ** 1.7) + .0004) for t in np.linspace(0, 1, 5)], col, 5, sq=.7, bind='head', **HAI)
+    def boots(s, col, y=.42, sole=0x1a1512, off=.012, trim=None, **k):
+        k = {**LEAT, **k}; s.cut((s.fc[:, 1] < y) & (s.w('shL', 'shR', 'ftL', 'ftR') > .5), col, off=lambda v: off + .012 * sm(.10, .03, v[:, 1]), smooth=3, fold=.003, **k)
+        for S, g in (('L', 1), ('R', -1)):
+            f = s.J('ft' + S); v = s.SB[(s.sw[:, s.b.index('ft' + S)] > .5)]; lo, hi = v.min(0), v.max(0); s.box((hi[0] - lo[0] + .035, .035, hi[2] - lo[2] + .045), ((lo[0] + hi[0]) / 2, .012, (lo[2] + hi[2]) / 2), sole, bevel=.012, bind='ft' + S, rough=.8)
+            if trim: c = s.limb('sh' + S, 'ft' + S, .5); c[1] = y; s.ring(y - .005, .012, trim, off=off + .004, c=c, n=20, bind='sh' + S, **(MET if trim != col else LEAT))
+    def belt(s, y, col, buckle=None, off=.014, h=.05, r=.010, **k):
+        P = s.around(y, 40, off); Q = s.around(y - h, 40, off + .002); v = np.vstack([P, Q, Q * [.97, 1, .97], P * [.97, 1, .97]]); n = 40; f = [[a * n + i, a * n + i + 1, b * n + i + 1, b * n + i] for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)) for i in range(n - 1)]; s.add(v, f, col, bind='skin', **{**LEAT, **k})
+        if buckle: p = P[0] if abs(P[0][0]) < .02 else s.at(0, y); s.box((.085, .07, .02), (0, y - h / 2, P[0][2] + .012), buckle, bevel=.008, bind='hips', **ENG); s.box((.045, .034, .014), (0, y - h / 2, P[0][2] + .024), buckle, bevel=.005, bind='hips', **MET)
+    def coat(s, col, y0, y1, flare=1.35, open_=(pi / 2, .35), folds=.05, off=.02, rag=0, thick=.01, trim=None, **k):   # skirts of a coat; angle pi/2 is the front
+        a0, w = open_; A = np.linspace(a0 + w, a0 + 2 * pi - w, 44); T = s.around(y0, 120, off); Ta = np.unwrap(np.arctan2(T[:, 2], T[:, 0]))
+        def fn(u, v):
+            a = a0 + w + (2 * pi - 2 * w) * u; d = np.array([math.cos(a), 0, math.sin(a)]); i = np.argmin(np.abs(np.angle(np.exp(1j * (Ta - a))))); rr = np.hypot(T[i, 0], T[i, 2]) * (1 + (flare - 1) * v ** .85) * (1 + folds * v * math.sin(a * 9 + 1)); return (d[0] * rr, y0 + (y1 - y0) * v + (rag * v * abs(math.sin(a * 6 + 1)) if rag else 0), d[2] * rr)
+        s.sheet(fn, 44, 9, col, thick=thick, bind='skirt', **{**CLO, **k})
+        if trim: s.sheet(lambda u, v: tuple(np.array(fn(u, .93 + .07 * v)) * [1.012, 1, 1.012]), 44, 1, trim, thick=thick + .004, bind='skirt', **ENG)
+exec(open(HERE + '/cast.py').read())
+CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); MODELS.clear()
+for k in (ONLY or CAST): CAST[k]()
+exec(compile(TAIL, 'tail', 'exec')) if True else None

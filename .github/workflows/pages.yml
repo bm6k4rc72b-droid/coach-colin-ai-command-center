@@ -198,6 +198,14 @@ jobs:
           mkdir -p dist/cinderwild
           cp cinderwild/cinderwild.html dist/cinderwild/index.html
 
+      # Last Assize and Faultborn are single self-contained HTML files built from titans/.
+      - name: Copy Last Assize and Faultborn
+        run: |
+          rm -rf dist/last-assize dist/faultborn
+          mkdir -p dist/last-assize dist/faultborn
+          cp titans/assize/last-assize.html dist/last-assize/index.html
+          cp titans/fault/faultborn.html dist/faultborn/index.html
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |
