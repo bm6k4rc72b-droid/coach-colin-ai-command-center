@@ -15,15 +15,15 @@ const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(58, 1, .15
 const key = {}, hit = {}, mouse = { dx: 0, dy: 0 }, stick = { x: 0, y: 0 }; let locked = false, padOn = false, touchOn = false;
 const press = k => { if (!key[k]) hit[k] = 1; key[k] = 1; }, release = k => { key[k] = 0; };
 addEventListener('keydown', e => { if (e.code === 'Tab' || e.code === 'Space') e.preventDefault(); if (!e.repeat) press(e.code); audioStart(); }); addEventListener('keyup', e => release(e.code)); addEventListener('blur', () => { for (const k in key) key[k] = 0; });
-canvas.addEventListener('mousedown', e => { audioStart(); if (G.mode !== 'play' || touchOn) return; if (!locked && !TEST) { try { const p = canvas.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch { } if (e.button === 0) return; } press('M' + e.button); });
-addEventListener('mouseup', e => release('M' + e.button)); addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('mousedown', e => { audioStart(); if (G.mode !== 'play' || touchOn) return; if (!locked && !TEST) { try { const p = canvas.requestPointerLock(); p && p.catch && p.catch(() => { }); } catch { } if (e.button === 0) return; } press('M' + e.button); if (e.button > 2) e.preventDefault(); if (e.button === 3) press('KeyT'); if (e.button === 4) press('KeyZ'); }); addEventListener('wheel', e => { if (G.mode !== 'play' || G.uiOpen) return; if (held) held.d = clamp(held.d - sign(e.deltaY) * .7, 2.8, 11); else cam.zoom = clamp((cam.zoom || 5) + sign(e.deltaY) * .5, 3.4, 8.5); }, { passive: true });
+addEventListener('mouseup', e => { release('M' + e.button); if (e.button > 2) e.preventDefault(); if (e.button === 3) release('KeyT'); if (e.button === 4) release('KeyZ'); }); addEventListener('contextmenu', e => e.preventDefault());
 document.addEventListener('pointerlockchange', () => { const was = locked; locked = document.pointerLockElement === canvas; if (was && !locked && G.mode === 'play' && !G.uiOpen) openPanel('pause'); });
 addEventListener('mousemove', e => { if (locked) { mouse.dx += clamp(e.movementX, -120, 120); mouse.dy += clamp(e.movementY, -120, 120); } });
-const PADMAP = { 0: 'KeyE', 1: 'Space', 2: 'KeyR', 3: 'KeyG', 4: 'M2', 5: 'M0', 6: 'PadL2', 7: 'PadR2', 9: 'Escape', 8: 'KeyM', 10: 'ShiftLeft', 11: 'KeyQ', 12: 'KeyF', 13: 'KeyI', 14: 'Digit1', 15: 'Digit2' }, padWas = {};
+const PADMAP = { 0: 'KeyE', 1: 'Space', 2: 'KeyR', 3: 'KeyG', 4: 'M2', 5: 'M0', 6: 'PadL2', 7: 'PadR2', 9: 'Escape', 8: 'KeyM', 10: 'ShiftLeft', 11: 'KeyQ', 12: 'KeyF', 13: 'KeyI', 14: 'Digit1', 15: 'Digit2' }, PADALT = { 1: 'KeyZ', 2: 'KeyT', 3: 'KeyX', 14: 'Digit3', 15: 'Digit3' }, padWas = {};
 function pollPad() {
   const p = navigator.getGamepads && [...navigator.getGamepads()].find(Boolean); if (!p) return; const dz = v => abs(v) < .16 ? 0 : v; const [lx, ly, rx, ry] = [0, 1, 2, 3].map(i => dz(p.axes[i] || 0));
   if (lx || ly || rx || ry) padOn = true; if (padOn && !touchOn) { stick.x = lx; stick.y = -ly; } mouse.dx += rx * 17; mouse.dy += ry * 11;
-  p.buttons.forEach((b, i) => { const k = PADMAP[i]; if (!k) return; if (b.pressed && !padWas[i]) { press(k); padOn = true; audioStart(); } if (!b.pressed && padWas[i]) release(k); padWas[i] = b.pressed; });
+  p.buttons.forEach((b, i) => { const k = p.buttons[6]?.pressed && PADALT[i] || PADMAP[i]; if (!k || i === 6) return; if (b.pressed && !padWas[i]) { press(k); padWas[i] = k; padOn = true; audioStart(); } if (!b.pressed && padWas[i]) { release(padWas[i]); padWas[i] = 0; } });
 }
 // ---- the painted material: vertex colour, shade and glow are baked into every model
 function paint(o = {}) {
