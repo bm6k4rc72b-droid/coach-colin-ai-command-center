@@ -163,6 +163,37 @@ def isaura():   # Isaura Vant, heir to a crown the sea took before the coronatio
     m = Mdl('w_rapier'); m.tube([(0, -.10, 0, .012), (0, .06, 0, .011)], 0x1f1917, 8, **LEAT); m.ico(.020, (0, -.12, 0), 0xc4703c, 2, **MET); m.tube([(0, .06, 0, .009), (0, .7, 0, .0065), (0, 1.10, 0, .0008)], 0xe3e6ea, 6, sq=.45, **MET)
     for q in range(5): a = q / 5 * 2 * pi; m.tube([(math.cos(a) * .012, .07, math.sin(a) * .012, .005), (math.cos(a) * .062, .045, math.sin(a) * .062, .006), (math.cos(a) * .055, -.03, math.sin(a) * .055, .005), (math.cos(a) * .012, -.09, math.sin(a) * .012, .004)], 0xc4703c, 6, **MET)
     m = Mdl('mirrorl'); m.sheet(lambda u, v: ((v - .5) * .15 * math.sin(pi * min(1, .12 + u * .95)) ** .7, u * 1.35, 0), 18, 2, 0xe9c9ae, thick=.014, metal=.9, rough=.05, glow=.10); m.tube([(0, 0, 0, .010), (0, 1.32, 0, .004)], 0xd98a52, 6, **MET)
+def garrow():   # Garrow Pike, hired hand, who carries the rudder of the ship that never paid the crew
+    b = Body('garrow', 'male', mixd(CA, EA, .35), .92, .35, [HF('square', .5), ('nose/nose-scale-horiz-incr', .4), ('chin/chin-width-incr', .3)], .9, (1.12, 1.08)); y = b.fc[:, 1]
+    b.skin(0xa8714e, 0x7a3f34, 0x4a5a34, sel=(y > 1.36) | arms(b), brow=0x1c1512, stub=.5); h = b.hairline(.070); b.cut(h, 0x1d1714, off=.005, **HAI); b.hair(0x1d1714, h, 420, .022, (0, .6, -.4), .006, .0032, drop=0, base=.004); b.beard(0x3a2a22, 520, .075)
+    b.cut((y > .96) & (y < 1.47) & (b.w('faL', 'faR', 'hdL', 'hdR') < .1) & (b.w('uaL', 'uaR') < .75), 0xc98a2b, off=.026, fold=.012, smooth=4, thick=.012, **CLO); b.coat(0xc98a2b, .99, .62, 1.62, (pi / 2, .5), .04, .070, trim=0x5a2f1c)
+    b.cut((y > .98) & (y < 1.43) & (b.w('uaL', 'uaR', 'faL', 'faR') < .1) & (np.abs(b.fc[:, 0]) < .055) & (b.fc[:, 2] > 0), 0x7d2f26, off=.036, smooth=4, thick=.006, **CLO)
+    b.cut((y < 1.0) & (y > .10) & (b.w('hips', 'spine', 'thL', 'thR', 'shL', 'shR') > .5), 0x37413c, off=.010, fold=.006, smooth=4, **CLO); clogs(b, 0x4a2d1c, 0x1c1512); b.belt(1.01, 0x4a2d1c, 0xb98a3e, off=.044, h=.075)
+    for S in 'LR': b.cuff('sh' + S, 'ft' + S, .30, .96, .08, 0x4a2d1c, prof=[.082, .080, .074, .066, .070], **LEAT); wrap(b, 'fa' + S, 'hd' + S, .30, .92, 0xd8c7a2, 8)
+    for k in range(4):   # a mooring rope worn across the chest
+        P = []
+        for t in np.linspace(0, 1, 40): a = t * 2 * pi; x = .17 * math.cos(a); yy = 1.23 + k * .024 - .19 * math.cos(a); q = b.at(x, yy, back=math.sin(a) < 0, off=.046) if abs(math.sin(a)) > .22 else np.array([x * 1.12, yy, .12 * math.sin(a)]); P.append((*q, .013))
+        b.tube(P, 0xd8c7a2, 7, bind='skin', cap=False, jit=.08, **CLO)
+    b.lathe([(.001, .02), (.05, .018), (.062, 0), (.05, -.018), (.001, -.02)], tuple(b.at(-.10, 1.0, off=.075)), 0xb98a3e, 18, rot=(pi / 2, 0, 0), bind='hips', **MET)
+    m = Mdl('w_rudder'); m.tube([(0, -.42, 0, .022), (0, .1, 0, .020), (0, .52, 0, .026)], 0x6a4326, 10, **LEAT); m.lathe([(.001, -.05), (.034, -.03), (.034, .02), (.022, .03)], (0, -.42, 0), 0xb98a3e, 12, **MET)
+    for k, (w, x, h0, h1) in enumerate(((.10, -.035, .40, 1.42), (.10, .070, .46, 1.36), (.10, .175, .56, 1.24))): m.box((w, h1 - h0, .045), (x, (h0 + h1) / 2, 0), (0x7a5230, 0x6a4326, 0x845a36)[k], bevel=.010, rough=.8, jit=.02)   # three planks, stepped
+    for q in (.62, .92, 1.20): m.box((.36, .045, .062), (.075, q, 0), 0x3f5a55, bevel=.008, **MET); [m.ico(.016, (x, q, g * .034), 0xb98a3e, 1, **MET) for x in (-.05, .07, .19) for g in (1, -1)]
+    for i in range(7): a = i * 2.4; m.lathe([(.020, 0), (.014, .016), (.006, .020)], (.02 + .024 * i, 1.28 - .09 * (i % 3), .024), 0xd9d2c0, 7, rot=(pi / 2, 0, a), rough=.9)
+def ansa():   # Ansa Verrel, last cantor of the drowned choir; the organ pipes still sound when she breathes
+    b = Body('ansa', 'female', mixd(AF, EA, .3), .5, -.5, [HF('oval', .4), ('chin/chin-width-decr', .15), ('eyes/l-eye-scale-incr', .15), ('eyes/r-eye-scale-incr', .15)], .85, (1.0, 1.10)); y = b.fc[:, 1]; e = b.em
+    b.skin(0x7a4a34, 0x5c2430, 0xc79a3a, sel=(y > 1.38) | (b.w('hdL', 'hdR') > .3), brow=0x140e0c, browt=.7); h = b.hairline(.066); b.cut(h, 0x1a1210, off=.004, **HAI)
+    IV, OX, BR = 0xe8dcc4, 0x6e1f2b, 0xc99a45
+    b.cut((y > .94) & (y < 1.49) & (b.w('hdL', 'hdR') < .3), IV, off=.016, fold=.007, smooth=4, thick=.01, **CLO); b.coat(IV, .99, .10, 1.95, (pi / 2, .30), .05, .060, trim=OX); b.cut((y < 1.0) & (y > .10) & (b.w('hips', 'spine', 'thL', 'thR', 'shL', 'shR') > .5), OX, off=.010, fold=.006, smooth=3, **CLO); clogs(b, 0x3a1218, 0x160c0c); b.belt(1.04, OX, BR, off=.030, h=.10)
+    for g in (1, -1): b.sheet(lambda u, v, g=g: (g * (.045 + .075 * u), 1.44 - .46 * v, b.at(g * (.045 + .075 * u), 1.44 - .46 * v, off=.034)[2] + .022), 5, 16, OX, thick=.008, bind='chest', **CLO); [b.ico(.013, tuple(b.at(g * .082, 1.36 - k * .075, off=.046)), BR, 1, bind='chest' if k < 3 else 'spine', **MET) for k in range(5)]
+    b.lathe([(.075, 0), (.092, .03), (.088, .075), (.082, .08), (.080, .03), (.066, 0)], (0, 1.465, -.025), OX, 24, bind='chest', **CLO)
+    for i in range(9):   # a rank of broken organ pipes across the shoulders, uneven, never a wing
+        q = (i - 4) / 4; ln = .50 - .20 * abs(q) + (.10, -.08, .03, .0, -.12, .07, -.04, .09, -.10)[i]; x = q * .23; b.lathe([(.006, -.10), (.020, -.02), (.020, ln), (.024, ln + .008), (.017, ln + .006), (.016, ln - .10)], (x, 1.36, -.175 - .02 * (1 - abs(q))), BR if i % 2 else 0x8f9a94, 12, rot=(-.10, 0, -q * .42), bind='chest', **MET)
+    b.box((.50, .035, .05), (0, 1.38, -.165), OX, bevel=.01, bind='chest', **LEAT); b.box((.44, .03, .05), (0, 1.27, -.150), OX, bevel=.01, bind='chest', **LEAT)
+    for S in 'LR': b.cuff('fa' + S, 'hd' + S, .22, 1.02, .07, IV, prof=[.050, .062, .078, .094, .102], n=20, bind='fa' + S, **CLO); b.cuff('fa' + S, 'hd' + S, .96, 1.04, .1, OX, prof=[.100, .106, .102], n=20, bind='fa' + S, **CLO)
+    for i in range(5): a = (i - 2) * .42; b.lathe([(.001, .022), (.010, .010), (.012, 0), (.001, -.006)], (math.sin(a) * .078, e[1] + .075 - .012 * abs(i - 2), e[2] + .004 + math.cos(a) * .012), BR, 8, rot=(pi / 2, 0, 0), bind='head', **MET)
+    m = Mdl('w_snuffer'); m.tube([(0, -.75, 0, .012), (0, .4, 0, .013), (0, 1.62, 0, .010)], 0x2e1a16, 10, **LEAT); [m.lathe([(.012, -.02), (.022, 0), (.012, .02)], (0, q, 0), BR, 12, **MET) for q in (-.72, -.2, .3, .8, 1.3)]
+    m.sheet(lambda u, v: (.02 + .34 * math.sin(u * 2.5) + (v - .5) * .085 * math.sin(pi * min(1, .1 + u * .9)), 1.58 + .30 * u - .34 * (1 - math.cos(u * 2.1)) * .5 + (v - .5) * .05, 0), 20, 3, 0xd9c8a0, thick=.012, **MET)
+    m.lathe([(.012, .13), (.026, .10), (.040, .04), (.066, 0), (.060, .002), (.032, .05), (.001, .10)], (-.12, 1.44, 0), BR, 18, **MET); m.tube([(0, 1.60, 0, .008), (-.07, 1.64, 0, .008), (-.12, 1.57, 0, .006)], BR, 7, **MET)
 def clogs(b, col, sole):   # plain rounded sabatons, no toes
     for S in 'LR':
         v = b.SB[b.sw[:, b.b.index('ft' + S)] > .5]; lo, hi = v.min(0), v.max(0); x, z0, z1 = (lo[0] + hi[0]) / 2, lo[2], hi[2]; L = z1 - z0

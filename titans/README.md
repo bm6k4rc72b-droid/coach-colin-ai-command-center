@@ -2,7 +2,7 @@
 
 Two original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
-- **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-four fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
+- **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-six fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
 - **Faultborn** (`fault/`): an open-world flying action RPG. Hesk is the last hill-mason, and the ground breaks when he does. Three keepers, a giant boss, levels, side quests and land that can be broken.
 
 The names, characters, worlds, stories, music and sounds are original.
@@ -37,4 +37,4 @@ Music and most sound is generated in code while the game runs. Light blades also
 `tools/raven-chars.mjs` and `tools/raven-gear.mjs` convert models from `ravens-creed-web/` into `assets/raven/`: sixteen fighters,
 nine weapons, four guns, the Aegis suit, the light-blade hilts and the four spirits. Designs that resemble other people's characters
 or props were left behind, and so were the third-party saber recordings, which need their makers' permission to be hosted publicly.
-Reefplate and Kilnplate are new suits made for this game (`tools/cast.py`), as are Oona Frostmark, Bassa Kindle and Isaura Vant.
+Reefplate and Kilnplate are new suits made for this game (`tools/cast.py`), as are Oona Frostmark, Bassa Kindle, Isaura Vant, Garrow Pike and Ansa Verrel.
