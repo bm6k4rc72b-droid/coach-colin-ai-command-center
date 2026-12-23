@@ -456,3 +456,14 @@ Compress either file with `npx gltf-transform meshopt in.glb out.glb --level hig
 - Linux steps: download `launcher/TalosHub-<version>-linux-x64.tar.xz` (version and SHA-256 are in `launcher/linux-x64/latest.json`),
   check the hash, run `./install.sh`, then `talos-hub --login` and `talos-hub --install`. It installs in the home folder, so a new cloud session starts without it.
 - Cinderwild does not use it. The game runs on three.js in the browser.
+
+## Last Assize and Faultborn (`titans/`)
+
+Two original browser games. Build, tests and the full credits are in `titans/README.md`.
+
+| Tool | Status |
+| --- | --- |
+| [Rapier](https://github.com/dimforge/rapier) (Apache-2.0) | Used for falling stone and debris |
+| [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0 base mesh) and Blender | Used to build every character |
+| [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
+| [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |
