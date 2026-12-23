@@ -445,3 +445,12 @@ voice changer, dubbing, music, sound effects, agents) and the hosted MCP server 
 | Blender, `tools/mifblender/models/solkit.py` | Builds the city and vehicle kit in `ravens-creed-web/assets/solkit.glb`. |
 
 Compress either file with `npx gltf-transform meshopt in.glb out.glb --level high`.
+
+## Talos Engine (not installed yet)
+
+[Talos Engine](https://talosengine.ai) is an AI-first 3D game engine in closed beta. Checked 2026-12-23.
+
+- Access is by invitation: apply at https://join.talosengine.ai/talos, then sign in with the invited address.
+- Runs on Windows 10/11 and Linux x64, with no Mac version yet. It needs a DirectX 12 or Vulkan graphics card.
+- Cloud sessions also need `downloads.talosengine.ai` on the environment's allowed hosts.
+- Cinderwild does not use it. The game runs on three.js in the browser.

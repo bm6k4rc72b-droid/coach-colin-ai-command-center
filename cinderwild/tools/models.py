@@ -1,5 +1,6 @@
 # Every model in Cinderwild, built from code in headless Blender: original designs in a chunky, painted storybook style.
 #   blender -b --factory-startup --python tools/models.py -- assets/models.bin [preview-dir [names]]
+#   blender -b --factory-startup --python tools/models.py -- assets/colin.bin '' colin,w_light
 # Game frame: x right (left hand is +x), y up, z forward, metres. Colours, painted edges and shade are baked per vertex.
 import bpy, bmesh, sys, math, json, struct, gzip, os
 import numpy as np
@@ -362,6 +363,124 @@ def ruins():
     [m.sheet(lambda u, w, a=a: (math.cos(a + (u - .5) * .2 * (1 - w)) * (12.6 - 1.7 * w), 10 + 9 * w, math.sin(a + (u - .5) * .2 * (1 - w)) * (12.6 - 1.7 * w)), 3, 5, 0xc9963f, .35, metal=.7, rough=.4) for a in np.arange(12) * pi / 6 + .2]; m.tube([(0, 2, 0, 2.6), (0, 12, 0, 1.2), (0, 26, 0, .6)], 0xffc060, 12, glow=2.5); m.tube([(math.cos(a) * 3, 37.5 + math.sin(a) * 3, 0, .8) for a in np.linspace(0, 2 * pi, 17)], 0x9a6c38, 9, cap=False, metal=.6)
     m = Mdl('link'); m.tube([(math.cos(a) * 1.6 , math.sin(a) * 2.6, 0, .55) for a in np.linspace(0, 2 * pi, 17)], 0x5a5a66, 8, cap=False, metal=.6, rough=.6); m = Mdl('shard'); m.rock((.5, .9, .22), (0, .1, 0), 0xc9963f, 91, 9, metal=.8, rough=.35); m.ico(.12, (0, .1, 0), 0xffc060, 1, glow=3)
 # ---------------------------------------------------------------- paint, shade, pack
+# ---------------------------------------------------------------- Colin, the White Gold, drawn from Coach Colin's own character sheets: white marble armour mended with gold.
+# Metal values here double as marks the game's fine material reads: .3 marble, .2 hair, .1 skin, .15 cloth, .8 engraved gold, .9 plain gold.
+def colin():
+    m = Mdl('colin', HUM, HPAR); MAR, GO, DK, HAIR, SK, CL_ = 0xc9c0b2, 0xcf9a3c, 0x6b4a1e, 0x100d0b, 0xa06a46, 0xc6beb0
+    R0, L0 = m.rings, m.lathe; m.rings = lambda P, *a, **k: R0(P if P[-1][0] > P[0][0] else P[::-1], *a, **k); m.lathe = lambda P, *a, **k: L0(P if P[-1][1] > P[0][1] else P[::-1], *a, **k)
+    mar = dict(metal=.3, rough=.22, paint=.05, edge=.25, flat=40); gold = dict(metal=.9, rough=.28, paint=.08); eng = dict(metal=.8, rough=.34, paint=.08); mech = dict(metal=.9, rough=.42, paint=.1); hairk = dict(metal=.2, rough=.5, paint=.1, edge=.5); skin = dict(metal=.1, rough=.55, paint=.05, edge=.08)
+    L = lambda a, c, t: a + (c - a) * t
+    # ---- head: one sculpted surface, split into flesh and plate
+    Y0, YH = 1.612, .262; T = [0, .05, .12, .2, .35, .5, .65, .78, .88, .95, .985, 1]; RX = [.03, .05, .062, .069, .0755, .08, .083, .081, .069, .048, .028, .002]; RF = [.07, .084, .09, .0895, .09, .091, .096, .092, .076, .052, .03, .002]; RB = [.0, .02, .035, .055, .083, .1, .108, .106, .089, .06, .035, .002]
+    g2 = lambda x, y, cx, cy, sx, sy: np.exp(-((x - cx) / sx) ** 2 - ((y - cy) / sy) ** 2)
+    def head(a, t, off=0):
+        rx, rf, rb = (np.interp(t, T, q) + off for q in (RX, RF, RB)); s, c = math.sin(a), math.cos(a); p = 2 / 2.25; x = rx * math.copysign(abs(s) ** p, s); z = (rf if c > 0 else rb) * math.copysign(abs(c) ** p, c)
+        if c > 0:
+            ax, f = abs(x), min(1, c * 1.6); d = -.0135 * g2(ax, t, .032, .5, .0165, .05) + .0065 * g2(ax, t, .03, .585, .024, .03) + .005 * g2(ax, t, .054, .41, .017, .05) - .005 * g2(ax, t, .052, .25, .016, .07)
+            w = .0085 + .007 * sm(.5, .32, t); d += (.006 + .021 * sm(.55, .315, t)) * math.exp(-(ax / w) ** 2) * sm(.585, .53, t) * sm(.265, .3, t) + .008 * g2(ax, t, .0145, .315, .006, .022)
+            d += .0075 * g2(ax, t, 0, .205, .023, .02) + .008 * g2(ax, t, 0, .165, .02, .018) - .006 * g2(ax, t, 0, .185, .026, .007) + .007 * g2(ax, t, 0, .07, .022, .045); z += d * f
+        return np.array([x, Y0 + t * YH, z - .004])
+    nu, nv = 84, 64; ts = np.linspace(.012, .999, nv + 1); aa = [2 * pi * (i / nu) - pi for i in range(nu)]
+    edge = lambda t: np.interp(t, [0, .2, .3, .4, .47, .55, .62, .72, .85, 1], [-.09, -.062, -.05, -.036, -.0085, -.0085, -.018, -.013, -.03, -.05])   # where flesh meets plate
+    def patch(keep, off, col, **k):
+        v = [tuple(head(a, t, off)) for t in ts for a in aa]; f = []
+        for j in range(nv):
+            for i in range(nu):
+                q = [j * nu + i, j * nu + (i + 1) % nu, (j + 1) * nu + (i + 1) % nu, (j + 1) * nu + i]; c = np.mean([v[e] for e in q], 0)
+                if keep(c, (c[1] - Y0) / YH): f.append(q)
+        u = sorted({e for q in f for e in q}); ix = {e: i for i, e in enumerate(u)}; m.add([v[e] for e in u], [[ix[e] for e in q] for q in f], col, bind='head', **k)
+    plate = lambda c, t: c[0] < edge(t) and c[2] > -.05 and t > .16
+    patch(lambda c, t: not (c[0] < edge(t) - .006 and c[2] > -.045 and t > .19), 0, SK, **{**skin, 'flat': 80}); patch(plate, .0042, MAR, **{**mar, 'flat': 60})
+    B = [head(math.atan2(edge(t), .085), t, .005) for t in np.linspace(.22, .84, 26)]; B = [np.array([edge(t), Y0 + t * YH, 0]) for t in np.linspace(.2, .86, 30)]
+    def onhead(x, t, off=.004): best = min(((abs(head(a, t, off)[0] - x), a) for a in np.linspace(-pi / 2, pi / 2, 120)))[1]; return head(best, t, off)
+    m.tube([(*onhead(edge(t), t, .0045), .0021) for t in np.linspace(.2, .84, 34)], GO, 6, bind='head', **gold)
+    for x0, x1, t0, t1 in ((-.02, -.074, .69, .665), (-.022, -.077, .735, .72), (-.051, -.079, .505, .505), (-.05, -.079, .47, .455), (-.046, -.076, .435, .40), (-.052, -.058, .73, .84), (-.042, -.066, .395, .335)): m.tube([(*onhead(L(x0, x1, s), L(t0, t1, s), .005), .0016) for s in np.linspace(0, 1, 9)], GO, 5, bind='head', **gold)
+    ey = Y0 + .5 * YH; eR, eL = np.array([-.032, ey, .078]), np.array([.032, ey, .0765])
+    m.ico((.0132, .0092, .0105), tuple(eL), 0xb9b0a6, 2, bind='head', rough=.18, paint=0, edge=0, ao=0); m.ico((.0062, .0066, .004), tuple(eL + [-.001, 0, .0085]), 0x4a2a12, 2, bind='head', rough=.1, paint=0, edge=0, ao=0); m.ico((.003, .0032, .003), tuple(eL + [-.001, 0, .0112]), 0x060404, 1, bind='head', rough=.1, paint=0, edge=0, ao=0)
+    m.tube([(L(-.0165, .017, s) + .032, ey + .0042 + .0024 * math.sin(s * pi) + .001 * s, .0785 + .0105 * math.sin(s * pi) ** .7, .0044) for s in np.linspace(0, 1, 9)], 0x8a5636, 6, bind='head', **skin); m.tube([(L(-.0155, .016, s) + .032, ey - .0046 - .0030 * math.sin(s * pi), .077 + .009 * math.sin(s * pi) ** .7, .0024) for s in np.linspace(0, 1, 9)], 0x96603e, 6, bind='head', **skin)
+    m.ico((.0098, .0084, .008), tuple(eR), 0xff1206, 2, bind='head', glow=2.6, paint=0, edge=0, ao=0); m.ico((.0036, .0036, .004), tuple(eR + [0, 0, .0062]), 0xff9a80, 1, bind='head', glow=3, paint=0, edge=0, ao=0); [m.tube([(eR[0] + math.cos(a) * r, eR[1] + math.sin(a) * r * .82, eR[2] + z, w) for a in np.linspace(0, 2 * pi, 19)], c, 5, cap=False, bind='head', **gold) for r, z, w, c in ((.0122, .0074, .0022, GO), (.0158, .0066, .0018, DK), (.0192, .0058, .0013, GO))]
+    for k_ in range(48): b0 = k_ // 3 / 15; row = k_ % 3; bx = L(.0085, .05, b0); by = Y0 + YH * (.548 + .034 * b0 - .02 * max(0, b0 - .75) / .25 + .0085 * (row - 1) * (1 - .45 * b0)); m.tube([(bx + .012 * q, by + .0028 * q * (1 - b0) - .001 * q, onhead(min(.064, bx + .012 * q), .57)[2] + .0006 + .0014 * math.sin(q * pi), .0027 * (1 - .45 * q) * (1 - .3 * b0)) for q in (0, .35, .7, 1)], HAIR, 5, bind='head', **hairk)
+    m.box((.044, .011, .016), (-.036, Y0 + YH * .592, .0915), MAR, rot=(.1, -.3, -.2), bevel=.004, bind='head', **mar)
+    for g in (1, -1): m.ico((.0085, .031, .02), (g * .083, ey - .006, -.008), SK, 2, bind='head', rot=(0, g * .35, 0), **skin); m.ico((.005, .019, .011), (g * .0885, ey - .004, -.004), 0x7a4a30, 2, bind='head', rot=(0, g * .35, 0), **skin)
+    m.box((.034, .0036, .006), (0, Y0 + .186 * YH, .0935), 0x5e2f26, bevel=.0015, bind='head', **skin)
+    # hair combed back, a full dark beard
+    hl = lambda a: .80 + .03 * math.exp(-(a / .5) ** 2) + .035 * math.exp(-((abs(a) - .8) / .3) ** 2) - (.0 if abs(a) < 1.15 else .36 * sm(1.15, 1.75, abs(a))) - .33 * sm(1.9, 2.7, abs(a))
+    def cap(u, v): a = (u - .5) * 2 * pi; t0 = hl(a) + (.03 * sm(0, -.6, a) if -1.4 < a < 0 else 0); t = L(t0, .998, v ** .8); return tuple(head(a, t, .0008 + .0095 * sm(0, .3, v)) + [0, .007 * sm(.05, .5, v), 0])
+    m.sheet(cap, 72, 14, HAIR, .003, bind='head', **{**hairk, 'flat': 80})
+    for i in range(150):
+        x = (i / 149 - .5) * 2; a0 = x * 1.45; w = rng.uniform(-.02, .02); P = []
+        for s in np.linspace(0, 1, 9): t = L(hl(a0) + .012, 1.0, sm(0, .55, s)) if s < .5 else L(1.0, .5, sm(.5, 1, s)); q = head(L(a0, a0 * .75, s * 2) if s < .5 else (pi - abs(x) * 1.15) * (1 if x >= 0 else -1), min(t, .985), .0022 + .0105 * sm(0, .2, s) + .002 * math.sin(s * pi)); P.append((q[0] + w * .2, q[1] + .007 * math.sin(s * pi), q[2], .0036 * (.35 + max(0, math.sin(min(1, s * 1.25) * pi)) ** .5 * .7)))
+        m.tube(P, HAIR, 5, sq=.55, bind='head', **hairk)
+    def beard(u, v): a = (u - .5) * 2 * 1.62; top = .235 + .2 * sm(.75, 1.5, abs(a)) + .05 * sm(.25, .75, abs(a)) - .115 * math.exp(-(a / .32) ** 2); t = L(top, .03, min(1, v * 1.7)); q = head(a, max(.012, t), .001 + .017 * math.sin(min(1, v * 1.35 + .08) * pi / 2)); dn = max(0, v - .45) / .55; q[1] -= .045 * dn * (1 - .55 * (abs(a) / 1.62) ** 2); q[2] = q[2] * (1 - .28 * dn * dn) + .012 * dn; q[0] *= 1 - .34 * dn * dn; return tuple(q)
+    m.sheet(beard, 48, 18, HAIR, .003, bind='head', **{**hairk, 'flat': 80})
+    for i in range(420):
+        u = rng.uniform(.02, .98); v0 = rng.uniform(.02, .72); P = [np.array(beard(min(1, max(0, u + rng.uniform(-.006, .006) * s)), min(1, v0 + .34 * s))) for s in range(4)]; o = P[1] - np.array([0, P[1][1], 0]); o /= np.linalg.norm(o) + 1e-6; m.tube([(*(p + o * (.0004 + .003 * math.sin(s / 3 * pi) + (.0035 * s / 3))), .0025 * (1 - s / 3.4)) for s, p in enumerate(P)], HAIR, 5, sq=.6, bind='head', **hairk)
+    for g in (1, -1):
+        for i in range(7): m.tube([(*(onhead(g * L(.002, .036 + .002 * i, s), .238 - .003 * i - .075 * s * s, .003) + [0, 0, .0045 * math.sin((s * .8 + .2) * pi)]), .0042 * (1 - .75 * s)) for s in np.linspace(0, 1, 6)], HAIR, 5, bind='head', **hairk)
+    for i in range(6): m.tube([(*(head(-L(1.25, 2.0, i / 5) - .1 * math.sin(q * 3), L(.5 - .02 * i, -.02, q), .004 + .004 * math.sin(q * pi))), .0042 - .001 * (i % 2)) for q in np.linspace(0, 1, 8)], [GO, DK][i % 2], 6, bind='head', **mech)
+    # neck: a dark core wrapped in gold cables
+    m.lathe([(.056, -.09), (.052, -.03), (.056, .07)], (0, 1.565, -.012), DK, 16, bind=['neck', 'head'], **mech)
+    for i in range(22): a = i / 22 * 2 * pi; r0, r1 = .079 + .008 * (i % 2), .058; m.tube([(math.cos(a) * L(r0, r1, s) + .006 * math.sin(s * 6 + i), 1.485 + .155 * s, -.012 + math.sin(a) * L(r0, r1 + .004, s), .0062 if i % 3 else .0088) for s in np.linspace(0, 1, 7)], [GO, DK, 0xb98a3a][i % 3], 6, bind=['neck', 'head'], **mech)
+    # ---- the mechanism under the plates
+    b = 1.12; torso(m, MAR, 1.0, 1.04, **mar); m.rings([(.86, .168, .126), (.95, .178, .134), (1.04, .166, .124), (1.12, .166, .122), (1.2, .186, .138)], MAR, 40, bind=['hips', 'spine', 'chest'], cap=False, pw=2.4, **mar); H_ = m.J
+    m.rings([(1.17, .172, .128), (1.24, .2, .15), (1.32, .228, .166, 0, .004), (1.41, .236, .165), (1.475, .185, .135), (1.51, .115, .1)], MAR, 40, bind=['spine', 'chest'], pw=2.5, **mar)
+    for g in (1, -1):
+        m.ico((.108, .084, .046), (g * .104, 1.375, .122), MAR, 3, rot=(-.12, g * .22, g * .1), bind='chest', **mar); m.ico((.05, .13, .075), (g * .185, 1.25, .02), MAR, 3, rot=(0, 0, -g * .16), bind=['spine', 'chest'], **mar); m.ico((.095, .12, .05), (g * .1, 1.36, -.13), MAR, 3, rot=(.1, 0, 0), bind='chest', **mar)
+        m.tube([(g * .02, 1.292, .188, .006), (g * .09, 1.283, .19, .007), (g * .165, 1.312, .155, .007), (g * .215, 1.36, .09, .006)], GO, 7, bind='chest', **gold)
+        for i in range(4): y = 1.235 - i * .062; w = .062 - .004 * i; m.box((w, .054, .03), (g * (w * .5 + .008), y, .137 - .0035 * i), MAR, rot=(-.03, g * .16, 0), bevel=.011, taper=(1.05, 1), bind=['hips', 'spine', 'chest'], **mar)
+        for i in range(5): m.tube([(g * (.082 + .004 * i), 1.25 - i * .05, .132 - .004 * i, .007), (g * .135, 1.265 - i * .052, .1, .009), (g * .168, 1.285 - i * .054, .035, .009), (g * .166, 1.29 - i * .054, -.05, .007)], MAR if i % 2 else GO, 7, bind=['hips', 'spine', 'chest'], **(mar if i % 2 else gold))
+        for i in range(3): m.box((.052, .07, .012), (g * .05, 1.2 - i * .085, -.125 - .004 * i), MAR, bevel=.006, bind=['hips', 'spine', 'chest'], **mar)
+    m.box((.03, .24, .014), (0, 1.13, .139), GO, bevel=.004, bind=['hips', 'spine', 'chest'], **gold); m.tube([(0, 1.5 - .06 * i, -.158 + .012 * abs(i - 3), .014) for i in range(8)], GO, 8, bind=['hips', 'spine', 'chest'], **eng)
+    # the emblem: a housing, a gold C, and light inside it
+    cy, cz, R = 1.352, .216, .07; m.lathe([(.001, .002), (.1, .002), (.1, -.05)], (0, cy, cz), 0xb8741f, 36, rot=(pi / 2, 0, 0), bind='chest', glow=.55, **{**mar, 'rough': .35}); [m.tube([(math.cos(a) * r_, cy + math.sin(a) * r_, cz + z_, w_) for a in np.linspace(0, 2 * pi, 49)], GO, 8, cap=False, bind='chest', **gold) for r_, z_, w_ in ((.103, .002, .006), (.114, -.006, .0045))]; m.lathe([(.104, -.004), (.13, -.014), (.138, -.06)], (0, cy, cz), MAR, 8, rot=(pi / 2, 0, 0), bind='chest', **{**mar, 'flat': 25})
+    A = np.linspace(.72, 2 * pi - .72, 30); m.add(*ribbon([(math.cos(a), math.sin(a)) for a in A], R, .021, cy, cz, .014), GO, 'chest', **{**gold, 'flat': 30}); m.add(*ribbon([(math.cos(a), math.sin(a)) for a in np.linspace(.8, 2 * pi - .8, 30)], R, .0135, cy, cz + .007, .01), 0xffcf86, 'chest', glow=2.3, paint=0, edge=0, ao=0)
+    # belt and hips
+    m.rings([(1.0, .178, .136), (.955, .186, .143)], MAR, 36, bind='hips', cap=False, pw=2.5, **mar); [m.rings([(y, .18 + d, .138 + d), (y - .009, .182 + d, .14 + d)], GO, 36, bind='hips', cap=False, pw=2.5, **gold) for y, d in ((1.008, .003), (.957, .007))]; m.box((.075, .058, .022), (0, .977, .146), MAR, bevel=.01, bind='hips', **mar); m.box((.04, .026, .012), (0, .977, .159), GO, bevel=.005, bind='hips', **eng)
+    for g in (1, -1): m.box((.03, .04, .018), (g * .085, .977, .131), GO, rot=(0, g * .4, 0), bevel=.005, bind='hips', **eng); m.box((.026, .044, .02), (g * .15, .977, .083), GO, rot=(0, g * .95, 0), bevel=.005, bind='hips', **eng)
+    m.rings([(.95, .181, .138), (.89, .178, .136), (.83, .13, .118), (.79, .06, .08)], MAR, 36, bind='hips', **mar); [m.tube([(g * .15, .94, .083, .005), (g * .1, .88, .128, .005), (g * .03, .815, .118, .004)], GO, 6, bind='hips', **gold) for g in (1, -1)]
+    def side(g, S):
+        u, f, h, t, s, q = (H_(k + S) for k in ('ua', 'fa', 'hd', 'th', 'sh', 'ft')); P = lambda a, c, w: [(*L(a, c, x), r) for x, r in w]
+        m.ico((.07, .066, .068), tuple(u), DK, 2, bind='ua' + S, **mech); m.tube(P(u, f, ((0, .058), (.3, .054), (1, .042))), DK, 10, bind=['ua' + S, 'fa' + S], **mech); m.tube(P(f, h, ((-.02, .044), (.3, .046), (1, .032))), DK, 10, bind=['fa' + S, 'hd' + S], **mech); m.ico(.046, tuple(f), GO, 2, bind='fa' + S, **mech)
+        for i in range(8): a = i / 8 * 2 * pi; o = np.array([math.cos(a), 0, math.sin(a)]); m.tube([(*(L(u, f, x) + o * r), .0065) for x, r in ((.1, .06), (.45, .058), (.8, .049), (1.08, .05))], [GO, DK][i % 2], 5, bind=['ua' + S, 'fa' + S], **mech); m.tube([(*(L(f, h, x) + o * r), .0055) for x, r in ((-.06, .05), (.2, .05), (.9, .036), (1.05, .034))], [GO, DK][i % 2], 5, bind=['fa' + S, 'hd' + S], **mech)
+        m.tube(P(u, f, ((.3, .062), (.36, .073), (.55, .072), (.78, .06), (.82, .052))), MAR, 18, sq=1.1, bind='ua' + S, **mar); m.tube(P(f, h, ((.12, .053), (.17, .068), (.38, .072), (.7, .056), (.92, .049), (.96, .043))), MAR, 18, sq=1.12, bind='fa' + S, **mar); [m.tube(P(a, c, ((x, r), (x + .035, r))), GO, 16, bind=k + S, **gold) for a, c, x, r, k in ((u, f, .29, .0665, 'ua'), (u, f, .8, .0595, 'ua'), (f, h, .11, .058, 'fa'), (f, h, .92, .0525, 'fa'))]
+        # the pauldron: marble bowl, engraved borders, two under-lames
+        for i, (r, y, x) in enumerate(((.104, .012, .018), (.098, -.042, .034), (.088, -.09, .044))):
+            c = u + [g * x, y, 0]; m.ico((r, r * .74, r * 1.04), tuple(c), MAR, 4, keep=lambda q: q.y > -.1, rot=(0, 0, -g * (.4 + .17 * i)), bind='ua' + S, **mar); ti = .4 + .17 * i; m.tube([(c[0] + math.cos(a) * r * 1.01 * math.cos(ti) - g * math.sin(ti) * -.0, c[1] - g * math.cos(a) * r * math.sin(ti) - .008, c[2] + math.sin(a) * r * 1.05, .0105) for a in np.linspace(0, 2 * pi, 33)], GO, 8, cap=False, bind='ua' + S, **eng)
+        c = u + [g * .018, .012, 0]; m.sheet(lambda a, v: tuple(c + np.array([g * (.02 + .088 * math.sin(v * 1.5)), .082 * math.cos(v * 1.5) - .03 * v, (a - .5) * .07 * (1 - .6 * v)])), 8, 10, GO, .006, bind='ua' + S, **eng)
+        # hands of small plates over gold joints; the grip runs along z
+        d = (h - f) / np.linalg.norm(h - f); m.ico(.034, tuple(h), GO, 2, bind='hd' + S, **mech); m.box((.034, .078, .092), tuple(h + [g * .012, -.05, .0]), DK, rot=(0, 0, g * .16), bevel=.012, bind='hd' + S, **mech); m.box((.016, .066, .088), tuple(h + [g * .031, -.05, 0]), MAR, rot=(0, 0, g * .16), bevel=.007, bind='hd' + S, **mar); r = .03 if S == 'R' else .036; ax = h + [0, -.095, 0]
+        for i in range(4):
+            z = -.036 + .024 * i; ang = [.35, -.55, -1.5, -2.5] if S == 'R' else [.35, -.35, -.95, -1.6]; ang = [a - (.05 * abs(i - 1.5)) for a in ang]; K = [ax + np.array([g * math.cos(a) * r, math.sin(a) * r, z]) for a in ang]
+            for j in range(3): n_ = K[j + 1] - K[j]; out = (K[j] + K[j + 1]) / 2 - ax - [0, 0, z]; out /= np.linalg.norm(out); m.tube([(*L(K[j], K[j + 1], x), .0072) for x in (0, 1)], GO, 6, bind='hd' + S, **mech); m.tube([(*(L(K[j], K[j + 1], x) + out * .0028), w) for x, w in ((.12, .007), (.22, .0098 - .0008 * j), (.8, .0092 - .0008 * j), (.9, .0065))], MAR, 8, bind='hd' + S, **mar)
+        K = [h + np.array(p) * [g, 1, 1] for p in ((.0, -.03, .045), (-.018, -.06, .06), (-.036, -.092, .052), (-.034, -.115, .04))]
+        for j in range(3): m.tube([(*L(K[j], K[j + 1], x), .0082) for x in (0, 1)], GO, 6, bind='hd' + S, **mech); m.tube([(*L(K[j], K[j + 1], x), w) for x, w in ((.12, .008), (.25, .0115), (.8, .0108), (.92, .007))], MAR, 8, bind='hd' + S, **mar)
+        # legs
+        m.tube(P(t, s, ((-.12, .092), (.1, .1), (.6, .078), (1, .058))) + P(s, q, ((.2, .062), (.75, .048), (1, .045))), DK, 14, bind=['th' + S, 'sh' + S, 'ft' + S], **mech); m.tube(P(t, s, ((-.06, .09), (0, .106), (.16, .112), (.45, .104), (.72, .086), (.82, .074))), MAR, 22, sq=1.06, bind='th' + S, **mar); m.tube([(*(L(t, s, x) + [g * r * .82, 0, r * .62]), .007) for x, r in ((.02, .108), (.2, .114), (.45, .107), (.72, .088), (.8, .08))], GO, 7, bind='th' + S, **gold); m.tube([(*(L(t, s, x) + [-g * r * .55, 0, r * .88]), .005) for x, r in ((.12, .114), (.45, .107), (.78, .084))], GO, 7, bind='th' + S, **gold)
+        m.ico((.058, .07, .05), (s[0], s[1] + .012, s[2] + .046), MAR, 3, bind='sh' + S, **mar); [m.lathe([(.001, .014), (.02, .014), (.024, .008), (.036, .006), (.038, -.01)], (s[0] + e * .058, s[1], s[2]), GO, 18, rot=(0, 0, -e * pi / 2), bind='sh' + S, **eng) for e in (1, -1)]; m.tube([(s[0] + math.cos(a) * .062, s[1] - .035 + math.sin(a) * .035, s[2] + .062 - abs(math.cos(a)) * .03, .006) for a in np.linspace(pi, 2 * pi, 11)], GO, 7, bind='sh' + S, **gold)
+        m.rings([(.455, .062, .068, q[0], .004), (.42, .078, .084, q[0], -.002), (.33, .082, .092, q[0], -.012), (.22, .066, .074, q[0], -.012), (.13, .056, .064, q[0], -.015)], MAR, 26, bind='sh' + S, pw=2.3, **mar); m.tube([(q[0], y, z, .0065) for y, z in ((.445, .075), (.38, .087), (.28, .078), (.16, .055))], GO, 7, bind='sh' + S, **gold); [m.tube([(q[0] + g_ * x, y, z, .005) for x, y, z in ((.03, .45, .066), (.066, .37, .05), (.052, .24, .048), (.03, .15, .045))], GO, 6, bind='sh' + S, **gold) for g_ in (1, -1)]
+        k = 1.12; v = [(-.05, -.085), (.05, -.085), (.064, .06), (.05, .155), (.02, .185), (-.02, .185), (-.05, .155), (-.064, .06)]; up = (.13, .13, .115, .062, .052, .052, .062, .115); bm = bmesh.new(); lo = [bm.verts.new((x * k + q[0], .022, z * k + q[2] + .02)) for x, z in v]; hi = [bm.verts.new((x * k * .74 + q[0], y, z * k * .86 + q[2] + .018)) for (x, z), y in zip(v, up)]; bm.faces.new(lo); bm.faces.new(hi[::-1]); [bm.faces.new((lo[i], hi[i], hi[(i + 1) % 8], lo[(i + 1) % 8])) for i in range(8)]; m.bm(bm, MAR, bind='ft' + S, bevel=.018, seg=4, **mar)
+        m.rings([(.026, .075, .152, q[0], q[2] + .076), (0, .073, .15, q[0], q[2] + .076)], 0xd8cfc0, 24, bind='ft' + S, pw=3, **mar); m.rings([(.034, .0755, .153, q[0], q[2] + .076), (.026, .0765, .154, q[0], q[2] + .076)], GO, 24, bind='ft' + S, pw=3, cap=False, **gold); [m.tube([(q[0] - .062, y - .035, z - .02, .008), (q[0] - .04, y + .008, z, .011), (q[0], y + .02, z + .008, .012), (q[0] + .04, y + .008, z, .011), (q[0] + .062, y - .035, z - .02, .008)], c, 8, bind='ft' + S, **k_) for y, z, c, k_ in ((.105, .085, MAR, mar), (.085, .118, GO, gold))]; [m.lathe([(.001, .012), (.014, .012), (.017, .006), (.027, .004), (.028, -.012)], (q[0] + e * .058, q[1] + .02, q[2]), GO, 16, rot=(0, 0, -e * pi / 2), bind='ft' + S, **eng) for e in (1, -1)]
+        # lapels and high collar
+        def lap(a, v): y = 1.575 - .25 * v; x = .098 + .06 * sm(0, .35, v) - .035 * v; w = .05 + .03 * math.sin(min(1, v * 1.2) * pi); return (g * (x + (a - .5) * w * 1.35), y + .035 * (a - .5) * 2 * (1 - v), L(.03, .186, sm(0, .5, v)) + .012 - .055 * a * (1 - .3 * v))
+        m.sheet(lap, 8, 16, GO, .009, bind='chest', **eng); m.sheet(lambda a, v: tuple(np.array(lap(.5 + (a - .5) * .42, .08 + .84 * v)) + [0, 0, .011]), 5, 14, MAR, .004, bind='chest', **mar)
+    m.both(side)
+    m.sheet(lambda u, v: (math.sin((u - .5) * 3.7) * (.118 - .012 * v) * (1 + .3 * v), 1.6 - .13 * v - .02 * abs(u - .5) * 2, -.025 - math.cos((u - .5) * 3.7) * (.1 + .02 * v)), 24, 7, GO, .01, bind='chest', **eng)
+    # the cape: white silk, gold hems
+    def cape(u, v, o=0): a = (u - .5) * 2; ww = L(.235, .47, v ** .8); fold = (.012 + .03 * v) * math.sin(a * 13 + math.sin(v * 3) * .8) + .012 * math.sin(a * 5 + 1) * v; dr = .05 * math.sin(v * pi) ** 2 * math.cos(a * 1.4) * (1 - v); return (a * ww, 1.515 - 1.4 * v - .06 * a * a * (1 - v) - dr * .4, -.155 - .15 * v ** 1.2 + .17 * (1 - v) * a * a + fold + o)
+    m.sheet(cape, 56, 34, CL_, .008, bind=['cp1', 'cp2', 'cp3'], metal=.15, rough=.62, paint=.06, edge=.15, flat=80); [m.sheet(lambda u, v, e=e: cape(e * .955 + u * .045, v, -.006), 3, 34, MAR, .014, bind=['cp1', 'cp2', 'cp3'], **mar) for e in (0, 1)]; [m.tube([(*np.array(cape(e, v, -.004)), .0055) for v in np.linspace(0, 1, 40)], GO, 6, bind=['cp1', 'cp2', 'cp3'], **gold) for e in (.002, .047, .953, .998)]; m.sheet(lambda u, v: cape(u, .962 + .038 * v, -.006), 56, 2, MAR, .014, bind='cp3', **mar); [m.tube([(*np.array(cape(u, v, -.004)), .0055) for u in np.linspace(0, 1, 70)], GO, 6, bind='cp3', **gold) for v in (.962, .999)]
+    def cowl(u, v): a = (u - .5) * 2; sag = (1 - a * a) * v; return (a * (.205 + .035 * v), 1.525 - .035 * v - .24 * sag, -.135 + .1 * a * a - .045 * (1 - a * a) - .055 * math.sin(v * pi * .5) * (1 - a * a) + .011 * math.sin(v * 21 + a * a * 2) * (1 - .6 * a * a))
+    m.sheet(cowl, 40, 36, CL_, .006, bind=['chest', 'cp1'], metal=.15, rough=.62, paint=.06, edge=.15, flat=80)
+def ribbon(U, R, w, cy, cz, th):   # a flat band following the ring U, for the letter
+    v, f = [], []
+    for c, s in U: v += [(c * (R - w), cy + s * (R - w), cz + th * .6), (c * (R + w), cy + s * (R + w), cz + th * .6), (c * (R + w), cy + s * (R + w), cz - th), (c * (R - w), cy + s * (R - w), cz - th)]
+    n = len(U)
+    for i in range(n - 1): f += [[i * 4 + j, i * 4 + (j + 1) % 4, i * 4 + 4 + (j + 1) % 4, i * 4 + 4 + j][::-1] for j in range(4)]
+    return v, f + [[0, 1, 2, 3], [n * 4 - 1, n * 4 - 2, n * 4 - 3, n * 4 - 4]]
+def lightblade():
+    m = Mdl('w_light'); GO = 0xd9a441; g, e = dict(metal=.9, rough=.26, paint=.06), dict(metal=.8, rough=.32, paint=.06)
+    m.lathe([(.001, -.135), (.019, -.135), (.022, -.128), (.022, -.112), (.017, -.107), (.0175, -.06), (.0165, .03), (.0155, .034), (.0155, .05), (.021, .054), (.022, .07), (.0165, .076), (.016, .1), (.0215, .106), (.023, .124), (.019, .138), (.013, .14), (.013, .125), (.001, .125)], (0, 0, 0), GO, 24, **e)
+    for i in range(6): a = i / 6 * 2 * pi; m.box((.0055, .085, .005), (math.cos(a) * .0185, -.018, math.sin(a) * .0185), GO, rot=(0, -a + pi / 2, 0), bevel=.0015, **g)
+    m.box((.009, .024, .009), (0, .088, .019), 0xe9e2d6, bevel=.003, metal=.3, rough=.2, paint=0); m.ico(.004, (0, .062, .0225), 0x6fc0ff, 1, glow=3, paint=0, ao=0); [m.lathe([(.0235, y), (.0245, y + .003), (.0235, y + .006)], (0, 0, 0), 0x6b4a1e, 20, **g) for y in (-.123, .058, .11)]
 def bones_of(m, V, bind):
     n = len(V); I = np.zeros((n, 2), int); W = np.tile([1.0, 0], (n, 1)); ix = m.b.index
     if bind is None: return I, W
@@ -408,7 +527,7 @@ def finish(m):
     m.o = {k: np.concatenate(v) for k, v in out.items()}; m.t = np.concatenate(tri); a = m.o['p'][m.t]; ar = np.linalg.norm(np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]), axis=1); m.t = m.t[ar > 1e-10]
 heroW(); heroR(); heroS(); husk('husk', 0x5a4a3a); husk('huskb', 0x3f4f4a); husk('knight', 0x7a2f2a, True); mudling(); golem(); folk('folk_m', 0x7a8f4a, 0x5a4632, 0x5a3a20, hat=0xd8b45a); folk('folk_f', 0xb8564a, 0x7a3a3f, 0x3a2418, dress=True, apron=0xf0e6d0); folk('elder', 0x3f5f8a, 0x2f4668, 0xe6e2da, dress=True, beard=0xe6e2da); folk('smith', 0x8a5a3a, 0x4a3a30, 0x2a1c14, skin=0x7f5236, beard=0x2a1c14, apron=0x5a3a24, b=1.14)
 widow(); rime(); toller(); beasts(); weapons(); nature(); village(); ruins()
-if ONLY: MODELS = {k: v for k, v in MODELS.items() if k in ONLY}
+colin(); lightblade(); MODELS = {k: v for k, v in MODELS.items() if (k in ONLY if ONLY else k not in ('colin', 'w_light'))}   # Colin lives in his own file
 blob = b''; head = {}
 for k, m in MODELS.items():
     finish(m); o = m.o; lo, hi = o['p'].min(0), o['p'].max(0); n = len(o['p']); e = dict(o=len(blob), n=n, t=len(m.t), lo=lo.round(4).tolist(), hi=hi.round(4).tolist(), wide=n > 65535)
