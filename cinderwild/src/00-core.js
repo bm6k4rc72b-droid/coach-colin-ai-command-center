@@ -25,30 +25,45 @@ function pollPad() {
   if (lx || ly || rx || ry) padOn = true; if (padOn && !touchOn) { stick.x = lx; stick.y = -ly; } mouse.dx += rx * 17; mouse.dy += ry * 11;
   p.buttons.forEach((b, i) => { const k = p.buttons[6]?.pressed && PADALT[i] || PADMAP[i]; if (!k || i === 6) return; if (b.pressed && !padWas[i]) { press(k); padWas[i] = k; padOn = true; audioStart(); } if (!b.pressed && padWas[i]) { release(padWas[i]); padWas[i] = 0; } });
 }
+// ---- close-up grain for everything, and the marble, gold, skin, hair and silk of the finest models (their metal value says which)
+const GRAIN = `float n3(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(mix(h3(i), h3(i + vec3(1, 0, 0)), f.x), mix(h3(i + vec3(0, 1, 0)), h3(i + vec3(1, 1, 0)), f.x), f.y), mix(mix(h3(i + vec3(0, 0, 1)), h3(i + vec3(1, 0, 1)), f.x), mix(h3(i + vec3(0, 1, 1)), h3(i + vec3(1, 1, 1)), f.x), f.y), f.z); }
+  vec3 bumped(vec3 n, vec3 vp, float h){ vec3 sx = dFdx(vp), sy = dFdy(vp); vec2 d = vec2(dFdx(h), dFdy(h)); vec3 r1 = cross(sy, n), r2 = cross(n, sx); float k = dot(sx, r1); vec3 g = sign(k) * (d.x * r1 + d.y * r2); return normalize(max(abs(k), 1e-9) * n - g); }`;
+const GRAIN_COL = `
+  float gN = smoothstep(26., 5., length(vViewPosition)) * step(vM.w, .02) * step(vM.z, .02), gH = 0.; if (gN > 0.) { gH = n3(vP * 19.) * .6 + n3(vP * vec3(47., 31., 47.)) * .4 - .5; diffuseColor.rgb *= 1. + gH * .42 * gN; gH *= gN; }`;
+const FINE = `vec2 crack(vec3 p){ vec3 i = floor(p), f = fract(p); float a = 9., b = 9.; for (int x = -1; x < 2; x++) for (int y = -1; y < 2; y++) for (int z = -1; z < 2; z++) { vec3 g = vec3(x, y, z), c = i + g; vec3 r = g + vec3(h3(c + .5), h3(c + 31.5), h3(c + 67.5)) - f; float d = dot(r, r); if (d < a) { b = a; a = d; } else if (d < b) b = d; } return vec2(sqrt(b) - sqrt(a), a); }`;
+const FINE_COL = `
+  float fR = vM.x, fM = vM.y, fH = 0., near1 = smoothstep(16., 3., length(vViewPosition)); vec3 fE = vec3(0.);
+  if (abs(fM - .3) < .04) { fM = 0.; vec3 q = vP + (vec3(n3(vP * 23.), n3(vP * 23. + 9.), n3(vP * 23. + 17.)) - .5) * .034; float w = fwidth(q.x) + fwidth(q.y) + fwidth(q.z); vec2 c = crack(q * vec3(15., 10., 15.)); float m = n3(vP * 8. + 3.), t = .012 + .055 * m * m * m, v = smoothstep(t + w * 11., t * .3, c.x) * smoothstep(.30, .52, m + .12) * mix(1., .55, smoothstep(.002, .012, w)); float s = 1. - abs(n3(q * 17. + 40.) * 2. - 1.); s = pow(s, 9.); float cl = n3(vP * 9. + 20.);
+    diffuseColor.rgb *= mix(vec3(1.), vec3(.80, .77, .74), smoothstep(.45, .85, cl) * .55); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(.80, .62, .40), s * .6); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.78, .46, .12), v); fM = v; fR = mix(fR + cl * .1, .3, v); fH = (v * .0009 * smoothstep(.0022, .0006, w) + cl * .0002) * near1; fE = vec3(.55, .27, .05) * v * .12 + diffuseColor.rgb * vec3(.075, .05, .02); }
+  else if (abs(fM - .2) < .03) { fM = 0.; float st = mix(.5, n3(vP * vec3(260., 22., 120.)), near1); diffuseColor.rgb *= .5 + 1.1 * st; fR = .62 + .18 * st; fH = st * .0006 * near1 * near1; }
+  else if (abs(fM - .15) < .025) { fM = 0.; float st = n3(vP * vec3(330., 330., 330.)); diffuseColor.rgb *= .95 + .08 * st; fE = diffuseColor.rgb * pow(1. - abs(dot(normalize(vNormal), normalize(vViewPosition))), 3.) * .12; }
+  else if (abs(fM - .1) < .03) { fM = 0.; float a = n3(vP * 420.), b = n3(vP * 60.); diffuseColor.rgb *= vec3(.93 + .13 * b, .9 + .15 * b, .9 + .14 * b); fR = .46 + .16 * a; fH = a * .00022 * near1; fE = diffuseColor.rgb * vec3(.10, .035, .02); }
+  else if (abs(fM - .8) < .04) { fM = 1.; float n = n3(vP * 52.) + .5 * n3(vP * 110. + 5.), l = abs(fract(n * 2.6) - .5) * 2., e = mix(.8, smoothstep(.2, .55, l), smoothstep(7., 2., length(vViewPosition))); diffuseColor.rgb *= mix(.4, 1.05, e); fR = mix(.6, .28, e); fH = e * .0016 * near1; }
+  else if (fM > .85) { fM = 1.; diffuseColor.rgb *= .9 + .2 * n3(vP * 90.); }`;
 // ---- the painted material: vertex colour, shade and glow are baked into every model
 function paint(o = {}) {
-  const u = { flash: { value: new THREE.Color(0, 0, 0) }, fade: { value: 0 }, rim: { value: o.rim ?? .35 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: .55 }); m.u = u;
+  const u = { flash: { value: new THREE.Color(0, 0, 0) }, fade: { value: 0 }, rim: { value: o.rim ?? .35 } }, m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: o.fine ? 1.25 : .55 }); m.u = u;
   m.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uT, uFlash: u.flash, uFade: u.fade, uRim: u.rim });
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aM; varying vec4 vM; uniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
-      vM = aM; if (aM.w > 0.) { vec4 q = vec4(position, 1.);
+    s.vertexShader = s.vertexShader.replace('#include <color_pars_vertex>', THREE.ShaderChunk.color_pars_vertex.replaceAll('varying', 'centroid varying')).replace('#include <normal_pars_vertex>', THREE.ShaderChunk.normal_pars_vertex.replaceAll('varying', 'centroid varying')).replace('#include <common>', '#include <common>\nattribute vec4 aM; centroid varying vec4 vM; centroid varying vec3 vP; uniform float uT;').replace('#include <begin_vertex>', `#include <begin_vertex>
+      vM = aM; vP = position; if (aM.w > 0.) { vec4 q = vec4(position, 1.);
       #ifdef USE_INSTANCING
       q = instanceMatrix * q;
       #endif
       vec3 w = (modelMatrix * q).xyz; float g = sin(uT * .5 + w.x * .02) * .5 + .7; transformed.x += aM.w * g * (sin(uT * 1.6 + w.x * .35 + w.z * .2) * .14 + sin(uT * 4.3 + w.x * 1.7 + w.y) * .035); transformed.z += aM.w * g * cos(uT * 1.3 + w.z * .4) * .1; }`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec4 vM; uniform vec3 uFlash; uniform float uFade, uRim; float h3(vec3 p){ return fract(sin(dot(floor(p), vec3(12.9, 78.2, 37.7))) * 43758.5); }')
-      .replace('#include <color_fragment>', 'vec3 cw = pow(vColor.rgb, vec3(2.2)); diffuseColor.rgb *= cw; if (uFade > 0. && h3(gl_FragCoord.xyz * vec3(.5, .5, 0.)) < uFade) discard;')
-      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vM.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vM.y;')
-      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif (vM.w > .001) normal = normalize(vNormal);')
-      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cw * vM.z * 4.2 + uFlash;')
-      .replace('#include <opaque_fragment>', 'float rm = pow(1. - clamp(dot(normal, geometryViewDir), 0., 1.), 3.); outgoingLight += rm * uRim * (cw + .08) * (hemisphereLights0());\n#include <opaque_fragment>'.replace('(hemisphereLights0())', '(ambientLightColor + .6)'));
-  }; m.customProgramCacheKey = () => 'paint'; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <color_pars_fragment>', THREE.ShaderChunk.color_pars_fragment.replaceAll('varying', 'centroid varying')).replace('#include <normal_pars_fragment>', THREE.ShaderChunk.normal_pars_fragment.replaceAll('varying', 'centroid varying')).replace('#include <common>', '#include <common>\ncentroid varying vec4 vM; centroid varying vec3 vP; uniform vec3 uFlash; uniform float uFade, uRim; float h3(vec3 p){ return fract(sin(dot(floor(p), vec3(12.9, 78.2, 37.7))) * 43758.5); }' + GRAIN + (o.fine ? FINE : ''))
+      .replace('#include <color_fragment>', 'vec3 cw = pow(clamp(vColor.rgb, 0., 1.), vec3(2.2)); diffuseColor.rgb *= cw; if (uFade > 0. && h3(gl_FragCoord.xyz * vec3(.5, .5, 0.)) < uFade) discard;' + (o.fine ? FINE_COL : GRAIN_COL))
+      .replace('#include <roughnessmap_fragment>', o.fine ? 'float roughnessFactor = fR;' : 'float roughnessFactor = clamp(vM.x + gH * .25, .05, 1.);').replace('#include <metalnessmap_fragment>', o.fine ? 'float metalnessFactor = fM;' : 'float metalnessFactor = vM.y;')
+      .replace('#include <normal_fragment_begin>', '#include <normal_fragment_begin>\nif (vM.w > .001) normal = normalize(vNormal);\nnormal = bumped(normal, -vViewPosition, ' + (o.fine ? 'fH' : 'gH * gN * .016') + ');')
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += cw * vM.z * 4.2 + uFlash' + (o.fine ? ' + fE' : '') + ';')
+      .replace('#include <opaque_fragment>', 'float rm = pow(1. - clamp(dot(normal, geometryViewDir), 0., 1.), 3.); outgoingLight += rm * uRim * (cw + .08) * (hemisphereLights0());\n#include <opaque_fragment>'.replace('(hemisphereLights0())', '(ambientLightColor + .6)').replace('#include <opaque_fragment>', 'if (!(dot(outgoingLight, vec3(1.)) < 2e3)) outgoingLight = diffuseColor.rgb * .3; ' + (o.fine ? 'outgoingLight = min(outgoingLight, diffuseColor.rgb * 9. + totalEmissiveRadiance + 1.6);' : '') + '\n#include <opaque_fragment>'));
+  }; m.customProgramCacheKey = () => o.fine ? 'fine' : 'paint'; return m;
 }
 const MAT = paint(), GEO = {}, HEAD = {};
 async function loadModels(b64) {
   const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), hl = new DataView(buf).getUint32(0, true);
-  Object.assign(HEAD, JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)))); const base = 4 + hl, al = n => n + (-n & 3);
-  for (const k in HEAD) {
+  const HD = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); Object.assign(HEAD, HD); const base = 4 + hl, al = n => n + (-n & 3);
+  for (const k in HD) {
     const e = HEAD[k], n = e.n, g = new THREE.BufferGeometry(); let o = base + e.o; const P = new Uint16Array(buf, o, n * 3), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; p[i] = e.lo[a] + P[i] / 65535 * (e.hi[a] - e.lo[a]); } o = al(o + n * 6 - base - e.o) + base + e.o;
     const step = (T, m) => { const a = new T(buf, o, n * m); o += al(n * m); return a; };
     g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(step(Int8Array, 3), 3, true)); g.setAttribute('color', new THREE.BufferAttribute(step(Uint8Array, 3), 3, true)); g.setAttribute('aM', new THREE.BufferAttribute(step(Uint8Array, 4), 4, true));
