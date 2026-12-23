@@ -446,11 +446,13 @@ voice changer, dubbing, music, sound effects, agents) and the hosted MCP server 
 
 Compress either file with `npx gltf-transform meshopt in.glb out.glb --level high`.
 
-## Talos Engine (not installed yet)
+## Talos Engine (Hub only; the engine needs an invited sign-in)
 
 [Talos Engine](https://talosengine.ai) is an AI-first 3D game engine in closed beta. Checked 2026-12-23.
 
 - Access is by invitation: apply at https://join.talosengine.ai/talos, then sign in with the invited address.
 - Runs on Windows 10/11 and Linux x64, with no Mac version yet. It needs a DirectX 12 or Vulkan graphics card.
-- Cloud sessions also need `downloads.talosengine.ai` on the environment's allowed hosts.
+- Cloud sessions need `downloads.talosengine.ai` and `accounts.talosengine.ai`, both on the Default environment's allowed hosts since 2026-12-23.
+- Linux steps: download `launcher/TalosHub-<version>-linux-x64.tar.xz` (version and SHA-256 are in `launcher/linux-x64/latest.json`),
+  check the hash, run `./install.sh`, then `talos-hub --login` and `talos-hub --install`. It installs in the home folder, so a new cloud session starts without it.
 - Cinderwild does not use it. The game runs on three.js in the browser.
