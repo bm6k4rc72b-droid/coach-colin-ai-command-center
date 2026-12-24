@@ -85,7 +85,9 @@ class Body(Mdl):
             if glow: s.ico((.0066, .0066, .003), tuple(c + [0, 0, r * .92]), eye, 2, bind='head', glow=glow, paint=0, edge=0, ao=0)
             if browt:
                 for i in range(46):
-                    t = i / 45; x = -.016 + .049 * t; y = .0165 + .0085 * math.sin(min(1, t * 1.25) * 2.0) - .004 * t + rng.uniform(-.0024, .0024) * browt; p = s.at(c[0] + g * x, c[1] + y, off=.0004); d = np.array([g * .008, .0035 * (1 - 1.6 * t), 0]); p2 = s.at(*(p + d)[:2], off=.0016); s.tube([(*p, .0013 * browt), (*((p + p2) / 2 + [0, 0, .0012]), .0015 * browt), (*p2, .0004)], brow, 4, bind='head', **HAI)
+                    t = i / 45; x = -.016 + .049 * t; y = .0165 + .0085 * math.sin(min(1, t * 1.25) * 2.0) - .004 * t + rng.uniform(-.0024, .0024) * browt; p = s.at(c[0] + g * x, c[1] + y, off=.0004); d = np.array([g * .008, .0035 * (1 - 1.6 * t), 0]); p2 = s.at(*(p + d)[:2], off=.0016); 
+                    if np.linalg.norm(p2 - p) > .02: continue
+                    s.tube([(*p, .0013 * browt), (*((p + p2) / 2 + [0, 0, .0012]), .0015 * browt), (*p2, .0004)], brow, 4, bind='head', **HAI)
             for g2 in ('helper-%s-eyelashes-%d' % (q.lower(), k) for k in (1, 2)):
                 f = PE['BF'].get(g2, []); 
                 if f and browt: u = sorted({i for a in f for i in a}); ix = {a: i for i, a in enumerate(u)}; s.add(s.V[u], [[ix[a] for a in w] for w in f], 0x0c0806, bind='head', **HAI)
@@ -121,6 +123,6 @@ class Body(Mdl):
         s.sheet(fn, 44, 9, col, thick=thick, bind='skirt', **{**CLO, **k})
         if trim: s.sheet(lambda u, v: tuple(np.array(fn(u, .93 + .07 * v)) * [1.012, 1, 1.012]), 44, 1, trim, thick=thick + .004, bind='skirt', **ENG)
 exec(open(HERE + '/cast.py').read())
-CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); exec(open(HERE + '/rime.py').read()); MODELS.clear()
-for k in (ONLY or [k for k in CAST if not k.startswith('r_')]): CAST[k]()
+CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); exec(open(HERE + '/rime.py').read()); exec(open(HERE + '/ombra.py').read()); MODELS.clear()
+for k in (ONLY or [k for k in CAST if not k.startswith(('r_', 'o_'))]): CAST[k]()
 exec(compile(TAIL, 'tail', 'exec')) if True else None

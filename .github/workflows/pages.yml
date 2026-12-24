@@ -198,14 +198,16 @@ jobs:
           mkdir -p dist/cinderwild
           cp cinderwild/cinderwild.html dist/cinderwild/index.html
 
-      # Last Assize, Faultborn and Rimebrand are single self-contained HTML files built from titans/.
-      - name: Copy Last Assize, Faultborn and Rimebrand
+      # Last Assize, Faultborn, Rimebrand and Ombra Protocol are single self-contained HTML files built from titans/.
+      - name: Copy Last Assize, Faultborn, Rimebrand and Ombra Protocol
         run: |
-          rm -rf dist/last-assize dist/faultborn dist/rimebrand
-          mkdir -p dist/last-assize dist/faultborn dist/rimebrand
+          rm -rf dist/last-assize dist/faultborn dist/rimebrand dist/ombra
+          mkdir -p dist/last-assize dist/faultborn dist/rimebrand dist/ombra
           cp titans/assize/last-assize.html dist/last-assize/index.html
           cp titans/fault/faultborn.html dist/faultborn/index.html
           cp titans/rime/rimebrand.html dist/rimebrand/index.html
+          cp titans/ombra/ombra-protocol.html dist/ombra/index.html
+          cp -r titans/ombra/vision dist/ombra/vision
 
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed

@@ -1,19 +1,21 @@
-# Last Assize, Faultborn and Rimebrand
+# Last Assize, Faultborn, Rimebrand and Ombra Protocol
 
-Three original browser games that share one engine. Each builds to a single HTML file with everything inside it.
+Four original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
 - **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-six fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
 - **Faultborn** (`fault/`): an open-world flying action RPG. Hesk is the last hill-mason, and the ground breaks when he does. Three keepers, a giant boss, levels, side quests and land that can be broken.
 - **Rimebrand** (`rime/`): first person, frozen mountains, one light saber. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a saber forge (crystals, hilts, voices, staff and dual blades).
+- **Ombra Protocol** (`ombra/`): a first-person squad shooter you command by talking. Five missions at a rocket base, each with several ways through and choices that carry on. Orders come from the microphone, a dictation app, typing, clicks or hand signals on the webcam. The four teammates act on them, answer, remember and get better at what you ask of them. Buildings break into real pieces, a helicopter hunts with a searchlight, and guns are built from parts and ammunition made in different countries.
 
 The names, characters, worlds, stories, music and sounds are original.
 
 ## Build and test
 
     npm install
-    node build.mjs            # all three, or: node build.mjs assize | fault | rime
+    node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | story | sides | screens
+    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score
     node tests/rime.mjs       # story | court | moves | foes | kit | falls | screens 0-3
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
@@ -45,6 +47,33 @@ Music and most sound is generated in code while the game runs. Light blades also
 Rimebrand's saber voices come from `ravens-creed-web/vendor/saber-audio/` (the owner's Revan Lightsaber Lab). Those banks are excerpts of
 third-party sound-font demos: get the makers' permission, or swap them for the built-in ones, before any commercial or wide release.
 Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and Grenze Gotisch (OFL) are its lettering.
+
+## Ombra Protocol
+
+- **Minds**: built-in personalities always work, with no account. The Voice screen can swap in a model that runs inside the browser (web-llm, needs WebGPU), your own Ollama, or Claude in a private copy opened inside Claude. No key is ever in the page.
+- **Orders**: `45-brain.js` reads plain orders. When it finds none, `47-mean.js` loads a 50 MB sentence model once and goes by meaning.
+- **Webcam**: hand signals are read on your device by the files in `ombra/vision/`. The picture is not sent anywhere.
+- **Score**: `ombra/tools/score.py` writes and mixes five layers that run in step (bed, voices, pulse, war, core). The game blends them live.
+- **Movement**: `48-motion.js` is motion matching. About seven times a second each nearby body searches 12,618 recorded moments for the one that fits its feet and its path, then blends into it. `ombra/tools/motion.py` packs the recordings into `ombra/assets/motion.bin`.
+- **Climbing**: `51-climb.js`. Ledges, walls, corners, wall runs and pull-ups work on anything solid, and each hand and foot finds its own hold. The squad follows over the same wall when it is the shorter way.
+- **Effects**: `54-forge.js` puts VFX Forge techniques to work: muzzle flashes, smoke, shield fields, storm lightning, glowing craters, burning debris, folding space and the core.
+- **Blasts**: `ombra/tools/blast_sim.py`, `blast_render.py` and `blast_sheet.py` simulate, film and pack the big explosion.
+
+| Project | Licence | Used for |
+| --- | --- | --- |
+| Angelo (based on Blender) | GPL (tool only) | simulating and rendering the explosion |
+| Open Generative AI, stable-diffusion.cpp, Z-Image Turbo | MIT, Apache-2.0 | teammate portraits and base posters, made locally |
+| VFX Forge | MIT | techniques behind fire, muzzle flashes, smoke, shields, lightning, craters, gravity wells and the core |
+| Motion-Matching by Daniel Holden | MIT (code) | the method behind the way people move; written again here, and its own animation data is not used |
+| CMU Graphics Lab Motion Capture Database | free to use | the recordings. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. |
+| meshoptimizer | MIT | lighter soldiers at a distance |
+| Transformers.js with all-MiniLM-L6-v2 | Apache-2.0 | orders by meaning |
+| MediaPipe Tasks Vision | Apache-2.0 | hand signals |
+| web-llm | Apache-2.0 | optional model in the browser |
+| Kokoro-82M | Apache-2.0 | the teammates' recorded lines |
+| MuseScore General sound bank, FluidSynth | MIT, LGPL (tool only) | the orchestra in the score |
+| Poly Haven | CC0 | sand, concrete, steel and asphalt surfaces |
+| Saira, Saira Condensed | OFL | lettering |
 
 ## What came over from Raven's Creed
 
