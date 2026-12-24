@@ -465,9 +465,9 @@ Compress either file with `npx gltf-transform meshopt in.glb out.glb --level hig
   check the hash, run `./install.sh`, then `talos-hub --login` and `talos-hub --install`. It installs in the home folder, so a new cloud session starts without it.
 - Cinderwild does not use it. The game runs on three.js in the browser.
 
-## Last Assize, Faultborn and Rimebrand (`titans/`)
+## Last Assize, Faultborn, Rimebrand and Ombra Protocol (`titans/`)
 
-Three original browser games. Build, tests and the full credits are in `titans/README.md`.
+Four original browser games. Build, tests and the full credits are in `titans/README.md`.
 
 | Tool | Status |
 | --- | --- |
@@ -475,5 +475,7 @@ Three original browser games. Build, tests and the full credits are in `titans/R
 | [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0 base mesh) and Blender | Used to build every character |
 | [Lumina SFX](https://github.com/LuminaBench/lumina-sfx) (sounds: Lumina Open Game Audio License 1.0) | Used for some light-blade sounds, already rendered for Raven's Creed |
 | [VFX Forge](https://github.com/kevintngo/vfx-forge) (MIT) | Techniques behind the fire, lightning, shields, sinkholes and cracked ground |
+| Angelo, Open Generative AI, meshoptimizer, Transformers.js, MediaPipe, web-llm | Used in Ombra Protocol. What each one does is in `titans/README.md` |
+| MuseScore General sound bank (MIT) and FluidSynth | Used to play the orchestra in Ombra Protocol's score: `titans/ombra/tools/score.py` |
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
 | [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |

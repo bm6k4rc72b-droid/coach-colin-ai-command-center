@@ -20,7 +20,7 @@ let AH = null; function route(ax, az, bx, bz, cost) {   // A*, eight ways, no cu
 }
 function walkLine(a, b) { const d = hypot(b.x - a.x, b.z - a.z), n = Math.ceil(d * 2), x = (b.z - a.z) / (d || 1) * .32, z = -(b.x - a.x) / (d || 1) * .32; for (let i = 0; i <= n; i++) { const u = lerp(a.x, b.x, i / n), v = lerp(a.z, b.z, i / n); if (cellAt(u + x, v + z) || cellAt(u - x, v - z)) return false; } return true; }
 // ---- rays
-const RAY = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }); function cast(o, d, L, skip) { RAY.origin = { x: o.x, y: o.y, z: o.z }; RAY.dir = { x: d.x, y: d.y, z: d.z }; return RW.castRayAndGetNormal(RAY, L, true, undefined, undefined, skip || undefined, undefined, noMe); }
+const RAY = new RAPIER.Ray({ x: 0, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }); function cast(o, d, L, skip) { RAY.origin = { x: o.x, y: o.y, z: o.z }; RAY.dir = { x: d.x, y: d.y, z: d.z }; return RW.castRayAndGetNormal(RAY, L, true, undefined, undefined, skip || undefined, noMe || undefined); }
 let noMe = null; const TV1 = V3(); const clear = (a, b, slack = .4) => { TV1.copy(b).sub(a); const L = TV1.length(); if (L < .3) return true; TV1.multiplyScalar(1 / L); return !cast(a, TV1, L - slack); };
 const roofed = e => { for (const r of ROOFS) if (e.x > r[0] && e.x < r[1] && e.z > r[2] && e.z < r[3] && e.y < r[4]) return !r[5].P.length || (r[5].lostN || 0) < r[5].P.length * .5; return false; };
 // ---- one thing with its own model: trucks, consoles, masts
