@@ -54,7 +54,14 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 
 - **Minds**: built-in personalities always work, with no account. The Voice screen can swap in a model that runs inside the browser (web-llm, needs WebGPU), your own Ollama, or Claude in a private copy opened inside Claude. No key is ever in the page.
 - **Orders**: `45-brain.js` reads plain orders. When it finds none, `47-mean.js` loads a 50 MB sentence model once and goes by meaning.
-- **Webcam**: hand signals are read on your device by the files in `ombra/vision/`. The picture is not sent anywhere.
+- **One press**: "Give the team real minds and voices" in the Voice screen looks for Ollama on this computer, else runs a model in the browser, turns on everyone's live voice and opens the microphone (`mindsGo` in `46-voice.js`). Nothing on your computer is contacted before you press it.
+- **Recorded voices**: `ombra/tools/clone.py` speaks every line in `ombra/lines.json` with Chatterbox, copying the timbre of real people who gave or openly licensed their recordings. A speech recogniser then checks each take word for word. No actor or celebrity is imitated.
+- **Live voices**: `46-wire.js` and `ombra/vision/talk.js` run Pocket TTS on your computer, so anyone can say a line nobody recorded, in their own voice, and be interrupted. About 125 MB, fetched once.
+- **Webcam**: `69-self.js` plays the whole game from the camera (lean, duck, walk, look, finger gun, fist to reload, lips to talk) and `46-voice.js` reads the hand signals. Everything runs on your device from the files in `ombra/vision/`; the picture is not sent anywhere.
+- **Phone as the gun**: `68-pad.js` on the computer, `ombra/pad/` on the phone. Scan the code, hold the phone like a pistol and point it at the screen. The two find each other through the public PeerJS meeting point and then talk directly over WebRTC.
+- **Chest camera and Night Watch**: `67-cam.js` is the body-worn camera (wide lens, real-time focus, torch glare, a small overloaded microphone, marks on your team). `73-watch.js` is the night siege made for it.
+- **Ruin**: `57-ruin.js`. Big blasts leave light through the haze, a wall of dust, hot torn metal, burnt ground that stays and fires that last. The biggest one in view hangs for a third of a second (switch in Settings, at most twice a minute). It also holds the three echoes: indoors, open ground and city street.
+- **Web build**: `split.mjs` takes the one-file game apart when the site is published, so the title appears first and sound, music and voices stream in after it. The single file still works on its own.
 - **Score**: `ombra/tools/score.py` writes and mixes five layers that run in step (bed, voices, pulse, war, core). The game blends them live.
 - **Movement**: `48-motion.js` is motion matching. About seven times a second each nearby body searches 12,618 recorded moments for the one that fits its feet and its path, then blends into it. `ombra/tools/motion.py` packs the recordings into `ombra/assets/motion.bin`.
 - **Climbing**: `51-climb.js`. Ledges, walls, corners, wall runs and pull-ups work on anything solid, and each hand and foot finds its own hold. The squad follows over the same wall when it is the shorter way.
@@ -77,11 +84,16 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 | CMU Graphics Lab Motion Capture Database | free to use | the recordings. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. |
 | meshoptimizer | MIT | lighter soldiers at a distance |
 | Transformers.js with all-MiniLM-L6-v2 | Apache-2.0 | orders by meaning |
-| MediaPipe Tasks Vision | Apache-2.0 | hand signals |
+| MediaPipe Tasks Vision | Apache-2.0 | hands, face and body for webcam play |
 | web-llm | Apache-2.0 | optional model in the browser |
-| Kokoro-82M | Apache-2.0 | the teammates' recorded lines |
+| Chatterbox (Resemble AI) | MIT | the recorded lines, in voices copied from openly licensed recordings |
+| Pocket TTS (Kyutai), ONNX export and driver by KevinAHM | CC BY 4.0, Apache-2.0 | live voices |
+| ONNX Runtime Web | MIT | running the live voices in the browser |
+| PeerJS server and protocol | MIT | the meeting point for the phone and the computer |
+| QR Code Generator by Kazuhiko Arase | MIT | the code you scan |
+| Three.js WebGPU renderer | MIT | the storm sea and sky |
 | MuseScore General sound bank, FluidSynth | MIT, LGPL (tool only) | the orchestra in the score |
-| Poly Haven | CC0 | sand, concrete, steel and asphalt surfaces; scanned rocks, boulders, trees, statue, drums, crates, generator, lanterns and tools |
+| Poly Haven | CC0 | sand, concrete, steel and asphalt surfaces; scanned rocks, boulders, trees, statue, drums, crates, generator, lanterns and tools; the wear on the guns |
 | Saira, Saira Condensed | OFL | lettering |
 
 ## What came over from Raven's Creed

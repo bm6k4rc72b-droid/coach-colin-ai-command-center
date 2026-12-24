@@ -51,3 +51,13 @@ async function thinkAs(id, who, text, cb) {
   try { await Promise.race([run(), new Promise((_, n) => { const w = () => setTimeout(() => first ? w() : n(new Error('slow')), LLM.kind === 'web' ? 20000 : 14000); w(); }), new Promise((_, n) => setTimeout(() => n(new Error('long')), 45000))]); S.end(); } catch (e) { dead = 1; ab.abort(); if (e && e.code === 'not_granted') LLM.kind = 'off'; if (!out) return null; }
   dead = 1; out = out.replace(/<think>[\s\S]*?(<\/think>|$)/g, '').trim(); const d = out.match(/\[do:\s*([^\]]{2,80})\]/i); out = out.replace(/\[[^\]]*\]/g, '').replace(/^["']|["']$/g, '').replace(/\*[^*]*\*/g, '').replace(/\s+/g, ' ').trim().slice(0, 500); if (!out && !d) return null; H_.push({ role: 'user', content: text }, { role: 'assistant', content: out }); if (H_.length > 16) H_.splice(0, 2); return { text: out, act: d && d[1] };
 }
+
+// one press: whatever model this computer already runs, else one inside the browser, else the built-in minds; and everyone's own voice, and an open microphone
+const BRAINS = /^(qwen3|llama3|llama-?3|gemma3?|mistral|phi)/i, brainPick = L => { const s = m => (BRAINS.test(m.name) ? 0 : 1) * 1e12 + abs((m.size || 3e9) - 3.2e9) + (/embed|vision|coder|ocr/i.test(m.name) ? 1e14 : 0); return [...L].sort((a, b) => s(a) - s(b))[0]; };
+async function ollamaFind(url) { const c = new AbortController(), t = setTimeout(() => c.abort(), 6000); try { const r = await fetch(url.replace(/\/+$/, '') + '/api/tags', { signal: c.signal }); const j = await r.json(); return j.models && j.models.length ? brainPick(j.models).name : ''; } catch { return null; } finally { clearTimeout(t); } }
+async function mindsGo(say = () => { }) {
+  audioStart(); voxStart(); if (!LIVE.w) liveStart(); if (MIC.sup && !MIC.open) micStart(true); const url = settings.llmUrl || 'http://localhost:11434'; say('Looking for a model on this computer. If the browser asks, allow it.'); const m = await ollamaFind(url);
+  if (m) { say(`Found ${m} on this computer.`); await llmSet('ollama', { url, model: m }); if (LLM.kind !== 'off') return 'ollama'; }
+  if (navigator.gpu) { say(m === null ? 'No Ollama answered, so your browser will run the model itself. It downloads once.' : 'Ollama has no model in it, so your browser will run one itself. It downloads once.'); await llmSet('web', { model: WEBM[0][0] }); if (LLM.kind !== 'off') return 'web'; }
+  await llmSet('off'); say('No model can run here, so your team uses its built-in minds. Their voices still work.'); return 'off';
+}

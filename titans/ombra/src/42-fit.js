@@ -63,3 +63,5 @@ function sideMesh(k, col0 = [.12, .12, .13], mat = GMAT) {
 // the charm hangs from its chain and the gun shakes it
 function charmTick(g, dt, k = 0) { if (g.trig) g.trig.rotation.x = lerp(g.trig.rotation.x, k ? .30 : 0, 1 - exp(-dt * (k ? 60 : 16))); const c = g.charm; if (!c) return; g.getWorldQuaternion(Q2); TV1.set(0, -1, 0).applyQuaternion(Q2.invert()); const s = c.sw, tx = atan2(-TV1.z, -TV1.y), tz = atan2(TV1.x, -TV1.y), n = 2, h = min(dt, .04) / n; for (let i = 0; i < n; i++) { s[2] += ((tx - s[0]) * 130 - s[2] * 3.2) * h; s[3] += ((tz - s[1]) * 130 - s[3] * 3.2) * h; s[0] += s[2] * h; s[1] += s[3] * h; } if (!Number.isFinite(s[0] + s[1])) s.fill(0); c.rotation.set(clamp(s[0], -2.4, 2.4), 0, clamp(s[1], -1.5, 1.1)); }
 const randB = (C, ok = () => true) => { const b = {}; for (const k in C) b[k] = pick(Object.entries(C[k].o).filter(([, p]) => ok(p)))[0]; return b; };
+
+const tubeGeo = () => recol('g_launcher', [.155, .165, .115], [.42, .30, .10], [0, .34]);
