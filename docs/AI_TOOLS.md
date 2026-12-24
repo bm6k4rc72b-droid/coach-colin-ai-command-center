@@ -476,7 +476,6 @@ Four original browser games. Build, tests and the full credits are in `titans/RE
 | [Lumina SFX](https://github.com/LuminaBench/lumina-sfx) (sounds: Lumina Open Game Audio License 1.0) | Used for some light-blade sounds, already rendered for Raven's Creed |
 | [VFX Forge](https://github.com/kevintngo/vfx-forge) (MIT) | Techniques behind the fire, lightning, shields, sinkholes and cracked ground |
 | Angelo, Open Generative AI, meshoptimizer, Transformers.js, MediaPipe, web-llm | Used in Ombra Protocol. What each one does is in `titans/README.md` |
-| Overture Maps, OpenStreetMap (ODbL), Microsoft building footprints, AWS Terrain Tiles | Used for Faultborn's Lompoc: real streets, building outlines and heights, packed by `titans/tools/lompoc.py` |
 | [Poly Haven](https://polyhaven.com) (CC0) | Used for Faultborn's asphalt, concrete, brick, rock, sand and steel |
 | terrakiln, utymap, 3DTilesRendererJS, rocket-city, opengeoworld | Not installed. Faultborn's town is built straight from the open map data above, so every building can break. 3DTilesRendererJS also needs a Google Maps key for photo-real cities |
 | MuseScore General sound bank (MIT) and FluidSynth | Used to play the orchestra in Ombra Protocol's score: `titans/ombra/tools/score.py` |
