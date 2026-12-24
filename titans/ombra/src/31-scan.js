@@ -1,8 +1,8 @@
 // ---- things scanned from real life (Poly Haven, CC0) and stones carved for the chapel: packed by ombra/tools/scans.py
 const SCAN = {}, SMATS = {};
 async function loadScans() {
-  const E = {}; for (const e of document.querySelectorAll('.scan')) { E[e.dataset.n] = e.textContent.trim(); e.textContent = ''; }
-  const pic = async (k, srgb) => { if (!E[k]) return null; const i = new Image(); i.src = 'data:image/webp;base64,' + E[k]; await i.decode(); const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  const E = {}; for (const e of document.querySelectorAll('.scan')) { E[e.dataset.n] = e.raw || e.textContent.trim(); e.textContent = ''; e.raw = null; }
+  const pic = async (k, srgb) => { if (!E[k]) return null; const i = new Image(); i.src = typeof E[k] === 'string' ? 'data:image/webp;base64,' + E[k] : URL.createObjectURL(new Blob([E[k]], { type: 'image/webp' })); await i.decode(); const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
   await Promise.all(Object.keys(E).filter(k => !k.includes('.')).map(async k => {
     const buf = await unpack(E[k]), hl = new DataView(buf).getUint32(0, true), e = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), n = e.n; let o = 4 + hl; const take = (T, m) => { const a = new T(buf, o, m); o += a.byteLength + (-a.byteLength & 3); return a; };
     const P = take(Uint16Array, n * 3), N = take(Int8Array, n * 3), U = take(Uint16Array, n * 2), I = take(e.wide ? Uint32Array : Uint16Array, e.t * 3), p = new Float32Array(n * 3), u = new Float32Array(n * 2); for (let i = 0; i < n * 3; i++) p[i] = e.lo[i % 3] + P[i] / 65535 * (e.hi[i % 3] - e.lo[i % 3]); for (let i = 0; i < n * 2; i++) u[i] = e.ul[i % 2] + U[i] / 65535 * (e.uh[i % 2] - e.ul[i % 2]);

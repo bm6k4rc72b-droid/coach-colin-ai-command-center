@@ -74,7 +74,7 @@ function paint(o = {}) {
   }; m.customProgramCacheKey = () => o.fine ? 'fine' : 'paint'; return m;
 }
 const MAT = paint(), GEO = {}, HEAD = {};
-const unpack = async b64 => { const raw = Uint8Array.from(atob(b64), c => c.charCodeAt(0)); const buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return buf; };
+const unpack = async b64 => { const raw = typeof b64 === 'string' ? Uint8Array.from(atob(b64), c => c.charCodeAt(0)) : b64; const buf = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(); return buf; };
 async function loadModels(b64) {
   const buf = await unpack(b64), hl = new DataView(buf).getUint32(0, true);
   const HD = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))); Object.assign(HEAD, HD); const base = 4 + hl, al = n => n + (-n & 3);
