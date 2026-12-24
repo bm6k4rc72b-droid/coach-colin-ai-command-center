@@ -465,9 +465,9 @@ Compress either file with `npx gltf-transform meshopt in.glb out.glb --level hig
   check the hash, run `./install.sh`, then `talos-hub --login` and `talos-hub --install`. It installs in the home folder, so a new cloud session starts without it.
 - Cinderwild does not use it. The game runs on three.js in the browser.
 
-## Last Assize and Faultborn (`titans/`)
+## Last Assize, Faultborn and Rimebrand (`titans/`)
 
-Two original browser games. Build, tests and the full credits are in `titans/README.md`.
+Three original browser games. Build, tests and the full credits are in `titans/README.md`.
 
 | Tool | Status |
 | --- | --- |
