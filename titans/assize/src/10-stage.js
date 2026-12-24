@@ -30,7 +30,7 @@ function reflect() {   // draw the room upside down for the wet floor
 }
 function stageTick(dt) {
   tilt = lerp(tilt, tiltTo, 1 - exp(-dt * 2.2)); scalesB.rotation.z = tilt * .30 + sin(G.t * .7) * .01; pans.forEach((p, i) => { const g = i ? 1 : -1, a = scalesB.rotation.z; p.position.set(g * 3.2 * 1.05 * cos(a), 7.65 + g * 3.36 * sin(a), -10.9); p.rotation.z = sin(G.t * 1.1 + i * 2) * .025; p.scale.setScalar(1.05); });
-  for (const f of fires) { f.l.intensity = 24 + sin(G.t * 11 + f.x) * 3 + sin(G.t * 23 + f.x * 2) * 3; if (random() < dt * 34) puff(f.x + rnd(-.25, .25), 1.45, f.z + rnd(-.25, .25), { c: [2.2, .8, .18], l: .75, s: .26, g: -2.4, sp: .3, vy: 1 }); if (random() < dt * 5) puff(f.x, 1.7, f.z, { c: [3, 1.2, .3], l: 1.6, s: .035, g: -1.2, sp: .8, vy: 1.6 }); }
+  for (const f of fires) { f.l.intensity = 24 + sin(G.t * 11 + f.x) * 3 + sin(G.t * 23 + f.x * 2) * 3; if (random() < dt * 34) puff(f.x + rnd(-.25, .25), 1.45, f.z + rnd(-.25, .25), { c: [2.4, .8, .16], l: .8, s: .5, g: -2.6, sp: .22, vy: 1.1 }); if (random() < dt * 5) puff(f.x, 1.7, f.z, { c: [3, 1.2, .3], l: 1.6, s: .035, g: -1.2, sp: .8, vy: 1.6 }); }
   if (random() < dt * 9) puff(rnd(-9, 9), rnd(3, 8), rnd(-6, 1), { c: [.5, .62, .68], a: .15, l: 5, s: .035, g: .04, sp: .16, vy: -.1 }); if (random() < dt * 5) { const x = rnd(-9, 9), z = rnd(-4, 2); for (let i = 0; i < 3; i++) puff(x, .05, z, { c: [.5, .65, .7], a: .4, l: .3, s: .03, g: 9, sp: .6, vy: 1.6 }); floorHit(x, z, .25); }
   for (const j of jurors) { j.f.visible = !!j.on; j.f.scale.x = 1 + sin(G.t * 13 + j.i * 2) * .14; }
 }

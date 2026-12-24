@@ -239,6 +239,14 @@ inside Blender) and `blender-headless.sh start|stop|status`.
 | [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender) | Already installed (Batch 8 and 10) |
 | [Donchitos/Claude-Code-Game-Studios](https://github.com/Donchitos/Claude-Code-Game-Studios) | Already installed (Batch 9): `tools/game-studios/new-game.sh <folder>` |
 
+## Batch 22: VFX Forge, YouTube skills, Angelo
+
+| Repo | How it's connected |
+|---|---|
+| [kevintngo/vfx-forge](https://github.com/kevintngo/vfx-forge) @ `52b2b79` (MIT) | `tools/vfx-forge/setup.sh` (`--serve` to open it in a browser). 15 browser effects in WebGL2; needs a graphics card, so its own pages time out in this cloud session. Its techniques were rewritten for three.js in `titans/shared/25-forge.js`, which Last Assize and Faultborn use |
+| [Jakeschincariol/youtube-agent-skill](https://github.com/Jakeschincariol/youtube-agent-skill) @ `a2feb21` (MIT) | 11 skills in `.claude/skills/yt-*` (script, package, viral, plan, audit, edit, shorts, seo, retention, chapters, comment). Scanned with SkillSpector: no findings. Several repos share this name |
+| [call-me-sensei-app/angelo](https://github.com/call-me-sensei-app/angelo) 3.3.1 (GPL, based on Blender 5.3.1) | `tools/angelo/setup.sh` downloads the Linux build (480 MB, 1.4 GB unpacked) and checks its SHA-256. Works here without a window. Its AI chat needs a sign-in. The Mac and Windows app is at <https://angelo.studio> |
+
 ## Batch 21: Open Generative AI (local, free)
 
 | Tool | Where | Status |
@@ -466,5 +474,6 @@ Two original browser games. Build, tests and the full credits are in `titans/REA
 | [Rapier](https://github.com/dimforge/rapier) (Apache-2.0) | Used for falling stone and debris |
 | [MakeHuman](https://github.com/makehumancommunity/makehuman) (CC0 base mesh) and Blender | Used to build every character |
 | [Lumina SFX](https://github.com/LuminaBench/lumina-sfx) (sounds: Lumina Open Game Audio License 1.0) | Used for some light-blade sounds, already rendered for Raven's Creed |
+| [VFX Forge](https://github.com/kevintngo/vfx-forge) (MIT) | Techniques behind the fire, lightning, shields, sinkholes and cracked ground |
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
 | [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |

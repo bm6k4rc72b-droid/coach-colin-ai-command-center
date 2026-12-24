@@ -6,3 +6,4 @@ Reviewed before import: Markdown instructions plus a few helper scripts that cal
 - **marketingskills**: 53 skills from <https://github.com/coreyhaines31/marketingskills> at `1f83744` (MIT)
 - **gtm-engineer-skills**: 12 skills from <https://github.com/onvoyage-ai/gtm-engineer-skills> at `cfdb9ed` (MIT)
 - **unity-mcp**: the `unity-mcp-orchestrator` skill from <https://github.com/CoplayDev/unity-mcp> at `19b66ec` (MIT), copied by hand with its `references/`
+- **youtube-agent-skill**: 11 `yt-*` skills from <https://github.com/Jakeschincariol/youtube-agent-skill> at `a2feb21` (MIT), copied by hand. Python tools use the standard library only and make no network calls. The voice template is in `yt-script/templates/voice.md`; fill it in and save it as `~/.claude/youtube/voice.md`
