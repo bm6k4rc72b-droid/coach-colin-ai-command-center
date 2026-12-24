@@ -3,7 +3,7 @@
 Four original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
 - **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-six fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
-- **Faultborn** (`fault/`): an open-world flying action RPG. Hesk is the last hill-mason, and the ground breaks when he does. Three keepers, a giant boss, levels, side quests and land that can be broken.
+- **Faultborn** (`fault/`): an open-world sword action RPG set in a storm-wrecked Lompoc, California, built from open map data at true scale. Davin Rook, an original hero, carries the Keel, a slab of rail steel. Lock-on that calibrates, combos that branch on timing, a time-slowing cut you aim yourself, three classes with 108 evolving features each, two allies, three keepers, a giant boss, and nearly 3,000 buildings that break cell by cell.
 - **Rimebrand** (`rime/`): first person, frozen mountains, one blade of lamplight, the Rimebrand. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a forge for it (crystals, hilts, voices, staff and dual blades).
   Its second story, **The Reckoning**, is an original war in four battles (the Bellfields, the Drowned Orchard, Stormwright's Breakwater, the Reckoning House): the Ember Levy with their fire-lances against the Reckoners, machines that keep count. Soldiers fight beside you, bolts can be sent back, bells stun machines, and a wheel of six powers is on `G`. Armies, armour, places, names and lines were all made for this game (`tools/war.py`, `rime/src/72-war.js`, `rime/src/75-theatres.js`).
 - **Ombra Protocol** (`ombra/`): a first-person squad shooter you command by talking. Five missions at a rocket base, each with several ways through and choices that carry on. Orders come from the microphone, a dictation app, typing, clicks or hand signals on the webcam. The four teammates act on them, answer, remember and get better at what you ask of them. Buildings break into real pieces, a helicopter hunts with a searchlight, and guns are built from parts and ammunition made in different countries.
@@ -15,7 +15,7 @@ The names, characters, worlds, stories, music and sounds are original.
     npm install
     node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
-    node tests/fault.mjs      # moves | story | sides | screens
+    node tests/fault.mjs      # moves | classes | town | story | sides | screens
     node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | moon | mars | ice
     node tests/rime.mjs       # story | court | moves | foes | kit | falls | screens 0-3
 
@@ -27,7 +27,7 @@ The Reckoning's voices are `rime/lines.json` read by Kokoro-82M (Apache-2.0) on 
 ## Effects and gifts
 
 `shared/25-forge.js` holds the big effects for both games. `VQ.steps` sets fire quality; it drops on touch screens and when the frame rate falls below 52.
-In Faultborn, Hesk learns three gifts, cast with 1, 2 and 3 (Q casts the strongest one ready): Stormcall (level 1), Sinkhole (level 2) and Skybreak (level 4).
+Faultborn's class powers and Last Assize's spirits both use it.
 
 ## Made with
 
@@ -49,6 +49,24 @@ Music and most sound is generated in code while the game runs. Light blades also
 Rimebrand's saber voices come from `ravens-creed-web/vendor/saber-audio/` (the owner's Revan Lightsaber Lab). Those banks are excerpts of
 third-party sound-font demos: get the makers' permission, or swap them for the built-in ones, before any commercial or wide release.
 Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and Grenze Gotisch (OFL) are its lettering.
+
+## The scanned cast (Rimebrand and Faultborn)
+
+How Raven's Creed made its characters: a reference picture in an A-pose, turned into a textured mesh (colour, normal, metal and roughness), given a skeleton in Blender (`tools/mifblender/models/char_rig.py`), then compressed. `titans/tools/raven-chars.mjs` packs the finished bodies for this engine in `titans/assets/raven/`; nothing new was generated for these two games.
+
+- `titans/shared/35-skin.js` loads a body when it is first needed. `wearBody(actor, name)` swaps what an actor is made of and keeps its weapon, clips and hit reactions. `giant()` raises one of the three giants.
+- `BODIES` in `titans/build.mjs` lists the 19 bodies both games ship. Bodies that closely copy a known character are left out. `titans/assets/faces/` holds the picker portraits.
+- Rimebrand: sixteen new coats, four raider kinds, named volunteers in the war, giants behind Barge fire.
+- Faultborn: sixteen more heroes, six townspeople in Centennial Square, three raider kinds, a giant for each class's strongest power.
+
+## Faultborn
+
+- **The valley**: `tools/lompoc.py` packs streets, building footprints, land use and heights into `assets/lompoc.bin`. `fault/src/10-land.js` makes the ground, sea, light and sky from it, and `15-town.js` the buildings. The disaster, the shops and the people are made up.
+- **Breaking things**: every building is a grid of cells. Blades, thrown cars, powers, enemies and the giant all remove cells, and what loses its support falls. `28-cut.js` slices any mesh along a plane, so posts, cars and enemies come apart where the blade passed.
+- **The Keel**: `33-keel.js` holds the move table, the timing branches, Stillcut (hold T and aim the cut) and the style ranks (Cold, Warm, Struck, Ringing, White-hot, Faultborn). Repeating one move cools the rank.
+- **Lock-on**: `30-hero.js`. Settles over about a second; settled blows hit harder. The bracket turns marigold when that enemy is about to strike.
+- **Classes**: `34-paths.js`. Breakwater (tank), Wellspring (healer), Farshore (area control). Each is twelve branches of nine features. A feature evolves twice, by being used or with points.
+- **Map credits**: Overture Maps Foundation; OpenStreetMap contributors (ODbL); Microsoft building footprints; AWS Terrain Tiles; surfaces from Poly Haven (CC0). The in-game Controls screen carries the same credits.
 
 ## Ombra Protocol
 

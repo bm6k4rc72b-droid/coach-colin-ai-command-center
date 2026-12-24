@@ -1,0 +1,14 @@
+// Who you play as. Davin is the hero the story was written for. Anybody else from the cast can carry the Keel instead.
+const HEROES = ['f_rook', ...Object.keys(CASTN)], heroN = () => store.hero && CASTN[store.hero] ? CASTN[store.hero][0] : 'Davin', faceURL = {}; const faceOf = n => { if (n in faceURL) return faceURL[n]; const e = document.querySelector(`.face[data-n="${n}"]`); return faceURL[n] = e ? 'data:image/webp;base64,' + e.textContent.trim() : ''; };
+function setHero(k) { if (!HEROES.includes(k)) k = 'f_rook'; store.hero = k === 'f_rook' ? '' : k; try { localStorage.setItem(SAVE, JSON.stringify(store)); } catch { } rook.lift = 1.05; wearBody(rook, k); }
+const flintHide = () => { const on = rook.model === 'f_rook' || me.wing > .04; for (const f of me.fl) f.g.visible = on; };   // borrowed bodies only show the flint when the wing opens
+function openHero(back) {
+  G.ask = 1; document.body.classList.add('menu'); const P = $('#pick'); P.classList.add('on', 'who'); document.exitPointerLock && document.exitPointerLock(); $('#pick h2').textContent = 'Who carries the Keel?'; const cur = store.hero || 'f_rook';
+  $('#pick .c').innerHTML = HEROES.map(k => { const [n, t] = CASTN[k] || ['Davin Rook', 'Tug mechanic, flint and all']; return `<button data-h="${k}" ${k === cur ? 'class="sel"' : ''}><img alt="" src="${faceOf(k)}"><b>${esc(n)}</b><span>${esc(t)}</span></button>`; }).join('');
+  P.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { setHero(b.dataset.h); P.classList.remove('on', 'who'); if (G.mode !== 'title') document.body.classList.remove('menu'); G.ask = 0; SFX.evolve(); hit.KeyJ = hit.M0 = 0; back && back(); }); const s = P.querySelector('.sel'); if (!touchOn && s) s.focus({ preventScroll: true });
+}
+// the deepest power of each class wakes one of the three under the valley
+const GIANTK = [['sumsurtr', [3.2, 1.1, .25], 15], ['sumskadi', [.5, 1.6, 2.6], 14], ['sumelder', [1.5, 1.2, 3.2], 15]]; let giantT = 0;
+function callGiant(p) {
+  if (G.t < giantT) return; giantT = G.t + 9; const [k, c, tall] = GIANTK[p], f = camF(), a = atan2(f.x, f.z), at = V3(me.pos.x + sin(a) * 17, 0, me.pos.z + cos(a) * 17); at.y = HW(at.x, at.z); let hitD = 0; giant(k, at, a, tall, 4.2, c, (q, r, l) => { if (r < 1 && random() < .7) burst(V3(at.x + rnd(-5, 5), at.y + .4, at.z + rnd(-5, 5)), 5, { c, sp: 5, vy: 6, l: .9, s: .16, g: 9 }); if (r < 1) G.shake = max(G.shake, .25); if (!hitD && l > .8) { hitD = 1; const h = V3(at.x + sin(a) * 9, 0, at.z + cos(a) * 9); h.y = HW(h.x, h.z); ring(h, 22, c, 1); flash(h.clone().setY(h.y + 3), c, 90, .5, 40); crater(h.x, h.z, 5); G.shake = max(G.shake, 1.1); SFX.storm(0); for (const m of MOBS) if (m.on && dist3(m.pos, h) < 18 + (m.big || 0)) m.hurt(40 * fauK(), { v: V3(m.pos.x - h.x, 0, m.pos.z - h.z).normalize().multiplyScalar(12).setY(9), big: 1 }); } });
+}
