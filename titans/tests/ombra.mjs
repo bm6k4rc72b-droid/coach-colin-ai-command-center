@@ -55,7 +55,7 @@ if (want('act3')) {
   const o = await go(), { ev } = o; let r = await ev(() => { act(2, { radar: 'cut', signal: 'cut' }); run(1); OM.me.god = 1; const n = till(() => OM.choice, 30, () => { const O = OM.STORY.obj(); if (O && O[3]) at(O[2], O[3] - 4); }); return [n, OM.STORY.obj()[0]]; }); console.log('      mission three', r.join()); r = await ev(() => { const a = !!OM.choice; if (a) { OM.pickC(0); run(2); } OM.command('Grim, blow up the rocket'); const n = till(() => OM.STORY.F.rocket, 90); return [a, n, OM.STORY.F.rocket]; }); T.ok('the rocket is dealt with', r[1], r.join()); await done(o);
 }
 if (want('act4')) {
-  const o = await go(), { ev } = o; const r = await ev(() => { act(3, { radar: 'cut', signal: 'cut', rocket: 'fell' }); run(6); return [OM.ALARM.lv, OM.STORY.obj()[0], OM.FOES.length]; }); T.ok('a quiet start at Hangar 7', r[0] < 2, r.join()); await done(o);
+  const o = await go(), { ev } = o; const r = await ev(() => { act(3, { radar: 'cut', signal: 'cut', rocket: 'fell' }); run(12); return [OM.ALARM.lv, OM.STORY.obj()[0], OM.FOES.length, OM.FOES.filter(f => f.st === 'fight').length]; }); T.ok('a quiet start at Hangar 7: nobody spots you while you look round', r[0] === 0 && r[3] === 0, r.join()); await done(o);
 }
 if (want('act5')) {
   const o = await go(), { ev, shot } = o; let r = await ev(() => { act(4, { radar: 'hacked', signal: 'cut', rocket: 'dry', doc: 'freed' }); OM.me.god = 1; run(1); OM.MATES.forEach(m => { m.hp = m.max = 9999; }); OM.command('Fang, hack the vault'); const n = till(() => OM.DOORS.find(d => d.id === 'vault door').open, 60); return [n, OM.STORY.obj()[0]]; }); T.ok('the vault opens', r[0], r.join());

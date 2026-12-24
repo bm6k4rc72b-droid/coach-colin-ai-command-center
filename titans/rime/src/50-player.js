@@ -12,9 +12,9 @@ function buildMe() {
   Object.assign(GRIP, { r_axe: ['hdR', [0, -.07, .02], [PI / 2, 0, 0]], r_blade: ['hdR', [0, -.07, .02], [PI / 2, 0, 0]], r_shield: ['faL', [.075, -.16, .02], [0, PI / 2, 0]], r_maul: ['hdR', [0, -.07, .02], [PI / 2, 0, 0]], r_staff: ['hdR', [0, -.07, .02], [PI / 2 * .2, 0, 0]] }); Object.assign(TIPS, { r_axe: [.4, 1.05], r_blade: [.15, 1.1], r_maul: [.6, 1.2], r_staff: [.6, 1.1] });
   dress(store.coat || 'r_hero'); view(false);
 }
-const COATS = { r_hero: 'Lampwarden', r_levy: 'Levy plate', r_serge: 'Pennon ochre', r_owl: 'Night coat' };
+const COATS = { r_hero: 'Lampwarden', r_levy: 'Levy plate', r_serge: 'Pennon ochre', r_owl: 'Night coat', ...Object.fromEntries(Object.entries(CASTN).map(([k, v]) => [k, v[0]])) };
 function dress(m) {   // what you are seen wearing from outside
-  if (!COATS[m]) m = 'r_hero'; const on = saber && saber.on; if (bodyA) bodyA.drop(); bodyA = new Actor(m, { s: 1, hold: 'none', stance: 1 }); for (const [k, h, o] of [['saber', 'hdR', {}], ['saber2', 'hdL', { off: 1 }]]) { const s = bodyA[k] = new Saber({ s: 1.2, ...o }); bodyA.b[h].add(s.g); s.g.position.set(0, -.07, .02); s.g.rotation.x = PI / 2; s.on = !!on && (k === 'saber' || SAB.mode === 2); } store.coat = m;
+  if (!COATS[m]) m = 'r_hero'; const on = saber && saber.on; if (bodyA) bodyA.drop(); bodyA = new Actor(CASTN[m] ? 'r_hero' : m, { s: 1, hold: 'none', stance: 1 }); if (CASTN[m]) { const A = bodyA; wearBody(A, m, () => { if (A === bodyA && hand) A.mat.colorWrite = A.mat.depthWrite = cam.third; }); } for (const [k, h, o] of [['saber', 'hdR', {}], ['saber2', 'hdL', { off: 1 }]]) { const s = bodyA[k] = new Saber({ s: 1.2, ...o }); bodyA.b[h].add(s.g); s.g.position.set(0, -.07, .02); s.g.rotation.x = PI / 2; s.on = !!on && (k === 'saber' || SAB.mode === 2); } store.coat = m;
 }
 function reforge() { store.sab = { ...SAB }; save(); for (const s of [saber, saber2, bodyA.saber, bodyA.saber2]) s.make(); slashTr.c = slashTr2.c = sabC().map(q => q * .6); uHeat.value.setRGB(...sabC()).lerp(new THREE.Color(1, .5, .2), .35); if (V.lines) V.lines.color.setRGB(...sabC().map(q => q * 2.2)); }
 function view(third) { cam.third = third; hand.visible = !third; bodyA.mat.colorWrite = bodyA.mat.depthWrite = third; bodyA.saber.g.visible = third; bodyA.saber2.g.visible = third && SAB.mode === 2; }
