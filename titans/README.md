@@ -60,6 +60,8 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 - **Scanned props**: `31-scan.js` loads the photo-scanned objects in `ombra/assets/scan/`. `ombra/tools/scans.py` packs any glTF or GLB into that folder, so models from any 3D generator can go in the same way. `ombra/tools/graves.py` carves and bakes the chapel's original gravestones.
 - **The Hollow**: `63-hollow.js`. Five kinds of creature share one map of shortest paths, so dozens can hunt at once. They tear boards off windows and the big one walks through walls. `tools/ombra.py` models them and `ombra/tools/hollow_sounds.py` makes their voices.
 - **Nerves and gear**: `66-gear2.js`. Fear shakes the hands and rushes reloads but never moves the camera. Also the weapon boxes, your own drone (K), the six-seat rover and the air supply.
+- **The Strip**: `56-vegas.js` builds one long street in Las Vegas: hotels, a casino you can walk through, a fountain lagoon, a big wheel that breaks loose and rolls, signs that fall when their supports go, and moving traffic. Every building, sign and car is an original design. `61-souls.js` holds the 24 named people and the crowd, each with a routine, a way of being frightened and a memory of having met you. `73-vegas.js` is the mission. `tools/strip.py` models the people, cars and casino furniture.
+- **Guns**: `tools/arms.py` models the weapons (invented, no real makers), `41-guns.js` moves the bolt and throws the brass, `ombra/tools/guns.py` mixes the shots.
 - **Effects**: `54-forge.js` puts VFX Forge techniques to work: muzzle flashes, smoke, shield fields, storm lightning, glowing craters, burning debris, folding space and the core.
 - **Blasts**: `ombra/tools/blast_sim.py`, `blast_render.py` and `blast_sheet.py` simulate, film and pack the big explosion.
 
@@ -67,6 +69,7 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 | --- | --- | --- |
 | Angelo (based on Blender) | GPL (tool only) | simulating and rendering the explosion |
 | Open Generative AI, stable-diffusion.cpp, Z-Image Turbo | MIT, Apache-2.0 | teammate portraits and base posters, made locally |
+| SYNERGY Sounds, Combat & Warfare (part 3) | bought by the owner; only for use inside this game, not to be taken out, shared or reused | layers inside the weapon and battle sounds |
 | VFX Forge | MIT | techniques behind fire, muzzle flashes, smoke, shields, lightning, craters, gravity wells and the core |
 | Motion-Matching by Daniel Holden | MIT (code) | the method behind the way people move; written again here, and its own animation data is not used |
 | CMU Graphics Lab Motion Capture Database | free to use | the recordings. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. |
