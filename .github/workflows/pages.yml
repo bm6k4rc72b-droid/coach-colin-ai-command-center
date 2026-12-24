@@ -206,8 +206,10 @@ jobs:
           cp titans/assize/last-assize.html dist/last-assize/index.html
           cp titans/fault/faultborn.html dist/faultborn/index.html
           cp titans/rime/rimebrand.html dist/rimebrand/index.html
-          cp titans/ombra/ombra-protocol.html dist/ombra/index.html
+          node titans/split.mjs titans/ombra/ombra-protocol.html dist/ombra
           cp -r titans/ombra/vision dist/ombra/vision
+          mkdir -p dist/ombra/pad
+          cp titans/ombra/pad/index.html dist/ombra/pad/index.html
 
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed

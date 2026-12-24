@@ -39,6 +39,21 @@ class Body(Mdl):
         r = {k: r[k] for k in HUM}; super().__init__(name, r, HPAR); s.V = V; s.SB = V[:NBV]; s.F = PE['BODY']; s.sw = np.zeros((NBV, len(s.b))); [s.sw.__setitem__((slice(None), s.b.index(b)), W[:NBV, pbones.index(b)]) for b in pbones]
         s.kd = KDTree(NBV); [s.kd.insert(Vector(p), i) for i, p in enumerate(s.SB)]; s.kd.balance(); s.N = PE['normals'](s.SB, s.F); s.bv = BVHTree.FromPolygons([tuple(q) for q in s.SB], s.F)
         s.eye = {'L': V[14598:14670].mean(0), 'R': V[14670:14742].mean(0)}; s.em = (s.eye['L'] + s.eye['R']) / 2; s.top = s.SB[:, 1].max(); s.fc = np.array([s.SB[f].mean(0) for f in s.F]); s.fw = np.array([s.sw[f].mean(0) for f in s.F]); s.lip = PE['LIP'][:NBV]
+    HI = {'o_spur', 'o_wolf', 'o_fang', 'o_grim', 'o_echo', 'o_raptor', 'o_lock', 'o_drift', 'o_cmd'}   # those seen up close get twice the mesh, and cloth that creases where it bends
+    def add(s, v, f, col, bind=None, rough=.8, metal=0, **k):
+        cloth = metal == .15 and rough >= .88; plate_ = metal in (.35, .8) or (metal == 0 and .55 < rough < .75)
+        if s.name in s.HI and (cloth or plate_) and 60 <= len(f) < 12000 and not k.get('glow') and not callable(col) and np.ndim(col) < 2:
+            M = bpy.data.meshes.new('t'); M.from_pydata([tuple(map(float, q)) for q in v], [], [list(map(int, q)) for q in f]); M.validate(); O = bpy.data.objects.new('t', M); bpy.context.scene.collection.objects.link(O); O.modifiers.new('s', 'SUBSURF').levels = 1; E = O.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); E.update()
+            v = np.empty(len(E.vertices) * 3); E.vertices.foreach_get('co', v); v = v.reshape(-1, 3); n = np.empty(len(E.vertices) * 3); E.vertices.foreach_get('normal', n); n = n.reshape(-1, 3); f = [list(q.vertices) for q in E.polygons]; bpy.data.objects.remove(O); bpy.data.meshes.remove(M)
+            if cloth: v = v + n * s.crease(v, 'skirt' if bind == 'skirt' or isinstance(bind, list) else 'body', (.45 if rough == .88 else 1) * (.35 if len(v) < 1400 else 1))[:, None]
+        return super().add(v, f, col, bind=bind, rough=rough, metal=metal, **k)
+    def crease(s, v, kind, k):
+        J = [(s.J(b), r) for b, r in (('faL', .10), ('faR', .10), ('shL', .13), ('shR', .13), ('uaL', .11), ('uaR', .11), ('thL', .15), ('thR', .15), ('ftL', .13), ('ftR', .13), ('spine', .13), ('hdL', .07), ('hdR', .07))]; near = np.zeros(len(v))
+        for c, r in J: near = np.maximum(near, np.exp(-(np.linalg.norm(v - np.asarray(c, float), axis=1) / r) ** 2))
+        o = np.zeros(len(v)); F = (24, 2.6, 24) if kind == 'skirt' else (8, 27, 8)
+        for i, p in enumerate(v):
+            a = noise.noise(Vector((p[0] * 6, p[1] * 5, p[2] * 6 + 9))); q = Vector((p[0] * F[0] + a * 1.2, p[1] * F[1] + (p[0] * 16 if kind == 'body' else 0) + a * 2.4, p[2] * F[2])); r = 1 - abs(noise.noise(q)) * 2.2; o[i] = max(0, r) ** 2.2 - .35
+        return o * k * (.0030 + (.0085 if kind == 'body' else .003) * near)
     def w(s, *b): return sum(s.fw[:, s.b.index(q)] for q in b)
     def cut(s, sel, col, off=0, fold=0, thick=0, smooth=0, bind='skin', hem=True, **k):   # a shell cut from the body, eased off the skin
         f = [s.F[i] for i in np.nonzero(sel)[0]]
@@ -123,6 +138,6 @@ class Body(Mdl):
         s.sheet(fn, 44, 9, col, thick=thick, bind='skirt', **{**CLO, **k})
         if trim: s.sheet(lambda u, v: tuple(np.array(fn(u, .93 + .07 * v)) * [1.012, 1, 1.012]), 44, 1, trim, thick=thick + .004, bind='skirt', **ENG)
 exec(open(HERE + '/cast.py').read())
-CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); exec(open(HERE + '/rime.py').read()); exec(open(HERE + '/ombra.py').read()); exec(open(HERE + '/arms.py').read()); exec(open(HERE + '/strip.py').read()); exec(open(HERE + '/war.py').read()); MODELS.clear()
-for k in (ONLY or [k for k in CAST if not k.startswith(('r_', 'o_'))]): CAST[k]()
+CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); exec(open(HERE + '/rime.py').read()); exec(open(HERE + '/ombra.py').read()); exec(open(HERE + '/arms.py').read()); exec(open(HERE + '/arms2.py').read()); exec(open(HERE + '/strip.py').read()); exec(open(HERE + '/war.py').read()); exec(open(HERE + '/tug.py').read()); exec(open(HERE + '/lompoc_cast.py').read()); MODELS.clear()
+for k in (ONLY or [k for k in CAST if not k.startswith(('r_', 'o_', 'f_'))]): CAST[k]()
 exec(compile(TAIL, 'tail', 'exec')) if True else None

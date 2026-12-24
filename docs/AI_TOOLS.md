@@ -481,3 +481,22 @@ Four original browser games. Build, tests and the full credits are in `titans/RE
 | Motion Matching Locomotion and True Traversal (Skyrim mods) | Looked at, not installable: closed plugins that only run inside Skyrim. Ombra Protocol has its own motion matching and climbing instead |
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
 | [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |
+| [Chatterbox](https://github.com/resemble-ai/chatterbox) (MIT) | Used for every recorded line in Ombra Protocol. The voices are copied from people in the VCTK corpus (CC BY 4.0) and the Unmute Voice Donation Project (CC0): `titans/ombra/tools/clone.py` |
+| [Pocket TTS](https://github.com/kyutai-labs/pocket-tts) (model CC BY 4.0) with [ONNX Runtime Web](https://github.com/microsoft/onnxruntime) (MIT) | Used for live voices in the browser, so a teammate can say anything and be interrupted: `titans/ombra/vision/talk.js` |
+| [PeerJS](https://github.com/peers/peerjs) (MIT) | The meeting point and message format that pair a phone with the computer. The link itself is direct WebRTC: `titans/ombra/pad/` |
+| [QR Code Generator](https://github.com/kazuhikoarase/qrcode-generator) (MIT) | The pairing code on screen: `titans/vendor/qrcode/` |
+
+### The game list from the picture
+
+One browser game runs on one engine, so not everything here can be inside the same game.
+
+| Tool | Status |
+| --- | --- |
+| Three.js, Rapier, Playwright, Blender with an MCP bridge | Used in every game: drawing, falling pieces, tests, models |
+| pmndrs/postprocessing, Tone.js, ZzFX | Used in other games in this repository. These four games have their own versions of the same jobs |
+| [OpenAI Skills](https://github.com/openai/skills) and [Codex Plugins](https://github.com/openai/plugins) | Read. The playtest checklist from the game plugin was followed by hand |
+| Codex CLI | Needs its owner's own ChatGPT sign-in |
+| React Three Fiber, Drei, UIKit | Not used: they are for games written in React |
+| PlayCanvas, Babylon.js, Phaser, PixiJS | Not used: each is an engine that would replace Three.js |
+| Colyseus | Not used: it is a server for online matches and needs a host that is always on |
+| Godot | Not used here. It is the right choice for the separate native Vegas game |
