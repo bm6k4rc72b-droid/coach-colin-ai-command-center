@@ -1,0 +1,6 @@
+// Soldiers further off are drawn with fewer triangles: meshoptimizer thins each body once, over the same skin and paint.
+import { MeshoptSimplifier } from 'meshoptimizer';
+const LODG = {}; let lodQ = [], lodOk = false; MeshoptSimplifier.ready.then(() => { lodOk = true; });
+const lodOf = k => { if (!LODG[k]) { LODG[k] = [GEO[k]]; lodQ.push(k); } return LODG[k]; };
+function lodMake() { const k = lodQ.shift(), g = GEO[k], P = g.attributes.position.array, I = Uint32Array.from(g.index.array); for (const [r, e] of [[.3, .012], [.09, .045]]) { const [out] = MeshoptSimplifier.simplify(I, P, 3, floor(I.length * r / 3) * 3, e, []); const q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(new THREE.BufferAttribute(P.length / 3 > 65535 ? out : Uint16Array.from(out), 1)); q.boundingSphere = g.boundingSphere; LODG[k].push(q); } }
+let lodT = 0; function lodTick(dt) { if ((lodT -= dt) > 0) return; lodT = .22; if (lodOk && lodQ.length) lodMake(); const z = camera.fov / 70; for (const q of PEOPLE) { const a = q.B && q.B.a; if (!a || !a.mesh || !HEAD[a.model]) continue; const L = lodOf(a.model), d = camera.position.distanceTo(q.pos) * z * (GEO[a.model].index.count > 2e5 ? 1.5 : 1), g = L[min(L.length - 1, d < 9 ? 0 : d < 30 ? 1 : 2)]; if (a.mesh.geometry !== g) a.mesh.geometry = g; } }
