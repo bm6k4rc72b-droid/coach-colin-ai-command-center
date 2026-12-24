@@ -16,11 +16,17 @@ The names, characters, worlds, stories, music and sounds are original.
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
 
+## Effects and gifts
+
+`shared/25-forge.js` holds the big effects for both games. `VQ.steps` sets fire quality; it drops on touch screens and when the frame rate falls below 52.
+In Faultborn, Hesk learns three gifts, cast with 1, 2 and 3 (Q casts the strongest one ready): Stormcall (level 1), Sinkhole (level 2) and Skybreak (level 4).
+
 ## Made with
 
 | Project | Licence | Used for |
 | --- | --- | --- |
 | three.js | MIT | drawing |
+| [VFX Forge](https://github.com/kevintngo/vfx-forge) by kevintngo | MIT | techniques behind `shared/25-forge.js`: fire, lightning, shields, sinkholes, cracked ground |
 | Rapier | Apache-2.0 | falling stone and debris |
 | MakeHuman base mesh | CC0 | starting body for the characters |
 | Blender | GPL (tool only) | building the models |
