@@ -23,11 +23,17 @@ def onset(n, k=0):   # the k-th hit in a recording
 def shape(x, attack=1.6, k=2.2):   # drive it, and push the first few milliseconds forward
     e = np.exp(-np.arange(len(x)) / (.012 * SR)); return np.tanh(x * (1 + attack * e) * k) / np.tanh(k)
 def thump(f0, f1, d, dec): return sweep(f0, f1, 26, d) * np.exp(-T(d) * dec)
-def gun(s, crack, body, sub, d=.75, width=.12, mech=.2, drive=2.0):   # crack, body: [(recording, hit, seconds, pitch, gain)]; sub: (from, to, decay, gain)
+def crackle_(r, L, k):   # powder still burning: torn, uneven noise under the blast
+    x = noise(r, L, 180, 6500); e = np.interp(np.arange(len(x)), np.arange(0, len(x) + 400, 400), r.uniform(.25, 1, len(x) // 400 + 2)); return x * e * np.exp(-T(L)[:len(x)] * k)
+def nwave(ms=.0011): n = int(ms * SR); return np.r_[np.linspace(1, -1, n), np.zeros(int(.0006 * SR)), -.35 * np.linspace(1, -1, n)]   # the shock itself, too short to be a note
+def bands(b):   # three bands, each driven on its own, so the thump never eats the crack
+    lo = filt(b, 'low', 170, 3); hi = filt(b, 'high', 2100, 2); md = b - lo - hi; n = lambda x: x / (np.abs(x).max() + 1e-9); return 1.15 * np.tanh(n(lo) * 2.2) + 1.0 * np.tanh(n(md) * 3.4) + .85 * np.tanh(n(hi) * 3.0)
+def gun(s, crack, body, sub, d=.75, width=.12, mech=.2, drive=2.0, roar=.5, dec=11):   # crack, body: [(recording, hit, seconds, pitch, gain)]; sub: (from, to, decay, gain)
     r = R(s); b = np.zeros(int(d * SR))
     for n, k, L, p, g in crack: put(b, filt(cut(n, onset(n, k), L, p * r.uniform(.98, 1.02)), 'high', 240), 0, g)
     for n, k, L, p, g in body: put(b, filt(cut(n, onset(n, k), L, p * r.uniform(.98, 1.02)), 'low', 2600), .0006, g)
-    put(b, thump(sub[0], sub[1], .5, sub[2]), .001, sub[3]); put(b, noise(r, .006, 2800, 15500), 0, .8); put(b, tilt(r, .35, .7) * np.exp(-T(.35) * 13), .001, .5 * sub[3]); b = shape(b / np.abs(b).max(), 1.2, drive)
+    L = min(d * .92, 1.4); put(b, thump(sub[0], sub[1], .5, sub[2]), .001, sub[3] * 1.3); put(b, thump(sub[0] * .55, sub[1] * .72, min(.9, d * .8), sub[2] * .55), .014, sub[3] * .75); put(b, noise(r, .006, 2800, 15500), 0, .9); put(b, nwave(), 0, 1.5); put(b, tilt(r, .35, .7) * np.exp(-T(.35) * 13), .001, .6 * sub[3]); put(b, crackle_(r, L, dec), .003, roar)
+    x = filt(b, 'band', [420, 3000]); q = np.zeros(len(b)); [put(q, x[:int(.09 * SR)] * np.exp(-T(.09) * 30), a, h) for a, h in ((.021, .30), (.037, .22), (.061, .15))]; b = bands(b + q); b = shape(b / np.abs(b).max(), 1.5, drive)
     if mech: click(b, r, .030, 2400, mech * .5); click(b, r, .058, 3300, mech * .4)
     w = np.stack([noise(r, d, 300, 7000) * np.exp(-T(d) * 22) for _ in (0, 1)]) * width; y = np.stack([b, b]); n = min(y.shape[1], w.shape[1]); y[:, :n] += w[:, :n]; return y * np.exp(-np.maximum(0, np.arange(y.shape[1]) / SR - d * .55) * 9)
 def tail(s, d, src, wet, echoes, lo, hi, dec, rumble):   # only what comes back
@@ -41,16 +47,16 @@ def tail(s, d, src, wet, echoes, lo, hi, dec, rumble):   # only what comes back
 F = 'Shots Rifle'; AR = 'Rounds Of Assault Rifle'; LM = 'WWII Light Machine Gun'; SR_ = 'Sharp Rifle Shot'; ONE = 'Single Gun Shot'; HG = 'Single Handgun Shot'; SI = 'Single Shot'; SN = 'Sniper Shot'; TK = 'Tank Shot'; FL = 'Signle Shot Flat'; RV = 'Revolver Shooting Range Double'
 def J(n):
     k = n.rstrip('0123456789'); i = int(n[len(k):] or 1); s = 700 + i + sum(map(ord, k)); r = R(s)
-    if k == 'gAR': return save(n, gun(s, [(AR, i - 1, .11, 1.0, 1.), (F, i % 4, .07, 1.04, .7)], [(SR_, 0, .30, .96, .9), (ONE, 0, .26, 1.1, .6)], (190, 48, 13, 1.1), .62), 128, pk=.95)
-    if k == 'gBR': return save(n, gun(s, [(SN, 0, .22, 1.02, 1.), (SR_, 0, .20, 1.0, .8)], [(ONE, 0, .40, .86, 1.), (SI, 0, .4, .9, .7)], (150, 38, 9.5, 1.4), .85, drive=2.3), 128, pk=.96)
-    if k == 'gSN': return save(n, gun(s, [(SN, 0, .40, .86, 1.), (SR_, 0, .30, .84, .8), (FL, 0, .25, .9, .5)], [(ONE, 0, .7, .66, 1.1), (TK, 0, .5, .8, .8)], (130, 27, 5.6, 1.9), 1.5, .16, drive=2.7), 144, pk=.97)
-    if k == 'gSG': return save(n, gun(s, [(FL, 0, .3, .84, 1.), (HG, 0, .2, .75, .7), (AR, 1, .1, .7, .5)], [(ONE, 0, .6, .72, 1.2), (TK, 0, .4, .92, .6)], (140, 31, 7, 1.7), 1.15, .18, drive=2.8), 136, pk=.97)
-    if k == 'gPS': return save(n, gun(s, [(HG, 0, .16, 1.08, 1.), (RV, i - 1, .10, 1.15, .5)], [(HG, 0, .22, .96, .8), (SI, 0, .2, 1.15, .4)], (230, 62, 18, .9), .50, .09), 120, pk=.93)
-    if k == 'gRV': return save(n, gun(s, [(RV, i - 1, .34, .92, 1.), (HG, 0, .3, .82, .8)], [(ONE, 0, .5, .8, 1.), (SI, 0, .4, .8, .7)], (160, 36, 8.5, 1.5), 1.0, .15, drive=2.6), 128, pk=.96)
+    if k == 'gAR': return save(n, gun(s, [(AR, i - 1, .11, 1.0, 1.), (F, i % 4, .07, 1.04, .7)], [(SR_, 0, .30, .96, .9), (ONE, 0, .26, 1.1, .6)], (190, 44, 11, 1.5), .80, drive=2.9, roar=.75, dec=12), 144, pk=.98)
+    if k == 'gBR': return save(n, gun(s, [(SN, 0, .22, 1.02, 1.), (SR_, 0, .20, 1.0, .8)], [(ONE, 0, .40, .86, 1.), (SI, 0, .4, .9, .7)], (150, 34, 8, 1.8), 1.1, drive=3.1, roar=.85, dec=8.5), 144, pk=.98)
+    if k == 'gSN': return save(n, gun(s, [(SN, 0, .40, .86, 1.), (SR_, 0, .30, .84, .8), (FL, 0, .25, .9, .5)], [(ONE, 0, .7, .66, 1.1), (TK, 0, .5, .8, .8)], (130, 24, 4.6, 2.4), 2.0, .20, drive=3.4, roar=1.1, dec=4.6), 160, pk=.985)
+    if k == 'gSG': return save(n, gun(s, [(FL, 0, .3, .84, 1.), (HG, 0, .2, .75, .7), (AR, 1, .1, .7, .5)], [(ONE, 0, .6, .72, 1.2), (TK, 0, .4, .92, .6)], (140, 28, 5.8, 2.2), 1.5, .22, drive=3.4, roar=1.05, dec=6), 152, pk=.985)
+    if k == 'gPS': return save(n, gun(s, [(HG, 0, .16, 1.08, 1.), (RV, i - 1, .10, 1.15, .5)], [(HG, 0, .22, .96, .8), (SI, 0, .2, 1.15, .4)], (230, 54, 14, 1.3), .66, .12, drive=2.7, roar=.65, dec=14), 128, pk=.97)
+    if k == 'gRV': return save(n, gun(s, [(RV, i - 1, .34, .92, 1.), (HG, 0, .3, .82, .8)], [(ONE, 0, .5, .8, 1.), (SI, 0, .4, .8, .7)], (160, 32, 7, 2.0), 1.3, .19, drive=3.3, roar=.95, dec=7), 144, pk=.985)
     if k == 'gSD':   # a can on it: the air is taken out, the machine is left
         b = np.zeros(int(.42 * SR)); put(b, filt(cut(AR, onset(AR, i), .16, .92), 'low', 1500, 4), 0, 1.); put(b, thump(210, 70, .22, 26), 0, .7); put(b, noise(r, .11, 500, 5200) * np.exp(-T(.11) * 44), .001, .42); q = filt(cut('Rifle Reload', onset('Rifle Reload', 0), .07, 1.25), 'high', 900); put(b, q, .024, .30); put(b, q[::-1] * .6, .058, .16); return save(n, room(np.tanh(b * 1.5), r, .06, .5), 120, pk=.72)
     if k == 'gFO':   # somebody else's, further off
-        nm = (LM, AR, F)[i - 1]; return save(n, gun(s, [(nm, i, .10, .95, .8)], [(SR_, 0, .3, .9, 1.), (ONE, 0, .3, 1., .8)], (170, 46, 12, 1.1), .60, .14, drive=1.8) , 120, pk=.94)
+        nm = (LM, AR, F)[i - 1]; return save(n, gun(s, [(nm, i, .10, .95, .8)], [(SR_, 0, .3, .9, 1.), (ONE, 0, .3, 1., .8)], (170, 42, 10, 1.4), .75, .16, drive=2.4, roar=.7, dec=11) , 120, pk=.96)
     if k == 'gMech':   # bolt, spring and buffer, close to the ear
         a = 'Rifle Reload' if i < 3 else 'Weapon Reload'; b = np.zeros(int(.16 * SR)); put(b, filt(cut(a, onset(a, 0), .05, 1.3 + .1 * i), 'high', 700), 0, .8); put(b, filt(cut(a, onset(a, 1), .06, 1.15 + .08 * i), 'high', 500), .038, 1.); put(b, ring_(r, 3100 + 300 * i, .10, (1, 1.7, 2.6), 46), .040, .22); return save(n, b, 96, pk=.8, fade=.03)
     if k == 'tOut': return save(n, tail(s, 3.4, [(SR_, 0, .05, 1.5, .5), ('Sniper Shot Echo', 0, .05, 1.2, .5)], .8, [(.11, .5), (.24, .55), (.42, .45), (.68, .34), (1.05, .24), (1.6, .15), (2.2, .08)], 70, 2600, 1.7, .30), 112, pk=.80, fade=.5)
