@@ -477,5 +477,7 @@ Four original browser games. Build, tests and the full credits are in `titans/RE
 | [VFX Forge](https://github.com/kevintngo/vfx-forge) (MIT) | Techniques behind the fire, lightning, shields, sinkholes and cracked ground |
 | Angelo, Open Generative AI, meshoptimizer, Transformers.js, MediaPipe, web-llm | Used in Ombra Protocol. What each one does is in `titans/README.md` |
 | MuseScore General sound bank (MIT) and FluidSynth | Used to play the orchestra in Ombra Protocol's score: `titans/ombra/tools/score.py` |
+| [Motion-Matching](https://github.com/orangeduck/Motion-Matching) (MIT) and the [CMU mocap database](http://mocap.cs.cmu.edu) | Used in Ombra Protocol for the way people walk, run, turn and sneak |
+| Motion Matching Locomotion and True Traversal (Skyrim mods) | Looked at, not installable: closed plugins that only run inside Skyrim. Ombra Protocol has its own motion matching and climbing instead |
 | [OpenUltron](https://github.com/codeWithNitish01/OpenUltron) (Apache-2.0) | Looked at, not installed: a voice assistant for Windows and Android, with nothing for making games |
 | [NOCA](https://github.com/NVIDIA/NOCA) (Apache-2.0) | Looked at, not installed: runs computer-use agents on virtual machines and needs its own servers and model keys |

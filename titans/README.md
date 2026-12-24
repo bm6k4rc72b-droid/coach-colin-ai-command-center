@@ -15,7 +15,7 @@ The names, characters, worlds, stories, music and sounds are original.
     node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | story | sides | screens
-    node tests/ombra.mjs      # words | open | air | care | moves | act2 | act3 | act4 | act5 | score
+    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score
     node tests/rime.mjs       # story | court | moves | foes | kit | falls | screens 0-3
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
@@ -54,13 +54,18 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 - **Orders**: `45-brain.js` reads plain orders. When it finds none, `47-mean.js` loads a 50 MB sentence model once and goes by meaning.
 - **Webcam**: hand signals are read on your device by the files in `ombra/vision/`. The picture is not sent anywhere.
 - **Score**: `ombra/tools/score.py` writes and mixes five layers that run in step (bed, voices, pulse, war, core). The game blends them live.
+- **Movement**: `48-motion.js` is motion matching. About seven times a second each nearby body searches 12,618 recorded moments for the one that fits its feet and its path, then blends into it. `ombra/tools/motion.py` packs the recordings into `ombra/assets/motion.bin`.
+- **Climbing**: `51-climb.js`. Ledges, walls, corners, wall runs and pull-ups work on anything solid, and each hand and foot finds its own hold. The squad follows over the same wall when it is the shorter way.
+- **Effects**: `54-forge.js` puts VFX Forge techniques to work: muzzle flashes, smoke, shield fields, storm lightning, glowing craters, burning debris, folding space and the core.
 - **Blasts**: `ombra/tools/blast_sim.py`, `blast_render.py` and `blast_sheet.py` simulate, film and pack the big explosion.
 
 | Project | Licence | Used for |
 | --- | --- | --- |
 | Angelo (based on Blender) | GPL (tool only) | simulating and rendering the explosion |
 | Open Generative AI, stable-diffusion.cpp, Z-Image Turbo | MIT, Apache-2.0 | teammate portraits and base posters, made locally |
-| VFX Forge | MIT | techniques behind fire, sparks and rings |
+| VFX Forge | MIT | techniques behind fire, muzzle flashes, smoke, shields, lightning, craters, gravity wells and the core |
+| Motion-Matching by Daniel Holden | MIT (code) | the method behind the way people move; written again here, and its own animation data is not used |
+| CMU Graphics Lab Motion Capture Database | free to use | the recordings. The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217. |
 | meshoptimizer | MIT | lighter soldiers at a distance |
 | Transformers.js with all-MiniLM-L6-v2 | Apache-2.0 | orders by meaning |
 | MediaPipe Tasks Vision | Apache-2.0 | hand signals |
