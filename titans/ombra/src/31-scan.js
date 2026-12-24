@@ -1,0 +1,15 @@
+// ---- things scanned from real life (Poly Haven, CC0) and stones carved for the chapel: packed by ombra/tools/scans.py
+const SCAN = {}, SMATS = {};
+async function loadScans() {
+  const E = {}; for (const e of document.querySelectorAll('.scan')) { E[e.dataset.n] = e.textContent.trim(); e.textContent = ''; }
+  const pic = async (k, srgb) => { if (!E[k]) return null; const i = new Image(); i.src = 'data:image/webp;base64,' + E[k]; await i.decode(); const t = new THREE.Texture(i); if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.flipY = true; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; t.needsUpdate = true; return t; };
+  await Promise.all(Object.keys(E).filter(k => !k.includes('.')).map(async k => {
+    const buf = await unpack(E[k]), hl = new DataView(buf).getUint32(0, true), e = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), n = e.n; let o = 4 + hl; const take = (T, m) => { const a = new T(buf, o, m); o += a.byteLength + (-a.byteLength & 3); return a; };
+    const P = take(Uint16Array, n * 3), N = take(Int8Array, n * 3), U = take(Uint16Array, n * 2), I = take(e.wide ? Uint32Array : Uint16Array, e.t * 3), p = new Float32Array(n * 3), u = new Float32Array(n * 2); for (let i = 0; i < n * 3; i++) p[i] = e.lo[i % 3] + P[i] / 65535 * (e.hi[i % 3] - e.lo[i % 3]); for (let i = 0; i < n * 2; i++) u[i] = e.ul[i % 2] + U[i] / 65535 * (e.uh[i % 2] - e.ul[i % 2]);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); GEO['s_' + k] = g; HEAD['s_' + k] = e; const [c, nm, r] = await Promise.all([pic(k + '.c', 1), pic(k + '.n'), pic(k + '.r')]); SCAN[k] = { c, n: nm, r };
+  }));
+}
+function smat(k, tint = [1, 1, 1], o = {}) { const id = k + tint + (o.id || ''); if (SMATS[id]) return SMATS[id]; const s = SCAN[k], m = new THREE.MeshStandardMaterial({ map: s.c, normalMap: s.n, roughness: s.r ? 1 : .92, metalness: s.r ? 1 : 0, roughnessMap: s.r, metalnessMap: s.r, envMapIntensity: .75, side: THREE.DoubleSide }); m.color.setRGB(...tint); return SMATS[id] = m; }
+const SWAP = { o_drum: ['drumB', .95, 'fuel drum'], o_crate: ['crateA', 1.4, 'crate'] };
+let FLG, FLM; function prop(k, x, y, z, ry, s = 1, F = null, rz = 0, tint) { const m = new THREE.Mesh(GEO['s_' + k], smat(k, tint)); m.position.set(x, y, z); m.rotation.set(0, ry, rz); m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; scene.add(m); if (k === 'lantern') { const f = new THREE.Mesh(FLG ||= new THREE.SphereGeometry(.024, 8, 8), FLM ||= new THREE.MeshBasicMaterial({ color: new THREE.Color(7, 3.4, 1.0) })); f.position.y = .125; f.scale.set(.8, 1.7, .8); m.add(f); } if (F) F.vis.push(m); return m; }   // set dressing with no weight of its own
+const propO = (k, x, y, z, ry, o = {}) => new Obj('s_' + k, x, y, z, ry, { mat: smat(k), hp: 60, name: k, ...o });

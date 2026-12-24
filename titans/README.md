@@ -57,6 +57,7 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 - **Movement**: `48-motion.js` is motion matching. About seven times a second each nearby body searches 12,618 recorded moments for the one that fits its feet and its path, then blends into it. `ombra/tools/motion.py` packs the recordings into `ombra/assets/motion.bin`.
 - **Climbing**: `51-climb.js`. Ledges, walls, corners, wall runs and pull-ups work on anything solid, and each hand and foot finds its own hold. The squad follows over the same wall when it is the shorter way.
 - **Other worlds**: `55-fields.js` builds four extra places (a chapel ringed by trenches, the Moon, Mars, an ice moon) with their own ground, gravity, air and sky. `72-far.js` holds their missions. They are open from the start and leave the campaign save alone.
+- **Scanned props**: `31-scan.js` loads the photo-scanned objects in `ombra/assets/scan/`. `ombra/tools/scans.py` packs any glTF or GLB into that folder, so models from any 3D generator can go in the same way. `ombra/tools/graves.py` carves and bakes the chapel's original gravestones.
 - **The Hollow**: `63-hollow.js`. Five kinds of creature share one map of shortest paths, so dozens can hunt at once. They tear boards off windows and the big one walks through walls. `tools/ombra.py` models them and `ombra/tools/hollow_sounds.py` makes their voices.
 - **Nerves and gear**: `66-gear2.js`. Fear shakes the hands and rushes reloads but never moves the camera. Also the weapon boxes, your own drone (K), the six-seat rover and the air supply.
 - **Effects**: `54-forge.js` puts VFX Forge techniques to work: muzzle flashes, smoke, shield fields, storm lightning, glowing craters, burning debris, folding space and the core.
@@ -75,7 +76,7 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 | web-llm | Apache-2.0 | optional model in the browser |
 | Kokoro-82M | Apache-2.0 | the teammates' recorded lines |
 | MuseScore General sound bank, FluidSynth | MIT, LGPL (tool only) | the orchestra in the score |
-| Poly Haven | CC0 | sand, concrete, steel and asphalt surfaces |
+| Poly Haven | CC0 | sand, concrete, steel and asphalt surfaces; scanned rocks, boulders, trees, statue, drums, crates, generator, lanterns and tools |
 | Saira, Saira Condensed | OFL | lettering |
 
 ## What came over from Raven's Creed
