@@ -1,0 +1,33 @@
+# ---------------------------------------------------------------- Rimebrand: the High Moorings. What the Reckoners put in the air. All original designs.
+def r_sky():
+    m = Mdl('w_kite')   # a Tallymoth: a one-seat flier with four stiff wings and a lamp for a face
+    m.lathe([(.001, -2.5), (.10, -2.3), (.26, -1.5), (.46, -.6), (.60, .3), (.52, 1.0), (.30, 1.45), (.001, 1.62)], (0, 0, 0), BON, 26, rot=(pi / 2, 0, 0), sq=.86, **CRM); [m.tube(loop3((0, 0, z), r, 26, t=.035), BRS, 6, cap=False, **COP) for z, r in ((-1.5, .27), (-.6, .47), (.3, .61), (1.0, .53))]
+    m.ico((.30, .26, .20), (0, 0, 1.46), VIO, 2, glow=3.2, paint=0, edge=0, ao=0); m.tube(loop3((0, 0, 1.42), .38, 26, t=.05), BRS, 8, cap=False, **COP); m.ico((.32, .24, .55), (0, .46, .35), 0x3a2f55, 2, rough=.16, metal=.3, edge=.1)
+    for g in (1, -1):
+        for a, L, z0, sw, up in ((0, 3.9, .55, .9, .55), (1, 2.7, -.75, -1.1, -.10)):   # fore and hind wing, ribbed like a leaf
+            W = lambda u, v, L=L, z0=z0, sw=sw, up=up: (g * (.42 + L * u), .10 + up * u ** 1.4 + .16 * math.sin(pi * v) * (1 - u), z0 + sw * u + (v - .62) * (1.0 + 1.35 * math.sin(pi * min(1, u * 1.12 + .10)) ** .8))
+            m.sheet(W, 14, 9, BON if a == 0 else 0xb9aecb, thick=.035, **CRM); [m.tube([(*W(u, v), .045 * (1 - .6 * u)) for u in np.linspace(0, .97, 9)], BRS, 6, **COP) for v in (.02, .5, .98)]; [m.tube([(*W(u, v), .022) for v in np.linspace(0, 1, 7)], BRS, 5, **COP) for u in (.28, .55, .80)]; m.ico(.10, W(1, .5), VIO, 1, glow=2.6, paint=0, edge=0, ao=0)
+        m.tube([(g * .30, -.28, .3, .06), (g * .42, -.40, 1.5, .05), (g * .42, -.40, 2.0, .035)], BRS, 8, **COP); m.tube([(g * .10, .10, 1.45, .025), (g * .34, .55, 2.05, .018), (g * .70, .80, 2.25, .010)], BRS, 6, **COP)
+    # ---- the Grand Tally: a counting-hall the size of a hill, strung like an abacus and hung from three bells
+    m = Mdl('w_tally'); SL = 0x3c3648
+    keel = lambda u, v: (lambda t, a: (math.sin(a) * 9.5 * (math.sin(pi * (.05 + .90 * t)) ** .62), -3.0 - 9.5 * max(0, math.cos(a)) ** 1.25 * math.sin(pi * (.06 + .88 * t)) ** .8 + 3.2 * (2 * t - 1) ** 4, -46 + 92 * t))(u, (v - .5) * pi)
+    m.sheet(keel, 54, 22, SL, thick=.4, **{**CRM, 'edge': .9}); [m.tube([(*keel(t, v), .42) for v in np.linspace(0, 1, 17)], BRS, 8, **COP) for t in np.linspace(.05, .95, 15)]; [m.tube([(*keel(t, v), .5) for t in np.linspace(.01, .99, 30)], BRS, 8, **COP) for v in (0, .25, .5, .75, 1)]
+    m.box((17.5, .7, 78), (0, -2.9, 0), BON, bevel=.12, **CRM)
+    for i, z in enumerate(np.linspace(-31, 31, 11)):   # a nave of ribs with lit glass between
+        h = 13 + 3.2 * math.cos(z / 31 * 1.3); m.tube([(-7.4, -2.6, z, .60), (-7.2, h * .45, z, .52), (-4.8, h * .86, z, .46), (0, h + 1.2, z, .42), (4.8, h * .86, z, .46), (7.2, h * .45, z, .52), (7.4, -2.6, z, .60)], BON, 10, **CRM)
+        [m.tube([(g * 7.4, h * .42, z, .40), (g * 11.4, h * .10, z, .32), (g * 12.6, -3.6, z, .36)], BON, 8, **CRM) for g in (1, -1)]; [m.lathe([(.70, 0), (.55, 1.2), (.26, 3.6), (.001, 5.0)], (g * 12.6, -3.8, z), BON, 10, **CRM) for g in (1, -1)]
+        if i < 10:
+            z2 = z + 3.1; [m.box((.12, h * .50, 4.6), (g * 7.0, h * .20, z2), 0x7a4ad0, bevel=.03, glow=.34, paint=.3, edge=0, ao=0) for g in (1, -1)]; [m.box((.34, h * .52, .26), (g * 7.0, h * .20, z2 + q), BRS, bevel=.04, **COP) for g in (1, -1) for q in (-1.2, 0, 1.2)]
+    roof = lambda u, v: (lambda z, a: (math.sin(a) * 7.0, (13 + 3.2 * math.cos(z / 31 * 1.3)) * (.44 + .56 * max(0, math.cos(a)) ** .75), z))(-31 + 62 * u, (v - .5) * pi * .98); m.sheet(roof, 40, 18, SL, thick=.25, **{**CRM, 'edge': .9})
+    for z, s in ((38, 1), (-38, -1)): m.lathe([(8.4, -3), (8.2, 3.0), (7.2, 6.6), (4.6, 10.0), (1.6, 12.0), (.5, 12.6), (.4, 17.5), (.001, 19)], (0, 0, z), BON, 34, **CRM); [m.tube(loop3((0, y, z), r, 40, ay=(0, 0, 1), t=.26), BRS, 7, cap=False, **COP) for y, r in ((0, 8.5), (3.2, 8.3), (6.6, 7.3))]; [m.box((1.5, 3.6, .4), (math.sin(a) * 8.25, .9, z + math.cos(a) * 8.25), VIO, rot=(0, a, 0), bevel=.1, glow=1.6, paint=0, edge=0, ao=0) for a in np.linspace(0, 2 * pi, 13)[:-1]]
+    for g in (1, -1):   # the great abacus: three rails a side, and the beads that keep the count
+        for k, (x, y) in enumerate(((15.6, 6.0), (16.8, .6), (15.6, -4.8))):
+            m.tube([(g * x, y, -40, .22), (g * x, y, 40, .22)], BRS, 8, **COP); R = np.random.default_rng(k * 7 + (g > 0)); z = -37
+            while z < 37: r = R.uniform(1.15, 1.75); m.lathe([(.25, -r * .55), (r * .82, -r * .42), (r, 0), (r * .82, r * .42), (.25, r * .55)], (g * x, y, z), VIO if R.random() < .07 else (BON if R.random() < .45 else (0x8a5a34 if R.random() < .5 else 0x3a3344)), 16, rot=(pi / 2, 0, 0), **({'glow': .9, 'paint': .2, 'edge': 0} if R.random() < .05 else CRM)); z += r * 1.25 + (R.uniform(2, 5) if R.random() < .22 else 0)
+        for z in (-40, -20, 0, 20, 40): m.tube([(g * 15.4, 8.6, z, .42), (g * 17.4, .6, z, .50), (g * 15.4, -7.2, z, .42)], BON, 9, **CRM); m.tube([(g * 7.8, 3.8, z, .36), (g * 17.0, 2.4, z, .30)], BON, 8, **CRM)
+        for z in np.linspace(-30, 30, 7): m.lathe([(1.1, 0), (1.2, .5), (.80, 2.4), (.95, 3.4), (.70, 3.5)], (g * 9.0, -6.2, z), 0x3a3344, 16, rot=(0, 0, -g * pi / 2), **MET); m.ico((.5, .6, .6), (g * 12.3, -6.2, z), VIO, 1, glow=2.6, paint=0, edge=0, ao=0)
+    for z in (-26, 0, 26): h = 13 + 3.2 * math.cos(z / 31 * 1.3); [m.tube([(g * 5.2, h * .8, z, .55), (g * 6.0, h + 6, z, .46), (g * 3.2, h + 11, z, .42), (0, h + 12.4, z, .5)], BRS, 10, **COP) for g in (1, -1)]
+    m.lathe([(4.6, 0), (3.6, -4), (2.2, -11), (1.0, -19), (.001, -25)], (0, -11, 0), BON, 20, **CRM); [m.tube(loop3((0, -11 - y, 0), r, 30, ay=(0, 0, 1), t=.24), BRS, 7, cap=False, **COP) for y, r in ((1, 4.5), (6, 3.3), (12, 2.15), (17, 1.3))]
+    m = Mdl('w_lift'); m.lathe([(5.2, 0), (5.45, .2), (4.7, 1.3), (3.8, 3.3), (3.4, 5.6), (3.0, 7.4), (2.2, 8.5), (.9, 9.0), (.001, 9.1)], (0, 0, 0), 0x7a8f86, 40, **{**ENG, 'paint': .4}); m.lathe([(5.0, .1), (4.3, 1.4), (3.4, 3.4), (3.0, 5.6), (2.4, 7.4), (.001, 8.2)], (0, 0, 0), 0x2a2838, 30, **ENG); [m.tube(loop3((0, h, 0), r, 44, ay=(0, 0, 1), t=.16), BRS, 8, cap=False, **COP) for h, r in ((1.0, 4.95), (1.8, 4.5), (6.4, 3.32))]; m.lathe([(.001, .3), (2.2, .4), (2.8, 1.4), (1.9, 3.6), (.001, 4.2)], (0, 0, 0), VIO, 20, glow=3.2, paint=0, edge=0, ao=0); [m.box((.5, 1.7, .25), (math.sin(a) * 3.85, 4.0, math.cos(a) * 3.85), BRS, rot=(-.12, a, 0), bevel=.05, **COP) for a in np.linspace(0, 2 * pi, 13)[:-1]]
+    m = Mdl('w_link'); m.tube([(math.cos(a) * 1.5, math.sin(a) * 2.6 + (.7 if math.sin(a) > 0 else -.7), 0, .42) for a in np.linspace(0, 2 * pi, 31)], 0x4a5552, 10, cap=False, metal=.8, rough=.6, paint=.4, edge=.7)
+CAST['r_sky'] = r_sky

@@ -30,5 +30,16 @@
  "l5": ["Levy", "am_puck", 1.08, "Did you see that? It cut straight through the wall!"],
  "l6": ["Levy", "am_puck", 1.05, "I am up. I am up. Where is my helmet?"],
  "l7": ["Levy", "bm_george", 1.0, "Keep behind the stones and pick your shots."],
- "l8": ["Levy", "am_michael", 1.05, "More of them, over the rise!"]
+ "l8": ["Levy", "am_michael", 1.05, "More of them, over the rise!"],
+ "k1": ["Ona Brack", "bf_emma", 0.98, "Take a moment, Warden. Look at that. Three hundred feet of pier, and nothing under it but weather."],
+ "k2": ["Ona Brack", "bf_emma", 1.05, "Tallymoths, coming out of the sun! We cannot reach them. You can. Take hold of one."],
+ "k3": ["Ona Brack", "bf_emma", 1.05, "You threw it! You threw a whole aircraft at another aircraft! Do that again!"],
+ "k4": ["Ona Brack", "bf_emma", 1.05, "Wings, big ones. They have put harness on two of Vhorrun's brood. Do not kill the breath, Warden. Borrow it."],
+ "k5": ["Ona Brack", "bf_emma", 1.0, "Look at it burn. Somebody down there is going to have to explain that to an accountant."],
+ "k6": ["Auditor Maud Hexley", "bf_isabella", 0.95, "This is the Grand Tally. You are eleven people and a lamp. I have done the subtraction."],
+ "k7": ["Ona Brack", "bf_emma", 1.05, "It hangs from three bells. Tear them off, Warden, and it has nothing to hang from but you."],
+ "k8": ["Auditor Maud Hexley", "bf_isabella", 1.0, "That is one. We budgeted for one."],
+ "k9": ["Auditor Maud Hexley", "bf_isabella", 1.05, "All bells lost? Then what is holding us up? Who is holding us up?"],
+ "k10": ["Ona Brack", "bf_emma", 1.05, "You have got it. You have actually got it. Now swing it, Warden! Put it through their spire!"],
+ "k11": ["Ona Brack", "bf_emma", 0.98, "Count that."]
 }

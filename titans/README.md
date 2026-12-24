@@ -5,7 +5,7 @@ Four original browser games that share one engine. Each builds to a single HTML 
 - **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-six fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
 - **Faultborn** (`fault/`): an open-world sword action RPG set in a storm-wrecked Lompoc, California, built from open map data at true scale. Davin Rook, an original hero, carries the Keel, a slab of rail steel. Lock-on that calibrates, combos that branch on timing, a time-slowing cut you aim yourself, three classes with 108 evolving features each, two allies, three keepers, a giant boss, and nearly 3,000 buildings that break cell by cell.
 - **Rimebrand** (`rime/`): first person, frozen mountains, one blade of lamplight, the Rimebrand. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a forge for it (crystals, hilts, voices, staff and dual blades).
-  Its second story, **The Reckoning**, is an original war in four battles (the Bellfields, the Drowned Orchard, Stormwright's Breakwater, the Reckoning House): the Ember Levy with their fire-lances against the Reckoners, machines that keep count. Soldiers fight beside you, bolts can be sent back, bells stun machines, and a wheel of six powers is on `G`. Armies, armour, places, names and lines were all made for this game (`tools/war.py`, `rime/src/72-war.js`, `rime/src/75-theatres.js`).
+  Its second story, **The Reckoning**, is an original war in four battles (the Bellfields, the Drowned Orchard, Stormwright's Breakwater, the Reckoning House): the Ember Levy with their fire-lances against the Reckoners, machines that keep count. Soldiers fight beside you, bolts can be sent back, bells stun machines, and a wheel of six powers is on `G`. Armies, armour, places, names and lines were all made for this game (`tools/war.py`, `rime/src/72-war.js`, `rime/src/75-theatres.js`). Its third, **The High Moorings**, is fought at the sky: hold E to take hold of moth-winged fliers and harnessed dragons and let go to throw them, F to make a dragon burn for you, Q to slam, then tear the lift-bells off the *Grand Tally* and swing the ship through its own spire (`rime/src/77-sky.js`).
 - **Ombra Protocol** (`ombra/`): a first-person squad shooter you command by talking. Five missions at a rocket base, each with several ways through and choices that carry on. Orders come from the microphone, a dictation app, typing, clicks or hand signals on the webcam. The four teammates act on them, answer, remember and get better at what you ask of them. Buildings break into real pieces, a helicopter hunts with a searchlight, and guns are built from parts and ammunition made in different countries.
 
 The names, characters, worlds, stories, music and sounds are original.
@@ -17,11 +17,11 @@ The names, characters, worlds, stories, music and sounds are original.
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | classes | town | story | sides | screens
     node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | moon | mars | ice
-    node tests/rime.mjs       # story | court | moves | foes | kit | falls | screens 0-3
+    node tests/rime.mjs       # story | court | moves | foes | kit | falls | war | sky | screens 0-3
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
 
-`rime/tools/sounds.py` works out every breaking, falling and roaring sound in Rimebrand from code, with no recordings; `rime/tools/warsounds.py` does the same for bells, lances, rain and ships.
+`rime/tools/sounds.py` works out every breaking, falling and roaring sound in Rimebrand from code, with no recordings; `rime/tools/warsounds.py` does the same for bells, lances, rain and ships, and `rime/tools/skysounds.py` for the High Moorings.
 The Reckoning's voices are `rime/lines.json` read by Kokoro-82M (Apache-2.0) on this machine: `rime/tools/voices.py`.
 
 ## Effects and gifts
@@ -120,3 +120,4 @@ How Raven's Creed made its characters: a reference picture in an A-pose, turned 
 nine weapons, four guns, the Aegis suit, the light-blade hilts and the four spirits. Designs that resemble other people's characters
 or props were left behind, and so were the third-party saber recordings, which need their makers' permission to be hosted publicly.
 Reefplate and Kilnplate are new suits made for this game (`tools/cast.py`), as are Oona Frostmark, Bassa Kindle, Isaura Vant, Garrow Pike and Ansa Verrel.
+The High Moorings' fliers, ship, bells and chain are modelled in `tools/sky.py`: `blender -b --factory-startup --python tools/models.py -- assets/rime-sky.bin '' r_sky`.
