@@ -437,7 +437,15 @@
 "f3": "Nobody has heard from this station in nine days. If something out there starts to sing, do not listen. Break the crystals and get out.",
 "f3b": "That was the last one, and everything out there just woke up. Run.",
 "f3c": "We have you. Do not look back at it.",
-"air": "Your air is low. Find a rack, or get back to the rover."
+"air": "Your air is low. Find a rack, or get back to the rover.",
+"g1": "Ombra, you're in Las Vegas. Halcyon is auctioning a piece of the core tonight, in the vault of the Meridian casino. The street is full of people. Weapons low, and nobody looks at you twice.",
+"g1b": "You're inside. The vault is behind the cashier's cage. Someone in this city knows the code.",
+"g1c": "Vault open. Take the Seed, and be ready. The moment you lift it, they'll know.",
+"g2": "They know. Three helicopters, and every grey coat on the Strip. Get those people off the street and get to the south arch.",
+"g2b": "Good work. That's most of them clear.",
+"g3": "The cab is waiting at the arch. Go. Go now.",
+"g3c": "You're clear. Remind me never to insure that city.",
+"g4": "Cover's blown. They've seen your weapon. No point being polite now."
 }
 },
 "foe": {
@@ -454,6 +462,356 @@
 "flank": "Flank them! Go around!|Push up, push up!",
 "surr": "Don't shoot! I'm done! I'm done!",
 "smoke": "Sniper! Pop smoke!"
+}
+},
+"dot": {
+"v": "bf_alice",
+"sp": 0.92,
+"L": {
+"hi": "Don't stand behind me, dear. You'll change the luck.|Eleven hours on this machine. She's about to pay.",
+"again": "You again. Are you lucky or just loud?",
+"scare": "If you break this machine I will end you.",
+"calm": "Is it over? Good. My seat's still warm.",
+"talk": "My husband said I'd never win a thing. I won the divorce.",
+"tip": "The man in the back room keeps the vault. He sweats through his collar when he lies.",
+"go": "Leave? I'm up four dollars.",
+"sp": "Jackpot! I told you! I told every one of you!"
+}
+},
+"rex": {
+"v": "am_michael",
+"sp": 1.0,
+"L": {
+"hi": "Rex Velour, two shows nightly, tips accepted always.",
+"again": "My favourite audience. You came back.",
+"scare": "Keep it together, folks, this is all part of the act!",
+"calm": "Thank you, thank you. You've been a terrible crowd.",
+"talk": "Thirty years I've sung to people looking at their cards. One night somebody will look up.",
+"tip": "They cleared the high limit room at sundown. Men with cases. No manners.",
+"go": "The show ends when I say good night. Good night!",
+"sp": "Ladies and gentlemen, the man in the helmet!"
+}
+},
+"mord": {
+"v": "bm_fable",
+"sp": 0.96,
+"L": {
+"hi": "Pick a card. No. The other one you were thinking of.",
+"again": "Ah. I knew you would return. I didn't, but I knew.",
+"scare": "And now, for my final trick, I am leaving.",
+"calm": "Ta da. Everybody still has their fingers?",
+"talk": "Real magic is making a stranger feel seen for ten seconds. The rest is pockets.",
+"tip": "A lock is only a trick with one secret. That vault's secret is a tired man named Theo.",
+"go": "Consider me vanished.",
+"sp": "Behind you! Always behind you."
+}
+},
+"argent": {
+"v": "bm_lewis",
+"sp": 0.95,
+"L": {
+"hi": "You blinked first.",
+"again": "Still here. That is the job.",
+"scare": "I am a statue. I am a statue. I am a statue.",
+"calm": "Forty minutes without moving. A personal best.",
+"talk": "Nobody guards their words near a statue. You would not believe what I hear.",
+"tip": "The security men change over at the fountain. For half a minute, nobody watches the west door.",
+"go": "All right. But I want it known that I moved for you.",
+"sp": "Boo."
+}
+},
+"celeste": {
+"v": "af_nova",
+"sp": 0.98,
+"L": {
+"hi": "You're bleeding on my boulevard, soldier.",
+"again": "Back for more stitches?",
+"scare": "Heads down! Hands where I can see them bleeding!",
+"calm": "Anybody hurt? Sit. Let me look at you.",
+"talk": "Two tours as a medic, then ten years in feathers. The feathers are heavier.",
+"tip": "If those helicopters come low, get under the bridge or into the fountain mist. They can't see through water.",
+"go": "I'll take the scared ones with me. Come on, all of you!",
+"sp": "Hold still. This will sting, and then it won't."
+}
+},
+"kit": {
+"v": "af_jessica",
+"sp": 1.1,
+"L": {
+"hi": "Oh, this is amazing. Can you do that again but toward the light?",
+"again": "It's you! My numbers went insane!",
+"scare": "Oh my god. Oh my god. I'm still recording.",
+"calm": "Okay. So that happened. Like and leave a comment if you're alive.",
+"talk": "Four hundred people watch me. Three are my mum. Tonight feels bigger.",
+"tip": "I filmed a guard typing a code. Look, he covers it with his hand. Useless. But he does look right at Theo.",
+"go": "Fine! But I'm filming the running.",
+"sp": "Behind me is a real explosion! This is not a filter!"
+}
+},
+"toby": {
+"v": "am_puck",
+"sp": 0.88,
+"L": {
+"hi": "Are you the entertainment? My brother said there'd be entertainment.",
+"again": "Helmet man! Best man! Same thing!",
+"scare": "Ooh. Fireworks.",
+"calm": "Did we get married? Somebody got married.",
+"talk": "Tomorrow I'm marrying the kindest person I ever met. Tonight I lost my shoes. No, wait. Found them.",
+"tip": "I tried to hug a big round door in the back. It did not hug me.",
+"go": "Lead the way, captain. Which way is the way?",
+"sp": "Encore!"
+}
+},
+"priya": {
+"v": "af_sarah",
+"sp": 1.02,
+"L": {
+"hi": "We've been married for six hours. It's going well.",
+"again": "Hello again. Still married.",
+"scare": "Owen! Owen, hold my hand and run!",
+"calm": "Are you all right? Look at me. Are you all right?",
+"talk": "He planned everything. The flight, the chapel, the fountain. He did not plan this.",
+"tip": "The minister at the little chapel has a back door that goes right out to the south road.",
+"go": "We're going. Thank you. Owen, the bag. Leave the bag!",
+"sp": "If anyone asks, this was a perfect wedding."
+}
+},
+"owen": {
+"v": "am_liam",
+"sp": 1.0,
+"L": {
+"hi": "I had a list. None of this is on the list.",
+"again": "Oh good, it's the calm one.",
+"scare": "Get behind me, Priya! I've read about this!",
+"calm": "I protected us. I would like that remembered.",
+"talk": "I practised my vows for a year and then I just said, hello, it's you.",
+"tip": "I counted three helicopters. They go round in a loop. I like loops.",
+"go": "Right. Running. Running is on the list now.",
+"sp": "She's the brave one. I carry the snacks."
+}
+},
+"vance": {
+"v": "bm_george",
+"sp": 0.93,
+"L": {
+"hi": "Everything in this city is for sale. What are you selling?",
+"again": "Still alive. I would have bet against you.",
+"scare": "I pay people to stand in front of me. Where are they?",
+"calm": "Send me the bill. Actually, send it to Halcyon.",
+"talk": "I was invited to bid tonight. They call it the Seed. They won't say what grows from it.",
+"tip": "The auction is in the vault behind the cashier's cage. You did not hear it from a man in this suit.",
+"go": "My car will come to me. It always has.",
+"sp": "Ten thousand says the big sign falls."
+}
+},
+"inez": {
+"v": "af_kore",
+"sp": 0.98,
+"L": {
+"hi": "Table's open. Place your bets, or place that gun somewhere else.",
+"again": "Welcome back. The house remembers.",
+"scare": "Under the table! Everybody under the table!",
+"calm": "Chips down, hands flat, breathe. That's it.",
+"talk": "You learn people from this side of the felt. You hold still when you're frightened. That's a good hand.",
+"tip": "The cage is through the back, past my table. The keypad sticks on the seven.",
+"go": "I know the staff way out. I'll take my section with me.",
+"sp": "Winner. Don't look so surprised."
+}
+},
+"walt": {
+"v": "am_santa",
+"sp": 1.02,
+"L": {
+"hi": "Evening. Watch your step by the fountain, it's slippery.",
+"again": "You're a regular now.",
+"scare": "This way, folks! Walk, don't run! All right, run!",
+"calm": "Everybody accounted for? Let me count again.",
+"talk": "Twenty six years of night shifts. My whole job is making sure strangers get home.",
+"tip": "Those fellas in grey aren't ours. They took my office and my good chair.",
+"go": "I'll get them out. You just keep those men busy.",
+"sp": "Keep moving, sweetheart, you're doing fine."
+}
+},
+"manny": {
+"v": "am_adam",
+"sp": 1.04,
+"L": {
+"hi": "Cab? I go anywhere. I've been everywhere. Mostly the airport.",
+"again": "My friend! The meter is off for you.",
+"scare": "Not the cab! Shoot anything but the cab!",
+"calm": "Not one scratch. You see this? Not one.",
+"talk": "My daughter is at medical school. Every fare is a page of a textbook.",
+"tip": "When you need out, come to my cab at the south arch. I drive like I'm late, because I am always late.",
+"go": "I'm not leaving without a passenger. That is the whole business.",
+"sp": "Get in, get in, get in! Seat belts!"
+}
+},
+"amos": {
+"v": "am_onyx",
+"sp": 0.95,
+"L": {
+"hi": "The end is near. It's also about ten blocks long, with parking.",
+"again": "You came back. They always come back.",
+"scare": "I told you! Eleven years I told you!",
+"calm": "Well. Perhaps not tonight.",
+"talk": "I don't hate the lights, friend. I just wish they'd point at each other instead of the sky.",
+"tip": "There's something under this city that hums. I hear it at the back of the casino. It isn't pipes.",
+"go": "Then I shall walk with the frightened. That was always the work.",
+"sp": "Brothers and sisters, duck!"
+}
+},
+"finch": {
+"v": "am_echo",
+"sp": 1.14,
+"L": {
+"hi": "Whoa. Didn't see you there. Nice pockets.",
+"again": "Look, whatever it was, I sold it.",
+"scare": "Nope. Nope. Nope.",
+"calm": "Everyone's looking up. Beautiful night for business.",
+"talk": "I only take from people who won't miss it. And people who will, if I'm hungry.",
+"tip": "All right, all right! Here, take the grey man's card. It opens the vault. We're square.",
+"go": "Already leaving. You never saw me.",
+"sp": "Your watch? What watch?"
+}
+},
+"bea": {
+"v": "af_alloy",
+"sp": 0.96,
+"L": {
+"hi": "Thirty years on the force. I know a bad night when I smell one.",
+"again": "Still upright. Good. Reload when you can, not when you have to.",
+"scare": "Take cover! You, behind the engine block, not the door!",
+"calm": "Clear left. Clear right. My knees hurt.",
+"talk": "I retired to play bingo. Nobody shoots at you at bingo. I've missed this more than I'd say.",
+"tip": "Two on the bridge, one by the fountain, and the officer inside. That's how I'd do it.",
+"go": "I'll hold the corner till they're all through.",
+"sp": "Hey, grey boy! Over here!"
+}
+},
+"greg": {
+"v": "am_eric",
+"sp": 1.0,
+"L": {
+"hi": "Excuse me, is this the way to the way out?",
+"again": "Oh, hello! We've gone in a circle.",
+"scare": "Honey, get the camera! No, get down! No, get the camera!",
+"calm": "That was included in the package, I think.",
+"talk": "I'm at a conference for ceiling tiles. This is the best ceiling city in the world.",
+"tip": "This map says the road out is south, under the big arch. The map's been wrong twice.",
+"go": "South! I knew it! I'm almost certain!",
+"sp": "Say cheese!"
+}
+},
+"sal": {
+"v": "am_fenrir",
+"sp": 1.04,
+"L": {
+"hi": "Hot dog? It'll put you right. Nobody fights well hungry.",
+"again": "The usual? You have a usual now.",
+"scare": "I'm not leaving the cart! My father didn't leave the cart!",
+"calm": "See? The onions are fine. We're all fine.",
+"talk": "Four a.m. is my hour. Winners tip. Losers talk. I like the losers better.",
+"tip": "The boys in grey eat here. Three of them went in the back of the Meridian and only two ever come out.",
+"go": "You protect the cart, I'll think about it.",
+"sp": "On the house. Eat."
+}
+},
+"june": {
+"v": "af_aoede",
+"sp": 0.95,
+"L": {
+"hi": "Welcome to the Chapel of Eventually. Eventually, everyone comes in.",
+"again": "Back so soon? Bring someone this time.",
+"scare": "Inside! The door's open, it's always been open!",
+"calm": "There. Breathe. Nobody here is alone.",
+"talk": "I've married nine thousand couples. About half of them meant it, and the half that did would break your heart.",
+"tip": "My back door lets out on the south road. Send them to me and I'll see them through it.",
+"go": "A captain leaves last. So does a chapel.",
+"sp": "By the power vested in me, run!"
+}
+},
+"lionel": {
+"v": "am_liam",
+"sp": 1.18,
+"L": {
+"hi": "Is that real? Please tell me that isn't real.",
+"again": "Oh no. You're where the noise comes from.",
+"scare": "I knew it! I said it on the plane!",
+"calm": "I think I left my legs over there.",
+"talk": "My doctor said, go somewhere relaxing. I am changing doctors.",
+"tip": "I've found every exit in this street. The chapel, the arch, and a drain I don't want to talk about.",
+"go": "You don't have to tell me twice. You didn't have to tell me once!",
+"sp": "I'm going to lie down now."
+}
+},
+"mika": {
+"v": "af_sky",
+"sp": 1.08,
+"L": {
+"hi": "Can't stop! Mile nine!",
+"again": "Lap two! Hi!",
+"scare": "New personal best!",
+"calm": "Heart rate one ninety. That's actually fine.",
+"talk": "I run at night because the city's asleep. It has never once been asleep.",
+"tip": "I've done this loop four times. The guards at the west door never look left.",
+"go": "Sprint finish! Got it!",
+"sp": "On your left!"
+}
+},
+"otis": {
+"v": "am_adam",
+"sp": 0.88,
+"L": {
+"hi": "Mind the wet bit.",
+"again": "You're the one making the mess.",
+"scare": "Every night I sweep it. Every night.",
+"calm": "Right. Where did I leave that broom.",
+"talk": "City's like a floor. You never finish. You just do it well and go home.",
+"tip": "Breaker for the big signs is in the grey box by the diner. I've been told not to touch it.",
+"go": "Let me just do this corner.",
+"sp": "Look at this. Look at all of this."
+}
+},
+"theo": {
+"v": "bm_lewis",
+"sp": 0.9,
+"L": {
+"hi": "Don't mind me. I'm just working out how to go home.",
+"again": "You came back. Nobody does that.",
+"scare": "Of course. Of course this too.",
+"calm": "Still here. I suppose that means something.",
+"talk": "I ran the vault for them. Tonight I put my wages on red. It was black. It's a stupid way to be sad.",
+"tip": "You asked if I was all right. Nobody asked. The code is nineteen, forty seven, eleven. Take what's in there away from them.",
+"go": "Yes. Yes, I think I will go home.",
+"sp": "Tell them I said the house can lose."
+}
+},
+"zola": {
+"v": "bf_isabella",
+"sp": 0.92,
+"L": {
+"hi": "Sit. I see a long journey, and someone shooting at it.",
+"again": "As I foresaw. Mostly.",
+"scare": "I did not see that. I want to be honest, I did not see that.",
+"calm": "The cards are quiet again. So is my stomach.",
+"talk": "People don't pay me for the future. They pay to say their question out loud.",
+"tip": "I see water hiding you from the eyes in the sky. And I see a wheel that rolls where no wheel should.",
+"go": "I knew you would say that.",
+"sp": "The wheel turns! No, truly! Look!"
+}
+},
+"passer": {
+"v": "af_river",
+"sp": 1.05,
+"L": {
+"hi": "Hi. Is it always this busy?|Have you seen the fountain? You have to see the fountain.",
+"again": "Oh, hey.",
+"scare": "What was that?|Run! Run!|Somebody help us!",
+"calm": "Is it safe?",
+"talk": "First time in Vegas. It's a lot.",
+"tip": "Some security men told us to stay away from the Meridian tonight.",
+"go": "Okay. Okay, going!",
+"sp": "Did you see that?"
 }
 }
 }
