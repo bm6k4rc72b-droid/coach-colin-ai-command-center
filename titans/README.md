@@ -4,7 +4,8 @@ Four original browser games that share one engine. Each builds to a single HTML 
 
 - **Last Assize** (`assize/`): a brutal one-on-one fighter set in a drowned courthouse. Twenty-six fighters, a ladder, two-player, supers and finishers, an armoury (weapons, suits, dyes), the Lightforge (build-your-own light blades with their own sound) and four giant spirits to call.
 - **Faultborn** (`fault/`): an open-world flying action RPG. Hesk is the last hill-mason, and the ground breaks when he does. Three keepers, a giant boss, levels, side quests and land that can be broken.
-- **Rimebrand** (`rime/`): first person, frozen mountains, one light saber. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a saber forge (crystals, hilts, voices, staff and dual blades).
+- **Rimebrand** (`rime/`): first person, frozen mountains, one blade of lamplight, the Rimebrand. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a forge for it (crystals, hilts, voices, staff and dual blades).
+  Its second story, **The Reckoning**, is an original war in four battles (the Bellfields, the Drowned Orchard, Stormwright's Breakwater, the Reckoning House): the Ember Levy with their fire-lances against the Reckoners, machines that keep count. Soldiers fight beside you, bolts can be sent back, bells stun machines, and a wheel of six powers is on `G`. Armies, armour, places, names and lines were all made for this game (`tools/war.py`, `rime/src/72-war.js`, `rime/src/75-theatres.js`).
 - **Ombra Protocol** (`ombra/`): a first-person squad shooter you command by talking. Five missions at a rocket base, each with several ways through and choices that carry on. Orders come from the microphone, a dictation app, typing, clicks or hand signals on the webcam. The four teammates act on them, answer, remember and get better at what you ask of them. Buildings break into real pieces, a helicopter hunts with a searchlight, and guns are built from parts and ammunition made in different countries.
 
 The names, characters, worlds, stories, music and sounds are original.
@@ -20,7 +21,8 @@ The names, characters, worlds, stories, music and sounds are original.
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
 
-`rime/tools/sounds.py` works out every breaking, falling and roaring sound in Rimebrand from code, with no recordings.
+`rime/tools/sounds.py` works out every breaking, falling and roaring sound in Rimebrand from code, with no recordings; `rime/tools/warsounds.py` does the same for bells, lances, rain and ships.
+The Reckoning's voices are `rime/lines.json` read by Kokoro-82M (Apache-2.0) on this machine: `rime/tools/voices.py`.
 
 ## Effects and gifts
 
