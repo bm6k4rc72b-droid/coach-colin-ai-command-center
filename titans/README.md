@@ -15,7 +15,7 @@ The names, characters, worlds, stories, music and sounds are original.
     node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | story | sides | screens
-    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score
+    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | moon | mars | ice
     node tests/rime.mjs       # story | court | moves | foes | kit | falls | screens 0-3
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
@@ -56,6 +56,9 @@ Its stone, brick and snow surfaces are CC0 textures from Poly Haven. Grenze and 
 - **Score**: `ombra/tools/score.py` writes and mixes five layers that run in step (bed, voices, pulse, war, core). The game blends them live.
 - **Movement**: `48-motion.js` is motion matching. About seven times a second each nearby body searches 12,618 recorded moments for the one that fits its feet and its path, then blends into it. `ombra/tools/motion.py` packs the recordings into `ombra/assets/motion.bin`.
 - **Climbing**: `51-climb.js`. Ledges, walls, corners, wall runs and pull-ups work on anything solid, and each hand and foot finds its own hold. The squad follows over the same wall when it is the shorter way.
+- **Other worlds**: `55-fields.js` builds four extra places (a chapel ringed by trenches, the Moon, Mars, an ice moon) with their own ground, gravity, air and sky. `72-far.js` holds their missions. They are open from the start and leave the campaign save alone.
+- **The Hollow**: `63-hollow.js`. Five kinds of creature share one map of shortest paths, so dozens can hunt at once. They tear boards off windows and the big one walks through walls. `tools/ombra.py` models them and `ombra/tools/hollow_sounds.py` makes their voices.
+- **Nerves and gear**: `66-gear2.js`. Fear shakes the hands and rushes reloads but never moves the camera. Also the weapon boxes, your own drone (K), the six-seat rover and the air supply.
 - **Effects**: `54-forge.js` puts VFX Forge techniques to work: muzzle flashes, smoke, shield fields, storm lightning, glowing craters, burning debris, folding space and the core.
 - **Blasts**: `ombra/tools/blast_sim.py`, `blast_render.py` and `blast_sheet.py` simulate, film and pack the big explosion.
 
