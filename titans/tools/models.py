@@ -121,6 +121,6 @@ class Body(Mdl):
         s.sheet(fn, 44, 9, col, thick=thick, bind='skirt', **{**CLO, **k})
         if trim: s.sheet(lambda u, v: tuple(np.array(fn(u, .93 + .07 * v)) * [1.012, 1, 1.012]), 44, 1, trim, thick=thick + .004, bind='skirt', **ENG)
 exec(open(HERE + '/cast.py').read())
-CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); MODELS.clear()
-for k in (ONLY or CAST): CAST[k]()
+CAST = dict(tamsin=tamsin, ikelu=ikelu, bram=bram, sable=sable, assize=assize, oona=oona, bassa=bassa, isaura=isaura, garrow=garrow, ansa=ansa, suit_reef=suit_reef, suit_kiln=suit_kiln, hesk=hesk, sael=sael, tithe=tithe, folk_a=folk_a, folk_b=folk_b, pim=pim, court=court, wilds=wilds); exec(open(HERE + '/rime.py').read()); MODELS.clear()
+for k in (ONLY or [k for k in CAST if not k.startswith('r_')]): CAST[k]()
 exec(compile(TAIL, 'tail', 'exec')) if True else None
