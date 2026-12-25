@@ -1,0 +1,6 @@
+# Writes assets/snd/list.json from what is in the folder: python3 tools/soundlist.py
+import json, os, subprocess
+d = os.path.dirname(os.path.abspath(__file__)) + '/../'; s = d + 'assets/snd/'; L = json.load(open(d + 'src/lines.json')); dur = lambda f: round(float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f], capture_output=True, text=True).stdout), 2)
+G = dict(swish=.35, step=.26, wetstep=.3, tick=.35, land=.5, clang=.5, bump=.6, crash=.95, thump=.8, boom=1, dyno=1, horn=.45, gaspf=.35, gaspm=.35, hurtf=.4, hurtm=.45, ping=.35, punch=.8, punchbig=1, click=.4, door=.5, doorshut=.6, reload=.5, empty=.4, pistol=.8, smg=.6, shotgun=1, tune=.35, ui=.35, back=.3, cash=.45, crane=.5, ring=.4, blip=.35, star=.6, pass_=.8, fail=.7, shutter=.6, alarm=.35, drill=.5, jet=.5, splash=.8)
+F = sorted(f[:-4] for f in os.listdir(s) if f.endswith('.mp3')); sfx = {f: G.get(f.rstrip('0123456789'), .7) for f in F if f not in L and not f.startswith(('m_', 'r_'))}
+json.dump(dict(sfx=sfx, voice={i: dur(s + i + '.mp3') for i in L if os.path.exists(s + i + '.mp3')}), open(s + 'list.json', 'w'), separators=(',', ':')); print(len(sfx), 'sounds,', sum(i in F for i in L), 'of', len(L), 'lines,', sum(os.path.getsize(s + f) for f in os.listdir(s)) // 1024, 'KB')
