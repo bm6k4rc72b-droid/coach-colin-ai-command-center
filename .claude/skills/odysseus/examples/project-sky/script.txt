@@ -1,0 +1,38 @@
+# One shot per block. See guides/script.md and guides/storyboard.md.
+# Modern story arc, about 45 seconds. Every fact is on facts.md.
+
+[0:00] [Context] SEE: a wide noon sky, painted wet into wet, washes slowly from violet to blue  SHOT: WS, low angle, slow tilt up (we look up at the sky the question is about)  TEXT: WHY ISN'T THE SKY PURPLE?
+HEAR: The sky should be purple.
+
+[0:02] [Lean] SEE: a white beam of sunlight splits into a band of every colour across the sky  SHOT: WS, eye level, still (the beam splitting is the action)
+HEAR: Sunlight carries every colour, and air scatters violet even more than blue.
+
+[0:08] [Snapback] SEE: hard cut: the violet band flickers and goes pale  SHOT: MCU, eye level, still, hard cut (we are thrown onto the fading violet)
+HEAR: So why isn't it?
+
+[0:10] [Stakes 1] SEE: close: tiny dots of air knock short blue and violet strokes in every direction, red strokes slide straight past  SHOT: ECU, eye level, still (we are among the molecules)
+HEAR: Tiny air molecules bounce short light waves around the sky, many times more than red.
+
+[0:17] [Headfake 1] SEE: three quick marks: a thinner violet line leaving the sun, violet soaking into the top of the sky, an eye that barely lights up at violet  SHOT: MS, eye level, still, three quick cuts (one per reason)
+HEAR: Violet should win. But less of it leaves the sun, some is soaked up high, and our eyes barely see it.
+
+[0:26] [Rehook 1] SEE: the whole sky settles into clear blue, then the sun starts to sink  SHOT: WS, low angle, slow push in (time passes, the sun sinks)
+HEAR: So we see blue. Until evening.
+
+[0:29] [Stakes 2] SEE: the sun on the horizon; its beam crosses a long, thick band of air  SHOT: EWS, eye level, slow pan along the beam (the long path is the point)
+HEAR: At sunset, the light skims the horizon through far more air.
+
+[0:34] [Headfake 2] SEE: along the beam, the blue strokes peel off sideways one by one  SHOT: MCU, eye level, still (the strokes peel off in frame)
+HEAR: The blue is scattered out along the way,
+
+[0:37] [Rehook 2] SEE: the sky floods orange and red  SHOT: WS, low angle, still (the colour change is the action)
+HEAR: so mostly reds and yellows make it to you.
+
+[0:42] [Stakes 3] SEE: the red sky holds; the line of washes from noon to dusk side by side  SHOT: EWS, high angle, still (noon to dusk side by side, held)
+HEAR: The sky shows you what the air didn't throw away.
+
+[0:46] [Payoff] SEE: the same painted horizon, now red dust and a small blue glow around a setting sun  SHOT: WS, eye level, slow push in (a new world, the same horizon)
+HEAR: On Mars, it runs backwards. Fine dust lets blue through near the sun, so Martian sunsets are blue.
+
+[0:54] [Next] SEE: a white cloud drifts in  SHOT: WS, low angle, still
+HEAR: Next: why clouds are white.

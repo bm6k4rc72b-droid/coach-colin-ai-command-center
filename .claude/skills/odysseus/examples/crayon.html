@@ -1,0 +1,56 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Crayon: a child draws the family in front of the house. Waxy wobbly lines, scribble fills that miss the edges, a sun with a face, and a dog whose tail never stops.
+const K = kit(document.querySelector('canvas'), { hold: 3, fps: 24 }), c = K.c, { hash, clamp, mix, prog } = K;
+// rough cartridge paper, made once
+const paper = document.createElement('canvas'); paper.width = 1920; paper.height = 1080; { const p = paper.getContext('2d'); p.fillStyle = '#f6f1e4'; p.fillRect(0, 0, 1920, 1080);
+  for (let i = 0; i < 50000; i++) { const v = hash(i * 9.3); p.fillStyle = v > .5 ? 'rgba(150,130,100,.06)' : 'rgba(255,255,255,.5)'; p.fillRect(hash(i * 1.7) * 1920, hash(i * 3.9) * 1080, 2, 2) } }
+// a wax stroke: laid three times slightly apart, then the paper tooth shows through in a broken dash
+let B = 0; function cray(pts, col, { w = 10, u = 1, seed = 1, close } = {}) { if (u <= 0) return; for (let k = 0; k < 3; k++) K.line(pts, { w: w * (1 - k * .22), color: col, wob: 3.2, upTo: u, seed: seed + k * 13 + B * 7, close });
+  c.save(); c.setLineDash([1 + hash(seed) * 2, 3 + hash(seed * 2) * 4, 2, 6 + hash(seed * 3) * 5]); c.lineDashOffset = hash(seed * 7) * 20; K.line(pts, { w: w * .5, color: 'rgba(246,241,228,.4)', wob: 3.2, upTo: u, seed: seed + B * 7, close }); c.restore() }
+const circ = (x, y, rx, ry = rx, n = 26) => [...Array(n + 1)].map((_, k) => [x + Math.cos(k / n * 6.283 - 1.4) * rx * (1 + (hash(k + x) - .5) * .06), y + Math.sin(k / n * 6.283 - 1.4) * ry]);
+// scribble fill: a fast zigzag back and forth across the shape, allowed to wander past the outline a little
+function scrib(x0, y0, x1, y1, col, u, seed, { clip, step = 16, w = 12 } = {}) { if (u <= 0) return; c.save(); if (clip) c.clip(clip);
+  // two passes, the second lighter and at another slant, strokes uneven in spacing and length like a hand in a hurry
+  for (const [pass, tilt, a] of [[0, .9, .7], [1, -.6, .4]]) { const pts = []; let x = x0 - step * 2; for (let k = 0; x <= x1 + step * 2; k++) { const h = q => hash(k * q + seed * 3.3 + pass * 51); x += step * (.55 + h(1.7) * .9); const top = k % 2 === 0, len = (y1 - y0) * (.75 + h(2.9) * .35); pts.push([x + (top ? tilt * (y1 - y0) * .25 : 0), top ? y1 - len : y1 + (h(4.1) - .3) * 18]) }
+    c.globalAlpha = a; K.line(pts, { w: w * (pass ? .8 : 1), color: col, wob: 3, upTo: u, seed: seed + pass * 9 }) } c.restore() }
+const P = pts => { const p = new Path2D(); pts.forEach(([x, y], k) => k ? p.lineTo(x, y) : p.moveTo(x, y)); p.closePath(); return p };
+const ROOF = [[1100, 520], [1350, 300], [1600, 520]], DRESS = [[620, 630], [535, 805], [705, 805]];
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#f6f1e4'); B = K.boil() % 3; c.drawImage(paper, 0, 0);
+  // the sun, its rays, then its face
+  scrib(130, 80, 330, 320, '#ffd23a', prog(.1, .7, 'line'), 3, { clip: P(circ(230, 200, 100)) }); cray(circ(230, 200, 100), '#f5a623', { u: prog(0, .4, 'line'), seed: 2 });
+  for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + .2; cray([[230 + Math.cos(a) * 125, 200 + Math.sin(a) * 125], [230 + Math.cos(a) * 190, 200 + Math.sin(a) * 190]], '#f5a623', { w: 9, u: prog(.6 + i * .04, .7 + i * .04), seed: 30 + i }) }
+  if (t > 1.1) { c.fillStyle = '#3a2a1a'; [[200, 180], [262, 180]].forEach(([x, y]) => { c.beginPath(); c.ellipse(x, y, 9, 13, 0, 0, 7); c.fill() }); cray([[192, 225], [215, 248], [248, 248], [270, 225]], '#d0453a', { w: 8, u: prog(1.1, 1.4), seed: 41 }) }
+  // the house: walls, chimney, roof, door, window
+  scrib(1170, 535, 1530, 860, '#f19ab0', prog(2.2, 2.9, 'line'), 7, { step: 20 }); cray([[1150, 520], [1550, 520], [1550, 860], [1150, 860]], '#c43d4b', { u: prog(1.3, 1.9, 'line'), seed: 5, close: true });
+  cray([[1460, 440], [1460, 360], [1510, 360], [1510, 470]], '#6b3d22', { u: prog(1.8, 2, 'line'), seed: 6 });
+  scrib(1100, 300, 1600, 520, '#d0453a', prog(2.9, 3.5, 'line'), 9, { clip: P(ROOF), step: 22 }); cray(ROOF, '#9b2a2a', { u: prog(1.9, 2.3, 'line'), seed: 8, close: true });
+  scrib(1300, 700, 1400, 860, '#8a5a35', prog(3.5, 3.8, 'line'), 10, { step: 12 }); cray([[1300, 860], [1300, 700], [1400, 700], [1400, 860]], '#5b3520', { u: prog(3.4, 3.6, 'line'), seed: 10 });
+  scrib(1420, 580, 1510, 660, '#7cc6f2', prog(3.8, 4, 'line'), 11, { step: 12 }); cray([[1420, 580], [1510, 580], [1510, 660], [1420, 660]], '#2a6fb8', { u: prog(3.7, 3.9, 'line'), seed: 12, close: true }); cray([[1465, 580], [1465, 660]], '#2a6fb8', { w: 7, u: prog(3.9, 4), seed: 13 }); cray([[1420, 620], [1510, 620]], '#2a6fb8', { w: 7, u: prog(3.95, 4.05), seed: 14 });
+  // grass: green scribble along the bottom and a fringe of zigzag blades, flowers
+  scrib(0, 880, 1920, 1080, '#5fbf4a', prog(4, 4.8, 'line'), 15, { step: 26, w: 16 });
+  cray([...Array(49)].map((_, i) => [i * 40, 878 - (i % 2) * 28]), '#2f8f34', { w: 8, u: prog(4, 4.6, 'line'), seed: 16 });
+  [[90, 980, '#d0453a'], [1700, 960, '#8a4fd0'], [1820, 1000, '#ffd23a']].forEach(([x, y, col], i) => { const u = prog(4.6 + i * .1, 4.8 + i * .1); cray([[x, y + 60], [x, y]], '#2f8f34', { w: 7, u, seed: 60 + i }); if (u >= 1) cray(circ(x, y, 22), col, { w: 9, seed: 70 + i }) });
+  // the family: dad, mum, the kid, holding hands
+  const skin = '#e08a5a', head = (x, y, r, at, s) => { cray(circ(x, y, r), skin, { u: prog(at, at + .3, 'line'), seed: s }); if (t > at + .3) { c.fillStyle = '#2a1d14'; c.beginPath(); c.arc(x - r * .35, y - r * .1, 6, 0, 7); c.arc(x + r * .35, y - r * .1, 6, 0, 7); c.fill(); cray([[x - r * .4, y + r * .3], [x, y + r * .5], [x + r * .4, y + r * .3]], '#d0453a', { w: 6, seed: s + 1 }) } };
+  head(420, 560, 55, 5, 80); cray([[375, 515], [395, 490], [420, 500], [445, 488], [468, 512]], '#6b3d22', { w: 14, u: prog(5.3, 5.5), seed: 82 });
+  cray([[420, 615], [420, 780]], '#2a6fb8', { w: 14, u: prog(5.3, 5.5), seed: 83 }); cray([[420, 780], [378, 880]], '#2a6fb8', { u: prog(5.5, 5.6), seed: 84 }); cray([[420, 780], [462, 880]], '#2a6fb8', { u: prog(5.55, 5.65), seed: 85 }); cray([[340, 735], [420, 660], [525, 712]], '#2a6fb8', { u: prog(5.6, 5.8), seed: 86 });
+  head(620, 580, 50, 5.8, 90); cray([[575, 560], [560, 650]], '#f5c400', { w: 12, u: prog(6.1, 6.2), seed: 92 }); cray([[665, 560], [680, 650]], '#f5c400', { w: 12, u: prog(6.15, 6.25), seed: 93 }); cray([[580, 535], [620, 522], [660, 535]], '#f5c400', { w: 14, u: prog(6.1, 6.2), seed: 94 });
+  scrib(540, 640, 700, 800, '#c879e0', prog(6.4, 6.7, 'line'), 95, { clip: P(DRESS), step: 14 }); cray(DRESS, '#8a3fb0', { u: prog(6.1, 6.4, 'line'), seed: 96, close: true });
+  cray([[595, 805], [590, 880]], '#8a3fb0', { u: prog(6.4, 6.5), seed: 97 }); cray([[648, 805], [655, 880]], '#8a3fb0', { u: prog(6.45, 6.55), seed: 98 }); cray([[525, 712], [590, 680]], '#8a3fb0', { u: prog(6.5, 6.6), seed: 99 }); cray([[652, 680], [735, 760]], '#8a3fb0', { u: prog(6.55, 6.65), seed: 100 });
+  head(800, 700, 40, 6.6, 110); cray([[772, 668], [778, 645], [792, 662], [800, 640], [810, 662], [822, 645], [828, 668]], '#222', { w: 8, u: prog(6.9, 7), seed: 112 });
+  cray([[800, 740], [800, 820]], '#2f8f34', { w: 12, u: prog(6.9, 7), seed: 113 }); cray([[800, 820], [775, 880]], '#2f8f34', { u: prog(7, 7.1), seed: 114 }); cray([[800, 820], [825, 880]], '#2f8f34', { u: prog(7.05, 7.15), seed: 115 }); cray([[735, 760], [800, 770], [860, 740]], '#2f8f34', { u: prog(7.1, 7.25), seed: 116 });
+  // the dog, and its tail, which wags from the moment it is drawn
+  const du = prog(7.3, 7.7, 'line'); scrib(895, 800, 1025, 860, '#c58a4a', prog(7.6, 7.9, 'line'), 120, { clip: P(circ(960, 830, 70, 32)), step: 12 });
+  cray(circ(960, 830, 70, 32), '#7a4a22', { u: du, seed: 121 }); cray(circ(1040, 790, 30), '#7a4a22', { u: prog(7.5, 7.7), seed: 122 }); cray([[1022, 768], [1008, 805]], '#4a2a12', { w: 12, u: prog(7.7, 7.8), seed: 123 });
+  [915, 945, 980, 1005].forEach((x, i) => cray([[x, 855], [x + (i % 2 ? 4 : -4), 890]], '#7a4a22', { w: 9, u: prog(7.8 + i * .04, 7.9 + i * .04), seed: 124 + i }));
+  if (t > 7.9) { const a = Math.sin(t * 14) * .5; cray([[892, 820], [892 - Math.cos(a + .8) * 55, 820 - Math.sin(a + .8) * 55]], '#7a4a22', { w: 9, seed: 130 }); c.fillStyle = '#2a1d14'; c.beginPath(); c.arc(1050, 782, 5, 0, 7); c.fill(); c.beginPath(); c.arc(1068, 796, 6, 0, 7); c.fill() }
+  // clouds and birds
+  [[700, 170, 1], [1020, 120, .8]].forEach(([x, y, s], i) => { const u = prog(8 + i * .25, 8.3 + i * .25, 'line'); const pts = [...Array(31)].map((_, k) => { const a = k / 30 * 6.283, r = (1 + .18 * Math.cos(a * 5)) * s; return [x + Math.cos(a) * 110 * r, y + Math.sin(a) * 50 * r] }); cray(pts, '#3a7fd0', { w: 8, u, seed: 140 + i }) });
+  [[560, 330], [640, 300], [860, 290]].forEach(([x, y], i) => { const f = Math.sin(t * 6 + i) * 8; cray([[x - 26, y - 8 + f], [x, y + 6], [x + 26, y - 8 + f]], '#222', { w: 7, u: prog(8.5 + i * .1, 8.6 + i * .1), seed: 150 + i }) });
+  // the title, written last, the Y the wrong way round
+  const title = 'MY FAMILY', tu = prog(8.8, 9.6, 'line'); c.save(); c.font = '700 92px "Comic Sans MS","Segoe Print",cursive'; c.textBaseline = 'middle';
+  [...title].forEach((ch, i) => { if (i / title.length >= tu) return; const x = 1290 + i * 64, y = 150 + Math.sin(i * 1.7) * 12; c.save(); c.translate(x, y); c.rotate((hash(i * 5.5) - .5) * .25); if (i === 8) c.scale(-1, 1); c.fillStyle = ['#d0453a', '#2a6fb8', '#2f8f34', '#8a3fb0'][i % 4]; c.globalAlpha = .9; c.fillText(ch, -28, 0); c.restore() }); c.restore() },
+  sounds: [{ t: 0, type: 'scratch', gain: .4, dur: .7 }, { t: 1.1, type: 'pop', gain: .5 }, { t: 1.3, type: 'scratch', gain: .35, dur: 1 }, { t: 2.2, type: 'scratch', gain: .4, dur: 1.4 }, { t: 4, type: 'scratch', gain: .4, dur: .8 }, { t: 5, type: 'scratch', gain: .3, dur: 2.2 }, { t: 7.3, type: 'scratch', gain: .3, dur: .6 }, { t: 7.9, type: 'boing', gain: .5 }, { t: 8.5, type: 'pluck', gain: .4, pitch: 1.8 }, { t: 8.8, type: 'scratch', gain: .35, dur: .8 }],
+  music: { bpm: 104, notes: 'C4 E4 G4 E4 F4 A4 G4 E4 D4 F4 E4 C4 G4 G4 C5 C5', gain: .28, to: 9.6 } };
+</script>

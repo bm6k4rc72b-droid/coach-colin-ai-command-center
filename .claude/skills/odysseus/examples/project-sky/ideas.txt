@@ -1,0 +1,6 @@
+# One idea per line. Score each 1-5:  idea | click 4 | make 3 | edge 5
+The sky is not blue because it reflects the ocean: the real reason, and why sunsets turn red | click 4 | make 5 | edge 3
+Violet light scatters even more than blue, so why isn't the sky purple? | click 5 | make 5 | edge 4
+On Mars the sky is butterscotch and the sunsets are blue: the same rule, backwards | click 5 | make 4 | edge 5
+What if Earth's air were twice as thick: the colour of noon | click 3 | make 3 | edge 4
+The man who answered it: Lord Rayleigh, 1871 | click 2 | make 3 | edge 3

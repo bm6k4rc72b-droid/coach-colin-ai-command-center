@@ -1,0 +1,23 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Animatic</title><style>body{margin:0;overflow:hidden;background:#111}canvas{display:block}</style><canvas></canvas>
+<script>
+const S=[{"t":0,"d":4,"see":"a brown wave rolls down a cobbled street toward the camera","hear":"In January 1919, a wave of molasses swept through Boston.","text":"","shot":"WS, low, still AT: street","move":"still","pic":""},{"t":4,"d":4,"see":"a steel tank by the harbour, rivets straining","hear":"A tank holding 2.3 million gallons burst open.","text":"","shot":"MS, low, slow push in AT: harbour","move":"push","pic":""},{"t":8,"d":5,"see":"the wave swallows a horse and wagon","hear":"The wave stood 25 feet high and moved at 35 miles an hour.","text":"","shot":"EWS, high, still AT: street","move":"still","pic":""},{"t":13,"d":4,"see":"a worker's hands stuck in the cold brown flood","hear":"And as it cooled, it set around everyone it caught.","text":"","shot":"insert, still AT: street WHO: worker","move":"still","pic":""},{"t":17,"d":4,"see":"the worker's face, eyes up at the grey sky","hear":"21 people died in the North End.","text":"","shot":"CU, eye level, still AT: street WHO: worker","move":"still","pic":""},{"t":21,"d":5.5,"see":"the quiet street, brown to the windows","hear":"In 2016, Harvard researchers found the cold had made it several times thicker.","text":"","shot":"EWS, high, crane up AT: street","move":"crane up","pic":""}],T=26.50,cv=document.querySelector('canvas'),c=cv.getContext('2d');let W,H;
+const fit=()=>{W=cv.width=innerWidth;H=cv.height=innerHeight};fit();addEventListener('resize',fit);
+const img={};const ready=Promise.all(S.filter(s=>s.pic).map(s=>new Promise(r=>{const i=new Image();i.onload=i.onerror=()=>r();i.src=s.pic;img[s.pic]=i})));
+const wrap=(t,x,y,mw,lh)=>{const w=t.split(/\s+/);let l='',ys=[];for(const k of w){const n=l?l+' '+k:k;if(c.measureText(n).width>mw&&l){ys.push(l);l=k}else l=n}if(l)ys.push(l);ys.forEach((s,i)=>c.fillText(s,x,y+i*lh));return ys.length};
+const ease=x=>x<.5?2*x*x:1-(-2*x+2)**2/2;
+function draw(t){t=Math.min(t,T-1e-3);const i=Math.max(0,S.findIndex((s,k)=>t<s.t+s.d||k===S.length-1)),s=S[i],p=ease(Math.min(1,Math.max(0,(t-s.t)/s.d)));
+ const m=Math.min(W,H);c.fillStyle='#ececec';c.fillRect(0,0,W,H);c.save();
+ let z=1,dx=0,dy=0;const mv=s.move;if(mv==='push'||mv==='zoom in')z=1+.12*p;else if(mv==='pull'||mv==='zoom out'||mv==='crane up')z=1.12-.12*p;else if(mv==='pan left')dx=.06*(p-.5)*W;else if(mv==='pan right'||mv==='track')dx=-.06*(p-.5)*W;else if(mv==='tilt up')dy=.06*(p-.5)*H;else if(mv==='tilt down'||mv==='crane down')dy=-.06*(p-.5)*H;else if(mv==='handheld'){dx=Math.sin(t*7)*W*.004;dy=Math.cos(t*5)*H*.004}
+ if(mv==='pan left'||mv==='pan right'||mv==='track'||mv==='tilt up'||mv==='tilt down'||mv==='crane down')z=1.08;
+ c.translate(W/2+dx,H/2+dy);c.scale(z,z);c.translate(-W/2,-H/2);
+ const I=s.pic&&img[s.pic];if(I&&I.naturalWidth){const r=Math.max(W/I.naturalWidth,H/I.naturalHeight);c.drawImage(I,(W-I.naturalWidth*r)/2,(H-I.naturalHeight*r)/2,I.naturalWidth*r,I.naturalHeight*r)}
+ else{c.strokeStyle='#bbb';c.lineWidth=1;for(const f of[1/3,2/3]){c.beginPath();c.moveTo(W*f,0);c.lineTo(W*f,H);c.moveTo(0,H*f);c.lineTo(W,H*f);c.stroke()}
+  c.fillStyle='#555';c.textAlign='center';c.font='600 '+Math.round(m*.05)+'px system-ui,sans-serif';wrap(s.see||'(no picture yet)',W/2,H*.4,W*.8,m*.065)}
+ c.restore();c.textAlign='left';c.font='700 '+Math.round(m*.032)+'px system-ui,sans-serif';const tag=String(i+1).padStart(2,'0')+(s.shot?'  '+s.shot:'');
+ c.fillStyle='#000a';c.fillRect(m*.02,m*.02,c.measureText(tag).width+m*.03,m*.05);c.fillStyle='#fff';c.fillText(tag,m*.035,m*.055);
+ if(s.text){c.textAlign='center';c.font='800 '+Math.round(m*.06)+'px system-ui,sans-serif';c.lineWidth=m*.012;c.strokeStyle='#000';c.lineJoin='round';const y=H*(H>W?.22:.16);c.strokeText(s.text,W/2,y);c.fillStyle='#fff';c.fillText(s.text,W/2,y)}
+ if(s.hear){c.textAlign='center';c.font='600 '+Math.round(m*.04)+'px system-ui,sans-serif';const lh=m*.05,mw=W*.86,y=H*(H>W?.72:.84);c.fillStyle='#000b';const n=Math.ceil(c.measureText(s.hear).width/mw)+.4;c.fillRect(W*.05,y-lh*.85,W*.9,lh*n);c.fillStyle='#fff';wrap(s.hear,W/2,y,mw,lh)}
+ c.fillStyle='#e33';c.fillRect(0,H-4,W*t/T,4)}
+let ext=false;window.film={seconds:T,ready,draw:t=>{ext=true;draw(t)}};
+let t0=null;ready.then(()=>{const f=n=>{if(ext)return;if(t0===null)t0=n;draw(((n-t0)/1000)%T);requestAnimationFrame(f)};requestAnimationFrame(f)});
+</script>

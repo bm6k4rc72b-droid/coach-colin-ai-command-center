@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8"><title>Megamind</title>
+<style>
+body{margin:0;font:13px system-ui,sans-serif;background:#101114;color:#ddd;overflow:hidden}
+#bar{position:fixed;top:8px;left:8px;z-index:1;background:#1c1e24e6;padding:8px;border-radius:6px;max-width:440px}
+input{width:300px;padding:4px;background:#000;color:#eee;border:1px solid #444}input::placeholder{color:#9a9a9a}
+#info{white-space:pre-wrap;margin-top:6px;max-height:60vh;overflow:auto}#key span{margin-right:8px;cursor:default}
+</style>
+<div id="bar"><input id="q" placeholder="search a fault, a fix, a style, a project" autofocus> <span id="cnt"></span><div id="key"></div><div id="info">Click a node to see its links. Drag to pan, wheel to zoom.</div></div>
+<canvas id="c"></canvas>
+<script>
+const G = __DATA__;
+const COL = { project: '#e6c229', stage: '#8a8f98', style: '#f17105', tool: '#d11149', check: '#1a8fe3', fault: '#ff4d4d', fix: '#3ddc84', lesson: '#b388ff', taste: '#ff8fd6', result: '#00d1c1', rung: '#ffffff', study: '#9ccc65' };
+const cv = document.getElementById('c'), x = cv.getContext('2d'), q = document.getElementById('q'), info = document.getElementById('info');
+let W, H; const fit = () => { W = cv.width = innerWidth; H = cv.height = innerHeight; }; fit();
+const N = G.nodes.map(([id, k, l, n]) => ({ id, k, l, n })), byId = new Map(N.map(n => [n.id, n]));
+const E = G.edges.map(([s, t, r, h]) => ({ s: byId.get(s), t: byId.get(t), r, h })).filter(e => e.s && e.t);
+const adj = new Map(N.map(n => [n, []])); E.forEach(e => { adj.get(e.s).push([e.t, e]); adj.get(e.t).push([e.s, e]); });
+document.getElementById('key').innerHTML = Object.entries(COL).map(([k, c]) => `<span style="color:${c}">&#9679; ${k} ${N.filter(n => n.k === k).length}</span>`).join('');
+let shown = [], links = [], cam = { x: 0, y: 0, z: 1 }, heat = 0, pick = null;
+// above 2000 nodes: one bubble per kind, sized by its count; a click opens it
+const BIG = N.length > 2000;
+const bubbles = () => Object.keys(COL).map(k => ({ id: 'kind:' + k, k, l: k + ' (' + N.filter(n => n.k === k).length + ')', n: N.filter(n => n.k === k).length, members: N.filter(n => n.k === k) })).filter(b => b.n);
+function view(list, extra = []) {
+  shown = [...list, ...extra]; const S = new Set(shown);
+  links = E.filter(e => S.has(e.s) && S.has(e.t));
+  shown.forEach((n, i) => { if (n.x === undefined) { const a = i * 2.4, r = 14 * Math.sqrt(i + 1); n.x = Math.cos(a) * r; n.y = Math.sin(a) * r; } n.vx = n.vy = 0; });
+  document.getElementById('cnt').textContent = shown.length + ' shown of ' + N.length; heat = 1;
+  for (let i = 0; i < 400 && heat > 0.05; i++) step(); // settle before the first frame, so the graph opens untangled
+  requestAnimationFrame(tick);
+}
+const rad = n => n.members ? 8 + Math.sqrt(n.n) * 2 : 3 + Math.min(9, Math.sqrt(n.n || 1) * 1.5);
+// a plain force layout: links pull, nodes push, it cools and then stops moving
+function tick() { step(); draw(); if (heat > 0.02 && shown.length) requestAnimationFrame(tick); }
+function step() {
+  const k = heat * 0.6, cell = 60, grid = new Map();
+  shown.forEach(n => { const g = Math.floor(n.x / cell) + ',' + Math.floor(n.y / cell); (grid.get(g) || grid.set(g, []).get(g)).push(n); });
+  for (const a of shown) { const gx = Math.floor(a.x / cell), gy = Math.floor(a.y / cell);
+    for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) for (const b of grid.get((gx + i) + ',' + (gy + j)) || []) if (a !== b) { let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy || 1; if (d2 < 14400) { const f = 400 / d2; a.vx += dx * f * k; a.vy += dy * f * k; } }
+    a.vx -= a.x * 0.002 * k; a.vy -= a.y * 0.002 * k; }
+  for (const e of links) { const dx = e.t.x - e.s.x, dy = e.t.y - e.s.y, d = Math.hypot(dx, dy) || 1, f = (d - 45) * 0.08 * k; e.s.vx += dx / d * f; e.s.vy += dy / d * f; e.t.vx -= dx / d * f; e.t.vy -= dy / d * f; }
+  for (const n of shown) { n.x += n.vx; n.y += n.vy; n.vx *= 0.5; n.vy *= 0.5; }
+  heat *= 0.99;
+}
+function draw() {
+  x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W, H); x.setTransform(cam.z, 0, 0, cam.z, W / 2 + cam.x, H / 2 + cam.y);
+  for (const e of links) { x.strokeStyle = e.h === 'seen' ? '#ffffff30' : e.h === 'inferred' ? '#ffffff18' : '#ff4d4d22'; x.setLineDash(e.h === 'unsure' ? [3, 3] : []); x.beginPath(); x.moveTo(e.s.x, e.s.y); x.lineTo(e.t.x, e.t.y); x.stroke(); }
+  x.setLineDash([]);
+  for (const n of shown) { x.fillStyle = COL[n.k] || '#aaa'; x.globalAlpha = pick && pick !== n && !adj.get(pick)?.some(([m]) => m === n) ? 0.25 : 1; x.beginPath(); x.arc(n.x, n.y, rad(n), 0, 7); x.fill();
+    if (n.members || n === pick || cam.z > 1.6 || shown.length < 150 || (n.n > 2 && shown.length < 300)) { x.fillStyle = '#eee'; x.font = 11 / Math.max(1, cam.z * 0.8) + 'px system-ui'; x.fillText(n.l.slice(0, 60), n.x + rad(n) + 2, n.y + 4); } }
+  x.globalAlpha = 1;
+}
+const at = (ex, ey) => { const px = (ex - W / 2 - cam.x) / cam.z, py = (ey - H / 2 - cam.y) / cam.z; return shown.find(n => Math.hypot(n.x - px, n.y - py) <= rad(n) + 3); };
+let drag = null;
+cv.onmousedown = e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; };
+onmousemove = e => { if (!drag) return; cam.x = drag.cx + e.clientX - drag.x; cam.y = drag.cy + e.clientY - drag.y; drag.moved = drag.moved || Math.abs(e.clientX - drag.x) > 3; draw(); };
+onmouseup = e => { const was = drag; drag = null; if (!was || was.moved) return; const n = at(e.clientX, e.clientY); if (!n) return;
+  if (n.members) { view(n.members.slice(0, 600), bubbles().filter(b => b.k !== n.k)); return; }
+  pick = n; info.textContent = `${n.l}\n${n.k}, seen ${n.n}x\n\n` + adj.get(n).slice(0, 40).map(([m, e]) => (e.s === n ? '-' + e.r + '-> ' : '<-' + e.r + '- ') + m.l + ' (' + e.h + ')').join('\n'); draw(); };
+cv.onwheel = e => { e.preventDefault(); cam.z = Math.max(0.1, Math.min(8, cam.z * (e.deltaY < 0 ? 1.15 : 0.87))); draw(); };
+onresize = () => { fit(); draw(); };
+// search: the best match and its neighbourhood (two steps, capped), so a few thousand nodes stay readable
+q.oninput = () => { const s = q.value.trim().toLowerCase(); pick = null; if (!s) return start();
+  const hit = N.filter(n => n.l.toLowerCase().includes(s) || n.id.toLowerCase().includes(s)).sort((a, b) => b.n - a.n);
+  if (!hit.length) { document.getElementById('cnt').textContent = 'no match'; return; }
+  const S = new Set(hit.slice(0, 20)); for (const h of [...S]) for (const [m] of adj.get(h)) { S.add(m); if (S.size < 300) for (const [m2] of adj.get(m)) if (S.size < 300) S.add(m2); }
+  view([...S]); pick = hit[0]; };
+const start = () => BIG ? view(bubbles()) : view(N);
+start();
+</script>

@@ -1,0 +1,15 @@
+{
+  "about": "One still from a text prompt: ComfyUI's own default graph (SDXL or any single-file checkpoint). Runs on 6 GB and up.",
+  "models": "checkpoints/sd_xl_base_1.0.safetensors (or set --ckpt to another checkpoint in models/checkpoints)",
+  "tried": "untried on a real card in this repo; the graph is ComfyUI's default and the harness runs it against a stand-in",
+  "slots": { "prompt": "6.text", "negative": "7.text", "seed": "3.seed", "steps": "3.steps", "cfg": "3.cfg", "width": "5.width", "height": "5.height", "ckpt": "4.ckpt_name", "name": "9.filename_prefix" },
+  "graph": {
+    "3": { "class_type": "KSampler", "inputs": { "seed": 1, "steps": 25, "cfg": 7, "sampler_name": "euler", "scheduler": "normal", "denoise": 1, "model": ["4", 0], "positive": ["6", 0], "negative": ["7", 0], "latent_image": ["5", 0] } },
+    "4": { "class_type": "CheckpointLoaderSimple", "inputs": { "ckpt_name": "sd_xl_base_1.0.safetensors" } },
+    "5": { "class_type": "EmptyLatentImage", "inputs": { "width": 1024, "height": 1024, "batch_size": 1 } },
+    "6": { "class_type": "CLIPTextEncode", "inputs": { "text": "", "clip": ["4", 1] } },
+    "7": { "class_type": "CLIPTextEncode", "inputs": { "text": "text, watermark, blurry, extra fingers", "clip": ["4", 1] } },
+    "8": { "class_type": "VAEDecode", "inputs": { "samples": ["3", 0], "vae": ["4", 2] } },
+    "9": { "class_type": "SaveImage", "inputs": { "filename_prefix": "odysseus", "images": ["8", 0] } }
+  }
+}

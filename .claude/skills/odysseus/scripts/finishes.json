@@ -1,0 +1,18 @@
+{
+ "none": "",
+ "clean": "",
+ "paper": "noise=alls=5:allf=u",
+ "grain": "noise=alls=8:allf=t",
+ "canvas": "noise=alls=9:allf=u,unsharp=5:5:0.4",
+ "stone": "noise=alls=11:allf=u,eq=saturation=0.92",
+ "cel": "unsharp=3:3:0.3",
+ "film": "noise=alls=6:allf=t,eq=contrast=1.04:saturation=0.95,vignette=PI/6",
+ "mono": "hue=s=0,eq=contrast=1.15,noise=alls=7:allf=t,vignette=PI/5",
+ "silent": "hue=s=0,eq=contrast=1.1,curves=all='0/0.04 1/0.95',noise=alls=14:allf=t,vignette=PI/4",
+ "print": "noise=alls=8:allf=u,chromashift=cbh=1:crh=-1",
+ "pixel": "scale=iw/4:-2:flags=neighbor,scale=iw*4:-2:flags=neighbor",
+ "crt": "chromashift=cbh=2:crh=-2,drawgrid=w=iw:h=4:t=1:c=black@0.25,vignette=PI/5",
+ "vhs": "gblur=sigma=0.8,chromashift=cbh=5:crh=-5,eq=saturation=1.2:contrast=0.95,noise=alls=10:allf=t,drawgrid=w=iw:h=4:t=1:c=black@0.12",
+ "glow": "split[a][b];[b]gblur=sigma=14[c];[a][c]blend=all_mode=screen:all_opacity=0.45",
+ "twos": "noise=alls=3:allf=u"
+}

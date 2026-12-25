@@ -1,0 +1,39 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Film noir: a late office. Blind shadows cut the wall, smoke rolls through the bars of light, and heels stop outside the frosted door. Black and white, one low lamp, grain.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 24 }), c = K.c, { hash, clamp, mix, prog } = K;
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, s = u => u * u * (3 - 2 * u), h = (a, b) => hash(a * 57.3 + b * 131.7); return mix(mix(h(i, j), h(i + 1, j), s(fx)), mix(h(i, j + 1), h(i + 1, j + 1), s(fx)), s(fy)) };
+// the blind: bars of street light falling across the wall at a slant
+function blinds(a) { c.save(); c.globalCompositeOperation = 'lighter'; c.filter = 'blur(3px)'; for (let k = 0; k < 11; k++) { c.fillStyle = `rgba(200,200,200,${a})`; c.beginPath(); c.moveTo(820, 40 + k * 70); c.lineTo(1920, 180 + k * 92); c.lineTo(1920, 222 + k * 92); c.lineTo(820, 74 + k * 70); c.fill() } c.restore() }
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#000'); const z = 1.02 + t * .006; c.setTransform(z, 0, 0, z, -1100 * (z - 1), -540 * (z - 1));
+  // wall and floor in greys
+  c.fillStyle = '#2a2a2a'; c.fillRect(0, 0, 1920, 1080); c.fillStyle = '#141414'; c.fillRect(0, 860, 1920, 220);
+  blinds(.22 + Math.sin(t * 1.4) * .01);
+  // the frosted door on the left, lit from the corridor; a shape walks up and stops at 8.4 s
+  c.fillStyle = '#5c5c5c'; c.fillRect(150, 180, 420, 680); const dg = c.createLinearGradient(0, 220, 0, 600); dg.addColorStop(0, '#b4b4b4'); dg.addColorStop(1, '#8a8a8a'); c.fillStyle = dg; c.fillRect(200, 230, 320, 380);
+  c.fillStyle = '#2a2a2a'; c.font = '700 40px Georgia,serif'; c.textAlign = 'center'; c.fillText('PRIVATE', 360, 300); c.fillText('INQUIRIES', 360, 345);
+  const w = prog(5.6, 8.4, 'out'); if (t > 5.6) { const sx = mix(600, 380, w), s = mix(.6, 1, w), step = t < 8.4 ? Math.abs(Math.sin(t * 5.2)) * 6 : 0; c.save(); c.beginPath(); c.rect(200, 230, 320, 380); c.clip(); c.filter = `blur(${mix(14, 7, w)}px)`; c.fillStyle = `rgba(20,20,20,${.25 + .5 * w})`; c.translate(sx, 640 - step); c.scale(s, s);
+    c.beginPath(); c.ellipse(0, -330, 70, 18, 0, 0, 7); c.fill(); c.beginPath(); c.arc(0, -300, 42, 0, 7); c.fill(); c.beginPath(); c.moveTo(-70, -250); c.quadraticCurveTo(0, -270, 70, -250); c.lineTo(50, -60); c.lineTo(80, 60); c.lineTo(-80, 60); c.lineTo(-50, -60); c.closePath(); c.fill(); c.restore() }
+  c.strokeStyle = '#0a0a0a'; c.lineWidth = 14; c.strokeRect(200, 230, 320, 380); c.fillStyle = '#9a9a9a'; c.beginPath(); c.arc(530, 640, 12, 0, 7); c.fill();
+  // the desk, the low lamp and its pool of light
+  c.fillStyle = '#0e0e0e'; c.fillRect(900, 700, 1020, 60); c.fillRect(940, 760, 40, 200); c.fillRect(1840, 760, 40, 200);
+  const lp = c.createRadialGradient(1230, 690, 0, 1230, 690, 420); lp.addColorStop(0, 'rgba(240,240,240,.55)'); lp.addColorStop(1, 'rgba(240,240,240,0)'); c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = lp; c.beginPath(); c.ellipse(1230, 700, 420, 90, 0, 0, 7); c.fill(); c.restore();
+  c.fillStyle = '#1a1a1a'; c.beginPath(); c.moveTo(1150, 560); c.lineTo(1310, 560); c.lineTo(1270, 500); c.lineTo(1190, 500); c.closePath(); c.fill(); c.fillRect(1224, 560, 12, 140); c.fillRect(1180, 690, 100, 12);
+  c.fillStyle = '#d0d0d0'; c.fillRect(1330, 680, 130, 22); c.fillStyle = '#8a8a8a'; c.save(); c.translate(1050, 672); c.rotate(-.05); c.fillRect(0, 0, 150, 26); c.restore();
+  // the man at the desk, seen from behind: hat brim edge, shoulders, the cigarette hand
+  const turn = prog(8.4, 9.2) * 30; c.fillStyle = '#050505'; c.beginPath(); c.moveTo(1440, 1080); c.lineTo(1470, 820); c.quadraticCurveTo(1600, 740, 1730, 820); c.lineTo(1760, 1080); c.fill();
+  c.beginPath(); c.arc(1600 - turn * .4, 700, 70, 0, 7); c.fill(); c.beginPath(); c.ellipse(1600 - turn, 652, 150, 26, -.05, 0, 7); c.fill(); c.beginPath(); c.moveTo(1530 - turn, 650); c.lineTo(1545 - turn, 570); c.lineTo(1660 - turn, 570); c.lineTo(1675 - turn, 650); c.fill();
+  c.strokeStyle = '#060606'; c.lineWidth = 42; c.lineCap = 'round'; c.beginPath(); c.moveTo(1490, 880); c.quadraticCurveTo(1420, 800, 1460, 735); c.stroke(); c.fillStyle = '#e8e8e8'; c.fillRect(1470, 716, 46, 7); c.fillStyle = `rgba(255,255,255,${.6 + .4 * Math.sin(t * 3)})`; c.beginPath(); c.arc(1518, 719, 4, 0, 7); c.fill();
+  // smoke: soft puffs rising from the tip, curling, brighter where they cross a bar of light
+  c.save(); c.globalCompositeOperation = 'lighter'; for (let i = 0; i < 140; i++) { const age = ((t * .45 + i / 140) % 1), born = t - age / .45; if (born < 0) continue; const y = 712 - age * 640, x = 1518 + (vn(i * .3, born * .6) - .5) * 80 * age + Math.sin(age * 6 + i) * 40 * age - age * 160, r = 10 + age * 70;
+    const inBar = ((y - 40 - (x - 820) * (140 / 1100) * .66) % 70 + 70) % 70 < 34 ? 1 : .4, a = .07 * (1 - age) * inBar; const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(230,230,230,${a})`); g.addColorStop(1, 'rgba(230,230,230,0)'); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } c.restore();
+  // rain streaks on the window glass behind the blinds, seen only in the bright bars
+  c.save(); c.globalCompositeOperation = 'lighter'; c.strokeStyle = 'rgba(255,255,255,.06)'; c.lineWidth = 2; for (let i = 0; i < 80; i++) { const x = 900 + hash(i * 3.7) * 1020, y = (hash(i) * 1100 + t * 900) % 1100; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 4, y + 30); c.stroke() } c.restore();
+  // the lens: hard vignette, flicker, grain, a hair in the gate
+  c.setTransform(1, 0, 0, 1, 0, 0); const f = Math.floor(t * 24); c.fillStyle = `rgba(0,0,0,${hash(f) * .06})`; c.fillRect(0, 0, 1920, 1080);
+  const v = c.createRadialGradient(1000, 520, 300, 960, 540, 1150); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080);
+  for (let i = 0; i < 2200; i++) { const g = hash(i * 1.37 + f * 91.1); c.fillStyle = g > .5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.12)'; c.fillRect(hash(i * 2.11 + f * 7.7) * 1920, hash(i * 3.31 + f * 3.3) * 1080, 2, 2) }
+  if (f % 37 < 3) { c.strokeStyle = 'rgba(0,0,0,.5)'; c.lineWidth = 2; c.beginPath(); c.moveTo(300 + hash(f) * 1300, 0); c.quadraticCurveTo(320 + hash(f) * 1300, 200, 290 + hash(f) * 1300, 380); c.stroke() } },
+  sounds: [{ t: 0, type: 'wind', dur: 10, gain: .3 }, { t: 0, type: 'hum', dur: 10, gain: .12 }, ...[...Array(12)].map((_, i) => ({ t: 5.7 + i * .24, type: 'step', gain: .15 + i * .04 })), { t: 8.5, type: 'thud', gain: .5 }, { t: 9.1, type: 'scratch', gain: .2, dur: .4 }],
+  music: { bpm: 60, notes: 'D3 F3 A3 C4 B2 D3 F3 A3 G2 A#2 D3 F3 A2 C#3 E3 G3', gain: .32, to: 9.6 } };
+</script>

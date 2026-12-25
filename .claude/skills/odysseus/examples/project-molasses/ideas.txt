@@ -1,0 +1,4 @@
+# One idea per line. Score each 1-5:  idea | click 4 | make 3 | edge 5
+Why a molasses flood killed 21 people in Boston | click 5 | make 4 | edge 3
+Interesting facts about molasses | click 1 | make 4 | edge 1
+The sweetest disaster in history | click 4 | make 4 | edge 3

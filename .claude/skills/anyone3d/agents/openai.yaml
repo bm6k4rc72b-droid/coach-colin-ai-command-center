@@ -1,0 +1,4 @@
+interface:
+  display_name: "Anyone3D"
+  short_description: "Turn a portrait into an editable Blender head"
+  default_prompt: "Use $anyone3d to generate a smile, closed-mouth and open-mouth sheet from my portrait. Split the sheet and show me all three images for approval before building the Blender head."

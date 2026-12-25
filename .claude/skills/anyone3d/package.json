@@ -1,0 +1,7 @@
+{
+  "name": "anyone3d",
+  "license": "MIT",
+  "private": true,
+  "description": "Optional pre-pass for high-density single-primitive Tripo GLBs",
+  "dependencies": {"three": "0.187.0"}
+}

@@ -1,0 +1,56 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Puppet stop-motion: a small girl in a woven coat lifts a lantern in a miniature night wood. 12 frames a second, each a still of a real set: the weave shifts, leaves drop, the light is practical.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 12 }), c = K.c, { hash, clamp, mix, prog } = K;
+let F = 0; const jit = (k, a = 1.8) => (hash(F * 5.7 + k * 11.3) - .5) * a;
+// the far wood, painted once and thrown out of focus as a long lens would
+const far = document.createElement('canvas'); far.width = 1920; far.height = 1080; { const p = far.getContext('2d'), g = p.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#0c1628'); g.addColorStop(1, '#1d2b3a'); p.fillStyle = g; p.fillRect(0, 0, 1920, 1080);
+  for (let i = 0; i < 26; i++) { const x = hash(i * 3.1) * 1920, w = 30 + hash(i * 5) * 70; p.fillStyle = `rgb(${18 + hash(i) * 14 | 0},${30 + hash(i * 2) * 16 | 0},${36 + hash(i * 4) * 20 | 0})`; p.fillRect(x, 0, w, 1080) }
+  for (let i = 0; i < 60; i++) { p.fillStyle = `rgba(255,214,140,${hash(i * 7) * .5})`; p.beginPath(); p.arc(hash(i * 1.3) * 1920, hash(i * 2.9) * 700, 6 + hash(i) * 16, 0, 7); p.fill() } }
+// felt leaf: a soft-edged shape with a stitched vein
+function leaf(x, y, s, rot, col) { c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); c.fillStyle = col; c.beginPath(); c.moveTo(0, -40); c.quadraticCurveTo(30, -10, 0, 40); c.quadraticCurveTo(-30, -10, 0, -40); c.fill();
+  c.strokeStyle = 'rgba(255,240,210,.45)'; c.setLineDash([5, 5]); c.lineWidth = 2; c.beginPath(); c.moveTo(0, -32); c.lineTo(0, 34); c.stroke(); c.restore() }
+// woven cloth: a fill crossed by threads; the threads re-sit a little every frame, as fabric does under a puppeteer's fingers
+function weave(path, col, dark, seed) { c.save(); c.fillStyle = col; c.fill(path); c.clip(path); c.lineWidth = 2.2;
+  for (let k = -60; k < 60; k++) { c.strokeStyle = k % 2 ? dark : 'rgba(255,255,255,.08)'; const o = k * 9 + jit(seed + k, 1.2); c.beginPath(); c.moveTo(600 + o, 300); c.lineTo(600 + o + 500, 1100); c.stroke(); c.beginPath(); c.moveTo(600 + o + 500, 300); c.lineTo(600 + o, 1100); c.stroke() }
+  const g = c.createLinearGradient(820, 0, 1120, 0); g.addColorStop(0, 'rgba(0,0,0,.45)'); g.addColorStop(.6, 'rgba(0,0,0,0)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); c.restore(); c.strokeStyle = 'rgba(30,15,10,.6)'; c.setLineDash([7, 6]); c.lineWidth = 2; c.stroke(path); c.setLineDash([]) }
+const P = f => { const p = new Path2D(); f(p); return p };
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#0c1628'); F = Math.floor(t * 12);
+  c.save(); c.filter = 'blur(9px)'; c.drawImage(far, -20, -20, 1960, 1120); c.restore();
+  // lantern: lifted from 2.0 to 3.4 s, struck at 3.8, swings after
+  const lift = prog(2, 3.4, 'both'), lit = clamp((t - 3.8) * 2.5) * (t > 3.8 && t < 4.1 && F % 2 ? .4 : 1), sw = Math.sin(t * 2.2) * .12 * prog(3.4, 4.2), LX = mix(1110, 1150, lift), LY = mix(860, 520, lift);
+  // the glow of a real bulb on the set: warm on everything near, falling off fast
+  if (lit > 0) { c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(LX, LY + 60, 0, LX, LY + 60, 620); g.addColorStop(0, `rgba(255,190,100,${.55 * lit})`); g.addColorStop(.35, `rgba(255,150,70,${.18 * lit})`); g.addColorStop(1, 'rgba(255,150,70,0)'); c.fillStyle = g; c.fillRect(0, 0, 1920, 1080); c.restore() }
+  // the mossy ground of the miniature
+  c.fillStyle = '#24321f'; c.beginPath(); c.moveTo(0, 900); c.bezierCurveTo(500, 860, 1300, 880, 1920, 890); c.lineTo(1920, 1080); c.lineTo(0, 1080); c.fill();
+  for (let i = 0; i < 500; i++) { const x = hash(i * 1.7) * 1920, y = 890 + hash(i * 2.3) * 190; c.fillStyle = `rgba(${90 + hash(i) * 60 | 0},${120 + hash(i * 3) * 60 | 0},60,${.25 + .3 * lit * clamp(1 - Math.hypot(x - LX, y - LY) / 700)})`; c.beginPath(); c.arc(x, y, 3 + hash(i * 5) * 6, 0, 7); c.fill() }
+  // a mushroom and a stone, sculpted props
+  c.fillStyle = '#d8cbb2'; c.fillRect(640, 820, 26, 80); c.fillStyle = '#b5402f'; c.beginPath(); c.ellipse(653, 820, 70, 40, 0, Math.PI, 7); c.fill(); c.fillStyle = '#efe4cc'; [[-30, -18], [8, -30], [34, -12]].forEach(([dx, dy]) => { c.beginPath(); c.arc(653 + dx, 820 + dy, 7, 0, 7); c.fill() });
+  // the girl: boots, woven coat, scarf, head with a sculpted face and yarn hair
+  const gx = 960 + jit(1), gy = 900, look = prog(7.8, 8.6);
+  c.fillStyle = '#3a2418'; c.beginPath(); c.ellipse(gx - 40, gy - 6, 36, 18, 0, 0, 7); c.ellipse(gx + 40, gy - 6, 36, 18, 0, 0, 7); c.fill();
+  weave(P(p => { p.moveTo(gx - 60, gy - 330); p.quadraticCurveTo(gx - 150, gy - 120, gx - 140, gy - 20); p.lineTo(gx + 140, gy - 20); p.quadraticCurveTo(gx + 150, gy - 120, gx + 60, gy - 330); p.closePath() }), '#2f5d7a', 'rgba(15,35,55,.55)', 3);
+  // the lantern arm: a sleeve bending up to the handle
+  const sx = gx + 55, sy = gy - 290; weave(P(p => { p.moveTo(sx - 10, sy - 20); p.quadraticCurveTo(sx + 110, sy + 60 - lift * 140, LX - 6, LY - 40); p.lineTo(LX + 26, LY - 20); p.quadraticCurveTo(sx + 120, sy + 110 - lift * 120, sx + 10, sy + 40); p.closePath() }), '#2f5d7a', 'rgba(15,35,55,.55)', 9);
+  c.fillStyle = '#e8b892'; c.beginPath(); c.arc(LX + 8, LY - 34, 20, 0, 7); c.fill();
+  c.save(); c.translate(LX, LY - 20); c.rotate(sw); c.strokeStyle = '#2a2420'; c.lineWidth = 5; c.beginPath(); c.moveTo(-20, 0); c.quadraticCurveTo(0, -24, 20, 0); c.stroke(); c.fillStyle = '#3b332b'; c.fillRect(-36, 0, 72, 16); c.fillRect(-30, 110, 60, 16);
+  c.fillStyle = lit > 0 ? `rgba(255,${200 + lit * 30 | 0},${120 + lit * 40 | 0},${.35 + lit * .6})` : 'rgba(120,110,90,.5)'; c.fillRect(-26, 16, 52, 94); c.strokeStyle = '#2a2420'; c.lineWidth = 6; c.strokeRect(-26, 16, 52, 94);
+  if (lit > 0) { c.fillStyle = '#fff6d8'; c.beginPath(); c.ellipse(0, 62, 8, 14 + Math.sin(t * 17) * 2, 0, 0, 7); c.fill() } c.restore();
+  // scarf
+  c.fillStyle = '#b8402f'; c.beginPath(); c.ellipse(gx, gy - 330, 78, 26, 0, 0, 7); c.fill(); c.fillRect(gx - 64, gy - 330, 30, 120 + jit(5, 4));
+  // head: turned toward the lantern, then up at the moth
+  const hxp = gx + 6 + lift * 10, hyp = gy - 430, tilt = -.08 - look * .25; c.save(); c.translate(hxp, hyp); c.rotate(tilt);
+  c.strokeStyle = '#4a2a1a'; c.lineWidth = 8; for (let i = 0; i < 22; i++) { const sd = i < 11 ? -1 : 1, k = i % 11; c.beginPath(); c.moveTo(sd * (40 + k * 4), -70 + k * 6); c.quadraticCurveTo(sd * (100 + jit(i + 20, 6)), 20 + k * 8, sd * (90 + k * 3) + jit(i + 40, 6), 110 + hash(i) * 40); c.stroke() }
+  const hg = c.createRadialGradient(-20, -30, 10, 0, 0, 110); hg.addColorStop(0, '#f4d3b8'); hg.addColorStop(1, '#c99272'); c.fillStyle = hg; c.beginPath(); c.ellipse(0, 0, 86, 96, 0, 0, 7); c.fill();
+  c.fillStyle = '#4a2a1a'; c.beginPath(); c.ellipse(0, -52, 92, 56, 0, Math.PI, 7); c.fill(); c.strokeStyle = '#5e3824'; c.lineWidth = 5; for (let i = 0; i < 16; i++) { const x = -84 + i * 11; c.beginPath(); c.moveTo(x * .6, -104); c.quadraticCurveTo(x, -70, x + jit(i + 20, 4), -40 + Math.abs(x) * .15); c.stroke() }
+  const ex = 30 + lift * 6, ey = -10 - look * 14; c.fillStyle = '#20140e'; [[-6, 0], [44, 2]].forEach(([dx, dy]) => { c.beginPath(); c.ellipse(dx + ex - 20, ey + dy, 9, 12, 0, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(dx + ex - 17, ey + dy - 4, 3, 0, 7); c.fill(); c.fillStyle = '#20140e' });
+  c.fillStyle = 'rgba(220,110,100,.45)'; c.beginPath(); c.arc(ex + 44, 30, 16, 0, 7); c.fill(); c.strokeStyle = '#7a3a2a'; c.lineWidth = 4; c.beginPath(); c.arc(ex + 14, 44, 14, .3, 2.6 - (lit > 0 ? 0 : .8)); c.stroke(); c.restore();
+  // a moth comes to the light after 5.4 s, in little stop-motion hops
+  if (t > 5.4) { const u = prog(5.4, 7.6, 'out'), mx = mix(1500, LX + 50, u) + Math.sin(F * 1.7) * 26 * (1 - u * .6), my = mix(300, LY - 100, u) + Math.cos(F * 2.3) * 20; c.fillStyle = '#e8dcc4'; const fl = F % 2 ? 1 : .4; c.beginPath(); c.ellipse(mx - 12, my, 18, 10 * fl, -.4, 0, 7); c.ellipse(mx + 12, my, 18, 10 * fl, .4, 0, 7); c.fill() }
+  // felt leaves fall one frame at a time, and blurred leaves frame the shot close to the lens
+  for (let i = 0; i < 9; i++) { const st = i * 1.1, u = ((t - st) / 4.5); if (u < 0 || u > 1) continue; leaf(200 + hash(i * 3) * 1500 + Math.sin(u * 8 + i) * 50, -50 + u * 1000, .7 + hash(i) * .5, u * 5 + i, ['#c8742f', '#d89a3a', '#9a3e24'][i % 3]) }
+  c.save(); c.filter = 'blur(14px)'; [[60, 120, 2.2, .4], [140, 980, 2.6, -.6], [1840, 200, 2.4, 2.4], [1800, 1000, 2.8, 1.9]].forEach(([x, y, s, r], i) => leaf(x, y, s, r + jit(i + 70, .02), '#2c4424')); c.restore();
+  c.fillStyle = `rgba(255,230,200,${hash(F * 3) * .025})`; c.fillRect(0, 0, 1920, 1080) },
+  sounds: [{ t: 0, type: 'wind', dur: 10, gain: .25 }, { t: 2, type: 'step', gain: .4 }, { t: 3.5, type: 'click', gain: .4 }, { t: 3.8, type: 'scratch', gain: .4 }, { t: 3.9, type: 'hum', dur: 6, gain: .15 }, { t: 6.8, type: 'pluck', gain: .35, pitch: 1.8 }, { t: 8.2, type: 'ding', gain: .3 }],
+  music: { bpm: 70, notes: 'E4 G4 B4 G4 C4 E4 A4 E4 D4 F#4 A4 F#4 B3 D4 G4 B4', gain: .26, to: 9.6 } };
+</script>

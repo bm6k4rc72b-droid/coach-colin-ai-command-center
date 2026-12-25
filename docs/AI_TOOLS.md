@@ -524,3 +524,14 @@ One browser game runs on one engine, so not everything here can be inside the sa
 | MakeHuman base meshes, Quaternius Universal Animation Library, CMU motion capture, Poly Haven | Bodies, moves and surfaces |
 | Kokoro-82M, FluidSynth, MuseScore General | Voices and the orchestra in the score |
 | Playwright | Plays the whole game and checks it: `npm test` |
+
+## Film skills from the "3D film studio" post
+
+| Skill | What it does | Notes |
+| --- | --- | --- |
+| [cinematic-blender-shots](https://github.com/Prithvi-Web/cinematic-city-blender) (MIT) | Photoreal Blender shots built with code | Its Manhattan crowd, vehicle and rooftop code is baked into the games |
+| [anyone3d](https://github.com/CharlieDreemur/Anyone3D) (MIT) | One portrait to an editable Blender head | Stops for a yes on the three expressions. The Tripo and Meshy routes are optional and paid |
+| [astra-animation](https://github.com/systoai-design/astra-animation) (MIT) | Directing 3D product films | One camera journey, handoffs, motion checks |
+| [odysseus](https://github.com/shihaanhussain/odysseus) (MIT code, CC BY 4.0 styles) | 5,110 picture and video styles, idea to finished video | Large extras: `scripts/install-odysseus-extras.sh`. Checked for updates only when asked |
+
+The post's fifth skill is sent only by private message to people who comment, so it is not installed.

@@ -1,0 +1,6 @@
+# Budget. One line per paid step:  item | how many | cost each | tries
+unit: dollars
+pictures, drawn in code    | 6 | 0 | 1
+voice, my own              | 1 | 0 | 1
+music, made score          | 1 | 0 | 1
+seconds: 30

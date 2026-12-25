@@ -1,0 +1,59 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;background:#fbfaf6;overflow:hidden}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Why you cannot tickle yourself. Source for the facts: Blakemore, Wolpert and Frith, "Why can't you tickle yourself?", NeuroReport, 2000.
+const K = kit(document.querySelector('canvas'), { hold: 2, fps: 24 }), INK = '#16161a', RED = '#e5402f', BG = '#fbfaf6', F = '"Segoe Print","Bradley Hand","Comic Sans MS",cursive';
+const say = (s, x, y, at, o = {}) => K.text(s, x, y, { font: F, color: INK, size: 62, upTo: K.clamp((K.t - at) / (o.d || Math.max(.35, s.length * .028))), ...o });
+const feather = (x, y, rot, s = 1, up = 1) => { const c = K.c; c.save(); c.translate(x, y); c.rotate(rot); c.scale(s, s); const o = { color: RED, w: 7, wob: 1.6, upTo: up }; K.line([[0, 0], [60, -8], [150, -4]], o); for (let i = 0; i < 6; i++) { K.line([[52 + i * 17, -7], [72 + i * 17, -32 + i * 2]], { ...o, seed: i, w: 6 }); K.line([[52 + i * 17, -6], [74 + i * 17, 18 - i]], { ...o, seed: i + 9, w: 6 }) } c.restore() };
+const ground = y => K.line([[160, y], [700, y + 3], [1250, y - 2], [1760, y + 2]], { w: 6, wob: 1.5, color: INK });
+const ha = (x, y, at, n = 5) => { for (let i = 0; i < n; i++) { const u = K.clamp((K.t - at - i * .16) / 1.1); if (u > 0 && u < 1) K.text('HA', x + (K.hash(i + 4) - .5) * 330, y - u * 190 - i * 14, { font: F, weight: 700, size: 54 + K.hash(i) * 34, color: RED, rot: (K.hash(i * 3) - .5) * .5, alpha: 1 - u * u }) } };
+const tw = (t, f = 22) => Math.sin(t * f);
+const brain = (x, y, s, o = {}) => { const p = []; for (let i = 0; i <= 40; i++) { const a = i / 40 * Math.PI * 2, r = s * (1 + .09 * Math.sin(a * 7 + .4)); p.push([x + Math.cos(a) * r * 1.22, y + Math.sin(a) * r * .92]) } K.line(p, { w: 8, color: INK, wob: 2, fill: '#fff', ...o }); if ((o.upTo ?? 1) >= 1) { for (const [a, b] of [[-.75, -.35], [-.2, -.55], [.4, -.45], [-.6, .4], [0, .5], [.55, .4]]) K.line([0, 1, 2, 3, 4].map(i => [x + s * (a + (i - 2) * .12), y + s * (b + Math.sin(i * 1.6 + a * 9) * .09)]), { w: 5, color: INK, wob: 1.2 }) } };
+function s1(t) { // wrong answer, said confidently
+  ground(880); const u = K.snap('stand', { ...K.poses.stand, handL: [.1, -.56], handR: [.13, -.52] }, .5), wig = t > .9 ? tw(t, 18) * .012 : 0; u.handR = [u.handR[0] + wig, u.handR[1]];
+  const g = K.figure(960, 880, 520, u, { face: t > 1.7 ? 'smug' : 'plain' }); feather(g.hand[0] + 4, g.hand[1], -2.7 + wig * 8, .9);
+  say("I'm not ticklish.", 960, 200, 1.25, { size: 84, weight: 700 });
+}
+function s2(t) { // the question
+  ground(880); const go = 4.15, hit = 5.2, w = K.clamp((t - 3.2) / 1.1), bx = K.mix(1900, 1150, K.ease.out(w));
+  const A = t < hit ? K.snap('stand', 'stand', 9) : (() => { const p = K.snap('stand', 'shock', hit); p.lean += tw(t, 30) * .02; p.handL = [p.handL[0] + tw(t, 25) * .05, p.handL[1]]; p.handR = [p.handR[0] - tw(t, 27) * .05, p.handR[1]]; return p })();
+  K.figure(820, 880, 520, A, { face: t > hit ? 'happy' : t > 4.6 ? 'shock' : 'smug', look: t > 3.8 ? 1 : 0 });
+  const B = w < 1 ? K.walk(t * 11) : K.snap('stand', { ...K.poses.stand, handR: [.36, -.55], lean: .06 }, go + .6); if (w >= 1 && t > hit) B.handR = [B.handR[0] + tw(t, 24) * .015, B.handR[1]];
+  const g = K.figure(bx, 880, 520, B, { seed: 4, flip: -1, face: t > 6.4 ? 'smug' : 'plain', head: '#ffe9a8' }); feather(g.hand[0], g.hand[1], Math.PI + .05 + (t > hit ? tw(t, 24) * .09 : 0), .72);
+  if (t < 6.25) ha(650, 330, hit + .1, 6); if (t > 6.3) say('Then why does mine work?', 960, 130, 6.3, { size: 76, weight: 700 });
+}
+function s3(t) { // a better wrong answer: the skin, then the brain
+  if (t < 10) { ground(880); const p = K.snap('stand', 'think', 8); K.figure(560, 880, 520, p, { face: 'plain' }); K.figure(1420, 880, 520, K.snap('stand', 'stand', 99), { seed: 4, flip: -1, head: '#ffe9a8' });
+    say('My skin is numb to me?', 960, 190, 8.15, { size: 72 }); if (t > 9.2) { K.line([[520, 246], [1400, 140]], { color: RED, w: 11, upTo: K.prog(9.2, 9.42, 'out') }); K.line([[540, 136], [1380, 244]], { color: RED, w: 11, upTo: K.prog(9.35, 9.6, 'out') }) } return }
+  const z = t < 10.35 ? 1 : 1; brain(960, 470, 250 * z, { upTo: K.prog(10, 10.6, 'out') });
+  say('your brain', 960, 130, 10.3, { size: 60 });
+  if (t > 10.9) { K.box(150, 360, 400, 220, { w: 6, upTo: K.prog(10.9, 11.25), fill: '#fff' }); say('my hand\nis coming', 350, 470, 11.1, { size: 54 }); K.arrow([565, 470], [680, 470], { w: 8, color: INK, upTo: K.prog(11.5, 11.75) }) }
+  if (t > 11.9) K.c.fillStyle = '#fff', K.c.fillRect(780, 425, 360, 92), say('PREDICT', 960, 470, 11.9, { size: 80, weight: 700, color: RED });
+  if (t > 12.5) { K.arrow([1240, 470], [1390, 470], { w: 8, upTo: K.prog(12.5, 12.75) }); say('feeling\nturned\ndown', 1580, 470, 12.7, { size: 64, weight: 700 }) }
+  if (t > 13.0) { const v = K.prog(13, 13.8, 'both'); for (let i = 0; i < 7; i++) K.line([[650 + i * 100, 860], [650 + i * 100, 860 - 88 * (i < 6 * (1 - v) ? 1 : .12)]], { w: 34, color: i < 6 * (1 - v) ? RED : '#cfcac0', wob: 1 }) }
+}
+function s4(t) { // the example that breaks it: a delayed touch
+  ground(880); const L = t < 17.6 ? 0 : 1, hit = 18.15, p0 = { ...K.poses.stand, handR: [.3, -.5] };
+  // the touch machine: lever on the left, arm with a feather on the right, over the belly
+  K.box(1020, 610, 250, 260, { w: 7, fill: '#fff', wob: 1.2 }); const pull = L ? K.prog(17.6, 17.8, 'out') * (1 - K.prog(17.95, 18.05)) : .5 + .5 * Math.sin((t - 14.4) * 5); const lv = [1020 - 60 + pull * 34, 630 - pull * 30];
+  K.line([[1040, 700], lv], { w: 9 }); K.ring(lv[0], lv[1], 16, { w: 7, fill: RED });
+  const armU = .35 + .65 * (L ? K.prog(17.95, 18.15, 'out') : pull), sw = t > hit && L ? tw(t, 26) * 12 : 0; K.line([[1145, 610], [1145, 470], [930 - armU * 60 + sw, 470 + armU * 70]], { w: 8, color: INK }); 
+  const P = t > hit ? (() => { const q = K.snap(p0, 'shock', hit); q.lean += tw(t, 30) * .02; q.handL = [q.handL[0] + tw(t, 25) * .05, q.handL[1]]; return q })() : { ...K.lerpPose(p0, p0, 0), handR: [(lv[0] - 790) / 520, (lv[1] - 880) / 520] };
+  K.figure(790, 880, 520, P, { face: t > hit ? 'happy' : 'plain', look: 1 });
+  K.figure(1560, 880, 520, K.snap('stand', 'point', 16.8), { seed: 4, flip: -1, head: '#ffe9a8', face: t > hit + .5 ? 'smug' : 'plain' }); feather(930 - armU * 60 + sw, 470 + armU * 70, Math.PI + .12, .66);
+  if (t < 16.7) say('You work a robot hand. Nothing.', 960, 150, 14.4, { size: 66 });
+  else { say('Now a tiny delay', 960, 130, 16.75, { size: 80, weight: 700, color: RED }); K.ring(1145, 740, 72, { w: 7, upTo: K.prog(16.8, 17) }); const a = -1.57 + K.prog(17.0, 17.6, 'line') * 6.28; K.line([[1145, 740], [1145 + Math.cos(a) * 50, 740 + Math.sin(a) * 50]], { w: 7, color: RED }) }
+  ha(560, 330, hit + .1, 8); if (t > 19.6) say('The more delay, the more it tickles.', 960, 985, 19.6, { size: 52 });
+}
+function s5(t) { // the learner says it right
+  ground(880); K.figure(960, 880, 520, K.snap('stand', 'shrug', 22.0), { face: t > 24.2 ? 'sad' : 'plain' }); say('My brain spoils the surprise.', 960, 200, 22.1, { size: 84, weight: 700 });
+  if (t > 24) feather(1150 - K.prog(24, 25, 'line') * 60 + tw(t, 4) * 30, 300 + K.prog(24, 25.5, 'line') * 560, .6 + tw(t, 4) * .4, .9);
+}
+window.film = { seconds: 26, ready: document.fonts.ready,
+  draw(t) { K.begin(t, BG); const S = [[0, s1], [3.1, s2], [7.8, s3], [14.3, s4], [21.6, s5]], f = S.filter(s => t >= s[0]).pop()[1]; const zoom = (t > 5.2 && t < 6.25) ? [770, 560, 1.45] : (t > 18.15 && t < 19.4) ? [760, 560, 1.4] : null; zoom ? K.cam(zoom[0], zoom[1], zoom[2], () => f(t)) : f(t) },
+  sounds: [
+    { t: .62, type: 'pop' }, ...[1, 1.4, 1.8, 2.2].map(t => ({ t, type: 'scratch', dur: .25, gain: .7 })), { t: 1.25, type: 'scratch', dur: .5 },
+    ...[...Array(6)].map((_, i) => ({ t: 3.25 + i * .19, type: 'step' })), { t: 4.6, type: 'tick' }, { t: 5.2, type: 'boing' }, { t: 5.22, type: 'hit', gain: .5 }, ...[...Array(8)].map((_, i) => ({ t: 5.35 + i * .16, type: 'pop', pitch: 1 + (i % 3) * .25, gain: .7 })), { t: 6.3, type: 'scratch', dur: .65 },
+    { t: 7.8, type: 'whoosh', dur: .25, gain: .5 }, { t: 8.15, type: 'scratch', dur: .6 }, { t: 9.2, type: 'scratch', dur: .25, gain: 1.5 }, { t: 9.38, type: 'scratch', dur: .25, gain: 1.5 }, { t: 10, type: 'whoosh', dur: .4, gain: .6 }, { t: 10.9, type: 'pop' }, { t: 11.5, type: 'tick' }, { t: 11.9, type: 'ding' }, { t: 12.5, type: 'tick' }, ...[...Array(6)].map((_, i) => ({ t: 13.1 + i * .1, type: 'pluck', pitch: 1.4 - i * .13, gain: .9 })),
+    { t: 14.3, type: 'whoosh', dur: .3, gain: .5 }, ...[14.8, 15.4, 16].map(t => ({ t, type: 'click' })), { t: 16.75, type: 'scratch', dur: .5 }, ...[...Array(6)].map((_, i) => ({ t: 17 + i * .1, type: 'tick' })), { t: 17.6, type: 'click', gain: 1.6 }, { t: 18.15, type: 'boing' }, { t: 18.17, type: 'hit', gain: .6 }, ...[...Array(9)].map((_, i) => ({ t: 18.3 + i * .16, type: 'pop', pitch: 1 + (i % 4) * .2, gain: .7 })), { t: 19.6, type: 'scratch', dur: .7 },
+    { t: 21.6, type: 'whoosh', dur: .25, gain: .5 }, { t: 22.2, type: 'pop', pitch: .8 }, { t: 22.2, type: 'scratch', dur: .7 }, { t: 25.35, type: 'tick', gain: .6 } ],
+  music: { bpm: 112, notes: 'C3 x G3 C4 x E4 G3 x A2 x E3 A3 x C4 E3 x F2 x C3 F3 x A3 C3 x G2 x D3 G3 x B3 D3 x', gain: .32, to: 25 } };
+</script>

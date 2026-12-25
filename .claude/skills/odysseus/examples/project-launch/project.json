@@ -1,0 +1,40 @@
+{
+  "title": "Odysseus launch",
+  "for": "shorts",
+  "shape": "9:16",
+  "seconds": 32,
+  "post": "",
+  "level": "pro",
+  "created": "2026-12-05",
+  "done": {
+    "light": "2026-12-04",
+    "make": "2026-12-04",
+    "edit": "2026-12-04",
+    "sound": "2026-12-04",
+    "finish": "2026-12-05"
+  },
+  "results": [],
+  "edge": "the real library and real code films instead of stock clips, directed on the modern arc",
+  "money": false,
+  "picks": {
+    "hook": "contrarian-snapback",
+    "voice": "fish-storyteller",
+    "music": "synth-bed",
+    "look": "kinetic-type"
+  },
+  "note": "Made 2026-12-04 in Remotion (remotion/src/videos/launch/Launch.tsx); the full film is docs/films/launch.mp4 in the repo. Make, edit and sound were marked done by hand because their heavy files stay out of the example.",
+  "approved": {
+    "purpose": "2026-12-08",
+    "idea": "2026-12-08",
+    "research": "2026-12-08",
+    "plan": "2026-12-08",
+    "rights": "2026-12-08"
+  },
+  "auto": {
+    "purpose": true,
+    "idea": true,
+    "research": true,
+    "plan": true,
+    "rights": true
+  }
+}

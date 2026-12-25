@@ -1,0 +1,151 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas>
+<script src="../../../scripts/kit.js">window.film.sounds.forEach(x => x.t = +WARP(x.t, OLDK, NEWK).toFixed(3)); window.film.music.to = +WARP(window.film.music.to, OLDK, NEWK).toFixed(2);
+</script><script>
+// Why isn't the sky purple? 12 shots in watercolor, painted wet into wet in code, each locked to its line of the voice (sound/lines.json).
+// Scenes are painted once (washes, multiply, soft wet edges, paper grain); each shot moves the camera over them and draws its live strokes on twos.
+const K = kit(document.querySelector('canvas'), { hold: 2, fps: 24 }), c = K.c, { hash, clamp, mix, ease } = K;
+const W = 1080, H = 1920, PW = 1200, PH = 2134;
+// line starts from sound/lines.json; each shot cuts in a moment before its line
+const LS = [0.15, 1.65, 6.27, 7.44, 12.71, 18.90, 21.19, 24.77, 26.71, 29.41, 31.85, 38.47], END = 41.3;
+// the picture was timed to the first voice take; WARP maps the clock of the voice used now onto it, line by line
+const OLDK = [0,0.15,1.371,1.651,5.986,6.266,7.256,7.436,12.427,12.707,18.622,18.902,20.744,21.194,24.485,24.765,26.426,26.706,29.13,29.41,31.573,31.853,37.973,38.473,40.151,41.331], NEWK = [0,0.15,1.318,1.598,5.7,5.98,6.977,7.157,11.768,12.048,18.246,18.526,20.856,21.306,24.706,24.986,26.834,27.114,29.13,29.41,31.516,31.796,38.037,38.537,40.485,41.665];
+const WARP = (t, A = NEWK, B = OLDK) => { for (let i = 1; i < A.length; i++) if (t <= A[i] || i === A.length - 1) return B[i - 1] + (B[i] - B[i - 1]) * clamp((t - A[i - 1]) / (A[i] - A[i - 1])); };
+const CUT = LS.map((s, i) => i ? s - .1 : 0);
+const pr = (t, a, b, e = 'both') => ease[e](clamp((t - a) / (b - a)));
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const rgba = (h, a, m = 1) => { const [r, g, b] = hx(h); return `rgba(${Math.min(255, r * m) | 0},${Math.min(255, g * m) | 0},${Math.min(255, b * m) | 0},${a})` };
+const mk = (w = PW, h = PH) => { const v = document.createElement('canvas'); v.width = w; v.height = h; return [v, v.getContext('2d')] };
+
+// ---------- paper and washes ----------
+const [paper, pc] = mk(); pc.fillStyle = '#f5efe2'; pc.fillRect(0, 0, PW, PH);
+for (let i = 0; i < 30000; i++) { const x = hash(i * 1.7) * PW, y = hash(i * 2.3 + 9) * PH, v = hash(i * 3.1); pc.fillStyle = v > .5 ? 'rgba(120,100,70,.05)' : 'rgba(255,255,255,.08)'; pc.fillRect(x, y, 1 + v * 2, 1 + v * 2) }
+const [L, lc] = mk();
+function wash(x, clip, col, y0, y1, n, seed, a = .2, rim = false, blur = 9) {
+  lc.setTransform(1, 0, 0, 1, 0, 0); lc.clearRect(0, 0, PW, PH); lc.save(); if (clip) lc.clip(clip);
+  for (let i = 0; i < n; i++) { const px = hash(i * 3.3 + seed) * PW, py = mix(y0, y1, hash(i * 5.1 + seed * 7)), r = 160 + hash(i * 7.7 + seed) * 320, m = hash(i * 1.9 + seed) > .5 ? .86 : 1.08;
+    const g = lc.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, rgba(col, a, m)); g.addColorStop(.7, rgba(col, a * .55, m)); g.addColorStop(1, rgba(col, 0)); lc.fillStyle = g; lc.fillRect(px - r, py - r, r * 2, r * 2) }
+  if (rim && clip) { lc.strokeStyle = rgba(col, a * 2.4, .72); lc.lineWidth = 9; lc.stroke(clip) }
+  lc.restore(); x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .62; x.filter = `blur(${blur}px)`; x.drawImage(L, 0, 0); x.restore();
+}
+const grain = x => { x.save(); x.globalCompositeOperation = 'multiply'; x.globalAlpha = .5; x.drawImage(paper, 0, 0); x.restore() };
+const band = (top, bot) => { const p = new Path2D(); p.moveTo(0, top(0)); for (let x = 0; x <= PW; x += 20) p.lineTo(x, top(x)); for (let x = PW; x >= 0; x -= 20) p.lineTo(x, bot(x)); p.closePath(); return p };
+const wavy = (y, a, f, s) => x => y + Math.sin(x * f + s) * a + Math.sin(x * f * 2.7 + s * 3) * a * .4;
+const hillsAt = (y, amp, seed) => band(x => y - Math.sin(x * .006 + seed) * amp - Math.sin(x * .017 + seed * 2) * amp * .35, () => PH);
+const fresh = () => { const [v, x] = mk(); x.drawImage(paper, 0, 0); return [v, x] };
+
+// ---------- the scenes, painted once ----------
+const HZ = 1700;
+function noonSky(x, top, mid, low) { wash(x, null, top, -120, 700, 70, 1, .3); wash(x, band(wavy(380, 40, .004, 1), () => HZ + 160), mid, 420, 1450, 70, 2, .24); wash(x, band(wavy(1250, 30, .005, 2), () => HZ + 160), low, 1300, 1720, 50, 3, .2) }
+function noonLand(x) { wash(x, hillsAt(HZ, 34, 1), '#8b93a8', HZ - 80, PH, 90, 4, .26, true); wash(x, hillsAt(HZ + 150, 22, 3), '#6f8a78', HZ + 90, PH + 200, 110, 5, .34, true) }
+const [NOON, nx] = fresh(); noonSky(nx, '#3f74b8', '#78b2e2', '#cfe3ef'); noonLand(nx); grain(nx);
+const [VIOL, vx] = fresh(); noonSky(vx, '#6a4fb8', '#8f7fd0', '#d9d0ee'); noonLand(vx); grain(vx);
+const SUN = [320, 1680, 86];
+const [DUSK, dx] = fresh();
+{ const hole = new Path2D(); hole.rect(0, 0, PW, PH); hole.moveTo(SUN[0] + SUN[2] * 1.15, SUN[1]); hole.arc(SUN[0], SUN[1], SUN[2] * 1.15, 0, Math.PI * 2);
+  dx.save(); dx.clip(hole, 'evenodd');
+  wash(dx, null, '#4f6290', -100, 600, 70, 11, .28); wash(dx, band(wavy(560, 40, .004, 1), () => HZ + 160), '#8a6d9e', 560, 1120, 46, 12, .12);
+  wash(dx, band(wavy(900, 50, .003, 2), () => HZ + 160), '#e8873a', 960, 1600, 70, 13, .2); wash(dx, band(wavy(1340, 30, .005, 3), () => HZ + 160), '#c4452f', 1380, 1720, 50, 14, .17);
+  const gl = dx.createRadialGradient(SUN[0], SUN[1], SUN[2], SUN[0], SUN[1], 560); gl.addColorStop(0, 'rgba(244,200,96,.55)'); gl.addColorStop(1, 'rgba(244,200,96,0)'); dx.fillStyle = gl; dx.fillRect(0, 1000, PW, 900); dx.restore();
+  dx.fillStyle = 'rgba(250,226,160,.55)'; dx.beginPath(); dx.arc(SUN[0], SUN[1], SUN[2], 0, Math.PI * 2); dx.fill();
+  wash(dx, hillsAt(HZ + 40, 26, 7), '#4a3346', HZ - 20, PH + 200, 140, 15, .34, true); wash(dx, hillsAt(HZ + 190, 20, 9), '#2e2333', HZ + 150, PH + 200, 90, 16, .35, true); grain(dx) }
+const MSUN = [600, 1690, 44];
+const [MARS, mx] = fresh();
+{ wash(mx, null, '#8a4b33', -120, 700, 70, 21, .28); wash(mx, band(wavy(500, 40, .004, 4), () => HZ + 160), '#c79a6b', 500, 1600, 80, 22, .28); wash(mx, band(wavy(1350, 30, .005, 5), () => HZ + 160), '#d8b48a', 1380, 1740, 50, 23, .2);
+  mx.fillStyle = 'rgba(246,236,214,.8)'; mx.beginPath(); mx.arc(MSUN[0], MSUN[1], MSUN[2], 0, Math.PI * 2); mx.fill();
+  const rocks = band(x => HZ + 30 - Math.abs(Math.sin(x * .011 + 1)) * 40 - (hash(Math.floor(x / 60)) * 26) - (x > 760 && x < 1100 ? 110 * Math.sin((x - 760) / 340 * Math.PI) : 0), () => PH);
+  wash(mx, rocks, '#7a3b26', HZ - 120, PH + 200, 140, 24, .36, true); wash(mx, hillsAt(HZ + 200, 16, 2), '#4a2418', HZ + 160, PH + 200, 90, 25, .36, true); grain(mx) }
+const [PALE, px2] = fresh(); wash(px2, null, '#cfe3ef', -100, PH, 90, 31, .2); grain(px2);
+
+// ---------- drawing helpers ----------
+let cam = { s: 1, dx: 0, dy: 0 };
+const scene = (v, a = 1) => { c.save(); c.globalAlpha = a; const s = cam.s * 1, w = W * s * PW / W, h = H * s * PH / H; c.drawImage(v, (W - w) / 2 + cam.dx, (H - h) / 2 + cam.dy, w, h); c.restore() };
+const P = (x, y) => { const s = cam.s; return [(x - PW / 2) * s * W / W + W / 2 + cam.dx, (y - PH / 2) * s + H / 2 + cam.dy] }; // scene point -> screen
+// a wet front: shows scene v over what is there, up to the front (dir: 'down', 'up' or 'right')
+function front(v, u, dir = 'down', seed = 1) { if (u <= 0) return; if (u >= 1) return scene(v); c.save(); const p = new Path2D();
+  if (dir === 'right') { const X = y => -160 + u * (W + 320) + Math.sin(y * .01 + seed) * 50 + Math.sin(y * .031) * 18; p.moveTo(0, 0); for (let y = 0; y <= H; y += 30) p.lineTo(X(y), y); p.lineTo(0, H) }
+  else { const Y = x => dir === 'down' ? -160 + u * (H + 320) + Math.sin(x * .011 + seed) * 50 + Math.sin(x * .03) * 18 : H + 160 - u * (H + 320) + Math.sin(x * .011 + seed) * 50 + Math.sin(x * .03) * 18;
+    if (dir === 'down') { p.moveTo(0, 0); for (let x = 0; x <= W; x += 30) p.lineTo(x, Y(x)); p.lineTo(W, 0) } else { p.moveTo(0, H); for (let x = 0; x <= W; x += 30) p.lineTo(x, Y(x)); p.lineTo(W, H) } }
+  p.closePath(); c.clip(p); scene(v); c.restore() }
+const stroke = (pts, col, w, a, seed = 1) => K.line(pts, { w, color: rgba(col, a), wob: 2, seed });
+const squiggle = (x, y, ang, len, col, w, a, ph = 0) => { const pts = []; for (let k = 0; k <= 12; k++) { const s = k / 12 * len, o = Math.sin(k * 1.3 + ph) * 7; pts.push([x + Math.cos(ang) * s - Math.sin(ang) * o, y + Math.sin(ang) * s + Math.cos(ang) * o]) } stroke(pts, col, w, a, ph * 9 | 0) };
+function ink(text, x, y, size, u, col = '#2b2a33') { c.save(); c.font = `700 ${size}px "Segoe Print","Bradley Hand","Comic Sans MS",cursive`; c.textAlign = 'left'; c.fillStyle = col; const n = Math.floor(text.length * u), w = c.measureText(text).width;
+  let px = x - w / 2; for (let i = 0; i < n; i++) { const ch = text[i]; c.globalAlpha = .9; c.fillText(ch, px + (hash(i) - .5) * 2, y + (hash(i * 3) - .5) * 3); px += c.measureText(ch).width } c.restore() }
+const SPEC = ['#c4452f', '#e8873a', '#e6c24a', '#7fae5a', '#4f86c6', '#7a5cc4'];
+
+window.film = { seconds: NEWK[NEWK.length - 1], draw(t) { t = WARP(t);
+  K.begin(t, '#f5efe2'); const shot = CUT.filter(x => x <= t).length; cam = { s: 1, dx: 0, dy: 0 };
+  if (shot === 1) { // Context: the sky painted violet, a slow tilt up; the question inked on
+    cam.dy = mix(90, -30, pr(t, 0, 1.6, 'out')); scene(VIOL); ink("WHY ISN'T THE SKY", W / 2, 640, 78, pr(t, .1, .9, 'line')); ink('PURPLE?', W / 2, 760, 110, pr(t, .7, 1.3, 'line'), '#5a3d9a');
+  }
+  if (shot === 2) { // Lean: white sunlight enters and fans into every colour; violet and blue break up most
+    scene(PALE); const sx = 1000, sy = 150, mx2 = 560, my2 = 860;
+    stroke([[sx, sy], [mix(sx, mx2, pr(t, 1.7, 2.5)), mix(sy, my2, pr(t, 1.7, 2.5))]], '#f2d27a', 26, .55, 3);
+    const f = pr(t, 2.7, 3.9);
+    SPEC.forEach((col, k) => { const ang = Math.PI * (.62 + k * .07), len = 820 * f; if (f > 0) stroke([[mx2, my2], [mx2 + Math.cos(ang) * len, my2 + Math.sin(ang) * len]], col, 30, .5, k + 5);
+      const sc = k >= 4 ? pr(t, 4.3 + (k - 4) * .35, 5.6) : 0, cnt = k === 5 ? 16 : 10; // violet throws out the most
+      for (let i = 0; i < cnt * sc; i++) { const r = 160 + hash(i * 7 + k) * 600, a2 = ang + (hash(i * 3 + k * 11) - .5) * 1.6, d = 40 + (t - 4.3) * 90 * (.6 + hash(i)); squiggle(mx2 + Math.cos(ang) * r + Math.cos(a2) * d, my2 + Math.sin(ang) * r + Math.sin(a2) * d, a2, 40, col, 7, .55, i + k) } });
+  }
+  if (shot === 3) { // Snapback: close on the violet; it flickers and goes pale blue
+    cam.s = 1.7; cam.dy = 700; const flick = t > 6.55 && t < 6.75 && Math.floor(t * 24) % 2; scene(VIOL, flick ? .55 : 1); front(NOON, pr(t, 6.75, 7.3, 'out'), 'down', 3);
+  }
+  if (shot === 4) { // Stakes 1: air molecules knock blue and violet about; red slides straight past
+    scene(PALE); const mol = [...Array(13)].map((_, i) => [150 + hash(i * 4.1) * 780, 360 + hash(i * 9.3) * 1200]);
+    for (const [x, y] of mol) { c.fillStyle = 'rgba(60,70,100,.55)'; c.beginPath(); c.arc(x - 11, y, 13, 0, 7); c.arc(x + 11, y, 13, 0, 7); c.fill(); stroke([[x - 30, y - 18], [x + 30, y + 18]], '#3c4664', 1, .0) }
+    for (let i = 0; i < 22; i++) { const t0 = 7.5 + i * .22, red = i % 3 === 0, col = red ? (i % 2 ? '#c4452f' : '#e8873a') : (i % 2 ? '#4f86c6' : '#7a5cc4'), age = t - t0; if (age < 0) continue;
+      const [mxx, myy] = mol[i % mol.length], y0 = red ? 300 + hash(i) * 1300 : myy, v = 520;
+      if (red) { const x = -80 + age * v * 1.2; squiggle(x, y0, 0, 140, col, 9, .55, i); continue }
+      const hit = (mxx + 80) / v; if (age < hit) squiggle(-80 + age * v, y0, 0, 70, col, 8, .6, i);
+      else { const a2 = hash(i * 13) * Math.PI * 2, d = (age - hit) * v * .8; squiggle(mxx + Math.cos(a2) * (30 + d), myy + Math.sin(a2) * (30 + d), a2, 70, col, 8, .6, i) } }
+  }
+  if (shot === 5) { // Headfake 1: violet should win (a), less leaves the sun (b), soaked up high (c), eyes barely see it (d)
+    if (t < 14.1) { cam.s = 1.25; cam.dy = 300; scene(PALE); front(VIOL, pr(t, 12.75, 13.7, 'out'), 'down', 5) }
+    else if (t < 15.75) { scene(PALE); c.fillStyle = 'rgba(250,226,160,.75)'; c.beginPath(); c.arc(W / 2, 330, 110, 0, 7); c.fill(); K.ring(W / 2, 330, 110, { w: 2, color: 'rgba(120,90,60,.5)', seed: 2 });
+      const LEN = [1, 1, 1, .95, .9, .42]; SPEC.forEach((col, k) => { const x = 250 + k * 116, u = pr(t, 14.15 + k * .06, 14.9 + k * .06); stroke([[x, 520], [x, 520 + 1000 * LEN[k] * u]], col, 70, .5, k) });
+      if (t > 15.0) stroke([[250 + 5 * 116 - 60, 520 + 1000 * .42 + 40], [250 + 5 * 116 + 60, 520 + 1000 * .42 + 36]], '#2b2a33', 4, .6 * pr(t, 15.0, 15.3), 9) }
+    else if (t < 16.95) { scene(NOON); { const g = c.createLinearGradient(0, 0, 0, 520); g.addColorStop(0, rgba('#5a3d9a', .45)); g.addColorStop(1, rgba('#5a3d9a', 0)); c.fillStyle = g; c.fillRect(0, 0, W, 520) }
+      for (let i = 0; i < 16; i++) { const t0 = 15.8 + i * .06, age = clamp(t - t0, 0, 1.1), x = 80 + hash(i * 5.5) * 920, y = 1100 - age * 820; if (t < t0) continue; squiggle(x, y, -Math.PI / 2, 60, '#7a5cc4', 8, .6 * (1 - pr(t, t0 + .6, t0 + 1.1)), i) } }
+    else { scene(PALE); const ex = W / 2, ey = 960; K.line([[ex - 330, ey], [ex - 120, ey - 170], [ex + 120, ey - 170], [ex + 330, ey], [ex + 120, ey + 170], [ex - 120, ey + 170], [ex - 330, ey]], { w: 6, color: 'rgba(43,42,51,.75)', wob: 2, seed: 4 });
+      K.ring(ex, ey, 120, { w: 5, color: 'rgba(43,42,51,.7)', seed: 5 }); c.fillStyle = 'rgba(43,42,51,.85)'; c.beginPath(); c.arc(ex, ey, 44, 0, 7); c.fill();
+      const v1 = pr(t, 17.0, 17.6), lit = pr(t, 17.6, 18.2); squiggle(mix(-60, ex - 150, v1), ey - 20, 0, 120, '#7a5cc4', 10, .65, 3);
+      c.fillStyle = rgba('#7a5cc4', .12 * lit); c.beginPath(); c.arc(ex, ey, 118, 0, 7); c.fill() }
+  }
+  if (shot === 6) { // Rehook 1: the sky settles blue, the sun starts to sink, a slow push in
+    cam.s = mix(1, 1.06, pr(t, 18.8, 21.1, 'line')); scene(NOON); const u = pr(t, 19.2, 21.1, 'in'); c.fillStyle = 'rgba(252,246,226,.9)'; c.beginPath(); c.arc(mix(930, 760, u), mix(260, 640, u), 70, 0, 7); c.fill();
+    { const g = c.createLinearGradient(0, H * .45, 0, H); g.addColorStop(0, 'rgba(232,135,58,0)'); g.addColorStop(1, rgba('#e8873a', .35 * pr(t, 19.8, 21.1))); c.fillStyle = g; c.fillRect(0, 0, W, H) }
+  }
+  if (shot === 7) { // Stakes 2: the sun on the horizon, its light crossing a long band of air; a slow pan along it
+    cam.dx = mix(80, -80, pr(t, 21.1, 24.7, 'line')); scene(DUSK); const [sx, sy] = P(SUN[0] + 70, SUN[1] - 20), u = pr(t, 21.4, 23.2);
+    c.save(); c.lineCap = 'round'; for (const [w, a] of [[96, .1], [54, .14], [24, .2]]) { c.strokeStyle = `rgba(250,214,130,${a})`; c.lineWidth = w; c.beginPath(); c.moveTo(sx, sy); c.lineTo(mix(sx, W + 60, u), mix(sy, sy - 520, u)); c.stroke() } c.restore();
+    { const a = .14 * pr(t, 22.2, 23.6), g = c.createLinearGradient(0, sy - 620, 0, sy + 40); g.addColorStop(0, 'rgba(140,110,150,0)'); g.addColorStop(.6, 'rgba(140,110,150,' + a + ')'); g.addColorStop(1, 'rgba(140,110,150,0)'); c.fillStyle = g; c.fillRect(0, sy - 620, W, 660) } // the long band of air, soft-edged
+  }
+  if (shot === 8) { // Headfake 2: along the beam the blues peel off, one by one
+    cam.s = 1.45; cam.dy = -380; cam.dx = -120; scene(DUSK); const [sx, sy] = P(SUN[0] + 70, SUN[1] - 20);
+    c.save(); c.lineCap = 'round'; for (const [w, a] of [[130, .12], [70, .16], [30, .22]]) { c.strokeStyle = `rgba(250,214,130,${a})`; c.lineWidth = w; c.beginPath(); c.moveTo(sx, sy); c.lineTo(W + 200, sy - 820); c.stroke() } c.restore();
+    for (let i = 0; i < 14; i++) { const t0 = 24.8 + i * .1, age = t - t0; if (age < 0) continue; const u = hash(i * 4.4), bx = mix(sx + 60, W, u), by = mix(sy, sy - 820 * (W - sx) / (W + 200 - sx), u);
+      const a2 = -Math.PI / 2 + (hash(i * 9.1) - .5) * 1.8, d = 30 + Math.min(age, 1.2) * 260 + age * 20; squiggle(bx + Math.cos(a2) * d, by + Math.sin(a2) * d, a2, 50, i % 4 ? '#4f86c6' : '#7a5cc4', 9, .6, i) }
+  }
+  if (shot === 9) { // Rehook 2: the sky floods orange and red
+    cam.dy = -40; scene(NOON); front(DUSK, pr(t, 26.75, 28.9, 'out'), 'up', 9);
+  }
+  if (shot === 10) { // Stakes 3: noon to dusk, side by side, painted one swatch at a time
+    scene(PALE); const COLS = ['#3f74b8', '#78b2e2', '#e6c24a', '#e8873a', '#c4452f'];
+    COLS.forEach((col, k) => { const y = 260 + k * 280, u = pr(t, 29.45 + k * .32, 29.95 + k * .32, 'out'); if (u <= 0) return; c.save(); c.beginPath(); c.rect(140, y, 800 * u, 230); c.clip();
+      for (let i = 0; i < 18; i++) { const x = 140 + hash(i * 3 + k) * 800, yy = y + hash(i * 5 + k) * 230, r = 120 + hash(i * 7 + k) * 160, g = c.createRadialGradient(x, yy, 0, x, yy, r); g.addColorStop(0, rgba(col, .32)); g.addColorStop(1, rgba(col, 0)); c.fillStyle = g; c.fillRect(x - r, yy - r, r * 2, r * 2) } c.restore() });
+    ink('noon', 210, 220, 44, pr(t, 29.5, 29.9, 'line'), '#3a4a6a'); ink('dusk', 210, 1680, 44, pr(t, 31.0, 31.4, 'line'), '#7a3020');
+  }
+  if (shot === 11) { // Payoff: Mars runs backwards; a blue glow blooms around the setting sun
+    cam.s = mix(1, 1.08, pr(t, 31.75, 38.4, 'line')); cam.dy = mix(0, -60, pr(t, 31.75, 38.4, 'line')); scene(MARS); const [sx, sy] = P(MSUN[0], MSUN[1]), b = pr(t, 35.9, 37.4, 'out');
+    if (b > 0) for (let k = 0; k < 4; k++) { const r = (70 + k * 70) * b * cam.s, g = c.createRadialGradient(sx, sy, 20, sx, sy, r); g.addColorStop(0, `rgba(143,179,217,${.32 - k * .06})`); g.addColorStop(1, 'rgba(143,179,217,0)'); c.fillStyle = g; c.fillRect(sx - r, sy - r, r * 2, r * 2) }
+  }
+  if (shot === 12) { // Next: a white cloud drifts in over the noon sky
+    scene(NOON); const x = mix(-300, 470, pr(t, 38.4, 40.6, 'out')), y = 620;
+    c.save(); c.filter = 'blur(6px)'; for (let i = 0; i < 26; i++) { const ox = -120 + hash(i * 3.7) * 380, oy = -60 + hash(i * 5.3) * 140, r = 70 + hash(i * 2.9) * 70, g = c.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); g.addColorStop(0, 'rgba(252,250,244,.55)'); g.addColorStop(1, 'rgba(252,250,244,0)'); c.fillStyle = g; c.fillRect(x + ox - r, y + oy - r, r * 2, r * 2) }
+    for (let i = 0; i < 10; i++) { const ox = -60 + hash(i * 7.1) * 300, r = 60 + hash(i * 4.4) * 50, g = c.createRadialGradient(x + ox, y + 80, 0, x + ox, y + 80, r); g.addColorStop(0, 'rgba(140,150,175,.22)'); g.addColorStop(1, 'rgba(140,150,175,0)'); c.fillStyle = g; c.fillRect(x + ox - r, y + 80 - r, r * 2, r * 2) } c.restore();
+  }
+},
+  sounds: [{ t: .05, type: 'wind', gain: .35, dur: 1.6 }, { t: 1.7, type: 'whoosh', gain: .35 }, { t: 2.75, type: 'pluck', gain: .5, pitch: 1.5 }, { t: 6.2, type: 'hit', gain: .45 }, { t: 7.4, type: 'tick', gain: .3 },
+    { t: 12.7, type: 'whoosh', gain: .3 }, { t: 14.05, type: 'click', gain: .4 }, { t: 15.7, type: 'click', gain: .4 }, { t: 16.9, type: 'click', gain: .4 }, { t: 21.1, type: 'wind', gain: .4, dur: 3 },
+    { t: 24.7, type: 'whoosh', gain: .3 }, { t: 26.7, type: 'scratch', gain: .35, dur: 2 }, { t: 29.4, type: 'scratch', gain: .3, dur: .4 }, { t: 29.75, type: 'scratch', gain: .3, dur: .4 }, { t: 30.1, type: 'scratch', gain: .3, dur: .4 },
+    { t: 31.75, type: 'thud', gain: .5 }, { t: 31.8, type: 'wind', gain: .35, dur: 4 }, { t: 35.95, type: 'ding', gain: .45, pitch: .8 }, { t: 38.4, type: 'whoosh', gain: .25 }],
+  music: { bpm: 72, _: 0, voice: 'pluck', notes: 'D4 A4 F#4 A4 B3 F#4 D4 F#4 G3 D4 B4 D4 A3 E4 C#5 E4', gain: .22, from: .2, to: 40.4 } };
+</script>

@@ -1,0 +1,115 @@
+{
+  "about": "Loss surfaces ported from hematteo/atlas-of-loss-surfaces (MIT), commit 13bbbe9c8f88fdab2272a23d9ab3dcba18b3439c: js/atlas.js (formulas, windows, starts) and REFERENCES.md (citations). formula is a JS expression in x and y; domain is [xmin, xmax, ymin, ymax], the atlas's window; H squashes the height for drawing (f/(H+f)); lr is the default learning rate per optimizer for that sheet (tuned here, not in the atlas); minima lists [x, y, f] (a curve of minima lists points on it).",
+  "source": { "repo": "hematteo/atlas-of-loss-surfaces", "commit": "13bbbe9c8f88fdab2272a23d9ab3dcba18b3439c", "license": "MIT", "url": "https://matteohe.com/atlas-of-loss-surfaces/" },
+  "surfaces": [
+    {
+      "name": "rosenbrock", "title": "Rosenbrock's valley", "plate": "32", "atlasId": "rosenbrock",
+      "formula": "(1 - x)**2 + 100*(y - x*x)**2", "pretty": "f(x, y) = (1 - x)² + 100 (y - x²)²",
+      "domain": [-2, 2, -0.25, 2.25], "H": 6, "fmin": 0,
+      "minima": [[1, 1, 0]], "minimaKind": "points",
+      "starts": [[-1.2, 1], [1.5, 2.2], [-1.6, 2], [0.4, -0.2]],
+      "lr": { "sgd": 0.001, "momentum": 0.001, "adam": 0.2, "rmsprop": 0.02 },
+      "view": { "yaw": -20, "pitch": 48 },
+      "note": "A curved, flat-bottomed valley: gradient descent finds the floor fast and then crawls along it to (1, 1).",
+      "citation": "Rosenbrock, H. H. (1960). An automatic method for finding the greatest or least value of a function. The Computer Journal 3(3).",
+      "alsoCite": ["Moré, J. J., Garbow, B. S. and Hillstrom, K. E. (1981). Testing unconstrained optimization software. ACM Transactions on Mathematical Software 7(1).", "Polyak, B. T. (1964). Some methods of speeding up the convergence of iteration methods. USSR Computational Mathematics and Mathematical Physics 4(5)."]
+    },
+    {
+      "name": "himmelblau", "title": "Himmelblau's four minima", "plate": "33", "atlasId": "himmelblau",
+      "formula": "(x*x + y - 11)**2 + (x + y*y - 7)**2", "pretty": "f(x, y) = (x² + y - 11)² + (x + y² - 7)²",
+      "domain": [-5.76, 5.76, -3.6, 3.6], "H": 60, "fmin": 0,
+      "minima": [[3, 2, 0], [-2.805118, 3.131312, 0], [-3.77931, -3.283186, 0], [3.584428, -1.848126, 0]], "minimaKind": "points",
+      "starts": [[-0.2, -0.8], [0, 0], [-4.5, 0.5], [4.5, 3]],
+      "lr": { "sgd": 0.01, "momentum": 0.004, "adam": 0.1, "rmsprop": 0.05 },
+      "view": { "yaw": -10, "pitch": 50 },
+      "note": "Four minima of equal depth: from the same start, which one an optimizer reaches depends on how it steps.",
+      "citation": "Himmelblau, D. M. (1972). Applied Nonlinear Programming. McGraw-Hill.",
+      "alsoCite": ["Wu, L., Ma, C. and E, W. (2018). How SGD selects the global minima in over-parameterized learning: a dynamical stability perspective. NeurIPS."]
+    },
+    {
+      "name": "rastrigin", "title": "Rastrigin's egg crate", "plate": "34", "atlasId": "rastrigin",
+      "formula": "20 + x*x - 10*Math.cos(2*Math.PI*x) + y*y - 10*Math.cos(2*Math.PI*y)", "pretty": "f(x, y) = 20 + x² - 10 cos 2πx + y² - 10 cos 2πy",
+      "domain": [-5.12, 5.12, -3.2, 3.2], "H": 200, "fmin": 0,
+      "minima": [[0, 0, 0]], "minimaKind": "points",
+      "starts": [[2.3, 1.6], [-3.4, 2.4], [4.1, -2.2], [-1.6, -2.7]],
+      "lr": { "sgd": 0.004, "momentum": 0.002, "adam": 0.05, "rmsprop": 0.02 },
+      "view": { "yaw": -10, "pitch": 54 },
+      "note": "A bowl covered in dimples: every dimple is a local minimum that traps plain gradient descent.",
+      "citation": "Rastrigin, L. A. (1974). Systems of Extremal Control. Nauka, Moscow.",
+      "alsoCite": ["Mühlenbein, H., Schomisch, M. and Born, J. (1991). The parallel genetic algorithm as function optimizer. Parallel Computing 17(6-7)."]
+    },
+    {
+      "name": "ackley", "title": "Ackley's well", "plate": "35", "atlasId": "ackley",
+      "formula": "-20*Math.exp(-0.2*Math.sqrt(0.5*(x*x + y*y) + 0.0025)) - Math.exp(0.5*(Math.cos(2*Math.PI*x) + Math.cos(2*Math.PI*y))) + Math.E + 20*Math.exp(-0.01)",
+      "pretty": "f(x, y) = -20 exp(-0.2 √(½(x² + y²) + 0.0025)) - exp(½(cos 2πx + cos 2πy)) + e + 20 e^-0.01",
+      "domain": [-3.2, 3.2, -2, 2], "H": 10, "fmin": 0,
+      "minima": [[0, 0, 0]], "minimaKind": "points",
+      "starts": [[1.3, 0.95], [-1.5, -0.6], [2.2, 0.5], [0.4, -1.55], [-2.6, 1.3]],
+      "lr": { "sgd": 0.012, "momentum": 0.006, "adam": 0.05, "rmsprop": 0.02 },
+      "view": { "yaw": -10, "pitch": 50 },
+      "note": "A nearly flat, rippled plain around one deep funnel. The atlas adds 0.0025 under the root so the bottom is smooth.",
+      "citation": "Ackley, D. H. (1987). A Connectionist Machine for Genetic Hillclimbing. Kluwer.",
+      "alsoCite": ["Bäck, T. and Schwefel, H.-P. (1993). An overview of evolutionary algorithms for parameter optimization. Evolutionary Computation 1(1)."]
+    },
+    {
+      "name": "camel", "title": "The six-hump camel", "plate": "36", "atlasId": "camel",
+      "formula": "(4 - 2.1*x*x + x**4/3)*x*x + x*y + (-4 + 4*y*y)*y*y", "pretty": "f(x, y) = (4 - 2.1x² + x⁴/3) x² + xy + (-4 + 4y²) y²",
+      "domain": [-2, 2, -1.25, 1.25], "H": 6, "fmin": -1.031628453,
+      "minima": [[0.089842, -0.712656, -1.031628453], [-0.089842, 0.712656, -1.031628453], [-1.703607, 0.796084, -0.215464], [1.703607, -0.796084, -0.215464], [-1.607105, -0.568651, 2.104251], [1.607105, 0.568651, 2.104251]], "minimaKind": "points",
+      "starts": [[-1.5, 1.1], [1.2, -1.1], [0.6, 0.2], [-0.4, -1.0]],
+      "lr": { "sgd": 0.03, "momentum": 0.01, "adam": 0.05, "rmsprop": 0.02 },
+      "view": { "yaw": -10, "pitch": 52 },
+      "note": "Six minima, two of them global; the start decides the basin.",
+      "citation": "Dixon, L. C. W. and Szegő, G. P. (1978). The global optimization problem: an introduction. In Towards Global Optimisation 2, 1-15. North-Holland.",
+      "alsoCite": ["Surjanovic, S. and Bingham, D. (2013). Virtual library of simulation experiments: test functions and datasets. Simon Fraser University."]
+    },
+    {
+      "name": "saddle", "title": "A strict saddle", "plate": "3", "atlasId": "saddles",
+      "formula": "0.5*x*x + 0.25*y**4 - 0.5*y*y", "pretty": "f(x, y) = ½x² + ¼y⁴ - ½y²",
+      "domain": [-2, 2, -1.6, 1.6], "H": 1.5, "fmin": -0.25,
+      "minima": [[0, 1, -0.25], [0, -1, -0.25]], "minimaKind": "points", "saddles": [[0, 0, 0]],
+      "starts": [[1.9, 0.0001], [-1.8, 0.0002], [1.6, -0.00005]],
+      "lr": { "sgd": 0.05, "momentum": 0.02, "adam": 0.02, "rmsprop": 0.01 },
+      "view": { "yaw": -25, "pitch": 46 },
+      "note": "Formula: the textbook strict saddle (one direction curves up, one down), not the atlas's own sheet, which plate 3 draws from random hills. Started almost on the ridge line, gradient descent slides into the saddle and waits there before it rolls off.",
+      "citation": "Dauphin, Y. N., Pascanu, R., Gulcehre, C., Cho, K., Ganguli, S. and Bengio, Y. (2014). Identifying and attacking the saddle point problem in high-dimensional non-convex optimization. NeurIPS.",
+      "alsoCite": ["Ge, R., Huang, F., Jin, C. and Yuan, Y. (2015). Escaping from saddle points: online stochastic gradient for tensor decomposition. COLT.", "Jin, C., Ge, R., Netrapalli, P., Kakade, S. M. and Jordan, M. I. (2017). How to escape saddle points efficiently. ICML."]
+    },
+    {
+      "name": "staircase", "title": "Saddle to saddle", "plate": "22", "atlasId": "staircase",
+      "formula": "0.5*((1.69 - x*x)**2 + (0.49 - y*y)**2)", "pretty": "L(θ₁, θ₂) = ½ ((1.69 - θ₁²)² + (0.49 - θ₂²)²)",
+      "domain": [-1.6, 1.6, -1, 1], "H": 1.5, "fmin": 0,
+      "minima": [[1.3, 0.7, 0], [-1.3, 0.7, 0], [1.3, -0.7, 0], [-1.3, -0.7, 0]], "minimaKind": "points", "saddles": [[1.3, 0, 0.12005], [-1.3, 0, 0.12005], [0, 0.7, 1.42805], [0, -0.7, 1.42805]],
+      "starts": [[0.01, 0.01], [-0.02, 0.015]],
+      "lr": { "sgd": 0.02, "momentum": 0.01, "adam": 0.01, "rmsprop": 0.005 },
+      "view": { "yaw": -15, "pitch": 50 },
+      "note": "The exact loss of a two-weight diagonal linear network, w = θ². From a tiny start the strong mode is learned first: the path stops at a saddle before the weak mode follows.",
+      "citation": "Saxe, A. M., McClelland, J. L. and Ganguli, S. (2014). Exact solutions to the nonlinear dynamics of learning in deep linear neural networks. ICLR.",
+      "alsoCite": ["Pesme, S. and Flammarion, N. (2023). Saddle-to-saddle dynamics in diagonal linear networks. NeurIPS.", "Jacot, A., Ged, F., Şimşek, B., Hongler, C. and Gabriel, F. (2021). Saddle-to-saddle dynamics in deep linear networks: small initialization training, symmetry, and sparsity. arXiv:2106.15933."]
+    },
+    {
+      "name": "lora", "title": "LoRA's saddle", "plate": "45", "atlasId": "lora",
+      "formula": "0.5*(x*y - 0.25)**2", "pretty": "L(z, b) = ½ (zb - 0.25)²",
+      "domain": [-1.6, 1.6, -1, 1], "H": 0.02, "fmin": 0,
+      "minima": [[0.5, 0.5, 0], [1, 0.25, 0], [0.25, 1, 0], [-0.5, -0.5, 0]], "minimaKind": "curve zb = 0.25", "saddles": [[0, 0, 0.03125]],
+      "starts": [[0.5, 0], [0, 0.5], [-0.6, 0.0]],
+      "lr": { "sgd": 0.3, "momentum": 0.1, "adam": 0.01, "rmsprop": 0.005 },
+      "view": { "yaw": -15, "pitch": 50 },
+      "note": "LoRA+'s rank-one model: the adapter starts with B = 0, next to the saddle at the origin, and must reach the valley of solutions zb = δ.",
+      "citation": "Hayou, S., Ghosh, N. and Yu, B. (2024a). LoRA+: efficient low rank adaptation of large models. ICML.",
+      "alsoCite": ["Hu, E. J., Shen, Y., Wallis, P., Allen-Zhu, Z., Li, Y., Wang, S., Wang, L. and Chen, W. (2022). LoRA: low-rank adaptation of large language models. ICLR."]
+    },
+    {
+      "name": "igr", "title": "Implicit gradient regularization", "plate": "11", "atlasId": "igr",
+      "formula": "0.5*(2.25*x*y - 1)**2", "pretty": "L(θ₁, θ₂) = ½ (1.5θ₁ · 1.5θ₂ - 1)²",
+      "domain": [-1.6, 1.6, -1, 1], "H": 0.3, "fmin": 0,
+      "minima": [[0.666667, 0.666667, 0], [1, 0.444444, 0], [-0.666667, -0.666667, 0]], "minimaKind": "curve 2.25xy = 1",
+      "starts": [[0.18, 0.92], [1.45, 0.12], [1.5, -0.25], [-1.2, 0.6]],
+      "lr": { "sgd": 0.2, "momentum": 0.05, "adam": 0.02, "rmsprop": 0.01 },
+      "view": { "yaw": -15, "pitch": 50 },
+      "note": "A two-parameter linear network whose minima form a hyperbola; larger steps of gradient descent land on its flatter part.",
+      "citation": "Barrett, D. G. T. and Dherin, B. (2021). Implicit gradient regularization. ICLR.",
+      "alsoCite": ["Du, S. S., Hu, W. and Lee, J. D. (2018). Algorithmic regularization in learning deep homogeneous models: layers are automatically balanced. NeurIPS."]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "fps": 24, "frames": 240, "aspect": 2.388,
+  "solve": "matchmove/solve.json", "clip_range": [0.0, 9.75], "float": 1.0,
+  "camera_keys": [ {"at": 0, "loc": [0, -23, 192], "look": [-14, 206, 0]}, {"at": 1, "loc": [0, 22, 192], "look": [-11, 187, 0]} ], "lens": 32, "ease": false,
+  "sun": {"elevation": 27.0, "shadow_direction": -57.5, "strength": 6.9, "color": [1.0, 0.83, 0.64]},
+  "sky": {"strength": 0.115, "saturation": 0.52},
+  "sunmap": {"center": [0, 150, 60], "size": 460},
+  "modules": ["example_block"], "moving_collections": ["traffic", "people"],
+  "steam": {"bounces": 12, "glow": 0}
+}

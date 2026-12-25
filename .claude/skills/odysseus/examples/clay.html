@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Claymation: a clay fellow waits for his toast. Shot at 12 frames a second: every frame the clay is nudged by hand, so thumbprints crawl, the mouth swaps shape to shape and the brows squash.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 12 }), c = K.c, { hash, clamp, mix, prog } = K;
+let F = 0; const jit = (k, a = 2.2) => (hash(F * 7.3 + k * 13.1) - .5) * a; // the animator's hand: nothing sits exactly where it sat last frame
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), sh = (h, m) => { const [r, g, b] = hx(h); return `rgb(${Math.min(255, r * m) | 0},${Math.min(255, g * m) | 0},${Math.min(255, b * m) | 0})` };
+// a lump of clay: soft studio light from the upper left, a darker underside, a glossy smear and thumbprints that move a little every frame
+function lump(x, y, rx, ry, col, seed, rot = 0) { x += jit(seed); y += jit(seed + 1); c.save(); c.translate(x, y); c.rotate(rot);
+  const g = c.createRadialGradient(-rx * .35, -ry * .4, 0, 0, 0, Math.max(rx, ry) * 1.15); g.addColorStop(0, sh(col, 1.25)); g.addColorStop(.6, col); g.addColorStop(1, sh(col, .62)); c.fillStyle = g;
+  c.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.283, w = 1 + (hash(seed + i % 40) - .5) * .035; c.lineTo(Math.cos(a) * rx * w, Math.sin(a) * ry * w) } c.fill(); c.save(); c.clip();
+  for (let i = 0; i < Math.round(rx * ry / 900); i++) { const px = (hash(seed * 3 + i) - .5) * rx * 1.7 + jit(i + seed, 3), py = (hash(seed * 5 + i * 1.7) - .5) * ry * 1.7 + jit(i + seed + 9, 3), r = 7 + hash(i + seed) * 9;
+    c.strokeStyle = sh(col, .82); c.globalAlpha = .45; c.lineWidth = 1.6; for (let k = 0; k < 3; k++) { c.beginPath(); c.ellipse(px, py, r - k * 3, (r - k * 3) * .7, hash(i) * 3, 0, 4.2); c.stroke() } }
+  c.globalAlpha = .35; c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-rx * .38, -ry * .45, rx * .18, ry * .08, -.5, 0, 7); c.fill(); c.restore(); c.restore() }
+const ease = u => u * u * (3 - 2 * u);
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#d9cfb8'); F = Math.floor(t * 12);
+  // the set: striped wallpaper, a shelf, the edge of a wooden table, all a little soft behind
+  for (let x = 0; x < 1920; x += 120) { c.fillStyle = (x / 120) % 2 ? '#cfd8b8' : '#e5dcc2'; c.fillRect(x, 0, 120, 760) } const wl = c.createLinearGradient(0, 0, 0, 760); wl.addColorStop(0, 'rgba(60,40,20,.35)'); wl.addColorStop(.5, 'rgba(60,40,20,0)'); wl.addColorStop(1, 'rgba(60,40,20,.25)'); c.fillStyle = wl; c.fillRect(0, 0, 1920, 760);
+  c.fillStyle = '#8a5a32'; c.fillRect(1240, 250, 520, 26); lump(1330, 214, 40, 36, '#c8423a', 50); lump(1440, 220, 34, 30, '#e8c25a', 51); lump(1640, 205, 30, 45, '#5a8ac8', 52);
+  const tb = c.createLinearGradient(0, 760, 0, 1080); tb.addColorStop(0, '#a8703c'); tb.addColorStop(1, '#6e4421'); c.fillStyle = tb; c.fillRect(0, 760, 1920, 320); c.strokeStyle = 'rgba(70,40,15,.35)'; c.lineWidth = 3; for (let i = 0; i < 8; i++) { c.beginPath(); c.moveTo(0, 790 + i * 38); c.bezierCurveTo(600, 780 + i * 38 + jit(i, 2), 1300, 800 + i * 38, 1920, 790 + i * 40); c.stroke() }
+  // soft shadows under the props
+  c.fillStyle = 'rgba(40,20,5,.35)'; c.beginPath(); c.ellipse(1230, 800, 240, 30, 0, 0, 7); c.ellipse(700, 812, 260, 34, 0, 0, 7); c.fill();
+  // the toaster, and the toast that pops at 5.6 s
+  const pop = t < 5.6 ? 0 : Math.max(0, Math.sin(clamp((t - 5.6) / .7) * Math.PI)) * 230, shake = t > 3 && t < 5.6 ? Math.sin(F * 2.1) * 3 : 0;
+  [[1170, 0], [1290, 1]].forEach(([x, k]) => { const y = 560 - pop * (1 + k * .15) + (t < 3 ? -20 : 40); c.save(); c.translate(x + jit(60 + k), y); c.rotate(pop ? (k ? .25 : -.2) * pop / 230 : 0); c.fillStyle = '#c98a45'; c.beginPath(); c.roundRect(-46, -60, 92, 120, [30, 30, 8, 8]); c.fill(); c.fillStyle = '#e8bc7a'; c.beginPath(); c.roundRect(-36, -50, 72, 100, [24, 24, 6, 6]); c.fill(); c.restore() });
+  lump(1230 + shake, 660, 190, 140, '#9aa3ad', 70); c.fillStyle = '#3a3f46'; c.fillRect(1120 + shake, 535, 100, 16); c.fillRect(1240 + shake, 535, 100, 16); const lev = t > 2.2 && t < 5.6 ? 40 : 0; lump(1418 + shake, 640 + lev, 22, 14, '#2e2e33', 71);
+  // our clay fellow: pear body, arm, head with bead eyes, brows and a swapping mouth
+  const jump = t > 5.6 && t < 6.4 ? Math.sin((t - 5.6) / .8 * Math.PI) * 70 : 0, laugh = t > 6.6 && t < 9.2, bob = laugh ? Math.abs(Math.sin(t * 9)) * 18 : 0, sq = jump ? 1.08 : laugh ? 1 - bob / 300 : 1;
+  const bx = 640, by = 640 - jump - bob; lump(bx, by + 40, 150 / sq ** .5, 170 * sq, '#e07b3c', 10);
+  // the arm reaches for the lever 2.0 to 2.4 s, then back
+  const reach = prog(1.8, 2.3) - prog(2.6, 3.1), ax = mix(bx + 150, 1390, reach), ay = mix(by + 20, 620, reach); c.strokeStyle = '#d06c30'; c.lineWidth = 42; c.lineCap = 'round'; c.beginPath(); c.moveTo(bx + 90, by - 10); c.quadraticCurveTo(mix(bx + 180, 1100, reach), by - 60 * reach, ax + jit(80), ay); c.stroke(); lump(ax, ay, 30, 26, '#e07b3c', 11);
+  // the other arm taps the table while it waits
+  const tap = t > 3.2 && t < 5.6 ? Math.abs(Math.sin(t * 8)) * 20 : 0; c.beginPath(); c.moveTo(bx - 90, by); c.quadraticCurveTo(bx - 190, by + 60, bx - 170, 740 - tap - jump); c.stroke(); lump(bx - 170, 745 - tap - jump, 30, 22, '#e07b3c', 12);
+  const hx0 = bx + 10, hy = by - 175; lump(hx0, hy, 120, 105, '#e8894a', 20);
+  // eyes: big white beads with black pupils; they look at the toaster, blink at 1.2 s, go wide at the pop
+  const look = t < 6.4 ? 18 : 0, blink = (t > 1.2 && t < 1.35) || (t > 4.4 && t < 4.55), wide = t > 5.6 && t < 6.6 ? 1.25 : 1;
+  for (const s of [-1, 1]) { const ex = hx0 + s * 42 + 20, ey = hy - 28; c.fillStyle = '#f6f1e6'; c.beginPath(); c.ellipse(ex + jit(30 + s), ey, 30 * wide, (blink ? 5 : 34) * wide, 0, 0, 7); c.fill(); if (!blink) { c.fillStyle = '#111'; c.beginPath(); c.arc(ex + look + jit(32 + s, 1.5), ey + 4, 11 * wide, 0, 7); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + look - 4, ey - 1, 3.5, 0, 7); c.fill() } }
+  // brows: squash down while he waits, shoot up at the pop
+  const browY = t > 3.2 && t < 5.6 ? 8 + Math.sin(t * 3) * 4 : t > 5.6 && t < 6.6 ? -26 : 0; for (const s of [-1, 1]) { c.save(); c.translate(hx0 + s * 42 + 20 + jit(40 + s), hy - 78 + browY); c.rotate(s * (t > 3.2 && t < 5.6 ? .25 : -.1)); lump(0, 0, 34, 9, '#7a3a1a', 41 + s); c.restore() }
+  // the mouth swaps shape: flat, small o, then wide teeth that open and shut in the laugh
+  const mx = hx0 + 22, my = hy + 45, open = laugh ? (F % 3 ? 1 : .45) : t > 5.6 ? .8 : 0; c.fillStyle = '#5a1a14';
+  if (open > 0) { const w = laugh ? 92 : 40, h = laugh ? 46 * open : 34; c.beginPath(); c.ellipse(mx + jit(90), my, w, h, 0, 0, Math.PI); if (!laugh) c.ellipse(mx, my, w, h, 0, Math.PI, 7); c.fill(); if (laugh) { c.fillStyle = '#fbf6ea'; for (let i = -3; i <= 3; i++) c.fillRect(mx + i * 24 - 10, my, 20, 18 - Math.abs(i) * 2) } }
+  else { c.strokeStyle = '#5a1a14'; c.lineWidth = 10; c.beginPath(); c.moveTo(mx - 44, my + jit(91)); c.quadraticCurveTo(mx, my + (t > 3.2 ? -8 : 8), mx + 44, my + jit(92)); c.stroke() }
+  lump(hx0 + 26, hy + 10, 24, 20, '#d9733a', 22);
+  // the whole frame breathes a touch, as studio lights do between frames
+  c.fillStyle = `rgba(255,240,210,${.02 + hash(F) * .025})`; c.fillRect(0, 0, 1920, 1080); const v = c.createRadialGradient(960, 540, 500, 960, 540, 1200); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(30,15,5,.5)'); c.fillStyle = v; c.fillRect(0, 0, 1920, 1080) },
+  sounds: [{ t: 2.3, type: 'click', gain: .7 }, { t: 2.4, type: 'hum', dur: 3.1, gain: .2 }, ...[...Array(9)].map((_, i) => ({ t: 3.3 + i * .25, type: 'tick', gain: .3 })), { t: 5.6, type: 'pop', gain: .9 }, { t: 5.65, type: 'boing', gain: .6 }, { t: 6.4, type: 'thud', gain: .5 }, ...[...Array(8)].map((_, i) => ({ t: 6.7 + i * .3, type: 'blip', gain: .3, pitch: 1.4 - i * .05 }))],
+  music: { bpm: 108, notes: 'C4 G3 C4 E4 F4 C4 F4 A4 G4 D4 G4 B4 C5 G4 E4 C4', gain: .25, to: 9.6 } };
+</script>

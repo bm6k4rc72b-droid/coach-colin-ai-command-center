@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mote · The handoff</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box}body{margin:0;background:#171625;color:#fff5eb;display:grid;min-height:100svh;place-items:center;font:15px system-ui,sans-serif}
+  main{width:min(95vw,1440px,calc((100svh - 176px)*16/9))}
+  header,footer{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}
+  header{margin:0 0 18px;justify-content:space-between;color:#b6b1cc}
+  b{font-weight:650;font-size:18px;color:white}
+  canvas{display:block;width:100%;aspect-ratio:16/9;border-radius:16px;background:#ebe2ef}
+  footer{padding-top:16px}button,input{cursor:pointer}
+  button{border:0;background:#343047;color:#fff5eb;font:inherit;padding:.55em .96em;border-radius:20px}
+  button:hover{background:#51465c}button#play{min-width:82px;background:#ffd365;color:#352342;font-weight:650}
+  input{flex:1;min-width:100px;accent-color:#ffd365}output{font:14px ui-monospace,monospace;color:#fff5eb}
+  .clean main{width:min(100vw,calc(100svh*16/9))}.clean header,.clean footer{display:none}.clean canvas{border-radius:0}
+  @media(max-width:720px){main{width:95vw}.jump{display:none}header,footer{font-size:13px}}
+</style>
+<main>
+  <header><b>Mote · The handoff</b><span>60 fps &nbsp; / &nbsp; 120 BPM &nbsp; / &nbsp; 4 seconds</span></header>
+  <canvas id="shot" aria-label="A winged yellow letter springs from Outbox and lands in Inbox."></canvas>
+  <footer>
+    <button id="play">Play</button><input type="range" id="seek" min="0" max="239" step="1" value="0" aria-label="Frame">
+    <output id="current" for="seek">000 / 239</output>
+    <button class="jump" data-frame="90">Launch</button>
+    <button class="jump" data-frame="120">Apex</button>
+    <button class="jump" data-frame="150">Touchdown</button>
+  </footer>
+</main>
+<script type="importmap">{"imports":{"three":"/three.module.js"}}</script>
+<script type="module" src="/shot.mjs"></script>
+</html>

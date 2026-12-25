@@ -1,0 +1,4 @@
+{
+  "haze": {"dens": 0.0009, "hs": 44.0, "floor": 0.10, "lo": 0.35, "y0": 100.0, "y1": 330.0, "near": 60.0, "far": 520.0, "x_clear": 9999.0},
+  "grade": {"exposure": 1.95, "contrast": 1.30, "vig": 0.46, "burn": 0.0, "grain": 0.0045}
+}

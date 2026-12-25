@@ -1,0 +1,7 @@
+# Budget. One line per paid step:  item | how many | cost each | tries
+# Everything here is free: drawn in code, voiced on this computer, music written in code.
+unit: credits
+pictures drawn in code (kit.js)  | 8 | 0 | 2
+voice, Kokoro on this computer   | 1 | 0 | 2
+music bed written in code        | 1 | 0 | 1
+seconds: 45

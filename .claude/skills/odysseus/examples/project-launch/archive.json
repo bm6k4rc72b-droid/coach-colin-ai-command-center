@@ -1,0 +1,109 @@
+{
+ "title": "Odysseus launch",
+ "packed": "2026-12-07",
+ "picks": {
+  "hook": "contrarian-snapback",
+  "voice": "fish-storyteller",
+  "music": "synth-bed",
+  "look": "kinetic-type"
+ },
+ "results": [],
+ "total_bytes": 143015,
+ "files": [
+  {
+   "file": "beats.md",
+   "bytes": 819,
+   "sha256": "8d690cecabb2cee0"
+  },
+  {
+   "file": "board/shots.md",
+   "bytes": 1338,
+   "sha256": "50d0f76566c5c6ab"
+  },
+  {
+   "file": "board/TIMELINE.md",
+   "bytes": 9184,
+   "sha256": "50198489b37c1722"
+  },
+  {
+   "file": "brief.md",
+   "bytes": 3355,
+   "sha256": "20c45284c27b163b"
+  },
+  {
+   "file": "budget.txt",
+   "bytes": 295,
+   "sha256": "ae9d64f8c11e18bc"
+  },
+  {
+   "file": "facts.md",
+   "bytes": 2696,
+   "sha256": "b463e5efd4d064a3"
+  },
+  {
+   "file": "flood.txt",
+   "bytes": 884,
+   "sha256": "789fc413f1797836"
+  },
+  {
+   "file": "ideas.txt",
+   "bytes": 345,
+   "sha256": "dcb463f258109d2e"
+  },
+  {
+   "file": "lights.md",
+   "bytes": 801,
+   "sha256": "84ebe4975ecc065b"
+  },
+  {
+   "file": "money.md",
+   "bytes": 545,
+   "sha256": "81782b48353f5be6"
+  },
+  {
+   "file": "out/cover.jpg",
+   "bytes": 106956,
+   "sha256": "eddb0e89603910aa"
+  },
+  {
+   "file": "out/README.txt",
+   "bytes": 115,
+   "sha256": "73bdcedf3cd7d2c3"
+  },
+  {
+   "file": "project.json",
+   "bytes": 803,
+   "sha256": "fedada4ccb79ba42"
+  },
+  {
+   "file": "README.md",
+   "bytes": 3088,
+   "sha256": "db54cb4b35eea52f"
+  },
+  {
+   "file": "rights.md",
+   "bytes": 1601,
+   "sha256": "8548da0e40cd7bd9"
+  },
+  {
+   "file": "say.md",
+   "bytes": 47,
+   "sha256": "9c57461c68b47198"
+  },
+  {
+   "file": "screening.md",
+   "bytes": 1464,
+   "sha256": "08fb6c0bf313e869"
+  },
+  {
+   "file": "script.txt",
+   "bytes": 2168,
+   "sha256": "48ca3dffd653af49"
+  },
+  {
+   "file": "sound/synth.mjs",
+   "bytes": 6511,
+   "sha256": "3b1405123fd39b9a"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Bauhaus geometry: point, line, plane. Three shapes, three colours, every move has weight, and they build a city.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 24 }), c = K.c, I = '#efe6d2', R = '#d4311f', Y = '#f2b51d', B = '#1f4e9c', X = '#17161a', F = '"Arial Black", Arial, sans-serif';
+const P = K.prog, M = K.mix, at = (x, y, r, f, sx = 1, sy = sx) => { c.save(); c.translate(x, y); c.rotate(r); c.scale(sx, sy); f(); c.restore() };
+const disc = (x, y, r, f, sx = 1, sy = 1) => at(x, y, 0, () => { c.fillStyle = f; c.beginPath(); c.arc(0, 0, Math.max(0, r), 0, 7); c.fill() }, sx, sy);
+const rect = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x, y, w, h) };
+const tri = (x, y, s, f, r = 0) => at(x, y, r, () => { c.fillStyle = f; c.beginPath(); c.moveTo(-s, s * .72); c.lineTo(s, s * .72); c.lineTo(0, -s); c.closePath(); c.fill() });
+const word = (s, t0, t1) => K.text(s, 110, 985, { size: 74, weight: 900, font: F, color: X, align: 'left', upTo: P(t0, t0 + .35, 'line'), alpha: 1 - P(t1 - .2, t1) });
+const fall = (t0, d, y0, y1) => { const u = K.clamp((K.t - t0) / d); if (u < .6) return M(y0, y1, (u / .6) ** 2); const v = (u - .6) / .4; return y1 - Math.sin(v * Math.PI) * 90 * (1 - v) };
+const squash = (t0) => { const u = K.t - t0; return u > 0 && u < .3 ? Math.sin(u / .3 * Math.PI) * .28 : 0 };
+function draw(t) { K.begin(t, I);
+  if (t < 3.4) { rect(0, 840, 1920 * P(.1, .7), 8, X);
+    const y = fall(.5, 1.1, -200, 720), q = squash(1.14), roll = P(1.9, 3.2, 'both'); at(700 + roll * 1500, y + q * 60, roll * 12, () => { disc(0, 0, 120, R); rect(-120, -5, 240, 10, I) }, 1 + q, 1 - q); if (t > 1.1) word('A POINT MOVES', 1.2, 3.4);
+    const wipe = P(2.9, 3.4, 'in'); rect(1920 - 1920 * wipe, 0, 1920 * wipe, 1080, B) }
+  else if (t < 6.6) { c.fillStyle = B; c.fillRect(0, 0, 1920, 1080); const u = t - 3.4, n = 13;
+    for (let i = 0; i < n; i++) { const k = P(3.5 + i * .06, 4.3 + i * .06, 'out'), a = P(4.9, 5.9) * Math.PI / 2 * (i % 2 ? 1 : -1); at(320 + i * 106, 520, a, () => rect(-9, -330 * k, 18, 660 * k, i % 4 === 1 ? Y : i % 4 === 3 ? R : I)) }
+    K.text('THE POINT LEAVES A LINE', 110, 985, { size: 74, weight: 900, font: F, color: I, align: 'left', upTo: P(3.8, 4.4, 'line') });
+    const s = P(6.1, 6.6, 'in'); disc(960, 520, 1300 * s, Y) }
+  else if (t < 9.6) { c.fillStyle = Y; c.fillRect(0, 0, 1920, 1080); const k = P(6.8, 7.6, 'back'), o = P(7.8, 8.8); at(960, 470, M(-.5, 0, k), () => { rect(-300 * k, -300 * k, 600 * k, 600 * k, X) });
+    at(960, 470, o * Math.PI / 2, () => { c.save(); c.beginPath(); c.rect(-300, -300, 600, 600); c.clip(); if (t > 7.2) { disc(-300, -300, 300 * P(7.2, 7.8, 'out'), R); disc(300, 300, 300 * P(7.35, 7.95, 'out'), I); tri(150, -100, 150 * P(7.5, 8.1, 'back'), B); tri(-150, 180, 150 * P(7.6, 8.2, 'back'), Y, Math.PI) } c.restore() });
+    K.text('THE LINE SWEEPS A PLANE', 110, 985, { size: 74, weight: 900, font: F, color: X, align: 'left', upTo: P(7, 7.6, 'line') }); const s = P(9.1, 9.6, 'in'); rect(0, 1080 - 1080 * s, 1920, 1080, I) }
+  else { const b = (i) => P(9.7 + i * .12, 10.4 + i * .12, 'back');
+    const sun = P(11.2, 13.4, 'out'); disc(1380, M(1000, 300, sun), 150, R); rect(0, 840, 1920, 240, I); rect(0, 840, 1920, 8, X);
+    const H = [[120, 180, 420, X], [300, 130, 560, B], [430, 210, 300, Y], [640, 160, 640, X], [800, 240, 380, R], [1040, 120, 520, B], [1160, 260, 260, Y], [1420, 150, 460, X], [1570, 240, 340, B]];
+    H.forEach(([x, w, h, f], i) => { const k = b(i); rect(x, 840 - h * k, w, h * k, f); if (k > .9) { const l = f === Y ? X : I; for (let r = 0; r < Math.floor(h / 80) - 1; r++) for (let q = 0; q < Math.floor(w / 60); q++) { const on = P(11.6 + K.hash(i * 31 + r * 7 + q) * 1.2, 11.8 + K.hash(i * 31 + r * 7 + q) * 1.2); if (on) rect(x + 22 + q * 60, 840 - h + 40 + r * 80, 24, 34 * on, l) } } if (i % 3 === 0) tri(x + w / 2, 840 - h - 46 * k, w / 2 * k / 1.05, R); if (i === 2) { c.fillStyle = B; c.beginPath(); c.arc(x + w / 2, 840 - h * k, w / 2, Math.PI, 0); c.fill() } });
+    const cx = M(-200, 2100, P(11, 14.4, 'line')); for (const d of [0, 170]) at(cx - d, 812, (cx - d) / 28, () => { disc(0, 0, 28, X); rect(-28, -3, 56, 6, I) }); rect(cx - 215, 740, 260, 62, R); tri(cx + 62, 776, 34, Y, Math.PI / 2);
+    K.text('POINT. LINE. PLANE. CITY.', 110, 985, { size: 74, weight: 900, font: F, color: X, align: 'left', upTo: P(11.8, 12.9, 'line') }) } }
+window.film = { seconds: 15, draw, sounds: [{ t: 1.14, type: 'thud' }, { t: 1.9, type: 'whoosh', dur: 1, gain: .5 }, { t: 2.9, type: 'whoosh', dur: .4 }, ...[...Array(13)].map((_, i) => ({ t: 3.55 + i * .06, type: 'tick', pitch: .7 + i * .06 })), { t: 4.9, type: 'whoosh', dur: 1, gain: .5 }, { t: 6.1, type: 'whoosh', dur: .5 }, { t: 7, type: 'hit', gain: .6 }, { t: 7.3, type: 'pop' }, { t: 7.5, type: 'pop', pitch: 1.2 }, { t: 7.7, type: 'pop', pitch: 1.4 }, { t: 7.8, type: 'whoosh', dur: 1, gain: .5 }, ...[...Array(9)].map((_, i) => ({ t: 9.95 + i * .12, type: 'thud', gain: .5, pitch: 1 + i * .08 })), { t: 13.4, type: 'ding', gain: .7 }], music: { bpm: 120, notes: 'C3 x G3 x C4 x G3 Eb4 F3 x C4 x F4 x C4 x Ab2 x Eb3 x Ab3 x Eb3 C4 G2 x D3 x G3 x B3 x', gain: .45, to: 13.6 } };
+</script>

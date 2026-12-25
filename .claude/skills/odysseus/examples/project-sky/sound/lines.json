@@ -1,0 +1,78 @@
+{
+ "seconds": 41.665,
+ "voice": "Fish Audio, Engaging Storyteller",
+ "lines": [
+  {
+   "beat": "Context",
+   "text": "The sky should be purple.",
+   "start": 0.15,
+   "end": 1.318
+  },
+  {
+   "beat": "Lean",
+   "text": "Sunlight carries every colour, and air scatters violet even more than blue.",
+   "start": 1.598,
+   "end": 5.7
+  },
+  {
+   "beat": "Snapback",
+   "text": "So why isn't it?",
+   "start": 5.98,
+   "end": 6.977
+  },
+  {
+   "beat": "Stakes 1",
+   "text": "Tiny air molecules bounce short light waves around the sky, many times more than red.",
+   "start": 7.157,
+   "end": 11.768
+  },
+  {
+   "beat": "Headfake 1",
+   "text": "Violet should win. But less of it leaves the sun, some is soaked up high, and our eyes barely see it.",
+   "start": 12.048,
+   "end": 18.246
+  },
+  {
+   "beat": "Rehook 1",
+   "text": "So we see blue. Until evening.",
+   "start": 18.526,
+   "end": 20.856
+  },
+  {
+   "beat": "Stakes 2",
+   "text": "At sunset, the light skims the horizon through far more air.",
+   "start": 21.306,
+   "end": 24.706
+  },
+  {
+   "beat": "Headfake 2",
+   "text": "The blue is scattered out along the way,",
+   "start": 24.986,
+   "end": 26.834
+  },
+  {
+   "beat": "Rehook 2",
+   "text": "so mostly reds and yellows make it to you.",
+   "start": 27.114,
+   "end": 29.13
+  },
+  {
+   "beat": "Stakes 3",
+   "text": "The sky shows you what the air didn't throw away.",
+   "start": 29.41,
+   "end": 31.516
+  },
+  {
+   "beat": "Payoff",
+   "text": "On Mars, it runs backwards. Fine dust lets blue through near the sun, so Martian sunsets are blue.",
+   "start": 31.796,
+   "end": 38.037
+  },
+  {
+   "beat": "Next",
+   "text": "Next: why clouds are white.",
+   "start": 38.537,
+   "end": 40.485
+  }
+ ]
+}

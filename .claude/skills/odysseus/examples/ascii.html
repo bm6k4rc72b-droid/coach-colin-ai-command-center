@@ -1,0 +1,53 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// ASCII art: a rocket launch on a green terminal. Every cell is one character picked from a brightness ramp; a command is typed, the countdown runs, the plume fills the screen with characters.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 15 }), c = K.c, { hash, clamp, mix, prog } = K;
+const COLS = 96, ROWS = 40, CW = 20, CH = 27, RAMP = ' .:-=+*#%@';
+const g = document.createElement('canvas'); g.width = 1920; g.height = 1080; const q = g.getContext('2d');
+// smooth value noise from the hash, so smoke can billow
+const vn = (x, y) => { const i = Math.floor(x), j = Math.floor(y), fx = x - i, fy = y - j, s = u => u * u * (3 - 2 * u), h = (a, b) => hash(a * 57.3 + b * 131.7);
+  return mix(mix(h(i, j), h(i + 1, j), s(fx)), mix(h(i, j + 1), h(i + 1, j + 1), s(fx)), s(fy)) };
+const RX = 52, PAD = 31;
+const lift = t => t < 4.2 ? 0 : (t - 4.2) ** 2 * 2.3;
+// brightness of one cell, 0..1
+function field(x, y, t) { let v = 0; const L = lift(t), top = 13 - L, k = y - top;
+  // stars and the moon
+  if (y < 26 && hash(x * 131 + y * 7.3) > .975) v = .18 + .14 * Math.sin(t * 3 + x);
+  const md = Math.hypot((x - 82) * CW / CH, y - 7); if (md < 4.2) v = .55 + .3 * (1 - md / 4.2) - (vn(x * .9, y * .9) > .62 ? .3 : 0);
+  // ground and the pad
+  if (y === 33) v = .62; else if (y > 33) v = hash(x * 3.7 + y * 9.1) > .7 ? .15 : .05; if (y === PAD + 1 && x > RX - 8 && x < RX + 8) v = .7;
+  // the service tower; its arm swings away at T-1
+  if (y >= 8 && y <= 32 && (x === 43 || x === 46)) v = .55; if (y >= 8 && y <= 32 && x > 43 && x < 46 && (y + x) % 3 === 0) v = .4;
+  const arm = Math.round(4 * (1 - prog(3, 3.4))); if (y === 17 && x > 46 && x <= 46 + arm) v = .45;
+  // the rocket: nose cone, body with a porthole and a band, fins
+  if (k >= 0 && k <= 17) { const body = k < 6 ? .3 + 2.8 * Math.sqrt(k / 6) : 3.1, fin = k >= 12 ? 3.1 + (k - 11) * .5 : 0, dx = Math.abs(x - RX);
+    if (dx <= body) { v = .98 - dx / body * .28; if (k === 8 && dx < 1.2) v = .25; if (k === 11) v = .5; if (k === 17) v = .6 } else if (dx <= fin) v = .78 }
+  // the plume: ignition at T-0, longer and ragged once it climbs
+  const ig = prog(3.4, 4); if (ig > 0) { const base = top + 18, d = y - base, len = (5 + 3 * Math.sin(t * 23) + Math.min(14, L * .5)) * ig, w = 2.6 + d * .3;
+    if (d >= 0 && d < len && Math.abs(x - RX) < w) v = Math.max(v, 1 - d / len * .7 - vn(x * .7 + t * 9, y * .7) * .35) }
+  // smoke rolling out across the ground, and the trail left in the sky
+  const sm = t - 3.6; if (sm > 0 && y > 25 && y < 34) { const spread = sm * 8, dx = Math.abs(x - RX); if (dx < spread) v = Math.max(v, (.6 - (33 - y) * .04) * (1 - dx / (spread + 1)) * (.5 + vn(x * .25 - t * .8, y * .4 + t) * .8)) }
+  if (L > 0 && y < 33 && y > top + 18 + 6) { const age = (33 - y) / 30, w = 1.5 + age * 2 + (t - 4.2) * .8, dx = Math.abs(x - RX + Math.sin(y * .3) * age * 2); if (dx < w) v = Math.max(v, .42 * (1 - dx / w) * (.4 + vn(x * .3, y * .3 - t) * .9)) }
+  return clamp(v) }
+// text that overrides cells
+const LINES = [[0, .2, 'user@pad:~$ ', 0], [0, .5, './launch --target moon', 1], [2, 1.8, '[ OK ] fuel load 100%'], [3, 2.3, '[ OK ] guidance internal'], [4, 3, '[ OK ] tower arm clear']];
+function texts(t) { const out = [];
+  for (const [r, at, s, typed] of LINES) if (t >= at) { const n = typed ? Math.floor((t - at) * 18) : s.length; out.push([r, typed ? 12 : 0, s.slice(0, n)]) }
+  if (t >= 2.6) { const n = t < 3 ? 3 : t < 3.4 ? 2 : t < 3.8 ? 1 : 0; out.push([6, 0, n > 0 ? `T-minus ${n}` : t < 4.2 ? 'IGNITION' : 'LIFTOFF']) }
+  if (t >= 4.2) { const alt = Math.floor((t - 4.2) ** 2 * 3.1 * 10) / 10, vel = Math.floor((t - 4.2) * 620); out.push([ROWS - 1, 0, `ALT ${alt.toFixed(1).padStart(6, '0')} km   VEL ${String(vel).padStart(5, '0')} m/s   PITCH 90.0`]) }
+  if (t >= 8.6) out.push([8, 0, '[ OK ] stage one nominal']); if (t >= 9.1) out.push([9, 0, 'user@pad:~$ ' + (Math.floor(t * 3) % 2 ? '_' : '')]); return out }
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#020a04'); q.clearRect(0, 0, 1920, 1080); q.font = '600 30px Consolas,"Courier New",monospace'; q.textBaseline = 'top'; q.textAlign = 'center';
+  const over = {}; for (const [r, c0, s] of texts(t)) [...s].forEach((ch, i) => over[r * COLS + c0 + i] = ch);
+  const shake = t > 3.4 && t < 5.5 ? Math.round(Math.sin(t * 60) * 3) : 0;
+  for (let y = 0; y < ROWS; y++) for (let x = 0; x < COLS; x++) { const o = over[y * COLS + x]; let ch, a;
+    if (o !== undefined) { ch = o; a = 1; q.fillStyle = '#b8ffcc' } else { const v = field(x, y, t); ch = RAMP[Math.min(9, Math.floor(v * 10))]; a = .5 + v * .5; q.fillStyle = `rgba(57,255,122,${a})` }
+    if (ch !== ' ') q.fillText(ch, x * CW + CW / 2 + 6, y * CH + 2 + shake) }
+  // phosphor: a blurred copy underneath for the glow, then the sharp characters
+  c.save(); c.filter = 'blur(8px)'; c.drawImage(g, 0, 0); c.drawImage(g, 0, 0); c.restore(); c.drawImage(g, 0, 0);
+  // scanlines, vignette and a slow refresh bar
+  c.fillStyle = 'rgba(0,0,0,.28)'; for (let y = 0; y < 1080; y += 4) c.fillRect(0, y, 1920, 2);
+  const bar = (t * 260) % 1400 - 200; const bg = c.createLinearGradient(0, bar, 0, bar + 160); bg.addColorStop(0, 'rgba(120,255,160,0)'); bg.addColorStop(.5, 'rgba(120,255,160,.05)'); bg.addColorStop(1, 'rgba(120,255,160,0)'); c.fillStyle = bg; c.fillRect(0, bar, 1920, 160);
+  const vg = c.createRadialGradient(960, 540, 420, 960, 540, 1150); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.75)'); c.fillStyle = vg; c.fillRect(0, 0, 1920, 1080) },
+  sounds: [...[...Array(22)].map((_, i) => ({ t: .5 + i / 18, type: 'tick', gain: .35 })), { t: 1.8, type: 'blip', gain: .35 }, { t: 2.3, type: 'blip', gain: .35 }, { t: 2.6, type: 'blip', gain: .4, pitch: 1.5 }, { t: 3, type: 'blip', gain: .4, pitch: 1.5 }, { t: 3.4, type: 'hit', gain: .6 }, { t: 3.4, type: 'hum', dur: 3, gain: .5 }, { t: 3.6, type: 'wind', dur: 5, gain: .55 }, { t: 4.2, type: 'thud', gain: .8 }, { t: 8.6, type: 'blip', gain: .35, pitch: 1.2 }],
+  music: { bpm: 120, notes: 'A2 A2 E3 A2 G2 G2 D3 G2 F2 F2 C3 F2 E2 E2 B2 E3', gain: .25, to: 9.6 } };
+</script>
