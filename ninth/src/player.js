@@ -80,4 +80,4 @@ export function tick(dt) {
   shoulder(dt);
 }
 bus.crash = (c, dv) => { c.lastDv = dv; if (c.driver === 'me') { if (dv > 9) harm((dv - 8) * (c.kind === 'moto' ? 2 : .9)); G.stop = max(G.stop, dv > 11 ? .05 : 0); } };
-ME.struck = (c, v) => { if (ME.roll > 0 || ME.climb || ME.car) return; harm(v * 2.6, c); ME.vx = c.vx * .9; ME.vz = c.vz * .9; ME.vy = 3.5; ME.y += .1; ME.roll = .8; if (!ME.dead) body.play('tumble', { rate: 1.3 }); snd('body', {}); };
+ME.struck = (c, v) => { if (ME.roll > 0 || ME.climb || ME.car || G.t < (ME.safe || 0)) return; harm(v * 2.6, c); ME.safe = G.t + 1.6; const sd = ((ME.x - c.x) * cos(c.ry) - (ME.z - c.z) * sin(c.ry)) > 0 ? 1 : -1, kk = 2.5 + v * .3; ME.vx = c.vx * .55 + cos(c.ry) * sd * kk; ME.vz = c.vz * .55 - sin(c.ry) * sd * kk; ME.vy = 3.5; ME.y += .1; ME.roll = .8; if (!ME.dead) body.play('tumble', { rate: 1.3 }); snd('body', {}); };
