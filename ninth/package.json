@@ -1,0 +1,1 @@
+{"name":"ninth","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node tests/play.mjs"},"devDependencies":{"@dimforge/rapier3d-compat":"0.21.0","@fontsource/chakra-petch":"^5.0.0","@fontsource/six-caps":"^5.0.0","esbuild":"^0.24.0","n8ao":"2.1.2","postprocessing":"6.39.6","three":"0.188.0"}}

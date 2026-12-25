@@ -525,6 +525,18 @@ One browser game runs on one engine, so not everything here can be inside the sa
 | Kokoro-82M, FluidSynth, MuseScore General | Voices and the orchestra in the score |
 | Playwright | Plays the whole game and checks it: `npm test` |
 
+## Ninth & Nowhere (`ninth/`)
+
+An original open city on an island like Manhattan: eight jobs, two leads, traffic, crowds, police with five levels, taxi work, races, shops and radio. Its story, people, brands and streets are invented.
+
+| Tool | What it does there |
+| --- | --- |
+| [Cinematic City](https://github.com/Prithvi-Web/cinematic-city-blender) (MIT) | Cars, street furniture, rooftop machinery and trees, baked with Blender by `ninth/tools/kit.py` |
+| Three.js, pmndrs/postprocessing, N8AO, esbuild | Drawing, glow, wet streets, contact shadows, one small script |
+| MakeHuman base meshes, Quaternius Universal Animation Library, CMU motion capture, Poly Haven | People, moves and surfaces |
+| Kokoro-82M, FluidSynth, MuseScore General | 82 spoken lines, four radio stations, two action pieces |
+| Playwright | `node ninth/tests/jobs.mjs 0` to `7` plays each job; `node ninth/tests/play.mjs` checks the open city; `node ninth/tests/map.mjs` checks the map |
+
 ## Film skills from the "3D film studio" post
 
 | Skill | What it does | Notes |

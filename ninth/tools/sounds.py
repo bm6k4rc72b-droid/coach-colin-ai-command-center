@@ -1,0 +1,65 @@
+# Every noise in Ninth & Nowhere, worked out from recipes (no recordings): python3 sounds.py outdir part parts. Uses the workshop in gutterlight and titans.
+import os, sys
+_here = os.path.dirname(os.path.abspath(__file__)); _g = os.path.join(_here, '../../gutterlight/tools/sounds.py'); __file__ = os.path.abspath(_g); _t = open(_g).read(); _t = _t[:_t.index("\nif __name__")] if "\nif __name__" in _t else _t; exec(compile(_t, 'gutter', 'exec')); gjob = job
+SAME = 'rain city swish1 swish2 swish3 clang1 clang2 clang3 land1 step1 step2 step3 step4 tick'.split()
+def motor(n, d, cyl, base, rough, lo, hi, seed):   # firing strokes, each a little different, through an exhaust
+    r = R(seed); N_ = int(d * SR); out = []; per = SR / base; k = int(round(d * base / cyl)) * cyl; at = np.arange(k) * N_ / k; amp = np.tile(r.uniform(1 - rough, 1 + rough * .4, cyl), k // cyl)
+    for c in (0, 1):
+        x = np.zeros(N_); q = T(.05); pop = np.sin(2 * np.pi * base * 1.02 * q) * np.exp(-q * 95) + .5 * np.sin(2 * np.pi * base * 3.1 * q + c) * np.exp(-q * 150) + r.normal(size=len(q)) * np.exp(-q * 260) * .28
+        for a, g in zip(at, amp): i = (int(a) + np.arange(len(q))) % N_; np.add.at(x, i, pop * g * r.uniform(.94, 1.06))
+        t = np.arange(N_) / SR; f = round(base * 2.5 * d) / d; x += .10 * np.sin(2 * np.pi * f * t) + .06 * np.sin(2 * np.pi * f * 2 * t); y = np.fft.irfft(np.fft.rfft(x) * (lambda F: 1 / (1 + (lo / np.maximum(F, 1)) ** 4) ** .5 / (1 + (F / hi) ** 3) ** .5)(np.fft.rfftfreq(N_, 1 / SR)), N_); out.append(np.tanh(y / np.abs(y).max() * 2.6))
+    return lsave(n, np.stack(out))
+def vow(r, d, f0, f1, fm, br): t = T(d); p = np.cumsum(f1 + (f0 - f1) * np.exp(-t * 7) + 6 * np.sin(t * 38)) / SR; s = 2 * (p % 1) - 1 + r.normal(size=len(t)) * br; return sum(band(s, f * .86, f * 1.16) * g for f, g in fm) * (1 - np.exp(-t * 60)) * np.exp(-t * 5)
+def hornx(f, d): t = T(d); return sat(sum(np.sign(np.sin(2 * np.pi * g * t)) * .5 + np.sin(2 * np.pi * g * t) for g in f), 1.4) * np.minimum(1, t * 60) * np.minimum(1, (d - t) * 30)
+ALL = SAME + 'wind skid engine diesel bike siren heli hiss thump splash1 splash2 crash1 crash2 crash3 bump1 bump2 glass1 glass2 boom1 boom2 horn1 horn2 gaspf1 gaspf2 gaspm1 gaspm2 body1 body2 hurtf hurtm1 hurtm2 jet ping1 ping2 ping3 punch1 punch2 punch3 punchbig click wetstep1 wetstep2 wetstep3 door doorshut reload empty pistol smg shotgun tune ui back cash crane pass fail ring blip star shutter dyno alarm chopdown drill'.split()
+def job(n):
+    r = R(sum(ord(c) * (i + 5) for i, c in enumerate(n)) * 31); k = n.rstrip('0123456789'); i = int(n[len(k):] or 1)
+    if n in SAME: return gjob(n)
+    if n == 'engine': return motor(n, 3, 4, 88, .22, 55, 1500, 11)
+    if n == 'diesel': return motor(n, 3, 6, 52, .30, 38, 1100, 12)
+    if n == 'bike': return motor(n, 3, 2, 132, .34, 90, 3400, 13)
+    if n == 'wind': return lsave(n, loop(np.stack([noise(R(50 + c), 7, 120, 900) + tilt(R(60 + c), 7, .7) * .5 for c in (0, 1)]), 1.))
+    if n == 'skid': d = 3; t = T(d); return lsave(n, loop(np.stack([band(np.sign(np.sin(2 * np.pi * np.cumsum(760 + 60 * band(R(70 + c).normal(size=len(t)), 3, 30) * 30) / SR)) + R(72 + c).normal(size=len(t)) * .9, 500, 3800) for c in (0, 1)]), .3))
+    if n == 'siren': d = 8; t = T(d); f = 760 + 420 * np.sin(2 * np.pi * t / 4 - np.pi / 2); x = band(np.tanh(2.4 * np.sin(2 * np.pi * np.cumsum(f) / SR)), 420, 4200); return lsave(n, np.stack([x, np.roll(x, 420)]))
+    if n == 'heli': d = 4; t = T(d); e = np.exp(-((t * 11) % 1) * 5.); x = (noise(r, d, 60, 900) + .5 * tilt(r, d, .8)) * (.25 + e * 1.5) + .16 * band(np.sign(np.sin(2 * np.pi * 420 * t)), 300, 3000); return lsave(n, np.stack([x, np.roll(x, 260)]))
+    if n == 'hiss': return lsave(n, loop(np.stack([noise(R(80 + c), 5, 900, 9000) + noise(R(82 + c), 5, 200, 800) * .5 for c in (0, 1)]), .6))
+    if n == 'thump': x = thud(r, 52, .5, 9); put(x, noise(r, .2, 150, 2600) * np.exp(-T(.2) * 20), 0, 1.2); put(x, clang(5, 190, .5, 12, .1)[0][:int(.4 * SR)], .02, .3); return save(n, room(sat(x, 2.6), r, .12, 1.2), 96) or (n, 0)
+    if k == 'splash': d = 1.8; t = T(d); x = noise(r, d, 260, 6500) * np.exp(-t * 3.4) * (1 - np.exp(-t * 40)) + crackle(r, d, 170, 500, 3800, .004)[:len(t)] * np.exp(-t * 2) * .7; put(x, sweep(180, 40, 9, .6) * np.exp(-T(.6) * 7), 0, 1.6); return save(n, room(x, r, .25, 1.6), 96) or (n, 0)
+    if k == 'crash': x = np.zeros(int(1.9 * SR)); put(x, thud(r, 50, .5, 9), 0, 1.6); put(x, noise(r, .25, 300, 9000) * np.exp(-T(.25) * 14), 0, 1.7); put(x, ring_(r, 150 + 50 * i, .9, (1, 1.37, 1.9, 2.7, 3.6, 5.1), 9), .005, .8); put(x, crackle(r, .9, 120, 2200, 11000, .003) * np.exp(-T(.9) * 4), .05, .6); [put(x, ring_(r, r.uniform(260, 900), .3, (1, 1.6, 2.4), 16), r.uniform(.1, .6), .22) for _ in range(6)]; return save(n, room(sat(x, 3.2), r, .22, 1.8), 112) or (n, 0)
+    if k == 'bump': x = thud(r, 78, .3, 15); put(x, ring_(r, 240 + 60 * i, .3, (1, 1.5, 2.2, 3.3), 18), 0, .5); return save(n, room(sat(x, 2.4), r, .1, 1.1), 88) or (n, 0)
+    if k == 'glass': d = 1.1; x = np.zeros(int(1.3 * SR)); put(x, noise(r, .04, 2500, 14000) * np.exp(-T(.04) * 60), 0, 1.6); [put(x, ring_(r, r.uniform(2100, 6500), .22, (1, 1.34, 1.9), 26), r.beta(1, 3) * .8, r.uniform(.1, .5)) for _ in range(34)]; return save(n, room(x, r, .16, 1.4), 96) or (n, 0)
+    if k == 'boom': return save(n, bigboom(1200 + i, 3.2), 112) or (n, 0)
+    if k == 'horn': return save(n, room(hornx((392, 494) if i == 1 else (311, 370), .62), r, .12, 1.2), 88) or (n, 0)
+    if k in ('gaspf', 'hurtf'): x = vow(r, .42, 420 + 60 * i, 330, ((820, 1), (1300, .8), (2800, .4)), .5 if k == 'gaspf' else .15); return save(n, room(x, r, .12, 1.1), 80) or (n, 0)
+    if k in ('gaspm', 'hurtm'): x = vow(r, .38, 230 + 30 * i, 150, ((640, 1), (1080, .8), (2400, .35)), .45 if k == 'gaspm' else .18); return save(n, room(x, r, .12, 1.1), 80) or (n, 0)
+    if k == 'body': x = thud(r, 74 + 9 * i, .3, 14); put(x, noise(r, .18, 200, 2600) * np.exp(-T(.18) * 20), .01, 1); return save(n, room(sat(x, 2.2), r, .08, 1), 88) or (n, 0)
+    if n == 'jet': d = 1.6; t = T(d); x = noise(r, d, 500, 9000) * (1 - np.exp(-t * 26)) * np.exp(-t * 1.5); put(x, clang(9, 240, .6, 8, .1)[0][:int(.6 * SR)], 0, .8); return save(n, room(x, r, .15, 1.2), 88) or (n, 0)
+    if k == 'ping': x = ring_(r, 1500 + 480 * i, .6, (1, 1.42, 2.1), 11); put(x, noise(r, .02, 2500, 14000) * np.exp(-T(.02) * 200), 0, 2); put(x, np.sin(2 * np.pi * np.cumsum(3000 - 2200 * T(.3) / .3) / SR) * np.exp(-T(.3) * 12), .02, .25); return save(n, room(x, r, .14, 1.4), 80) or (n, 0)
+    if k in ('punch', 'punchbig'): b = n == 'punchbig'; x = thud(r, 62 if b else 92 + 10 * i, .3, 11 if b else 18); put(x, noise(r, .05, 900, 6500) * np.exp(-T(.05) * 80), 0, 1.6 if b else 1.0); return save(n, room(sat(x, 3 if b else 2.4), r, .08, 1), 96) or (n, 0)
+    if n == 'click': x = np.zeros(int(.2 * SR)); click(x, r, 0, 2900, .8); click(x, r, .05, 2100, .5); return save(n, room(x, r, .04, .8), 72, pk=.5) or (n, 0)
+    if k == 'wetstep': x = np.zeros(int(.34 * SR)); put(x, noise(r, .2, 700, 7000) * env(.2, 120, 22), 0, .9); put(x, thud(r, 110, .1, 40)[:int(.2 * SR)], 0, .5); put(x, crackle(r, .16, 120, 900, 5000, .003) * .6, .03, .7); return save(n, room(x, r, .05, .8), 72, pk=.6) or (n, 0)
+    if n == 'door': x = np.zeros(int(.6 * SR)); click(x, r, 0, 1500, 1.); click(x, r, .07, 900, .7); slide(x, r, .08, .26, 200, 1500, .35); return save(n, room(sat(x, 1.6), r, .06, .9), 80) or (n, 0)
+    if n == 'doorshut': x = np.zeros(int(.6 * SR)); put(x, thud(r, 68, .28, 17), 0, 1.4); click(x, r, .012, 1300, .8); return save(n, room(sat(x, 2.2), r, .07, 1), 88) or (n, 0)
+    if n == 'reload': x = np.zeros(int(1.3 * SR)); click(x, r, .05, 2000); slide(x, r, .08, .2, 700, 4000); click(x, r, .55, 1500, .9); slide(x, r, .85, .12, 1200, 6000); click(x, r, .98, 2600, .9); return save(n, room(x, r, .05, .9), 80) or (n, 0)
+    if n == 'empty': x = np.zeros(int(.16 * SR)); click(x, r, 0, 3300, .8); return save(n, room(x, r, .03, .8), 64, pk=.45) or (n, 0)
+    if n == 'pistol': return save(n, shot(301, 1.25, 1.0, .9, .35)[:, :int(1.5 * SR)], 104) or (n, 0)
+    if n == 'smg': return save(n, shot(302, 1.5, .9, .62, .2)[:, :int(1.0 * SR)], 104) or (n, 0)
+    if n == 'shotgun': return save(n, shot(303, .8, 1.2, 1.4, .5)[:, :int(1.8 * SR)], 112) or (n, 0)
+    if n == 'tune': d = .5; t = T(d); x = noise(r, d, 700, 5000) * (.4 + .6 * np.sin(t * 60) ** 2) + np.sin(2 * np.pi * np.cumsum(500 + 1800 * np.sin(t * 9)) / SR) * .3; return save(n, room(x * np.minimum(1, (d - t) * 20), r, .02, .6), 72, pk=.35) or (n, 0)
+    bells = dict(ui=((0, 660),), back=((0, 440),), cash=((0, 1760), (.07, 2217), (.14, 2637)), crane=((0, 784), (.09, 988), (.18, 1175), (.30, 1568)), ring=((0, 988), (.12, 1319), (.5, 988), (.62, 1319)), blip=((0, 1175),), star=((0, 370), (.13, 349)))
+    if n in bells: x = np.zeros(int(1.4 * SR)); [put(x, sum(np.sin(2 * np.pi * f * m * T(.7)) * np.exp(-T(.7) * (7 + 5 * j)) * g for j, (m, g) in enumerate(((1, 1), (2, .4), (3.01, .2)))), a, .8) for a, f in bells[n]]; return save(n, room(x, r, .18, 1.4), 80, pk=.55) or (n, 0)
+    if n in ('pass', 'fail'):
+        x = np.zeros(int(4.2 * SR)); C = ((0, (196, 247, 294, 392)), (.36, (220, 277, 330, 440)), (.72, (294, 370, 440, 587))) if n == 'pass' else ((0, (147, 175, 220)), (.7, (110, 131, 156)))
+        for a, c in C:
+            for f in c: q = T(2.6); put(x, band(sum(2 * ((f * (1 + e) * q) % 1) - 1 for e in (-.004, 0, .004)), 90, 2600) * np.minimum(1, q * 40) * np.exp(-q * 1.5), a, .3)
+            put(x, sweep(120, 42, 20, .6) * np.exp(-T(.6) * 6), a, 1.2); put(x, noise(r, .2, 1500, 9000) * np.exp(-T(.2) * 18), a, .5)
+        return save(n, room(sat(x, 1.5), r, .4, 2.4), 112) or (n, 0)
+    if n == 'shutter': x = np.zeros(int(.3 * SR)); click(x, r, 0, 2600); click(x, r, .08, 1900); return save(n, room(x, r, .05, .8), 72) or (n, 0)
+    if n == 'alarm': d = 4; t = T(d); x = band(np.sign(np.sin(2 * np.pi * np.cumsum(np.where((t * 2) % 1 < .5, 880, 660)) / SR)), 400, 5000); return save(n, room(x * np.minimum(1, (d - t) * 6), r, .3, 1.8), 88, pk=.5) or (n, 0)
+    if n == 'drill': d = 2.6; t = T(d); x = band(np.sign(np.sin(2 * np.pi * np.cumsum(140 + 30 * np.sin(t * 8)) / SR)) + r.normal(size=len(t)) * .7, 200, 6000) * np.minimum(1, t * 12) * np.minimum(1, (d - t) * 8); return save(n, room(x, r, .15, 1.2), 88, pk=.6) or (n, 0)
+    if n in ('dyno', 'chopdown'): return save(n, bigboom(1300 + len(n), 4.2), 112) or (n, 0)
+if __name__ == '__main__':
+    OUT = sys.argv[1]; a, b = int(sys.argv[2]), int(sys.argv[3])
+    for q in ALL[a::b]:
+        if not os.path.exists(f'{OUT}/{q}.mp3'):
+            if job(q) is None: print('NO RECIPE', q)

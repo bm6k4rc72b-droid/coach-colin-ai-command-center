@@ -219,6 +219,14 @@ jobs:
           cp gutterlight/index.html gutterlight/style.css gutterlight/game.js dist/gutterlight/
           cp -r gutterlight/assets dist/gutterlight/assets
 
+      # Ninth & Nowhere, the open city: same shape as Gutterlight.
+      - name: Copy Ninth and Nowhere
+        run: |
+          rm -rf dist/ninth
+          mkdir -p dist/ninth
+          cp ninth/index.html ninth/style.css ninth/game.js dist/ninth/
+          cp -r ninth/assets dist/ninth/assets
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |
