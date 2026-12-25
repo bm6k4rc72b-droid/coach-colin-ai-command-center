@@ -1,0 +1,4 @@
+interface:
+  display_name: "Astra Animation"
+  short_description: "Teach and create cinematic, beat-synced 3D films"
+  default_prompt: "Use $astra-animation to study the four-second handoff lesson, then design and render an original 3D product film with music, physical sound and a continuous camera move."

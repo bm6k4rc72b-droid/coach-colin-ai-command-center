@@ -1,0 +1,27 @@
+{
+ "_note": "The lookbook ad timeline (guides/talking-head-ai.md, Lookbook ad). Frozen: a product changes only what happens inside a shot, never a time. 16 setups and 15 hard cuts on the eighth-note grid of a 120 BPM bed (0.25 s), a 1.25 s hero with the only eye contact, a 2.0 s end card, 10.00 s in all. lookbook.mjs check proves it.",
+ "seconds": 10,
+ "bpm": 120,
+ "grid": 0.25,
+ "shots": [
+  { "n": 1, "from": 0, "to": 0.5, "size": "medium", "what": "the model sits on the edge of the set's one seat, centred; the opening pose" },
+  { "n": 2, "from": 0.5, "to": 1, "size": "medium", "what": "the same pose, tighter, the camera moved round a little: first frame of a motor-drive burst" },
+  { "n": 3, "from": 1, "to": 1.25, "size": "medium close-up", "what": "the same pose tighter again: the middle of the burst" },
+  { "n": 4, "from": 1.25, "to": 1.5, "size": "wide", "what": "standing, full body, square to the lens: the end of the burst" },
+  { "n": 5, "from": 1.5, "to": 2, "size": "medium", "what": "seated again; the back straightens and settles" },
+  { "n": 6, "from": 2, "to": 2.5, "size": "wide", "what": "standing, turned three-quarters away, head down, adjusting the product" },
+  { "n": 7, "from": 2.5, "to": 3, "size": "medium", "what": "seated, legs crossed, the body turned off the lens" },
+  { "n": 8, "from": 3, "to": 3.75, "size": "extreme close-up", "what": "detail two fills the frame: texture, stitching, edges" },
+  { "n": 9, "from": 3.75, "to": 4.25, "size": "extreme close-up", "what": "detail one from a low angle, one slow movement" },
+  { "n": 10, "from": 4.25, "to": 4.5, "size": "wide", "what": "standing, head bowed, weight on one hip: a single flash frame" },
+  { "n": 11, "from": 4.5, "to": 5, "size": "extreme close-up", "what": "a backlit profile of head and shoulders; the hand finds detail four" },
+  { "n": 12, "from": 5, "to": 5.5, "size": "close-up", "what": "head and shoulders at three-quarters, chin lifted a little" },
+  { "n": 13, "from": 5.5, "to": 6, "size": "medium", "what": "waist up, the hands on detail three, eyes on the hands" },
+  { "n": 14, "from": 6, "to": 6.75, "size": "extreme close-up", "what": "detail four shown in full" },
+  { "n": 15, "from": 6.75, "to": 8, "size": "hero extreme close-up", "hero": true, "what": "the hero: eyes down, the closing gesture in two beats, then the eyes lift to the lens; the only eye contact in the film" },
+  { "n": 16, "from": 8, "to": 10, "size": "end card", "card": true, "what": "a still card on the loudest shutter: the logo and the approved words, letter for letter, nothing else" }
+ ],
+ "worn": ["footwear", "shoes", "sneakers", "boots", "outerwear", "jacket", "coat", "apparel", "shirt", "hoodie", "dress", "trousers", "jeans", "headwear", "hat", "cap", "eyewear", "glasses", "sunglasses", "watch", "bracelet", "ring", "jewellery", "jewelry"],
+ "untested": ["belt", "scarf", "gloves", "backpack"],
+ "notWorn": ["bag", "handbag", "crossbody", "tote", "bottle", "cosmetics", "perfume", "phone", "gadget", "headphones", "cup", "food"]
+}

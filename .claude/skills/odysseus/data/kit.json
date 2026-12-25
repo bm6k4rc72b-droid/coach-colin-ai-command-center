@@ -1,0 +1,633 @@
+{
+  "about": "The kit: Odysseus's code-made scenes, one entry per tool or command. scripts/kit.mjs finds, runs and checks them; every flag in a command is checked against that script's own header (kit.mjs check). {out} is the folder kit.mjs make is given; {name=default} is an input with a default, {name} an input that must be given (kit.mjs make <id> --name <value>). Steps are joined with &&. Flags after -- are added to the last step.",
+  "entries": [
+    {
+      "id": "planet", "tool": "planet.mjs", "name": "Procedural planet",
+      "makes": "one planet turning under a fixed sun, an earth, desert, ice, lava, gas giant or moon, as a seamless loop",
+      "words": ["planet", "planet spinning", "spinning planet", "rotating planet", "planet turning", "turning planet", "world turning", "alien world", "alien planet", "exoplanet", "gas giant", "jupiter like", "lava planet", "ice planet", "desert planet", "moon", "cratered moon", "globe spinning", "planet from space", "procedural planet", "new world", "earth from space"],
+      "command": "node scripts/planet.mjs make {kind=earth} --out {out} --seconds 10 --size 1080x1920 --turns 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "dgreenheck/threejs-procedural-planets (MIT), bundled at vendor/procedural-planets",
+      "needs": ["nothing"],
+      "notes": "made-up planets, not real maps; kinds: earth, desert, ice, lava, gas, moon. Uses three.js from the bundled copy, so the page needs a browser that allows file module imports (render.mjs's does)."
+    },
+    {
+      "id": "foley", "tool": "foley.mjs", "name": "Interface sounds (one cue)",
+      "makes": "one interface sound made in code (click, toggle, error, chime, whoosh) as a WAV",
+      "words": ["click sound", "button click", "button click sounds", "click", "clicks", "ui sound", "ui sounds", "interface sound", "tap sound", "toggle sound", "switch sound", "notification sound", "chime", "ping", "error sound", "success sound", "whoosh", "swoosh", "pop sound", "keyboard sound", "typing sound", "sound effect", "sfx", "foley", "app sound", "beep"],
+      "command": "node scripts/foley.mjs make {cue=tap} --out {out}/{cue=tap}.wav --seed 1",
+      "outputs": ["sound"], "interactive": false, "params": false,
+      "source": "eakbulut/foley (MIT), bundled at vendor/foley",
+      "needs": ["browser"],
+      "notes": "28 cues only (node scripts/foley.mjs list); interface sounds, not real-world foley like footsteps or doors. No page, so no player."
+    },
+    {
+      "id": "foley-track", "tool": "foley.mjs", "name": "Interface sounds on cue (track)",
+      "makes": "one effects WAV with interface cues placed at given times, ready for mix.mjs --sfx",
+      "words": ["sound effects track", "sfx track", "click sounds on cue", "ui sounds timed", "app demo sounds", "screen recording sounds", "sounds at times", "effects track", "button sounds"],
+      "command": "node scripts/foley.mjs track --at \"{at=1.00=tap,2.50=success}\" --seconds 4 --out {out}/effects.wav --seed 1",
+      "outputs": ["sound"], "interactive": false, "params": false,
+      "source": "eakbulut/foley (MIT), bundled at vendor/foley",
+      "needs": ["browser"],
+      "notes": "cue names from foley.mjs list; --spots reads a sounddesign.mjs spotting sheet instead of --at."
+    },
+    {
+      "id": "flock", "tool": "flock.mjs", "name": "Flock, school or swarm",
+      "makes": "a flock of starlings, birds, a fish school, an insect swarm or a top-down crowd, moving by the three boids rules",
+      "words": ["flock", "flock of birds", "birds", "starling", "starlings", "murmuration", "starlings murmuration", "bird swarm", "birds crossing the sky", "migrating birds", "fish school", "school of fish", "shoal", "swarm", "insect swarm", "bees", "drone swarm", "crowd from above", "crowd walking", "boids", "herd"],
+      "command": "node scripts/flock.mjs make {kind=starlings} --out {out} --seconds 10 --size 1080x1920 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": false,
+      "source": "kreptiliri/murmuration (MIT, boids rules ported) and Craig Reynolds' boids (1987)",
+      "needs": ["nothing"],
+      "notes": "flat 2D marks seen side-on (top-down for crowd), not 3D birds; kinds: starlings, birds, fish, swarm, crowd. --path sends the flock somewhere on cue."
+    },
+    {
+      "id": "puppet", "tool": "puppet.mjs", "arrives": "3.113.0", "name": "Talking drawn character",
+      "makes": "a drawn 2D character who talks to the voice, blinks, looks, gestures and feels, from a ready cast or your own drawing",
+      "words": ["puppet", "talking puppet", "2d character talking", "cartoon character talking", "talking cartoon", "talking animal", "talking fox", "talking drawing", "drawing talk", "animate my drawing", "2d avatar", "pngtuber", "live2d", "cutout character", "character speaking", "cartoon host", "mascot talking", "lip sync cartoon"],
+      "command": "node scripts/puppet.mjs make --who {who=fennel} --mouth {mouth} --out {out} --size 1080x1920 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "Odysseus's own cast and code; ideas from mesh-avatar-studio, Rev2D, rigby2d and others, credited in guides/talking-characters.md",
+      "needs": ["nothing"],
+      "notes": "who: odile, bram, fennel, wren, moss, or a folder made by puppet.mjs rig. mouth: a mouth.json from node scripts/mouth.mjs make voice.wav. Add the voice with -- --voice voice.wav. Other commands: split (one drawing into parts), rig --eyes (a mascot from an outline), talk (two hosts), episode (a written dialogue), sheet (a model sheet)."
+    },
+    {
+      "id": "host3d", "tool": "host3d.mjs", "arrives": "3.113.0", "name": "Talking 3D host",
+      "makes": "a 3D presenter who speaks, blinks, looks and gestures, in a studio, on a stage, in a room or on green",
+      "words": ["3d host", "talking host", "3d presenter", "virtual presenter", "virtual host", "talking 3d character", "3d character talking", "3d avatar", "talking avatar", "vrm", "vtuber", "vrm avatar", "news anchor", "cartoon presenter", "mascot host", "host explaining", "lip sync 3d character", "blocky character", "blocky character talking", "two 3d hosts"],
+      "command": "node scripts/host3d.mjs make --out {out} --who {who=marlo} --set studio --framing half --size 1080x1920 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "pixiv/three-vrm, met4citizen/TalkingHead and others (MIT), read and rewritten; notices at vendor/host3d",
+      "needs": ["nothing"],
+      "notes": "who: marlo, juno, cobb or dot (blocky), or a .vrm or .glb file. Two hosts: host3d.mjs talk. For a stream: node scripts/host3d.mjs live --who cobb (not this film command). Silent demo line until given --mouth (from mouth.mjs) and --voice after --."
+    },
+    {
+      "id": "glacier", "tool": "glacier.mjs", "name": "Glacier flowline",
+      "makes": "a glacier seen side-on growing and flowing down a valley with OGGM ice physics, its snowline and snow layers",
+      "words": ["glacier", "glaciers", "ice age", "ice flowing", "ice flow", "flowing ice", "snowline", "snow line", "equilibrium line", "ice sheet growing", "glacier retreat", "glacier melting", "glacier advance", "melting glacier", "climate glacier", "dig a hole in a mountain", "hole in a glacier", "ice layers", "ice cap", "valley glacier", "glaciology"],
+      "command": "node scripts/glacier.mjs make --out {out} --years 500 --seconds 12 --size 1920x1080 --bed mountain --ela 2900 --counter yes",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "OGGM/oggm (BSD-3-Clause), flowline ice flux and linear mass balance ported",
+      "needs": ["nothing"],
+      "notes": "simplified: one flowline of constant width, side-on, no sliding, no tributaries, calving or seasons; heights drawn stretched (the caption gives the factor)."
+    },
+    {
+      "id": "glacier-run", "tool": "glacier.mjs", "name": "Glacier numbers",
+      "makes": "the glacier model run alone: length, volume, terminus and ELA year by year as JSON, numbers to quote",
+      "words": ["glacier numbers", "glacier data", "how long for a glacier", "glacier volume", "how fast does a glacier grow", "glacier length over time"],
+      "command": "node scripts/glacier.mjs run --years 500 --bed mountain --ela 2900 --json {out}/glacier.json",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "OGGM/oggm (BSD-3-Clause)",
+      "needs": ["nothing"],
+      "notes": "the same simplified one-flowline model as glacier; a teaching model, not a forecast for a real glacier."
+    },
+    {
+      "id": "blinkreveal", "tool": "blinkreveal.mjs", "name": "Blink reveal",
+      "makes": "a picture or word that starts as one soft blur and turns sharp one blink at a time, like super-resolution microscopy",
+      "words": ["blink reveal", "reveal from dots", "logo reveal", "logo reveal from dots", "dots", "from dots", "word from dots", "blur to sharp", "out of focus to sharp", "super resolution", "super-resolution", "microscope", "microscopy", "dna paint", "points of light", "picture appears from dots", "sharpen", "pointillism"],
+      "command": "node scripts/blinkreveal.mjs make --text \"{text=HELLO}\" --out {out} --seconds 8 --size 1080x1920 --labels yes --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "jungmannlab/picasso (MIT), DNA-PAINT simulation and localization precision (ideas ported)",
+      "needs": ["nothing"],
+      "notes": "simplified: blinking sped up, flat picture, no drift or camera noise. A logo works as a picture: make <picture.png> instead of --text. --text uses the browser's font when one starts, else built-in strokes."
+    },
+    {
+      "id": "earthdata-fetch", "tool": "earthdata.mjs", "name": "Real Earth data",
+      "makes": "real earthquakes, wildfires, storms, the ISS, aurora or flights as GeoJSON, or CO2, temperature, sea ice and sea level as CSV",
+      "words": ["earthquake", "earthquakes", "quakes", "seismic", "wildfire", "wildfires", "volcano", "volcanoes", "storms", "hurricane", "iss", "space station", "aurora", "northern lights", "flights", "planes in the air", "active fires", "co2", "carbon dioxide", "keeling curve", "global temperature", "global warming data", "sea ice", "sea level", "kp index", "geomagnetic storm", "real data", "live data", "this week"],
+      "command": "node scripts/earthdata.mjs fetch {feed=quakes} --out {out}/{feed=quakes}.geojson --min 4.5 --limit 2000",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "ideas from JoaoMRB/EarthLive (MIT) and Hotragn/HotEARTH (MIT); the data belongs to each provider (USGS, NASA, NOAA, NSIDC, OpenSky...)",
+      "needs": ["network"],
+      "notes": "series feeds (co2, temp-gistemp, temp-hadcrut, seaice-north, seaice-south, sealevel, kp) want --out <name>.csv; flight data (OpenSky) is non-commercial; several feeds are 'commercial use unclear' (earthdata.mjs feeds). Each fetch writes a .source.txt with the credit line."
+    },
+    {
+      "id": "earthdata-page", "tool": "earthdata.mjs", "name": "Earth data on a globe or map",
+      "makes": "real points (earthquakes, fires, storms) revealed in time order on a plain globe or map, or a series drawn as a line",
+      "words": ["earthquakes on a globe", "globe", "data on a globe", "dots on a globe", "map of earthquakes", "earthquake map", "wildfire map", "points on a map", "where earthquakes happened", "co2 chart", "temperature chart", "sea level chart", "data globe", "world map data"],
+      "command": "node scripts/earthdata.mjs fetch {feed=quakes} --out {out}/{feed=quakes}.geojson --min 4.5 && node scripts/earthdata.mjs page {out}/{feed=quakes}.geojson --out {out} --projection ortho --look ink --size 1920x1080 --seconds 12",
+      "outputs": ["film", "interactive", "data"], "interactive": true, "params": true,
+      "source": "ideas from JoaoMRB/EarthLive (MIT) and Hotragn/HotEARTH (MIT); data per provider",
+      "needs": ["network"],
+      "notes": "plain globe or map, no satellite texture; the credit line from .source.txt goes on the page. Flight data is non-commercial."
+    },
+    {
+      "id": "earthdata-gibs", "tool": "earthdata.mjs", "name": "Satellite picture of one day",
+      "makes": "a NASA GIBS satellite picture of one day (true colour, night, city lights, clouds, rain) in plain lon/lat",
+      "words": ["satellite picture", "satellite image", "satellite photo", "earth from orbit", "night lights", "city lights from space", "cloud map", "rain map", "true color earth", "nasa image"],
+      "command": "node scripts/earthdata.mjs fetch gibs {layer=true-color} --date {date=2026-12-01} --size 1920x960 --out {out}/gibs.png",
+      "outputs": ["picture"], "interactive": false, "params": false,
+      "source": "NASA GIBS (commercial use unclear: see the .source.txt); our own code",
+      "needs": ["network"],
+      "notes": "a flat lon/lat picture, not a globe; night-lights is a fixed 2016 composite."
+    },
+    {
+      "id": "scale", "tool": "scale.mjs", "name": "Cosmic size journey",
+      "makes": "real objects from asteroids to the observable universe at true relative sizes, the camera zooming out on a log scale",
+      "words": ["how big", "how big is", "size comparison", "size of", "compared to", "compare sizes", "scale of the universe", "size of space", "how small", "betelgeuse", "biggest star", "largest star", "uy scuti", "observable universe", "galaxy size", "black hole size", "asteroid size", "zoom out to the universe", "true scale", "cosmic scale", "relative size", "bigger than the sun", "sizes", "size"],
+      "command": "node scripts/scale.mjs make --out {out} --from bennu --to \"observable universe\" --seconds 20 --size 1080x1920 --labels yes",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "LegendaCR/size-of-space (MIT), its object table and log-scale journey; drawing our own",
+      "needs": ["nothing"],
+      "notes": "objects are shaded discs or soft glows in a colour hint, not photos or textures; ten sizes checked against NASA or IAU values, the rest carry their source link."
+    },
+    {
+      "id": "scale-row", "tool": "scale.mjs", "name": "Size line-up",
+      "makes": "chosen objects in a row at true scale on one ground line, the camera panning along and pulling back",
+      "words": ["line up sizes", "side by side sizes", "planets in a row", "planets side by side", "lineup", "size lineup", "row of planets", "earth next to jupiter"],
+      "command": "node scripts/scale.mjs make --out {out} --line \"{line=earth,neptune,jupiter,sun}\" --seconds 20 --size 1920x1080 --labels yes",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "LegendaCR/size-of-space (MIT)",
+      "needs": ["nothing"],
+      "notes": "names must be in scale.mjs list."
+    },
+    {
+      "id": "scale-compare", "tool": "scale.mjs", "name": "Size ratio in words",
+      "makes": "the true size ratio of two objects in plain words, ready to quote in a script",
+      "words": ["how many times bigger", "ratio", "times bigger", "how many earths", "fit inside"],
+      "command": "node scripts/scale.mjs compare {a=earth} {b=jupiter}",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "LegendaCR/size-of-space (MIT)",
+      "needs": ["nothing"],
+      "notes": "prints, writes no file; {out} is not used."
+    },
+    {
+      "id": "ocean", "tool": "ocean.mjs", "name": "Ocean",
+      "makes": "a real spectral FFT sea with foam and glitter, calm, choppy, stormy or swell, at noon, golden hour, dusk or night",
+      "words": ["ocean", "sea", "waves", "ocean waves", "open sea", "stormy sea", "storm at sea", "rough sea", "calm sea", "swell", "sunset over the sea", "sea surface", "whitecaps", "water surface", "seascape", "rolling waves", "moonlit sea"],
+      "command": "node scripts/ocean.mjs make --out {out} --seconds 10 --size 1920x1080 --sea {sea=choppy} --camera above --time-of-day golden --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": false,
+      "source": "squall01337/abyssal-ocean (MIT), bundled at vendor/abyssal-ocean",
+      "needs": ["nothing"],
+      "notes": "three.js and WebGL: heavy to render (lower --fft to speed up); --loop yes rounds wave speeds so the clip repeats. No ships or shore people."
+    },
+    {
+      "id": "ocean-under", "tool": "ocean.mjs", "name": "Under the sea",
+      "makes": "the same sea seen from 7 m down on a reef: sand, caustics and the moving surface overhead",
+      "words": ["underwater", "under water", "under the sea", "ocean waves underwater", "caustics", "reef", "below the surface", "seabed", "light through water", "sea floor"],
+      "command": "node scripts/ocean.mjs make --out {out} --seconds 10 --size 1920x1080 --sea swell --camera under --time-of-day noon --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": false,
+      "source": "squall01337/abyssal-ocean (MIT)",
+      "needs": ["nothing"],
+      "notes": "no fish or coral life; sand, caustics and surface only. For fish, layer flock fish over it."
+    },
+    {
+      "id": "scene-koi", "tool": "scene.mjs", "name": "Koi pond garden",
+      "makes": "a Japanese koi pond garden with koi, water, a bridge and a pavilion, on a camera tour",
+      "words": ["koi", "koi pond", "koi fish", "japanese garden", "zen garden", "pond", "garden pond", "pavilion", "calm garden", "lily pond"],
+      "command": "node scripts/scene.mjs wrap koi --out {out} --seconds 10 --size 1920x1080 --fps 24 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "souranyp-stack/koi-pond-garden (MIT), bundled at vendor/koi-pond",
+      "needs": ["nothing"],
+      "notes": "a jump back re-simulates from the start, so scrubbing backwards is slow; the wrapper reads its inner frame, which a normal browser blocks on file://, so the player shows it in render.mjs's browser or from a local server."
+    },
+    {
+      "id": "scene-wrap", "tool": "scene.mjs", "name": "Film any web scene",
+      "makes": "any single-page three.js or canvas scene that animates itself, wrapped on a virtual clock so every frame is exact",
+      "words": ["wrap a page", "three.js scene", "threejs scene", "canvas scene", "webgl page", "record a web page", "film a web scene", "codepen", "shader page", "my html scene"],
+      "command": "node scripts/scene.mjs wrap {page} --out {out} --seconds 10 --size 1920x1080 --fps 24 --seed 1 --warmup 2",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "our own code (virtual clock); first scene from souranyp-stack/koi-pond-garden (MIT)",
+      "needs": ["nothing"],
+      "notes": "sound, video elements, workers and CSS animations stay on real clocks; module three.js imports do not get the offline copy."
+    },
+    {
+      "id": "osm-flyover", "tool": "osm.mjs", "name": "Voxel city flyover",
+      "makes": "a real place from OpenStreetMap as a voxel city of instanced cubes, the camera orbiting or flying a line over it",
+      "words": ["voxel", "voxel city", "voxel city flyover", "city flyover", "flyover", "fly over a city", "fly over the town", "drone shot of a city", "3d city", "city from above", "minecraft city", "blocky city", "my neighbourhood in 3d", "real city 3d", "town in 3d", "streets in 3d"],
+      "command": "node scripts/osm.mjs fetch {at=45.4340,12.3388} --m 600 --out {out}/osm && node scripts/osm.mjs flyover {out}/osm --out {out} --seconds 12 --size 1920x1080 --path orbit --height 120 --look day --voxel 2 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "ideas from stared/warsaw-vibe-voxel (MIT) and others (osm.mjs header), our own code; map data OpenStreetMap, ODbL 1.0",
+      "needs": ["network"],
+      "notes": "the OpenStreetMap credit goes on screen or in the description; buildings without height tags are guessed from levels or the seed; roofs flat unless tagged."
+    },
+    {
+      "id": "osm-plate", "tool": "osm.mjs", "name": "Street-map poster",
+      "makes": "a styled street-map poster of a real place: water, parks, buildings, roads by class",
+      "words": ["street map", "map poster", "city map", "map of my town", "map backdrop", "streets", "road map", "prettymaps", "town plan", "neighbourhood map"],
+      "command": "node scripts/osm.mjs fetch {at=45.4340,12.3388} --m 800 --out {out}/osm && node scripts/osm.mjs plate {out}/osm --look ink --size 1080x1920 --png yes",
+      "outputs": ["picture"], "interactive": false, "params": false,
+      "source": "ideas from marceloprates/prettymaps (AGPL-3.0, ideas only, no code); map data OpenStreetMap, ODbL 1.0",
+      "needs": ["network"],
+      "notes": "writes plate.svg (and plate.png with a browser) inside {out}/osm; credit OpenStreetMap contributors."
+    },
+    {
+      "id": "osm-blocks", "tool": "osm.mjs", "name": "City blocks for Blender",
+      "makes": "a real place's buildings extruded as an OBJ in metres for a Blender or three.js set",
+      "words": ["city model", "buildings obj", "city for blender", "real buildings 3d model", "extruded buildings", "city mesh"],
+      "command": "node scripts/osm.mjs fetch {at=45.4340,12.3388} --m 600 --out {out}/osm && node scripts/osm.mjs blocks {out}/osm --default-levels 3",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "ideas from nem0/lumixengine_maps (MIT) and jstrait/city-tour (MIT); map data OpenStreetMap, ODbL 1.0",
+      "needs": ["network"],
+      "notes": "plain prisms, no textures; writes blocks.obj inside {out}/osm."
+    },
+    {
+      "id": "battle", "tool": "battle.mjs", "name": "Battle map in 3D",
+      "makes": "a directed 3D battle documentary on real terrain from one timeline JSON: units, troop arrows, front lines, places, events",
+      "words": ["battle", "battle map", "battle map with troop arrows", "troop arrows", "troops", "troop movements", "army", "armies", "war map", "front line", "front lines", "invasion", "military campaign", "siege", "hong kong 1941", "battle of", "ww2 battle", "historical battle", "frontline"],
+      "command": "node scripts/battle.mjs example hk1941 --out {out}/battle.json && node scripts/battle.mjs make {out}/battle.json --out {out} --size 1920x1080 --seconds auto --look 1941",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "keithligh/battle-of-hong-kong-1941 (code MIT; its data and narration CC BY 4.0, credit Keith Li), bundled at vendor/battle-hk1941",
+      "needs": ["network"],
+      "notes": "your own battle means writing a battle.json (check it with battle.mjs check); --flat yes skips the elevation fetch (no network). The example's data needs the CC BY credit."
+    },
+    {
+      "id": "sun-page", "tool": "sun.mjs", "name": "Sun and shadows over a day",
+      "makes": "a top-down block of buildings with their true shadows over one day, and the sun's path drawn as a ring",
+      "words": ["sun path", "shadows over a day", "shadow study", "where do shadows fall", "sun over a day", "sun moving", "daylight", "sunlight through the day", "shadow animation", "sun position animation", "sun at"],
+      "command": "node scripts/sun.mjs page {at=6.9271,79.8612} --out {out} --date 2026-06-21 --time 12:00 --tz {tz=Asia/Colombo} --seconds 12 --size 1080x1080",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "klausbrunner/solarpositioning (MIT), NREL SPA ported",
+      "needs": ["nothing"],
+      "notes": "a plain diagram of blocks, not a real city model; for real buildings use osm with sun light."
+    },
+    {
+      "id": "sun-at", "tool": "sun.mjs", "name": "Where the sun is",
+      "makes": "the true sun position for a place and moment: azimuth, elevation, shadow length and direction, and the light phase",
+      "words": ["where is the sun", "sun position", "sun angle", "sun elevation", "azimuth", "shadow length", "shadow direction", "is it golden hour", "light at", "sun at 5pm", "sun in colombo", "the sun at"],
+      "command": "node scripts/sun.mjs at {at=6.9271,79.8612} \"{when=2026-06-21 17:00}\" --tz {tz=Asia/Colombo}",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "klausbrunner/solarpositioning (MIT), NREL SPA ported",
+      "needs": ["nothing"],
+      "notes": "prints, writes no file (--json for JSON); {out} is not used."
+    },
+    {
+      "id": "sun-day", "tool": "sun.mjs", "name": "Sunrise, sunset and golden hour",
+      "makes": "dawn, sunrise, golden and blue hours, solar noon, sunset and dusk for a place and day",
+      "words": ["sunrise", "sunset", "golden hour", "blue hour", "dawn", "dusk", "twilight", "solar noon", "when does the sun set", "when does the sun rise", "polar night", "midnight sun"],
+      "command": "node scripts/sun.mjs day {at=6.9271,79.8612} {date=2026-06-21} --tz {tz=Asia/Colombo}",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "klausbrunner/solarpositioning (MIT)",
+      "needs": ["nothing"],
+      "notes": "prints, writes no file; {out} is not used."
+    },
+    {
+      "id": "sun-light", "tool": "sun.mjs", "name": "Sun lamp for Blender or three.js",
+      "makes": "a Sun lamp aimed the true way for a place and time, as Blender rotation or a three.js light position",
+      "words": ["sun lamp", "blender sun", "light my blender scene", "directional light", "real sunlight in blender", "three.js sun", "sun light direction"],
+      "command": "node scripts/sun.mjs light {at=6.9271,79.8612} \"{when=2026-06-21 08:00}\" --tz {tz=Asia/Colombo} --for blender",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "klausbrunner/solarpositioning (MIT)",
+      "needs": ["nothing"],
+      "notes": "prints, writes no file; north is +Y in Blender, -Z in three.js."
+    },
+    {
+      "id": "typewriter", "tool": "typewriter.mjs", "name": "Typewriter title",
+      "makes": "a 3D manual typewriter typing your text on paper on camera, with key, return and bell sounds",
+      "words": ["typewriter", "typewriter title", "typed title", "typed text", "typing a title", "type a title", "typing", "title card", "chapter title", "letter being typed", "dear diary", "typed letter", "typed quote", "old typewriter", "typing on paper"],
+      "command": "node scripts/typewriter.mjs make \"{text=Chapter One}\" --out {out} --seconds auto --size 1920x1080 --cpm 300 --human yes --camera paper --paper cream --ink black --seed 1",
+      "outputs": ["film", "interactive", "sound", "data"], "interactive": true, "params": true,
+      "source": "winchxyz/platen (MIT), bundled at vendor/platen",
+      "needs": ["browser"],
+      "notes": "the browser is for keys.wav (--sound no skips it); lines wrap at 60 characters; writes keys.json with every keystroke time."
+    },
+    {
+      "id": "ascii", "tool": "ascii.mjs", "name": "ASCII portrait",
+      "makes": "a photo turned into an animated ASCII portrait made of glyphs, looping",
+      "words": ["ascii", "ascii art", "ascii portrait", "text portrait", "portrait made of letters", "made of characters", "letters picture", "glyph portrait", "matrix style face", "terminal art", "photo to text"],
+      "command": "node scripts/ascii.mjs make {picture} --out {out} --seconds 6 --size 1080x1920 --cols 60 --motion breathe --loop yes --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "Ethannju/ascii-portrait (MIT, code only), bundled at vendor/ascii-portrait",
+      "needs": ["nothing"],
+      "notes": "needs a photo (--picture <file>); still --txt writes plain text instead."
+    },
+    {
+      "id": "ascii-lens", "tool": "ascii.mjs", "name": "Black hole bending text",
+      "makes": "a black hole dropping onto a page of text and bending every line near it, in ASCII",
+      "words": ["black hole", "black hole bending text", "bending text", "gravitational lensing", "lensing", "text bending", "warped text", "gravity bends light", "event horizon", "spacetime bending"],
+      "command": "node scripts/ascii.mjs lens --text \"{text=Every line on this page bends toward the dark mass at its middle.}\" --out {out} --seconds 8 --size 1080x1920 --mass 1.2 --path 0.2,0.3>0.8,0.7 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "SiddDevZ/horizon (MIT), ray tracer and page typesetting ported, bundled at vendor/horizon",
+      "needs": ["nothing"],
+      "notes": "ASCII look only; a teaching picture of lensing, not a physics render."
+    },
+    {
+      "id": "route", "tool": "route.mjs", "name": "Voyage route",
+      "makes": "a journey on a map along its real route: ships follow shipping lanes, planes fly great circles, a marker rides it and pauses at each stop",
+      "words": ["route", "voyage", "journey", "sea route", "route by sea", "voyage by sea", "odyssey route", "the odyssey", "troy", "troy's voyage", "sailing route", "shipping route", "shipping lanes", "travel route", "flight path", "flight route", "path on a map", "journey map", "expedition", "trade route", "road trip", "trip map", "ship on a map", "plane on a map"],
+      "command": "node scripts/route.mjs line \"{stops=Troy:39.957,26.239 > Ithaca:38.367,20.717}\" --out {out}/trip.geojson --by {by=sea} && node scripts/route.mjs film {out}/trip.geojson --out {out} --seconds auto --size 1080x1920 --look ink --marker auto --camera follow --labels yes --lanes yes",
+      "outputs": ["film", "interactive", "data"], "interactive": true, "params": true,
+      "source": "Fangyuan025/triptrail (MIT); lanes from Eurostat SeaRoute (EUPL-1.2) via searoute-js (MPL-2.0), from the ORNL CTA Global Shipping Lane Network",
+      "needs": ["nothing"],
+      "notes": "a plain flat map drawn in code, no satellite or vector tiles; sea legs follow modern shipping lanes (an ancient voyage only roughly); road legs need --online yes (OSRM demo server). Not for navigation."
+    },
+    {
+      "id": "airliner", "tool": "airliner.mjs", "name": "Airliner",
+      "makes": "a true-3D Airbus A380 on its departure (gate, push-back, taxi, take-off, climb), the camera directed around it",
+      "words": ["airliner", "airliner taking off", "plane taking off", "aeroplane", "airplane", "jet", "jetliner", "take off", "takeoff", "runway", "taxiing plane", "airbus", "a380", "jumbo jet", "plane at the gate", "plane in the sky", "aircraft", "departure", "plane cabin"],
+      "command": "node scripts/airliner.mjs make --out {out} --shot {shot=takeoff} --seconds 10 --size 1920x1080 --time day",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "entity/pla.ne (MIT), bundled at vendor/a380",
+      "needs": ["nothing"],
+      "notes": "one aircraft only (an A380), on Airbus's departure path; no landing; the camera is a turntable at a fixed 30 degree elevation; a jump back replays from the start (about 8 s of page time), so scrubbing backwards is slow."
+    },
+    {
+      "id": "tidepool", "tool": "tidepool.mjs", "name": "Evolving creatures",
+      "makes": "a pool of little creatures with tiny evolving brains; eating, fleeing and hunting emerge from mutation and survival, with a chronicle of lineages",
+      "words": ["evolving creatures", "evolution", "evolve", "natural selection", "tide pool", "tidepool", "creatures evolving", "artificial life", "simulated life", "ecosystem", "survival of the fittest", "generations", "life simulation", "neural network creatures", "predator and prey"],
+      "command": "node scripts/tidepool.mjs make --out {out} --seconds 20 --years-per-second 120 --size 1920x1080 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "V1999B/tidepool (MIT), bundled at vendor/tidepool",
+      "needs": ["nothing"],
+      "notes": "flat 2D marks with the pool's own HUD, not realistic animals; a jump back replays the world from tick 0 (fast at the default length)."
+    },
+    {
+      "id": "terrain-rivers", "tool": "terrain.mjs", "name": "Rivers carving land",
+      "makes": "an island rising while rivers cut into it over millions of years (stream-power erosion), filmed",
+      "words": ["rivers carve mountains", "rivers", "river", "erosion", "carve", "carving", "river valley", "canyon forming", "land worn down", "landscape forming", "drainage", "rivers cutting", "mountains rising", "uplift", "landscape evolution"],
+      "command": "node scripts/terrain.mjs rivers --seed 1 --years 2e6 --film {out} --seconds 10 --look relief",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "landlab/landlab (MIT): FastscapeEroder stream power, D8 flow routing and Lithology, ported",
+      "needs": ["nothing"],
+      "notes": "simplified: a small grid (128 unless --size), one invented island, hard rock only where asked; no rain variation, sediment transport or sea-level change."
+    },
+    {
+      "id": "terrain-real", "tool": "terrain.mjs", "name": "Real terrain heightmap",
+      "makes": "a real place's elevation as a 16-bit height picture and metres, from free open elevation tiles",
+      "words": ["heightmap", "height map", "elevation", "real terrain", "mountain terrain", "dem", "landscape for blender", "terrain of", "topography", "relief map"],
+      "command": "node scripts/terrain.mjs real {at=46.5763,7.9904} --km 10 --zoom 12 --out {out}",
+      "outputs": ["data", "picture"], "interactive": false, "params": false,
+      "source": "our own code; Terrain Tiles on AWS (Terrarium PNGs); ideas from mapterhorn and others (terrain.mjs header)",
+      "needs": ["network"],
+      "notes": "terrain.mjs mesh <folder> then turns it into an OBJ."
+    },
+    {
+      "id": "terrain-gen", "tool": "terrain.mjs", "name": "Invented land",
+      "makes": "an invented land from seeded noise worn down by raindrop erosion, as a height picture and metres",
+      "words": ["invented land", "fantasy terrain", "procedural terrain", "made up landscape", "fantasy map land", "generated terrain", "eroded terrain"],
+      "command": "node scripts/terrain.mjs gen --seed 1 --size 512 --erode 40000 --out {out}",
+      "outputs": ["data", "picture"], "interactive": false, "params": false,
+      "source": "our own code; erosion ideas from TerraForge3D (MIT) and HighMap (LGPL-2.1, ideas only)",
+      "needs": ["nothing"],
+      "notes": "a still heightmap, not a film; terrain.mjs mesh makes an OBJ."
+    },
+    {
+      "id": "diagram", "tool": "diagram.mjs", "name": "Diagram",
+      "makes": "a small spec becomes an editorial flow, tree or cycle diagram as an SVG, checked before it is drawn",
+      "words": ["diagram", "flowchart", "flow chart", "process diagram", "cycle diagram", "tree diagram", "boxes and arrows", "how it works diagram", "explainer diagram", "mind map"],
+      "command": "node scripts/diagram.mjs draw {spec} --out {out}/frame.svg --size 1920x1080 --hand yes",
+      "outputs": ["picture"], "interactive": false, "params": false,
+      "source": "cathrynlavery/diagram-design (MIT) rules; excalidraw/excalidraw (MIT) file format and hand look",
+      "needs": ["nothing"],
+      "notes": "needs a spec.json (--spec <file>); reveal builds it node by node on the voice's words."
+    },
+    {
+      "id": "diagram-excalidraw", "tool": "diagram.mjs", "name": "Whiteboard diagram",
+      "makes": "the same diagram as an editable Excalidraw file, for a whiteboard film",
+      "words": ["excalidraw", "whiteboard", "whiteboard diagram", "hand drawn diagram", "sketch diagram", "whiteboard animation"],
+      "command": "node scripts/diagram.mjs excalidraw {spec} --out {out}/diagram.excalidraw --size 1920x1080",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "excalidraw/excalidraw (MIT)",
+      "needs": ["nothing"],
+      "notes": "adjust at excalidraw.com, export a PNG, then drawon.mjs render draws it on."
+    },
+    {
+      "id": "bgloop", "tool": "bgloop.mjs", "arrives": "3.104.0", "name": "Looping background",
+      "makes": "a perfect-loop shader background: aura, silk, chrome, grain or flow noise in a chosen palette",
+      "words": ["background", "background loop", "looping background", "seamless background", "loop background", "abstract background", "shader background", "silk background", "chrome background", "liquid metal", "grain gradient", "flowing background", "backdrop for text"],
+      "command": "node scripts/bgloop.mjs make {look=silk} --out {out} --seconds 8 --size 1080x1920 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": false,
+      "source": "ideas from Leonxlnx/lumenshaders (MIT), enonforetsam/fluid (MIT), noisefactorllc/noisemaker (MIT); our own code",
+      "needs": ["nothing"],
+      "notes": "arrives with 3.104.0 (on the clean branch, not in this copy yet). WebGL."
+    },
+    {
+      "id": "bgloop-tiles", "tool": "bgloop.mjs", "arrives": "3.104.0", "name": "Tile background from a sample",
+      "makes": "a larger tiling background grown from one small sample picture (Wave Function Collapse)",
+      "words": ["tile background", "pattern from sample", "seamless tile", "wave function collapse", "grow a pattern", "texture from sample"],
+      "command": "node scripts/bgloop.mjs tiles {picture} --out {out}/tiles.png --size 512x512 --n 3 --seed 1 --wrap yes",
+      "outputs": ["picture"], "interactive": false, "params": false,
+      "source": "mxgmn/WaveFunctionCollapse (licence unclear, idea only); our own code",
+      "needs": ["nothing"],
+      "notes": "arrives with 3.104.0. A small sample (16 to 64 px) works best."
+    },
+    {
+      "id": "audioviz", "tool": "audioviz.mjs", "name": "Music visualiser",
+      "makes": "a 3D particle visualiser that moves to a song (bass, beats, highs), analysed offline so the same song gives the same film",
+      "words": ["music visualiser", "music visualizer", "audio visualiser", "audio visualizer", "visualiser", "visualizer", "sound reactive", "audio reactive", "music reactive", "beat reactive", "reacts to music", "moves to the music", "dance to the beat", "pulse to the beat", "song visual", "visuals for my song", "visuals for a track", "spotify canvas", "lyric video background", "particles to music", "equaliser", "equalizer", "spectrum", "dj visuals", "vj loop", "phase viz", "music video background", "pulse", "visuals"],
+      "command": "node scripts/audioviz.mjs analyse {song} --fps 30 --out {out}/song.features.json && node scripts/audioviz.mjs make {out}/song.features.json --out {out} --look {look=neon} --seconds auto --size 1080x1920 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "7g3n/phase-viz (MIT), bundled at vendor/phase-viz",
+      "needs": ["ffmpeg"],
+      "notes": "needs a song (--song <file>); WAV is read directly, mp3 and the rest need ffmpeg. Looks: neon, minimal, glitch, organic. A film grade sits on top by default so it reads on a phone; --faithful yes keeps phase-viz's own look exactly. The film is silent: make prints the ffmpeg line that puts the song back under it. --interactive yes adds a Play button driven by the live song."
+    },
+    {
+      "id": "heart", "tool": "heart.mjs", "name": "Beating heart scan",
+      "makes": "a photoreal human heart beating under a sci-fi scanner HUD, six regions locked one by one with a live ECG, and its own sound",
+      "words": ["beating heart", "heart beating", "human heart", "heart anatomy", "anatomical heart", "realistic heart", "heart scan", "heart scanner", "scanning a heart", "heartbeat", "heart rate", "ecg", "ekg", "cardiac", "cardiology", "medical scan", "medical hud", "anatomy hud", "sci fi scanner", "body scan", "aorta", "ventricle", "lub dub", "cardia survey"],
+      "command": "node scripts/heart.mjs make --out {out} --bpm {bpm=68} --scan {scan=survey} --seconds 12 --size 1920x1080 --seed 1",
+      "outputs": ["film", "interactive", "sound"], "interactive": true, "params": true,
+      "source": "carolinacherry/cardia-survey (MIT code), bundled at vendor/cardia-survey; the heart model is CC BY 4.0",
+      "needs": ["browser"],
+      "notes": "the bundled heart is \"Realistic Human Heart\" by neshallads (sketchfab.com/neshallads), CC BY 4.0: credit it in any film that shows it. --scan survey, hold (with --region 1-6) or off; --hud no shows the heart alone; --model takes your own .glb. heart.wav (the page's own synthesised sound) needs Chrome or Edge; --sound no skips it. Not a medical model."
+    },
+    {
+      "id": "kingdom", "tool": "kingdom.mjs", "name": "Living medieval kingdom",
+      "makes": "a medieval realm on a painted 3D map whose history writes itself (harvests, plagues, dynasties, wars, a dragon) into a chronicle",
+      "words": ["medieval kingdom", "medieval kingdom simulation", "kingdom simulation", "living kingdom", "fantasy kingdom", "fantasy map", "medieval map", "realm map", "kingdom map", "medieval world", "castles and towns", "kings and dynasties", "dynasty", "chronicle", "royal chronicle", "civil war", "plague", "middle ages", "history simulation", "world history generator", "dragon attack", "heraldry", "annals", "game of thrones map", "worldbuilding", "realm", "fantasy realm", "history plays out"],
+      "command": "node scripts/kingdom.mjs make --out {out} --seed {seed=1} --seconds 20 --years-per-second 1 --size 1920x1080 --view {view=both}",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "emollick/annals-kingdom (MIT), bundled at vendor/annals-kingdom",
+      "needs": ["nothing"],
+      "notes": "an invented realm, not real history; the same seed gives the same history. --view map, chronicle or both. A jump back forges the world again from the seed and replays the history, so scrubbing backwards is slow; the picture can differ by a level in a few pixels between runs (GPU rounding)."
+    },
+    {
+      "id": "llmatlas", "tool": "llmatlas.mjs", "name": "How an LLM works",
+      "makes": "a language model explained on screen: tokens flowing through layers, attention links, quantization FP32 to INT4 and temperature sampling",
+      "words": ["how chatgpt works", "explain how chatgpt works", "how ai works", "how llms work", "llm explainer", "large language model", "language model", "transformer", "attention", "self attention", "attention heads", "tokens", "tokenizer", "tokenization", "next token", "next word prediction", "quantization", "quantisation", "int4", "temperature sampling", "neural network layers", "gpt", "chatbot inside", "ai explainer", "llm atlas", "chatgpt", "llm", "inside chatgpt", "inside an ai"],
+      "command": "node scripts/llmatlas.mjs make --out {out} --stage {stage=all} --text \"{text=The cat sat on the warm mat}\" --seconds 16 --size 1920x1080 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "engineering87/llm-atlas (MIT), bundled at vendor/llm-atlas",
+      "needs": ["nothing"],
+      "notes": "illustrative, not a real network (fixed weights, a six-number embedding); the tokenizer is approximate and only the first 21 tokens enter. Stages: tokens, attention, quantization, sampling, all; all gives each stage a quarter of --seconds, so keep it at about 16 s or more."
+    },
+    {
+      "id": "losslands", "tool": "losslands.mjs", "name": "Optimisers on loss surfaces",
+      "makes": "gradient descent and its cousins (SGD, momentum, Adam, RMSprop) rolling over famous loss surfaces, each path drawn with the formula and the paper",
+      "words": ["gradient descent", "gradient descent animation", "loss landscape", "loss surface", "optimizer", "optimiser", "optimizers compared", "adam vs sgd", "adam optimizer", "sgd", "momentum", "rmsprop", "rosenbrock", "himmelblau", "rastrigin", "saddle point", "local minimum", "global minimum", "finding the minimum", "how neural networks learn", "machine learning training", "learning rate", "ball rolling downhill"],
+      "command": "node scripts/losslands.mjs make {surface=rosenbrock} --out {out} --optimizers sgd,momentum,adam,rmsprop --steps 300 --seconds 10 --size 1920x1080 --view 3d",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "hematteo/atlas-of-loss-surfaces (MIT), the surfaces' formulas, windows and papers; our own code",
+      "needs": ["nothing"],
+      "notes": "two-dimensional test surfaces, not a real network's loss; full-batch steps with no noise. Surfaces from losslands.mjs list (rosenbrock, himmelblau, rastrigin, ackley, camel, saddle, staircase, lora, igr); --view contour for a flat map; the citation goes on screen."
+    },
+    {
+      "id": "mie-moon", "tool": "mie.mjs", "name": "Moon through cloud droplets (Mie scattering)",
+      "makes": "a moon seen through cloud droplets that grow over the clip, its colour computed by Mie scattering per frame, with a row of small moons for each step",
+      "words": ["why is the moon red", "red moon", "blue moon", "moon colour", "moon color", "coloured moon", "moon through clouds", "moon through haze", "moon through smoke", "mie scattering", "light scattering", "why is the sky blue", "why sunsets are red", "cloud droplets", "droplet size", "smoke and haze colour", "rayleigh scattering", "atmosphere colour", "what colour is the moon", "smoke", "wildfire smoke"],
+      "command": "node scripts/mie.mjs moon --out {out} --from 100 --to 3000 --seconds 10 --depth 2 --size 1080x1920",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "bsumlin/PyMieScatt (MIT), Mie.py ported; CIE 1931 and D65 tables",
+      "needs": ["nothing"],
+      "notes": "spheres of one size in one thin cloud (Beer-Lambert), daylight D65 as the light; a teaching picture, not a sky render. --from and --to are droplet diameters in nm; --m is the refractive index (1.33 water)."
+    },
+    {
+      "id": "mie-colour", "tool": "mie.mjs", "name": "Mie scattering numbers",
+      "makes": "the colour of daylight after a cloud of droplets of one size, and what each band kept, as numbers (mie.mjs q gives Qext, Qsca, Qabs, g)",
+      "words": ["mie colour numbers", "droplet colour value", "scattering efficiency", "extinction efficiency", "qext", "mie calculator", "colour of light through droplets"],
+      "command": "node scripts/mie.mjs colour --diameter {diameter=800} --depth 1 --json",
+      "outputs": ["data"], "interactive": false, "params": false,
+      "source": "bsumlin/PyMieScatt (MIT), Mie.py ported; CIE 1931 and D65 tables",
+      "needs": ["nothing"],
+      "notes": "writes no file: prints JSON (sRGB colour, the hue at full brightness, each band kept). node scripts/mie.mjs q --m 1.33 --wavelength 550 --diameter 1000 --json gives the efficiencies for one wavelength."
+    },
+    {
+      "id": "terrainviewer", "tool": "terrainviewer.mjs", "name": "Live procedural terrain",
+      "makes": "invented land drawn live on the GPU (ridges, biomes, snow line, sea): one board, endless ground for a fly-over, or a whole world from space",
+      "words": ["fly over mountains", "flying over mountains", "mountain flyover", "terrain flyover", "fly over terrain", "fly over land", "drone over mountains", "endless terrain", "infinite terrain", "procedural terrain", "procedural landscape", "generated landscape", "fantasy landscape", "made up landscape", "mountain range", "snowy peaks", "valleys and peaks", "island from above", "landscape from above", "planet from orbit terrain", "terrain viewer", "minecraft like world", "endless mountains", "drone shot", "flying over", "fly over"],
+      "command": "node scripts/terrainviewer.mjs make --out {out} --mode {mode=infinite} --path flyover --seed 1337 --height 560 --seconds 12 --size 1920x1080",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "ZyFou/ProceduralTerrains (MIT), the runtime library, bundled at vendor/procedural-terrains",
+      "needs": ["browser"],
+      "notes": "needs WebGL2 on the graphics card: render with FILM_GPU=1 (software GL takes minutes to compile the shaders and the page freezes). Invented land only; for real places or Blender use terrain-real or terrain-gen. Modes: tile, infinite, planet; paths: orbit, flyover, still."
+    },
+    {
+      "id": "yarn", "tool": "yarn.mjs", "name": "Knitted yarn island",
+      "makes": "a ball of yarn that knits itself into a little island (river, bridge, house, trees, sheep, kite) stitch by stitch, then comes alive",
+      "words": ["knitted world", "knitted island", "knitting", "knitted", "knit", "yarn", "wool", "woolly", "crochet", "made of yarn", "made of wool", "yarn world", "ball of yarn", "stitch by stitch", "cosy diorama", "cozy diorama", "felt world", "handmade world", "craft world", "knitted sheep"],
+      "command": "node scripts/yarn.mjs make --out {out} --palette {palette=meadow} --progress 0 --seconds 12 --size 1920x1080 --seed 1",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "krisyangdev/yarn-world (MIT; sounds CC0), bundled at vendor/yarn-world",
+      "needs": ["nothing"],
+      "notes": "one island whose layout stays the same (the seed changes only the live motion); palettes meadow, winter, autumn, dusk. The knit-in takes about 9.5 s from --progress 0. No sound in the film; the CC0 sounds play only with --interactive yes."
+    },
+    {
+      "id": "room", "tool": "room.mjs", "arrives": "3.115.0", "name": "Floor plan to 3D house",
+      "makes": "a floor plan (plan.json, metres) built as a 3D house or set: walls, doors and windows cut in, floors, furniture, plain light, then an eye-height walk-through, a dollhouse orbit, a top view or a corner shot",
+      "words": ["floor plan", "floorplan", "floor plan to 3d", "house tour", "home tour", "walk through", "walkthrough", "walk-through", "room tour", "apartment tour", "flat tour", "real estate video", "property tour", "house layout", "3d house", "3d floor plan", "dollhouse view", "interior walkthrough", "set layout", "blueprint", "renovation plan"],
+      "command": "node scripts/room.mjs example --out {out}/plan.json && node scripts/room.mjs make {out}/plan.json --out {out} --camera {camera=walk} --size 1920x1080 --seed 1",
+      "outputs": ["film", "interactive", "picture"], "interactive": true, "params": true,
+      "source": "laanlabs/openPlan3D (MIT) and viettranx/3dviz-pro-max (MIT), ideas only; our own code (room.mjs, rig3d.mjs)",
+      "needs": ["browser"],
+      "notes": "starts from the example two-bedroom flat; for your own home edit plan.json (or make it with --interactive yes, which writes edit.html to drag the walls) and run room.mjs check first. Cameras: walk, orbit, top, corner; --rooms picks the walk's rooms in order. room.mjs plan writes a labelled 2D plan as SVG. Simple box furniture, no textures from photos."
+    },
+    {
+      "id": "cutaway", "tool": "cutaway.mjs", "arrives": "3.115.0", "name": "Machine cutaway",
+      "makes": "an isometric technical cutaway of a real machine that assembles, opens its casing and explodes into parts, with timed labels on leader lines and flow arrows for air, fuel, current or blood",
+      "words": ["cutaway", "cut away", "cut-away", "exploded view", "exploded diagram", "how an engine works", "how a jet engine works", "jet engine", "inside a machine", "inside a phone", "what is inside", "how it works inside", "machine parts", "technical illustration", "isometric diagram", "teardown", "parts labelled", "labelled parts", "engine explained", "mechanism", "heart pump", "assembly animation"],
+      "command": "node scripts/cutaway.mjs example {machine=jet-engine} --out {out} && node scripts/cutaway.mjs make {out}/{machine=jet-engine}.json --out {out} --size 1920x1080 --fps 24 --seed 1 --theme {theme=manual}",
+      "outputs": ["film", "interactive", "picture"], "interactive": true, "params": true,
+      "source": "wheresryan22/anatomy (MIT), ideas only; our own code",
+      "needs": ["browser"],
+      "notes": "examples: jet-engine, phone, heart-pump; your own machine is a JSON spec (guides/cutaway.md). make runs cutaway.mjs check (labels overlapping or off frame, crossing leaders, hidden targets) and writes poster.svg. Themes manual, slate, mono; 16:9 and 9:16 both lay the labels out. A drawing, not an engineering model."
+    },
+    {
+      "id": "clouds", "tool": "clouds.mjs", "arrives": "3.115.0", "name": "Volumetric clouds and sky",
+      "makes": "raymarched 3D clouds over a curved earth under a real scattered sky: cumulus, stratus, storm, sunset, overcast or clear, still, drifting, flying through or as a sky timelapse, optionally from a real day's weather",
+      "words": ["clouds", "cloudy sky", "volumetric clouds", "cloudscape", "sky", "sky timelapse", "timelapse of the sky", "time lapse clouds", "clouds moving", "flying through clouds", "fly through clouds", "above the clouds", "storm clouds", "thunderstorm sky", "sunset sky", "sunset clouds", "overcast", "weather sky", "sky background", "sky plate", "sky replacement", "cumulus"],
+      "command": "node scripts/clouds.mjs make --out {out} --sky {sky=cumulus} --camera {camera=drift} --seconds 8 --size 1920x1080 --fps 24 --seed 1 --quality normal",
+      "outputs": ["film", "interactive"], "interactive": true, "params": true,
+      "source": "lovisdotio/cloud-lab (MIT), ideas only, and Schneider 2015 (Horizon Zero Dawn clouds); our own raw WebGL 2 code",
+      "needs": ["browser"],
+      "notes": "render with FILM_GPU=1 (software GL is very slow). --weather <weather.mjs --json file> --hour <h> takes a real day's cover, wind, sky and true sun; --alpha also writes clouds-only and matte pages and the ffmpeg line for a ProRes 4444 overlay. Clouds only: no ground, birds or planes."
+    },
+    {
+      "id": "worldcheck", "tool": "worldcheck.mjs", "arrives": "3.115.0", "name": "3D film look check",
+      "makes": "a check of any three.js film page: fixed times from fixed cameras, a contact sheet and a plain verdict on what can be measured (blank frames, draw(t) not repeatable, blinking pixels, flat light, crushed or clipped tones, banding, no depth, floating objects)",
+      "words": ["check my 3d film", "check my three.js film", "does my 3d look right", "3d look check", "world check", "art direction check", "flat lighting", "z-fighting", "z fighting", "floating objects", "crushed blacks", "clipped whites", "banding", "3d contact sheet", "three.js review"],
+      "command": "node scripts/worldcheck.mjs check {page} --views 3 --out {out}",
+      "outputs": ["picture", "data"], "interactive": false, "params": false,
+      "source": "StarKnightt/world-taste (MIT), its thresholds and 20 art directions, bundled at vendor/world-taste; our own code",
+      "needs": ["browser", "ffmpeg"],
+      "notes": "reads only; exit 2 on FAIL. --preset <name> compares with one of the 20 art directions (worldcheck.mjs presets lists them and gives three.js-ready numbers); --refs <folder> compares with reference photos. Views past the first are drawn without the film's post effects. FILM_GPU=1 for heavy films."
+    },
+    {
+      "id": "pathtrace", "tool": "pathtrace.mjs", "arrives": "3.115.0", "name": "Path traced render pass",
+      "makes": "a photoreal copy of a three.js film page: every frame path traced (bounced light, soft shadows, glass and reflections) on the film's own scene and camera, recorded by render.mjs like any frame",
+      "words": ["path traced", "path tracing", "pathtrace", "photoreal render", "photorealistic render", "ray traced", "ray tracing", "global illumination", "realistic lighting", "soft shadows", "glass and reflections", "high quality render"],
+      "command": "node scripts/pathtrace.mjs wrap {page} --samples {samples=64} --bounces 5 --tiles 2",
+      "outputs": ["film"], "interactive": false, "params": false,
+      "source": "gkjohnson/three-gpu-pathtracer 0.0.23 and three-mesh-bvh 0.8.3 (MIT), bundled at vendor/pathtrace",
+      "needs": ["browser"],
+      "notes": "--out of kit make is not used: the traced copy, film-pathtrace.html, goes beside the film so its own paths still work; it prints the render command; slow on purpose (seconds to minutes a frame): render with FILM_GPU=1. pathtrace.mjs compare draws one time both ways. Only standard and physical materials are traced: custom shaders come out white, and points, lines, sprites and HTML overlays are left out. Tried only on the heart film so far."
+    },
+    {
+      "id": "anidoodle", "tool": null, "bundled": "anidoodle", "name": "Hand-drawn films as code",
+      "makes": "hand-drawn looking illustrations, loops and films with their score, written as code in 32 styles",
+      "words": ["hand drawn", "hand-drawn", "doodle", "sketchy", "scribble", "line boil", "pencil look", "marker look", "drawn animation", "illustrated explainer"],
+      "command": null,
+      "outputs": ["film", "picture", "interactive"], "interactive": true, "params": false,
+      "source": "alexgreensh/anidoodle (Apache-2.0), bundled at vendor/anidoodle",
+      "needs": ["browser"],
+      "notes": "a skill to read, not one command: vendor/anidoodle/SKILL.md (guides/engines.md)."
+    },
+    {
+      "id": "papercraft", "tool": null, "bundled": "papercraft", "name": "Pop-up paper worlds",
+      "makes": "pop-up paper dioramas that fold up on hinges, built in three.js and rendered to a Reel, square or 4K",
+      "words": ["paper", "papercraft", "paper craft", "pop up", "pop-up book", "diorama", "cardboard", "kirigami", "cut out", "cutout", "storybook", "made of paper", "paper world"],
+      "command": null,
+      "outputs": ["film", "interactive"], "interactive": true, "params": false,
+      "source": "xikhar/papercraft (MIT), bundled at vendor/papercraft",
+      "needs": ["browser"],
+      "notes": "a skill to read: vendor/papercraft/SKILL.md (guides/tools/papercraft.md)."
+    },
+    {
+      "id": "mg-styles-15", "tool": null, "bundled": "mg-styles-15", "name": "Fifteen motion-design styles",
+      "makes": "fifteen worked motion-design styles, each a prompt plus the source behind it, to learn a look from",
+      "words": ["motion design", "motion graphics", "mograph", "motion design style", "kinetic type", "motion graphics look"],
+      "command": null,
+      "outputs": ["film"], "interactive": false, "params": false,
+      "source": "Vincentwei1021/mg-styles-15 (MIT), bundled at vendor/mg-styles-15",
+      "needs": ["nothing"],
+      "notes": "reference to read: vendor/mg-styles-15/README.md (guides/engines.md)."
+    },
+    {
+      "id": "make-the-film", "tool": null, "bundled": "make-the-film", "name": "Code-film working loop",
+      "makes": "a short working loop for films written as code: a two-sentence story, the riskiest shot first, sound early",
+      "words": ["code film", "title sequence", "launch film", "showreel", "motion piece", "start a code film"],
+      "command": null,
+      "outputs": ["film"], "interactive": false, "params": false,
+      "source": "JamesDimachkie/make-the-film (Apache-2.0), bundled at vendor/make-the-film",
+      "needs": ["nothing"],
+      "notes": "a way of working to read: vendor/make-the-film/SKILL.md (guides/code-film.md)."
+    },
+    {
+      "id": "hallmark", "tool": null, "bundled": "hallmark", "name": "Pages that look designed",
+      "makes": "a new web page designed from a real direction, not the default AI look",
+      "words": ["landing page", "web page", "website", "new page", "design a page", "film website", "link page"],
+      "command": null,
+      "outputs": ["interactive"], "interactive": true, "params": false,
+      "source": "Nutlope/hallmark (MIT), bundled at vendor/hallmark",
+      "needs": ["nothing"],
+      "notes": "a skill to read: vendor/hallmark/SKILL.md (guides/no-slop.md)."
+    },
+    {
+      "id": "unslop", "tool": null, "bundled": "unslop", "name": "Unslop a page",
+      "makes": "an AI-looking page or app screen redesigned pass by pass (type, spacing, colour, copy)",
+      "words": ["unslop", "page looks ai", "ai looking page", "vibe coded", "redesign a screen", "clean up a page", "app screen", "dashboard looks generic"],
+      "command": null,
+      "outputs": ["interactive"], "interactive": true, "params": false,
+      "source": "heydamir/unslop (CC-BY-4.0), bundled at vendor/unslop",
+      "needs": ["nothing"],
+      "notes": "a skill to read: vendor/unslop/SKILL.md (guides/no-slop.md, 'Pages and screens')."
+    },
+    {
+      "id": "model3d",
+      "tool": "model3d.mjs",
+      "name": "3D model with spin viewer and turntable",
+      "makes": "a real-size 3D model (GLB) of an everyday object built in code, a viewer page you spin with the mouse, a turntable video and a poster, checked",
+      "words": ["3d model", "3d object", "3d prop", "3d asset", "glb", "gltf", "turntable", "spin viewer", "3d viewer", "model to spin", "rotating model", "model i can rotate", "3d print", "3d version", "make it in 3d", "3d", "low poly model", "game asset"],
+      "command": "node scripts/model3d.mjs make {thing=mug} --out {out}",
+      "outputs": ["film", "interactive", "data"],
+      "interactive": true,
+      "params": false,
+      "source": "Odysseus own (data/models.json recipes), three.js bundled",
+      "needs": ["nothing"],
+      "notes": "free: recipes for mug, bottle, vase, chair, table, lamp, tree, house, car, rocket, plane, robot, boat, trophy, donut, phone, crate, rock, sword, snowman, mushroom (model3d.mjs list); anything else is refused in one line, or bring a model with --from your.glb. Put the maker's words in {thing}: \"red coffee mug\"."
+    },
+    {
+      "id": "still",
+      "tool": "still.mjs",
+      "name": "Picture of an object, rendered",
+      "makes": "a finished still picture (PNG, 4:5 or any shape) of an everyday object lit in a studio, in the colours asked for, checked",
+      "words": ["picture of", "image of", "photo of", "a picture", "an image", "product shot", "product photo", "still of", "poster of", "render of", "illustration of", "studio shot", "picture", "image", "still", "render"],
+      "command": "node scripts/still.mjs make {thing=mug} --out {out} --shape 4:5",
+      "outputs": ["picture"],
+      "interactive": false,
+      "params": false,
+      "source": "Odysseus own (model3d.mjs recipes), three.js bundled",
+      "needs": ["nothing"],
+      "notes": "free, on brief: the subject and its colour come from the request (\"a red mug on a blue background\"); subjects are model3d.mjs list; anything else is refused in one line. Put the maker's words in {thing}."
+    }
+  ]
+}

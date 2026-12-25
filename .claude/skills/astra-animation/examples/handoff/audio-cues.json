@@ -1,0 +1,64 @@
+{
+  "duration": 4,
+  "events": [
+    {
+      "at": 0.48,
+      "sound": "cloth",
+      "pan": -0.5,
+      "to": -0.16,
+      "speed": 0.97,
+      "level_db": -3
+    },
+    {
+      "at": 1.31,
+      "sound": "switch",
+      "pan": -0.4,
+      "speed": 0.93,
+      "level_db": -4
+    },
+    {
+      "at": 1.5,
+      "sound": "up",
+      "pan": -0.37,
+      "level_db": 0
+    },
+    {
+      "at": 1.68,
+      "sound": "cloth",
+      "pan": -0.38,
+      "to": 0.21,
+      "speed": 0.84,
+      "level_db": 0
+    },
+    {
+      "at": 2.5,
+      "sound": "landing",
+      "pan": 0.36,
+      "speed": 0.98,
+      "level_db": 1
+    },
+    {
+      "at": 2.515,
+      "sound": "switch",
+      "pan": 0.36,
+      "speed": 1.07,
+      "level_db": -5
+    },
+    {
+      "at": 2.75,
+      "sound": "glint",
+      "pan": 0.26,
+      "to": 0.1,
+      "speed": 1.12,
+      "level_db": -3
+    },
+    {
+      "at": 3.24,
+      "sound": "cloth",
+      "pan": 0.27,
+      "to": 0.06,
+      "speed": 1.11,
+      "level_db": -3
+    }
+  ]
+}

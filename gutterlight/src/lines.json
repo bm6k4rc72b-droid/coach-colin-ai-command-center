@@ -1,29 +1,254 @@
 {
- "i1":["lamp","Forty years ago this city had a lighthouse. Then the Provost rang his bell, and told us light was a thing you had to earn."],
- "i2":["wick","Lamplighter. You're on the roof of the Tide Hotel. Nobody looks up in this rain. You have a minute to stretch."],
- "t1":["wick","The next roof is lower than this one. Jump, then hold on to the air. The coat will do the rest."],
- "t2":["wick","Good. Now throw the hook at a ledge. It wants to go where you're looking."],
- "t3":["wick","See the sign? Drink it. Every light in this street was stolen from somebody. You're only taking it back."],
- "t4":["lamp","Still warm."],
- "a1":["wick","Turnkeys in the road, right under you. They're shaking down the noodle man."],
- "a2":["lamp","Then they've had their supper."],
- "a3":["wick","Runners coming in! They swing twice. Wait for the second one."],
- "a4":["wick","That's a Bailiff. Fists won't move that shield. Use the pole, or fall on him."],
- "b1":["wick","Quiet part now. Three of them carry gate keys. Put a sign out and you put yourself out with it."],
- "b2":["lamp","They're afraid of the dark. They built it. They ought to know."],
- "b3":["wick","That's one key."],
- "b4":["wick","Two. One more."],
- "b5":["wick","Three keys. And something with propellers has just noticed. Get up high!"],
- "c1":["wick","Skywatch. Throw the hook right into them and pull. They hate that."],
- "c2":["horn","Attention, Carrow Deep. Lights out is a kindness. Return to your homes."],
- "c3":["wick","That's the last one. The yard is open. He's waiting for you, you know."],
- "d1":["prov","There he is. The boy who swept my lighthouse steps."],
- "d2":["lamp","You kept the bell. I'd like it back."],
- "d3":["prov","This city sleeps because I let it!"],
- "d4":["prov","Put them out! Put them all out!"],
- "d5":["lamp","Lights on."],
- "e1":["wick","Look at that. I'd forgotten it was green."],
- "e2":["lamp","So had I. Go and wake the others."],
- "n1":["wick","They don't stop, do they? All right. Long night."],
- "x1":["wick","Get up. Get up, you old wick."]
+ "i1": [
+  "lamp",
+  "Forty years ago this city had a lighthouse. Then the Provost rang his bell, and told us light was a thing you had to earn."
+ ],
+ "i2": [
+  "wick",
+  "Lamplighter. You're on the roof of the Tide Hotel. Nobody looks up in this rain. You have a minute to stretch."
+ ],
+ "t1": [
+  "wick",
+  "The next roof is lower than this one. Jump, then hold on to the air. The coat will do the rest."
+ ],
+ "t2": [
+  "wick",
+  "Good. Now throw the hook at a ledge. It wants to go where you're looking."
+ ],
+ "t3": [
+  "wick",
+  "See the sign? Drink it. Every light in this street was stolen from somebody. You're only taking it back."
+ ],
+ "t4": [
+  "lamp",
+  "Still warm."
+ ],
+ "a1": [
+  "wick",
+  "Turnkeys in the road, right under you. They're shaking down the noodle man."
+ ],
+ "a2": [
+  "lamp",
+  "Then they've had their supper."
+ ],
+ "a3": [
+  "wick",
+  "Runners coming in! They swing twice. Wait for the second one."
+ ],
+ "a4": [
+  "wick",
+  "That's a Bailiff. Fists won't move that shield. Use the pole, or fall on him."
+ ],
+ "b1": [
+  "wick",
+  "Quiet part now. Three of them carry gate keys. Put a sign out and you put yourself out with it."
+ ],
+ "b2": [
+  "lamp",
+  "They're afraid of the dark. They built it. They ought to know."
+ ],
+ "b3": [
+  "wick",
+  "That's one key."
+ ],
+ "b4": [
+  "wick",
+  "Two. One more."
+ ],
+ "b5": [
+  "wick",
+  "Three keys. And something with propellers has just noticed. Get up high!"
+ ],
+ "c1": [
+  "wick",
+  "Skywatch. Throw the hook right into them and pull. They hate that."
+ ],
+ "c2": [
+  "horn",
+  "Attention, Carrow Deep. Lights out is a kindness. Return to your homes."
+ ],
+ "c3": [
+  "wick",
+  "That's the last one. The yard is open. He's waiting for you, you know."
+ ],
+ "d1": [
+  "prov",
+  "There he is. The boy who swept my lighthouse steps."
+ ],
+ "d2": [
+  "lamp",
+  "You kept the bell. I'd like it back."
+ ],
+ "d3": [
+  "prov",
+  "This city sleeps because I let it!"
+ ],
+ "d4": [
+  "prov",
+  "Put them out! Put them all out!"
+ ],
+ "d5": [
+  "lamp",
+  "Lights on."
+ ],
+ "e1": [
+  "wick",
+  "Look at that. I'd forgotten it was green."
+ ],
+ "e2": [
+  "lamp",
+  "So had I. Go and wake the others."
+ ],
+ "n1": [
+  "wick",
+  "They don't stop, do they? All right. Long night."
+ ],
+ "x1": [
+  "wick",
+  "Get up. Get up, you old wick."
+ ],
+ "p1": [
+  "thorvald",
+  "I have seen three cities lose their fire. This one only lost its nerve. Take a full lamp, and go carefully on the wet tiles."
+ ],
+ "p2": [
+  "thorvald",
+  "The Provost was a bell-ringer once. A good one. That is the sad part."
+ ],
+ "p3": [
+  "sigrid",
+  "I copied out the old law for the lighthouse. It says the light belongs to whoever is lost. Here. For when you are hurt."
+ ],
+ "p4": [
+  "sigrid",
+  "If you meet a big man who is on fire, do not stand where he is looking."
+ ],
+ "p5": [
+  "grani",
+  "They wanted a toll on noodles! On noodles! Take these, friend. Straight out of my own sign."
+ ],
+ "p6": [
+  "grani",
+  "Three of the Wardens have gate keys. I sell to them. I also listen."
+ ],
+ "p7": [
+  "hild",
+  "Hold still. You have been hit with a pole. There. Now go and hit somebody back."
+ ],
+ "p8": [
+  "hild",
+  "My hearth went out the night the storm came up the river. Something came with it."
+ ],
+ "p9": [
+  "ulfhild",
+  "I read the smoke over the roofs. A man in iron waits at the end of your night. Borrow my eyes."
+ ],
+ "p10": [
+  "ulfhild",
+  "The shogun draws the line first, then he walks it. Do not be on the line."
+ ],
+ "p11": [
+  "eirik",
+  "I had a hall once, with a long fire down the middle. Fight for this one and you may call it yours. My oath goes with you."
+ ],
+ "p12": [
+  "eirik",
+  "She is only winter. Winter ends. Hit the hand when it lands, and when she bows, go for the head."
+ ],
+ "p13": [
+  "thorvald",
+  "The Storm Keeper and I are old friends. He will not listen. Knock him down, and then I will talk to him."
+ ],
+ "p14": [
+  "sigrid",
+  "When it reaches for you, slip away. If it catches you, keep striking its fingers. I read that somewhere. I hope it is true."
+ ],
+ "q1": [
+  "wick",
+  "Something just came off the river barge. He's burning. He doesn't seem to mind."
+ ],
+ "q2": [
+  "bers",
+  "Lamp-thief! Bring me your little fire!"
+ ],
+ "q3": [
+  "wick",
+  "Your keys are fine. The weather isn't. Look up!"
+ ],
+ "q4": [
+  "wraith",
+  "I was a man, before the lightning found me."
+ ],
+ "q5": [
+  "wick",
+  "One more, in the street below. He's drawing something on the road. Lines."
+ ],
+ "q6": [
+  "shog",
+  "Stand still. It is a cleaner death."
+ ],
+ "q7": [
+  "wick",
+  "He's down. I am never going to complain about Turnkeys again."
+ ],
+ "s1": [
+  "wick",
+  "You lit the lamp, and it reached the river, and the river has frozen over. In July."
+ ],
+ "s2": [
+  "skadi",
+  "Who put a summer in my window?"
+ ],
+ "s3": [
+  "wick",
+  "The hand! When she slams it down, it sticks. Hit it!"
+ ],
+ "s4": [
+  "skadi",
+  "How warm you are. How brief."
+ ],
+ "s5": [
+  "wick",
+  "The ice is running down the drains. Well done. My feet are soaked."
+ ],
+ "r1": [
+  "wick",
+  "The sky over the yard is turning round. Somebody is stirring it with a stick."
+ ],
+ "r2": [
+  "elder",
+  "Child, I keep the storms so that you may sleep. Put out the light."
+ ],
+ "r3": [
+  "elder",
+  "Then I will put it out myself."
+ ],
+ "r4": [
+  "elder",
+  "Hm. You keep it better than I did. There is one more below. He has smelled the lamp."
+ ],
+ "u1": [
+  "wick",
+  "The street is getting warm. Why is the street getting warm?"
+ ],
+ "u2": [
+  "surtr",
+  "I was the first fire. Give back what you stole."
+ ],
+ "u3": [
+  "wick",
+  "Everyone's come out to watch. No pressure."
+ ],
+ "u4": [
+  "surtr",
+  "All your lamps. All your windows. Mine."
+ ],
+ "u5": [
+  "lamp",
+  "Everybody gets a light. Even you."
+ ],
+ "u6": [
+  "wick",
+  "Look at them all. Every window. You'd think it was a holiday."
+ ]
 }

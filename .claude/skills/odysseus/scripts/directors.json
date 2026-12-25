@@ -1,0 +1,4077 @@
+{
+ "note": "Direction styles. A style decides how a video looks; a director decides what is shown, in what order, from where, for how long and how it sounds. Use with: node scripts/find.mjs --video <style> --subject \"...\" --director <id>. These describe each director's public, well-known methods so you can direct in their spirit with your own subject, invented people and your own images. Never copy their scenes, characters, music or titles.",
+ "directors": [
+  {
+   "id": "nolan",
+   "name": "Christopher Nolan",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-nonlinear-puzzle",
+   "vision": "Time is the subject. The audience is handed pieces out of order and works to assemble them; the last minutes snap every piece into place and change the meaning of the first shot.",
+   "beats": [
+    "The consequence, with no cause: a strange result shown first",
+    "Timeline A, the long one (years or a week): how it started",
+    "Timeline B, the short one (an hour or a minute): the moment it happens, cross-cut with A",
+    "The withheld fact: the piece that was hidden in plain sight from the first minute",
+    "Convergence: every timeline meets, cuts get faster, and the opening shot returns with its true meaning"
+   ],
+   "story": "Run two or three timelines of different lengths and cross-cut them, getting faster towards the end. Withhold one key fact. Plant it early in plain sight. The ending is a reveal that makes the viewer want to watch again.",
+   "camera": "Large format wides that make people small against huge real structures; handheld close-ups only in action; very little slow motion; practical, in-camera effects over computer graphics.",
+   "light": "Natural, cool and hard; steel greys and blues, daylight even at night where possible; no stylised colour grades.",
+   "edit": "Cross-cut between timelines and speed the cross-cutting up as they converge. Cut out of scenes early. Use title cards or colour or texture so each timeline is always readable.",
+   "sound": "A rising pulse that never resolves: a ticking clock, a rising-tone illusion, a low bass note. Sound is loud and physical; the score swells under dialogue and drops to silence for the reveal.",
+   "words": "Exposition said plainly by characters, often while moving. One line that returns at the end with a new meaning.",
+   "actors": "Driven, obsessed people with a private loss; restrained performance, urgency in the body.",
+   "moves": [
+    "Three timelines of different lengths cross-cut until they meet",
+    "The opening image returns at the end and means something new",
+    "A ticking pulse under everything, silence on the reveal"
+   ],
+   "explainer": "Open on the effect (the bridge already fallen, the price already crashed). Cross-cut the slow cause (years) with the fast moment (minutes). Hide one fact in the first 20 seconds. In the last 10 percent, cut faster, show the hidden fact, and replay the first shot.",
+   "short": "Two timelines only, alternating every 2 to 3 seconds, labelled with a tiny time stamp. The last 5 seconds: both meet in one frame. Loop the last shot into the first.",
+   "avoid": "Copying his films' images (spinning tops, folding cities, rotating hallways); confusing order with no labels; a twist that cheats by hiding information the viewer could never see.",
+   "check": [
+    "A viewer can always tell which timeline they are in",
+    "The ending changes the meaning of the first shot",
+    "The withheld fact was visible earlier"
+   ],
+   "look": "cool steel daylight, huge practical structures, a small figure, large-format wide frame, three time stamps",
+   "picture": "a lone engineer in a grey coat running across the top of an enormous concrete dam at dawn while a giant brass pendulum swings above the spillway, three small time stamps in the corners, cool steel daylight, real smoke, large-format wide frame",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "news"
+    ],
+    "moods": [
+     "tense",
+     "epic"
+    ],
+    "topics": "time history war disaster mystery collapse science physics bridge plane"
+   },
+   "needs": "hard",
+   "crew": {
+    "camera": {
+     "who": "Hoyte van Hoytema (from 2014); earlier Wally Pfister",
+     "methods": "IMAX and 65 mm film, large-format wides with people small against real structures; aspect switching between 2.20 and full-height 1.43 for scale; practical and natural light, hard cool daylight, deep true blacks; handheld IMAX close-ups held tight on faces in action; real film grain, almost no grade"
+    },
+    "music": {
+     "who": "Hans Zimmer; later Ludwig Göransson",
+     "methods": "a pulse that never resolves: ticking, rising-tone illusions, sustained low brass and organ notes, synth bass under everything; the score swells under dialogue and cuts to dead silence on the reveal"
+    },
+    "cut": {
+     "who": "Lee Smith; later Jennifer Lame",
+     "methods": "cross-cutting between timelines that speeds up as they converge; scenes entered late and left early; long builds released by a hard cut"
+    },
+    "design": {
+     "who": "Nathan Crowley",
+     "methods": "real locations and full-size practical builds over computer graphics; concrete, steel, glass and machinery; muted greys and blues; enormous scale against one small human"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1B2229",
+     "#3A4752",
+     "#6B7884",
+     "#A9B3BA",
+     "#D9DDDF",
+     "#B88A5A"
+    ],
+    "saturation": 0.85,
+    "contrast": 1.12,
+    "lift": 0.01,
+    "words": "cool steel greys and blues, natural hard daylight, clean deep blacks, true skin, one warm practical light"
+   }
+  },
+  {
+   "id": "fincher",
+   "name": "David Fincher",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-mystery-clue-chain",
+   "vision": "Obsession and procedure. Precise, controlled images of people who cannot stop investigating. Every detail is exact; nothing is decoration.",
+   "beats": [
+    "A clean, cold image of a crime, flaw or mystery",
+    "The procedure begins: files, screens, documents, close and exact",
+    "Each clue narrows the field; the camera moves only with the people",
+    "The obsession costs something: the investigator alone, late at night",
+    "The answer, shown precisely, and the unease that remains"
+   ],
+   "story": "Procedural: detail after detail. The process is the pleasure. Endings are cold and uneasy.",
+   "camera": "Locked-off or perfectly smooth, moving exactly with the subject; low-key framing; extreme inserts of hands, screens and paper.",
+   "light": "Low-key, sickly green-yellow or cold cyan; practical lamps; deep shadows.",
+   "edit": "Precise, information-dense; quick inserts; no wasted frames.",
+   "sound": "Cold ambient electronic textures; low hums; the click of keys and paper.",
+   "words": "Fast, clever dialogue; facts said flatly.",
+   "actors": "Many takes, precise and controlled; obsessive people.",
+   "moves": [
+    "The camera moves exactly with the subject, never on its own",
+    "Fast exact inserts of documents and screens",
+    "Green-yellow low-key light with cold electronic hum"
+   ],
+   "explainer": "Make it a procedure: show the documents, the data, the hands. Each step is one exact insert. The camera never drifts. A cold electronic bed. End on what is still unsettling.",
+   "short": "Ten exact inserts in 30 seconds, each a clue, green-yellow grade, a hum, the last insert is the answer.",
+   "avoid": "Copying his scenes or title sequences; handheld wobble; warm cosy colour.",
+   "check": [
+    "Every camera move is motivated by a subject",
+    "There are close inserts of evidence",
+    "The grade is cold and low-key"
+   ],
+   "look": "low-key green-yellow light, exact locked frame, evidence close-ups, cold procedural mood",
+   "picture": "an invented analyst at a desk at night surrounded by pinned papers and two glowing monitors, low-key sickly green-yellow light from a desk lamp, perfectly locked frame, exact focus on a hand holding a photograph",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "news",
+     "review"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "crime case data hacker investigation company fraud killer leak"
+   },
+   "crew": {
+    "camera": {
+     "who": "Jeff Cronenweth; later Erik Messerschmidt",
+     "methods": "digital cameras on smooth remote heads and dollies, never handheld; precise, centred frames; low-key light from practicals; green-yellow sodium and cold fluorescent tones; faces framed square-on and still; clean, noiseless image"
+    },
+    "music": {
+     "who": "Trent Reznor and Atticus Ross",
+     "methods": "ambient synth textures, processed piano, low pulsing electronics; music as a cold room tone that tightens rather than melody"
+    },
+    "cut": {
+     "who": "Kirk Baxter (with Angus Wall earlier)",
+     "methods": "exact, rhythmic dialogue cutting with overlaps; information delivered fast; no wasted frame"
+    },
+    "design": {
+     "who": "Donald Graham Burt",
+     "methods": "real, believable spaces, muted and tidy; offices, apartments and city streets in desaturated greens and browns"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0E1410",
+     "#2E3A2C",
+     "#5C6B4E",
+     "#A39E6E",
+     "#D8CFA0",
+     "#3D5E6B"
+    ],
+    "saturation": 0.75,
+    "contrast": 1.15,
+    "lift": 0,
+    "words": "sickly green-yellow mids, crushed shadows, sodium and fluorescent light, almost no saturated colour"
+   }
+  },
+  {
+   "id": "tarantino",
+   "name": "Quentin Tarantino",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-nonlinear-puzzle",
+   "vision": "Genre as pleasure. Chapters out of order, long conversations that build tension until it snaps, music from old records chosen with love.",
+   "beats": [
+    "Chapter title card: a scene from the middle, talky and tense",
+    "Chapter two goes back: who these people are",
+    "A long conversation that slowly gets dangerous",
+    "The snap: everything happens at once",
+    "Final chapter: the start of the story, now understood"
+   ],
+   "story": "Chapters with titles, shown out of order. Long dialogue scenes build suspense; the payoff is sudden.",
+   "camera": "Low view from inside a car boot or from the floor, crash zooms, long takes around a table, extreme close-ups of hands and objects.",
+   "light": "Saturated warm colour, genre-movie lighting.",
+   "edit": "Chapter cards, needle drops, sudden hard cuts.",
+   "sound": "Old soul, surf and film-score records used as needle drops.",
+   "words": "Long, funny, digressive talk about small things before the big thing.",
+   "actors": "Charismatic talkers; tension under the chat.",
+   "moves": [
+    "Chapter title cards, out of order",
+    "A long conversation that turns dangerous",
+    "A needle drop from an old record"
+   ],
+   "explainer": "Chapter cards (CHAPTER 3: THE MONEY), shown out of order. One long, tense back-and-forth between two voices. A needle drop to open each chapter.",
+   "short": "Two chapter cards out of order, a crash zoom, a needle drop, a snap ending.",
+   "avoid": "Gore; copying his characters, scenes or soundtracks; real songs you do not have rights to.",
+   "check": [
+    "Chapters are titled and out of order",
+    "One conversation builds tension",
+    "Order still makes sense at the end"
+   ],
+   "look": "saturated retro genre colour, low view from below, chapter title card, crash zoom energy",
+   "picture": "two invented people in sharp retro suits looking down into the open boot of an old car, seen from inside the boot looking up, warm saturated colour, a blank chapter title card space at the top",
+   "suits": {
+    "goals": [
+     "story",
+     "entertain"
+    ],
+    "moods": [
+     "tense",
+     "fun"
+    ],
+    "topics": "crime heist revenge money gang robbery"
+   },
+   "needs": "hard",
+   "crew": {
+    "camera": {
+     "who": "Robert Richardson (from 2003)",
+     "methods": "35 mm and 70 mm film, anamorphic wides; hot top light with glowing white halos on hair; saturated colour; trunk-shot low angles and long tracking takes; close inserts of hands and feet"
+    },
+    "music": {
+     "who": "no regular one: he uses existing records chosen against the scene",
+     "methods": "songs and old film-score cues placed against the tone of the scene; music cut off abruptly; long stretches of talk with no music before violence"
+    },
+    "cut": {
+     "who": "Sally Menke (to 2009); later Fred Raskin",
+     "methods": "chapters out of order with title cards; long dialogue scenes cut patiently, then sudden fast violence"
+    },
+    "design": {
+     "who": "David Wasco",
+     "methods": "period-perfect diners, cars and signage in saturated reds and yellows; lived-in, specific places"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1A1310",
+     "#7A2A1C",
+     "#C8452B",
+     "#E2A23B",
+     "#F2DDB0",
+     "#2F5D7C"
+    ],
+    "saturation": 1.15,
+    "contrast": 1.1,
+    "lift": 0.01,
+    "words": "warm saturated 1970s film, blood red and mustard yellow, rich blacks, hot daylight"
+   }
+  },
+  {
+   "id": "kurosawa",
+   "name": "Akira Kurosawa",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-kurosawa-moving-weather-suspense",
+   "vision": "Movement and weather as emotion. Groups, rain, wind and dust move through the frame; truth depends on who tells it.",
+   "beats": [
+    "Weather turns: wind, rain or dust",
+    "The group gathers and divides",
+    "Witnesses tell it differently",
+    "One sudden, decisive action in the storm",
+    "Rain falls on what is left"
+   ],
+   "story": "Clear, epic; sometimes several versions of one event.",
+   "camera": "Telephoto lenses compressing crowds, multiple cameras, movement across frame, deep staging.",
+   "light": "Hard sun or storm, rain, dust.",
+   "edit": "Wipes between scenes, cuts on movement.",
+   "sound": "Wind, rain, drums, silence before the strike.",
+   "words": "Few, strong; witnesses contradicting each other.",
+   "actors": "Big physical performance; groups moving as one.",
+   "moves": [
+    "Wind, rain or dust moving through every frame",
+    "Telephoto crowds moving across frame",
+    "A wipe between scenes"
+   ],
+   "explainer": "Show the event through 2 or 3 witnesses who disagree. Wipe between sections. Weather in every shot.",
+   "short": "Three witnesses, three wipes, one storm.",
+   "avoid": "Copying his samurai or castles.",
+   "check": [
+    "Weather moves in frame",
+    "Wipes or strong movement cuts",
+    "Multiple viewpoints"
+   ],
+   "look": "driving rain and wind, telephoto crowd, dramatic black and white or muted colour, wipe energy",
+   "picture": "a line of invented villagers in straw cloaks walking across a muddy field in driving rain and wind, telephoto compression, muted near black and white, flags snapping",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "epic",
+     "tense"
+    ],
+    "topics": "war battle history weather storm samurai siege"
+   },
+   "crew": {
+    "camera": {
+     "who": "Asakazu Nakai (most films)",
+     "methods": "several cameras with long telephoto lenses on one action; deep focus; weather as light: rain, wind, mist and dust; strong black and white contrast, later bold colour"
+    },
+    "music": {
+     "who": "Fumio Hayasaka; later Masaru Sato",
+     "methods": "sparse orchestral and Japanese percussion; music often against the image; silence before action"
+    },
+    "cut": {
+     "who": "no regular one: Kurosawa largely edited his own films",
+     "methods": "wipe transitions between scenes; axial cuts straight in on the same line; movement on the cut"
+    },
+    "design": {
+     "who": "Yoshirō Muraki",
+     "methods": "full-size period sets and villages, mud, timber and rain; huge crowds staged in depth"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0B0B0B",
+     "#3B3B3B",
+     "#7A7A7A",
+     "#BDBDBD",
+     "#F0F0F0",
+     "#B22222"
+    ],
+    "saturation": 0.25,
+    "contrast": 1.25,
+    "lift": 0,
+    "words": "hard black and white with deep blacks and bright skies; in colour, bold flat banner colours and blood red"
+   }
+  },
+  {
+   "id": "hitchcock",
+   "name": "Alfred Hitchcock",
+   "group": "Film directors: structure and suspense",
+   "recipe": "noirfilm",
+   "structure": "tell-hitchcock-suspense",
+   "vision": "Suspense, not surprise. Show the audience the bomb under the table, then make them sit through small talk while it ticks. The viewer knows more than the people on screen and squirms.",
+   "beats": [
+    "Show the danger to the viewer only: the bomb, the deadline, the flaw",
+    "Calm, ordinary activity while the danger waits",
+    "A near discovery: someone almost notices",
+    "The moment of the danger, stretched far longer than real time",
+    "One more second: a final twist or a release"
+   ],
+   "story": "Give the viewer the key information early and let them watch others not know it. Stretch the decisive moment. Use an object everyone chases (it matters less than the chase).",
+   "camera": "Point-of-view cutting: a face, what it sees, the face again. High angles looking down on people trapped. Slow tracks toward a door or object. The dolly zoom for vertigo.",
+   "light": "Controlled studio light with hard shadows; one bright object in a dark frame.",
+   "edit": "Cut between a face and what it sees to put us inside a head. Stretch time with many short cuts of the same moment.",
+   "sound": "Silence that grows unbearable; sharp strings for the shock; ordinary sounds made loud (a clock, footsteps).",
+   "words": "Light, witty talk that hides the danger.",
+   "actors": "Ordinary, well-dressed people caught in something bigger; cool on the outside.",
+   "moves": [
+    "The viewer sees the danger first",
+    "Face, point of view, face",
+    "The decisive moment stretched long"
+   ],
+   "explainer": "Tell the viewer the danger in the first seconds (this bridge will fail at 3:07). Then explain calmly while a clock or counter runs in the corner. Stretch the last ten seconds before the moment.",
+   "short": "Show the danger in second one, put a countdown on screen, cut between a face and the danger, stretch the final second.",
+   "avoid": "Copying his scenes (shower, birds, crop duster, bell tower); jump scares that rely on surprise instead of suspense.",
+   "check": [
+    "The viewer knows the danger before the people on screen",
+    "There is point-of-view cutting",
+    "The key moment lasts longer than it would in real life"
+   ],
+   "look": "hard studio shadows, high angle, one bright danger object, point of view",
+   "picture": "an invented couple chatting at a 1950s café table while, under the table and visible only to us, a small ticking brass clock device sits by a shoe; hard studio shadows, slight high angle, one bright highlight on the device",
+   "suits": {
+    "goals": [
+     "story",
+     "explain",
+     "news"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "danger deadline disaster crime risk failure"
+   },
+   "crew": {
+    "camera": {
+     "who": "Robert Burks (1951 to 1964)",
+     "methods": "controlled studio light, saturated Technicolor and VistaVision, rear projection; point-of-view shots; slow tracking towards a key object"
+    },
+    "music": {
+     "who": "Bernard Herrmann",
+     "methods": "strings and brass in short repeated cells instead of melodies; dissonant chords; ostinatos that build dread; total silence in some set pieces"
+    },
+    "cut": {
+     "who": "George Tomasini",
+     "methods": "look, see, react: a face, what it sees, the face again; montage of many short shots for one moment of violence"
+    },
+    "design": {
+     "who": "Robert F. Boyle; also Henry Bumstead",
+     "methods": "storyboarded studio sets and painted backdrops; famous places as stages for suspense"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#14161C",
+     "#2E5E4E",
+     "#8C2F2F",
+     "#C9A66B",
+     "#EDE3CF",
+     "#3C5A8C"
+    ],
+    "saturation": 1.1,
+    "contrast": 1.08,
+    "lift": 0.01,
+    "words": "Technicolor saturation, haunted green and deep red, polished studio light"
+   }
+  },
+  {
+   "id": "bong",
+   "name": "Bong Joon-ho",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "reveal",
+   "vision": "Genre-shifting stories about class. Comedy turns into thriller turns into tragedy, and who lives higher and who lives lower is built into the space itself.",
+   "beats": [
+    "A funny, warm start among people who have little",
+    "A clever plan to climb up",
+    "It works, almost too well, still funny",
+    "The hidden floor below: a reveal that changes the genre",
+    "The cost, and who is still at the bottom"
+   ],
+   "story": "One reveal in the middle changes the genre. Tone swerves from comedy to horror without warning.",
+   "camera": "Vertical staging: stairs, basements, windows looking up or down; every frame storyboarded and exact.",
+   "light": "Natural and precise; rain that flows downhill from rich to poor.",
+   "edit": "Playful and precise, then shocking; parallel montage of a plan.",
+   "sound": "Baroque-style score for the plan; rain and silence for the turn.",
+   "words": "Funny family banter that turns deadly serious.",
+   "actors": "Warm ensembles you like before the turn.",
+   "moves": [
+    "Up is rich, down is poor, shown with stairs",
+    "A tone swerve from comedy to horror",
+    "A hidden space revealed"
+   ],
+   "explainer": "For money, cities and inequality: stage everything vertically (higher is richer), start light and funny, then swerve at the reveal.",
+   "short": "Down the stairs in three cuts, a joke, a swerve, the reveal below.",
+   "avoid": "Copying his houses, trains or scenes.",
+   "check": [
+    "Space shows status vertically",
+    "The tone swerves at a reveal",
+    "There is a hidden space or fact"
+   ],
+   "look": "vertical staging, stairs, rain running downhill, sharp class contrast",
+   "picture": "a cross-section of an invented hillside city: a bright glass house at the top and steep wet concrete stairs descending into a cramped semi-basement flat lit by one bulb, rain running downhill, natural light",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "news"
+    ],
+    "moods": [
+     "tense",
+     "fun"
+    ],
+    "topics": "money class inequality housing rich poor city rent"
+   },
+   "crew": {
+    "camera": {
+     "who": "Hong Kyung-pyo; earlier Kim Hyung-koo",
+     "methods": "2.39 widescreen, exact compositions; vertical staging up and down stairs and slopes; natural light that changes with class, from sunlit lawns to semi-basement gloom"
+    },
+    "music": {
+     "who": "Jung Jae-il",
+     "methods": "baroque-styled orchestral pieces against modern scenes; playful strings that turn sinister"
+    },
+    "cut": {
+     "who": "Yang Jin-mo",
+     "methods": "tight comic rhythm that flips into horror within one scene; match cuts between rich and poor spaces"
+    },
+    "design": {
+     "who": "Lee Ha-jun",
+     "methods": "full built houses and sets with levels: stairs, windows, basements; clean minimal wealth against cramped clutter"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#16191A",
+     "#3E4A3C",
+     "#7D7F65",
+     "#B8B49A",
+     "#E5E1D2",
+     "#8E3B2E"
+    ],
+    "saturation": 0.85,
+    "contrast": 1.05,
+    "lift": 0.01,
+    "words": "muted greens and browns, cool flat daylight, class split by light: bright upstairs, damp dim below"
+   }
+  },
+  {
+   "id": "gerwig",
+   "name": "Greta Gerwig",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-dual-timeline",
+   "vision": "Warm, talky, honest stories about growing up and choosing a life, told across two times that answer each other.",
+   "beats": [
+    "Now, in cool colours: a decision to make",
+    "Then, in warm golden colours: the same people younger",
+    "Cross-cut: a moment from then answers a question from now",
+    "Fast overlapping talk at the turning point",
+    "Now again, warmer: the choice made"
+   ],
+   "story": "Two timelines colour-coded and cross-cut by feeling rather than by plot.",
+   "camera": "Handheld with people, moving and running, close to faces.",
+   "light": "Warm golden past, cool blue present.",
+   "edit": "Cross-cut on emotion; a line in the present answered by an image in the past.",
+   "sound": "Lively strings and piano; overlapping voices.",
+   "words": "Fast, overlapping, funny dialogue.",
+   "actors": "Lively ensembles, often of women.",
+   "moves": [
+    "Warm past, cool present",
+    "A present question answered by a past image",
+    "Overlapping lines"
+   ],
+   "explainer": "Colour-code then (warm) and now (cool). Cut to the past whenever it explains the present.",
+   "short": "Then and now, three cuts each, warm against cool, one line that bridges them.",
+   "avoid": "Copying her films, dolls or pink sets.",
+   "check": [
+    "Two colour-coded times",
+    "Cross-cuts driven by feeling",
+    "Lively voices"
+   ],
+   "look": "warm golden past against cool blue present, lively ensemble, handheld",
+   "picture": "a split frame of the same attic: on the left a warm golden past with four invented sisters laughing around a trunk, on the right a cool blue present with one young woman alone writing at a desk",
+   "suits": {
+    "goals": [
+     "story",
+     "vlog",
+     "teach"
+    ],
+    "moods": [
+     "warm"
+    ],
+    "topics": "growing up family women past school"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: Sam Levy, Yorick Le Saux and Rodrigo Prieto on different films",
+     "methods": "warm natural light, film grain, handheld closeness to talking faces; colour chosen per film (soft pastels, warm nostalgia, saturated pink)"
+    },
+    "music": {
+     "who": "no regular one: Jon Brion, Alexandre Desplat, Mark Ronson and Andrew Wyatt",
+     "methods": "lively, warm themes; music that runs on into the next scene"
+    },
+    "cut": {
+     "who": "Nick Houy",
+     "methods": "fast, overlapping dialogue cutting; scenes enter mid-conversation; time jumps cut together by feeling"
+    },
+    "design": {
+     "who": "no regular one: Jess Gonchor, Sarah Greenwood",
+     "methods": "specific, personal places; for heightened films, full painted sets"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#2A2324",
+     "#C46B6F",
+     "#E8A9A0",
+     "#F2D3A8",
+     "#F7EFE4",
+     "#6E8FB0"
+    ],
+    "saturation": 1,
+    "contrast": 1,
+    "lift": 0.04,
+    "words": "warm soft pastels, rose and cream, lifted blacks, a cool blue for memory"
+   }
+  },
+  {
+   "id": "mann",
+   "name": "Michael Mann",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-heist",
+   "vision": "Lonely professionals doing exact work in the city at night, under digital night skies and synths.",
+   "beats": [
+    "The city at night, from high above",
+    "The professional and the plan",
+    "The job, step by step",
+    "It goes wrong in the open",
+    "Alone at dawn, the cost"
+   ],
+   "story": "Procedural: the craft of the job; two professionals on opposite sides.",
+   "camera": "Handheld close to faces and hands; wide city lights; long lenses.",
+   "light": "Sodium orange and blue city light, digital night noise.",
+   "edit": "Taut and exact.",
+   "sound": "Synth beds; real, loud gunfire or machinery.",
+   "words": "Spare professional talk.",
+   "actors": "Focused, quiet, lonely.",
+   "moves": [
+    "The digital night city",
+    "Handheld close on hands at work",
+    "A synth bed"
+   ],
+   "explainer": "For logistics, cities and systems that run at night: show the professionals and the procedure.",
+   "short": "The city at night, the work in close-up, the synth.",
+   "avoid": "Copying his films.",
+   "check": [
+    "A night city",
+    "A procedure shown in detail",
+    "Synth score"
+   ],
+   "look": "digital night city, sodium and blue light, handheld, professionals",
+   "picture": "an invented professional in a grey suit looking out over a night city from a high office window, sodium orange and blue light, digital night grain",
+   "suits": {
+    "goals": [
+     "story",
+     "explain",
+     "news"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "city night logistics heist crime port shipping"
+   },
+   "crew": {
+    "camera": {
+     "who": "Dante Spinotti; also Dion Beebe",
+     "methods": "cool blue night city light, sodium orange streets; early high-definition digital at night; long lenses, handheld on shoulders; faces in profile against the city"
+    },
+    "music": {
+     "who": "no regular one: scores by several composers with electronic layers",
+     "methods": "synth textures and electronic drones, then loud tight gunfire with no score"
+    },
+    "cut": {
+     "who": "no regular one: several editors per film",
+     "methods": "methodical procedure, then sudden fast action; long held looks between two professionals"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "real locations: glass houses, airports, freeways, banks; steel and blue"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#070C12",
+     "#13324A",
+     "#2F6E8A",
+     "#8FB6C4",
+     "#E9F1F2",
+     "#E08A2E"
+    ],
+    "saturation": 0.9,
+    "contrast": 1.12,
+    "lift": 0,
+    "words": "digital night blue-green, city haze, sodium orange streetlight, glass and steel reflections"
+   }
+  },
+  {
+   "id": "safdie",
+   "name": "Safdie brothers",
+   "group": "Film directors: structure and suspense",
+   "recipe": "handheld",
+   "structure": "tell-ticking-clock",
+   "vision": "Anxiety you can feel in your body. A hustler in a spiral, telephoto close-ups, people shouting over each other and pulsing synths.",
+   "beats": [
+    "Already late, already in debt",
+    "One bet to fix it all",
+    "Overlapping chaos",
+    "One more chance",
+    "Zero"
+   ],
+   "story": "A ticking clock spiral with no breath.",
+   "camera": "Tight telephoto handheld close-ups, faces cut off by the frame.",
+   "light": "Neon, gritty, city grime.",
+   "edit": "Relentless, no rest.",
+   "sound": "Pulsing synths; overlapping voices.",
+   "words": "People talking over each other.",
+   "actors": "Real people and non-actors.",
+   "moves": [
+    "Tight telephoto faces",
+    "Overlapping voices",
+    "A pulsing synth"
+   ],
+   "explainer": "For high-pressure stories: deadlines, markets, rescues.",
+   "short": "Faces, shouting, synth, a countdown to zero.",
+   "avoid": "Copying their films.",
+   "check": [
+    "A ticking clock",
+    "Tight telephoto faces",
+    "Overlapping voices"
+   ],
+   "look": "gritty neon telephoto, sweaty anxiety, crowded chaos",
+   "picture": "an invented sweating man on a phone in a crowded neon-lit city market stall, telephoto tight on his face, gritty, anxious",
+   "suits": {
+    "goals": [
+     "story",
+     "entertain",
+     "news"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "money debt deadline market gamble stock crypto"
+   },
+   "crew": {
+    "camera": {
+     "who": "Sean Price Williams; Darius Khondji on later work",
+     "methods": "long telephoto close-ups on 35 mm, faces filling the frame, handheld; street light and neon; heavy grain"
+    },
+    "music": {
+     "who": "Daniel Lopatin (Oneohtrix Point Never)",
+     "methods": "pulsing synth arpeggios that never let up; music under nearly every scene"
+    },
+    "cut": {
+     "who": "Ronald Bronstein (with Benny Safdie)",
+     "methods": "overlapping talk, no breathing room, cuts that pile pressure until release"
+    },
+    "design": {
+     "who": "Sam Lisenco",
+     "methods": "real cluttered city interiors, shops and apartments; cheap neon, glass cases"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#120E14",
+     "#4B2B47",
+     "#C2416B",
+     "#E59A3A",
+     "#F2E2C4",
+     "#2F6F7A"
+    ],
+    "saturation": 1.15,
+    "contrast": 1.05,
+    "lift": 0.03,
+    "words": "dirty neon magenta and sodium orange, grainy, sweaty skin, crowded night"
+   }
+  },
+  {
+   "id": "chazelle",
+   "name": "Damien Chazelle",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "challenge",
+   "vision": "Obsession with greatness, cut like music. Whip pans between players and a final performance that settles everything.",
+   "beats": [
+    "The dream",
+    "The brutal practice",
+    "The cost",
+    "The failure",
+    "The final performance"
+   ],
+   "story": "An obsession story that ends on a performance.",
+   "camera": "Whip pans between players on the beat, close-ups of hands, sweat and instruments.",
+   "light": "Warm stage light, deep black.",
+   "edit": "Cut on the beat; a final sequence cut like a solo.",
+   "sound": "Jazz, drums, a metronome.",
+   "words": "Short and sharp.",
+   "actors": "Obsessed and exhausted.",
+   "moves": [
+    "Whip pans on the beat",
+    "Close-ups of hands on instruments",
+    "A final performance"
+   ],
+   "explainer": "For craft, practice and sport stories.",
+   "short": "A practice montage cut on the beat, the final hit.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Editing follows the rhythm",
+    "A final performance"
+   ],
+   "look": "warm stage light, sweat, drum close-up, whip pan",
+   "picture": "an invented young drummer drenched in sweat playing under a warm stage spotlight, drumsticks blurred, deep black background",
+   "suits": {
+    "goals": [
+     "story",
+     "teach",
+     "entertain"
+    ],
+    "moods": [
+     "tense",
+     "epic"
+    ],
+    "topics": "music practice sport craft training"
+   },
+   "crew": {
+    "camera": {
+     "who": "Linus Sandgren (from 2016); earlier Sharone Meir",
+     "methods": "35 mm and wide anamorphic; saturated primary colours or grainy 16 mm documentary closeness; whip pans between musicians; long flowing takes"
+    },
+    "music": {
+     "who": "Justin Hurwitz",
+     "methods": "jazz and big-band writing; tempo drives the scene; music and picture lock to the beat"
+    },
+    "cut": {
+     "who": "Tom Cross",
+     "methods": "cutting on the beat; montage of close-ups of instruments, hands and sweat at rising speed"
+    },
+    "design": {
+     "who": "no regular one: David Wasco, Florencia Martin",
+     "methods": "clubs, rehearsal rooms and studio backlots; colour blocks per scene"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0F1630",
+     "#2445A8",
+     "#7C3FA0",
+     "#F2C230",
+     "#F6E7C8",
+     "#C2382E"
+    ],
+    "saturation": 1.2,
+    "contrast": 1.08,
+    "lift": 0.01,
+    "words": "saturated primaries, deep blue night with yellow and purple, amber stage light"
+   }
+  },
+  {
+   "id": "ritchie",
+   "name": "Guy Ritchie",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-heist",
+   "vision": "Crooks, cons and interlocking plots, each player introduced with a freeze frame and a name, told by a cheeky narrator.",
+   "beats": [
+    "Freeze-frame introductions with name cards",
+    "The plan",
+    "The plots collide",
+    "Speed ramps through the chaos",
+    "The twist that ties it together"
+   ],
+   "story": "Several plots that collide.",
+   "camera": "Speed ramps, crash zooms, freeze frames.",
+   "light": "Gritty, desaturated.",
+   "edit": "Freeze-frame introductions, rewinds to explain, speed ramps.",
+   "sound": "Rock and funk; punchy effects.",
+   "words": "Cheeky narration and slang.",
+   "actors": "An ensemble of crooks.",
+   "moves": [
+    "Freeze-frame name cards",
+    "Speed ramps",
+    "A rewind to explain"
+   ],
+   "explainer": "Freeze frame each player (country, company, person) with a name card, then show how their plans collide.",
+   "short": "Three freeze-frame introductions and a twist.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Name cards on freeze frames",
+    "Speed ramps or rewinds"
+   ],
+   "look": "gritty, freeze frame, name card, speed ramp",
+   "picture": "three invented crooks frozen mid-stride on a gritty city street, each with a blank name card beside them, motion blur on passers-by",
+   "suits": {
+    "goals": [
+     "entertain",
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "heist con scam gang money players deal"
+   },
+   "crew": {
+    "camera": {
+     "who": "Alan Stewart (later films); earlier Tim Maurice-Jones",
+     "methods": "speed ramps, freeze frames, snap zooms; warm grimy pubs and cold blue offices; ensemble wides then fast inserts"
+    },
+    "music": {
+     "who": "Christopher Benstead (later films)",
+     "methods": "percussive, swaggering scores and songs; music stops dead for a punchline"
+    },
+    "cut": {
+     "who": "James Herbert",
+     "methods": "freeze-frame name intros, rewinds and replays, fast parallel cutting between gangs"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "pubs, boxing gyms, country houses; tweed, leather and brick"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#16120E",
+     "#4A3B2C",
+     "#7D6A52",
+     "#B4A07E",
+     "#E0D3B8",
+     "#5F6E70"
+    ],
+    "saturation": 0.6,
+    "contrast": 1.2,
+    "lift": 0,
+    "words": "bleached brown and sepia, low saturation, hard contrast, grimy London light"
+   }
+  },
+  {
+   "id": "leone",
+   "name": "Sergio Leone",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-ticking-clock",
+   "vision": "Mythic stand-offs stretched out in time: extreme close-ups of eyes against extreme wide landscapes, silence, then music.",
+   "beats": [
+    "A vast empty landscape",
+    "Faces in extreme close-up",
+    "The long wait",
+    "The stand-off, cut faster and faster",
+    "One second"
+   ],
+   "story": "A stretched stand-off.",
+   "camera": "Extreme close-ups of eyes against extreme wide landscapes.",
+   "light": "Hard sun.",
+   "edit": "Close-ups that get shorter as the stand-off builds.",
+   "sound": "Long silence and natural sounds (wind, a creak), then a big score with whistles, bells and choir.",
+   "words": "Almost none; one short line before the stand-off.",
+   "actors": "Squinting, still.",
+   "moves": [
+    "Eyes in extreme close-up",
+    "An extreme wide landscape",
+    "Stretched silence"
+   ],
+   "explainer": "For head-to-head comparisons: stage two rivals as a stand-off, cut between their 'eyes' (key numbers) in extreme close-up, faster each time.",
+   "short": "Eyes, eyes, wide, cut.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Extreme close-ups against extreme wides"
+   ],
+   "look": "hard sun, extreme close-up of eyes, vast desert, stand-off",
+   "picture": "an extreme close-up of an invented squinting man's eyes under a hat brim, hard sun, dust in the air",
+   "suits": {
+    "goals": [
+     "story",
+     "entertain",
+     "review"
+    ],
+    "moods": [
+     "epic",
+     "tense"
+    ],
+    "topics": "rivalry versus duel compare battle"
+   },
+   "crew": {
+    "camera": {
+     "who": "Tonino Delli Colli; earlier Massimo Dallamano",
+     "methods": "Techniscope widescreen; extreme close-ups of eyes cut against extreme wides of desert; hard sun, dust and sweat; faces filling the frame"
+    },
+    "music": {
+     "who": "Ennio Morricone",
+     "methods": "a theme per character; whistling, electric guitar, voices, bells; music often written first and the scene played to it; long silences broken by a single sound"
+    },
+    "cut": {
+     "who": "Nino Baragli",
+     "methods": "very slow build-ups with ever closer close-ups, then a sudden cut to action"
+    },
+    "design": {
+     "who": "Carlo Simi",
+     "methods": "dusty frontier towns and stations, weathered wood and leather"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1C120A",
+     "#6B3B1C",
+     "#B66A2E",
+     "#E0A35C",
+     "#F5E2B8",
+     "#4D6E8A"
+    ],
+    "saturation": 1.05,
+    "contrast": 1.2,
+    "lift": 0,
+    "words": "hot desert ochre and dust, burnt skin, hard sun, deep black shadow under hats"
+   }
+  },
+  {
+   "id": "soderbergh",
+   "name": "Steven Soderbergh",
+   "group": "Film directors: structure and suspense",
+   "recipe": "cinema",
+   "structure": "tell-parallel-lives",
+   "vision": "Several storylines, each with its own colour, cut together until you see one system.",
+   "beats": [
+    "Story A, in yellow",
+    "Story B, in blue",
+    "Story C, in a neutral colour",
+    "They connect",
+    "The whole system"
+   ],
+   "story": "Parallel colour-coded storylines.",
+   "camera": "Handheld and natural, often operated by the director himself; available light.",
+   "light": "Each storyline has its own colour grade.",
+   "edit": "Cross-cut between storylines.",
+   "sound": "Ambient electronic score under everything.",
+   "words": "Natural, under-played dialogue.",
+   "actors": "An ensemble.",
+   "moves": [
+    "Each place has its own colour",
+    "Cross-cut storylines"
+   ],
+   "explainer": "Give each place, side or group in the topic its own colour grade, cross-cut them, and show the one thing that connects them.",
+   "short": "Three colours, one link.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Colour-coded storylines"
+   ],
+   "look": "three colour-coded storylines, natural handheld",
+   "picture": "a triptych of three invented scenes, a dusty yellow border town, a cold blue office and a neutral kitchen, connected by the same cardboard package",
+   "suits": {
+    "goals": [
+     "explain",
+     "news",
+     "story"
+    ],
+    "moods": [
+     "tense",
+     "calm"
+    ],
+    "topics": "trade drugs supply chain global system pandemic virus"
+   },
+   "needs": "hard",
+   "crew": {
+    "camera": {
+     "who": "Soderbergh himself (credited as Peter Andrews)",
+     "methods": "small digital cameras, even phones; available light; colour-coded timelines (warm yellow for one, cold blue for another); handheld closeness"
+    },
+    "music": {
+     "who": "Cliff Martinez; also David Holmes",
+     "methods": "minimal electronic pulses; cool funk for heists"
+    },
+    "cut": {
+     "who": "Soderbergh himself (credited as Mary Ann Bernard)",
+     "methods": "elliptical cutting, jumps in time, sound from the next scene laid early"
+    },
+    "design": {
+     "who": "Philip Messina",
+     "methods": "clean real locations; casinos, offices, hospitals"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#141210",
+     "#5E4A1E",
+     "#C8A030",
+     "#E8D88A",
+     "#DDE6EA",
+     "#3A5F8C"
+    ],
+    "saturation": 0.9,
+    "contrast": 1.1,
+    "lift": 0.01,
+    "words": "one strong tint per storyline: tobacco yellow heat or cold clean blue, available light"
+   }
+  },
+  {
+   "id": "villeneuve",
+   "name": "Denis Villeneuve",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-slow-burn-dread",
+   "vision": "Awe and dread from scale and silence. Show less, hold longer, and let a huge, quiet image do the talking. The drama is inside restrained people facing something far bigger than them.",
+   "beats": [
+    "Silence and a vast image: something enormous, seen from far away",
+    "A small person arrives and looks up; nobody explains",
+    "The rules of the thing, learned slowly through one investigation",
+    "The low sound swells: the thing reveals what it really is",
+    "A quiet ending: one face, one changed understanding, no music resolution"
+   ],
+   "story": "Linear and slow. One investigation. Long build, one revelation, quiet aftermath. Drama comes from what people do not say.",
+   "camera": "Very wide, often symmetrical frames with tiny figures; slow push-ins; low angles on monuments; silhouettes against haze; few camera moves, each slow and deliberate.",
+   "light": "Monochrome palettes (all orange, all grey, all yellow), haze and dust, hard top light, silhouettes; one warm colour mark at most.",
+   "edit": "Long holds, few cuts, patient. Let a shot run until it feels almost too long, then cut to a far bigger scale.",
+   "sound": "Silence first, then a very low drone or brass blast that you feel in the chest. Sound design is music. Little melody.",
+   "words": "Sparse dialogue, quiet voices. A narrator, if any, says less than the picture shows.",
+   "actors": "Restrained, still faces; emotion leaks through small looks.",
+   "moves": [
+    "A tiny figure at the foot of something that fills the sky",
+    "Silence, then a low drone you feel",
+    "A long hold, then a cut to a much bigger scale"
+   ],
+   "explainer": "Start silent on the largest image of the subject (a dam, a storm, a ship). Hold 4 to 6 seconds. Bring a tiny human into frame for scale. Narrate in few, quiet sentences. Each section ends on a bigger scale reveal with a low drone.",
+   "short": "One huge image, 3 seconds of silence, then one sentence on screen. A slow push-in for the whole Short with a drone rising to the last word.",
+   "avoid": "Copying his films' images (desert worms, brutalist ships, orange cities); quick cuts; bright mixed colours; music telling us what to feel.",
+   "check": [
+    "At least one shot holds longer than 5 seconds",
+    "Scale is shown with a human figure",
+    "Silence is used before the biggest moment"
+   ],
+   "look": "monochrome haze, a vast brutal monument, a tiny figure, one warm mark, symmetrical wide frame",
+   "picture": "a tiny figure in a dark coat standing at the foot of an enormous smooth stone wall that rises into thick pale haze, everything one muted sand colour except a small warm lamp in the figure's hand, symmetrical wide frame, silence in the image",
+   "suits": {
+    "goals": [
+     "explain",
+     "story"
+    ],
+    "moods": [
+     "epic",
+     "tense",
+     "calm"
+    ],
+    "topics": "space desert scale future storm ocean climate planet mountain"
+   },
+   "crew": {
+    "camera": {
+     "who": "Roger Deakins; later Greig Fraser; also Bradford Young",
+     "methods": "a single soft source per scene, silhouettes, haze; large-format digital wides with tiny figures against monoliths; natural low light; faces half in shadow; little camera movement"
+    },
+    "music": {
+     "who": "Jóhann Jóhannsson; later Hans Zimmer",
+     "methods": "low drones, sub-bass, throat singing and processed voices; sound design and score merge; long silences"
+    },
+    "cut": {
+     "who": "Joe Walker",
+     "methods": "patient holds that let scale sink in; quiet scenes, then a single loud cut"
+    },
+    "design": {
+     "who": "Patrice Vermette",
+     "methods": "brutalist monoliths, sand, concrete and stone; vast empty spaces at giant scale"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#141414",
+     "#4A4038",
+     "#8C7A66",
+     "#C9B79C",
+     "#E6DCCB",
+     "#D9782D"
+    ],
+    "saturation": 0.6,
+    "contrast": 1.05,
+    "lift": 0.03,
+    "words": "near-monochrome haze, sand, ash and stone, soft diffused light, one burnt orange accent"
+   }
+  },
+  {
+   "id": "kubrick",
+   "name": "Stanley Kubrick",
+   "group": "Film directors: mood and image",
+   "recipe": "symmetry",
+   "structure": "tell-five-act-tragedy",
+   "vision": "Cold, exact control. People are small inside systems they built. The camera observes with detachment; perfect symmetry makes the viewer uneasy.",
+   "beats": [
+    "A title card and a perfectly centred, still image of the system",
+    "The people inside it, shown from a cold distance",
+    "A slow forward glide down a long space towards the problem",
+    "The system breaks the person: one face held in close-up too long",
+    "Back to the system, unchanged, with ironic classical music"
+   ],
+   "story": "Built in clear parts, often with title cards. Cool irony; the system wins.",
+   "camera": "One-point perspective down the centre, wide lenses close to faces, slow smooth forward glides, slow zoom-outs from a detail to a tableau.",
+   "light": "Light from sources in the frame (lamps, windows, ceiling panels), even and cold; candle-soft or clinical white.",
+   "edit": "Long takes, few cuts, slow pace; hard cut from calm to shock.",
+   "sound": "Classical or familiar music used against the picture (ironic counterpoint); long silences; breathing.",
+   "words": "Formal, flat delivery. Title cards between parts.",
+   "actors": "Stares, tilted heads, controlled stillness that cracks.",
+   "moves": [
+    "A slow glide down a perfectly centred corridor",
+    "A zoom out from a detail to a cold tableau",
+    "Calm classical music over something terrible"
+   ],
+   "explainer": "Split into titled parts (PART ONE: THE MACHINE). Centre every frame. Glide slowly toward each key object. Use calm classical music against alarming facts.",
+   "short": "One centred corridor shot gliding forward for the whole length, title card at the start, a hard cut to black on the last fact.",
+   "avoid": "Copying his scenes (twin girls, hotel corridors, space stations, the stare); off-centre clutter; handheld shake.",
+   "check": [
+    "Most frames have one centred vanishing point",
+    "There are title cards between parts",
+    "Music plays against the mood at least once"
+   ],
+   "look": "one-point perspective, cold even light, wide lens, centred figure, title-card order",
+   "picture": "a perfectly symmetrical long white laboratory corridor with ceiling light panels, one small invented scientist standing dead centre at the far end, wide lens, cold even light, one-point perspective",
+   "suits": {
+    "goals": [
+     "explain",
+     "story"
+    ],
+    "moods": [
+     "tense",
+     "calm"
+    ],
+    "topics": "technology ai computer system war machine corporate space"
+   },
+   "crew": {
+    "camera": {
+     "who": "John Alcott (1971 to 1980)",
+     "methods": "one-point perspective down corridors; wide-angle lenses; natural and candle light on very fast lenses; slow zooms out; gliding Steadicam; faces staring into the lens"
+    },
+    "music": {
+     "who": "no regular one: he used existing classical and modern recordings; Wendy Carlos scored two films",
+     "methods": "classical pieces set against the image; synthesizer versions of old music; long silences"
+    },
+    "cut": {
+     "who": "no regular one: Ray Lovejoy on two films",
+     "methods": "long held shots; slow, deliberate rhythm; match cuts across time"
+    },
+    "design": {
+     "who": "Ken Adam on two films",
+     "methods": "geometric, symmetrical sets; vast rooms; cold white and red"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0D0D0F",
+     "#5A1A1A",
+     "#B8282A",
+     "#D9D4C7",
+     "#F4F2EC",
+     "#2F5C8A"
+    ],
+    "saturation": 1,
+    "contrast": 1.12,
+    "lift": 0,
+    "words": "clinical whites and greys, bold red, cold symmetrical light from the set itself"
+   }
+  },
+  {
+   "id": "wes-anderson",
+   "name": "Wes Anderson",
+   "group": "Film directors: mood and image",
+   "recipe": "symmetry",
+   "structure": "tell-nested-stories",
+   "vision": "A neat, handmade world that hides sadness. Everything is arranged like a diorama, told by a narrator, often as a story inside a story.",
+   "beats": [
+    "A narrator opens a book or a door: the frame story",
+    "Chapter one: the place, shown in flat centred tableaux",
+    "Chapter two: the people, each with a deadpan introduction",
+    "The plan, carried out in quick sideways pans and inserts",
+    "Back to the frame: a small sad truth, said lightly"
+   ],
+   "story": "Chapters with title cards; a frame story with a narrator; a caper or plan carried out with precision.",
+   "camera": "Dead-centre symmetry, flat staging parallel to the camera, sideways tracking through cut-away sets, whip pans, overhead shots of hands and objects.",
+   "light": "Soft and even; pastel palettes with one ruling colour per place.",
+   "edit": "Brisk, rhythmic; inserts of labels, maps and objects; chapter cards.",
+   "sound": "Harpsichord, balalaika, choir or 60s pop; precise little sound effects.",
+   "words": "Fast, formal, deadpan narration; lists; titles of everything.",
+   "actors": "Deadpan, quick, emotionless faces that are secretly sad.",
+   "moves": [
+    "A whip pan that lands dead centre on a still face",
+    "Overhead inserts of hands arranging objects",
+    "Chapter cards and a narrator who knows everything"
+   ],
+   "explainer": "Chapter cards for each section, a narrator, centred flat frames, overhead inserts of the objects, sideways pans through a cut-away model of the subject.",
+   "short": "Three chapter cards in 45 seconds, each followed by one centred tableau and one overhead insert.",
+   "avoid": "Copying his characters, hotels or fonts; handheld; deep focus clutter; real logos.",
+   "check": [
+    "Frames are centred and flat",
+    "There are chapter cards",
+    "At least one overhead insert of hands or objects"
+   ],
+   "look": "exact symmetry, pastel ruling colour, flat diorama staging, deadpan faces, chapter card order",
+   "picture": "a perfectly symmetrical pastel pink and mustard cut-away miniature lighthouse with three invented keepers in matching uniforms standing deadpan in separate rooms, flat staging, soft even light, diorama feel",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "teach",
+     "entertain"
+    ],
+    "moods": [
+     "fun",
+     "warm"
+    ],
+    "topics": "hotel history family company miniature travel school museum"
+   },
+   "crew": {
+    "camera": {
+     "who": "Robert Yeoman",
+     "methods": "centred, symmetrical frames; flat front light; lateral tracking and whip pans; snap zooms; changing aspect ratios for different times; faces dead centre looking at the lens"
+    },
+    "music": {
+     "who": "Alexandre Desplat (from 2009); earlier Mark Mothersbaugh",
+     "methods": "plucked strings, celesta, mandolin, balalaika and small ensembles; music as a ticking toy"
+    },
+    "cut": {
+     "who": "Andrew Weisblum; also Barney Pilling",
+     "methods": "quick, precise cuts on whip pans; chapter cards; deadpan pauses"
+    },
+    "design": {
+     "who": "Adam Stockhausen",
+     "methods": "miniatures and full-size sets as cross-sections; pastel palettes; hand-made signage"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#4A2F3A",
+     "#D46A7E",
+     "#F2A7B5",
+     "#F4D27A",
+     "#F8EEDC",
+     "#7FB5B5"
+    ],
+    "saturation": 1.1,
+    "contrast": 1,
+    "lift": 0.05,
+    "words": "pastel pink, mustard and mint, flat even light, every frame one controlled palette"
+   }
+  },
+  {
+   "id": "spielberg",
+   "name": "Steven Spielberg",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-spielberg-wonder",
+   "vision": "Wonder seen through ordinary eyes. We see faces react before we see what they see; the camera moves with grace inside long, hidden shots.",
+   "beats": [
+    "An ordinary family or person, warm and familiar",
+    "A strange sign: a light, a sound, a tremor",
+    "Faces turn and look up in awe, before we see the thing",
+    "The thing itself, revealed slowly, big and real",
+    "Goodbye or homecoming: changed, hopeful"
+   ],
+   "story": "Clear, emotional, hopeful. Build curiosity, reveal slowly, end with feeling.",
+   "camera": "The slow push-in on a face in awe; long, elegant single shots where actors move into close-ups; low angles; backlight.",
+   "light": "Shafts of light through haze, backlight, warm flares; light as wonder.",
+   "edit": "Invisible, clear geography; holds the reveal.",
+   "sound": "A big, hummable orchestral theme; silence before the reveal.",
+   "words": "Warm, simple, said by ordinary people.",
+   "actors": "Children and ordinary people with real reactions.",
+   "moves": [
+    "Faces look up in awe before we see the thing",
+    "Shafts of backlight through haze",
+    "A long, elegant shot that ends in a close-up"
+   ],
+   "explainer": "Show a real person's face reacting before you show the subject. Reveal the subject slowly, in shafts of light. End on hope and a warm theme.",
+   "short": "A face looks up in the first second; the reveal at 5 seconds; a warm swell at the end.",
+   "avoid": "Copying his creatures, sharks, dinosaurs or bikes across the moon; cynical tone.",
+   "check": [
+    "A face reacts before the reveal",
+    "Backlight or haze is used",
+    "The ending is warm"
+   ],
+   "look": "warm backlit haze, faces looking up in awe, slow push-in, ordinary suburban wonder",
+   "picture": "an invented family of three in their suburban backyard at dusk looking up in awe at a soft glow above the trees, faces lit warm, shafts of light through haze, slow push-in feeling",
+   "suits": {
+    "goals": [
+     "story",
+     "explain",
+     "teach"
+    ],
+    "moods": [
+     "warm",
+     "epic"
+    ],
+    "topics": "space discovery dinosaur science invention childhood alien"
+   },
+   "crew": {
+    "camera": {
+     "who": "Janusz Kamiński (from 1993)",
+     "methods": "strong backlight through haze and smoke, bleached highlights, desaturated colour; long moving takes; the slow push in on a face looking up in wonder"
+    },
+    "music": {
+     "who": "John Williams",
+     "methods": "full orchestra and a theme for each character or idea; music that tells you what to feel"
+    },
+    "cut": {
+     "who": "Michael Kahn",
+     "methods": "invisible continuity cutting; long developing shots, then classic coverage"
+    },
+    "design": {
+     "who": "Rick Carter",
+     "methods": "real places dressed for wonder or danger; scale from a child's eye"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0F1622",
+     "#2C4A6E",
+     "#8A9BB0",
+     "#E8B36A",
+     "#FBEBD0",
+     "#B5452E"
+    ],
+    "saturation": 1,
+    "contrast": 1.08,
+    "lift": 0.01,
+    "words": "warm backlight and shafts through haze, blue night, glowing faces looking up"
+   }
+  },
+  {
+   "id": "scorsese",
+   "name": "Martin Scorsese",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "risefall",
+   "vision": "Rise and fall told by the people who lived it: confession, energy, guilt and rock music.",
+   "beats": [
+    "A freeze-frame at the peak and a voice: 'As far back as I can remember...'",
+    "How they got in: fast montage of the rules of this world",
+    "The good years: one long, gliding take through the world",
+    "Greed and paranoia: cuts get faster, music gets louder",
+    "The fall, and a quiet, ordinary ending with no glory"
+   ],
+   "story": "Rise and fall, told in voice-over by the person who did it; energy then collapse.",
+   "camera": "Long gliding steadicam takes through crowded places, whip pans, quick push-ins, freeze frames.",
+   "light": "Rich, warm, era-specific colour.",
+   "edit": "Fast montage, freeze frames with voice-over, needle drops of rock and pop.",
+   "sound": "Rock songs as narration of the era; voice-over confession.",
+   "words": "Two narrators (or one) confessing, funny and honest.",
+   "actors": "Charismatic, volatile, real.",
+   "moves": [
+    "A freeze frame while the narrator explains",
+    "A long glide through a crowded world",
+    "A fast montage on a rock song"
+   ],
+   "explainer": "Tell it as a confession of rise and fall. Freeze frame when you explain a rule. One long glide through the 'good years', then faster cuts as it goes wrong.",
+   "short": "Freeze frame + narration hook, a 10-second fast montage, a quiet final shot.",
+   "avoid": "Copying his gangsters or scenes; songs without rights.",
+   "check": [
+    "There is a freeze frame with narration",
+    "Pace speeds up toward the fall",
+    "The ending is quiet"
+   ],
+   "look": "warm period colour, freeze frame energy, crowded gliding shot, confession",
+   "picture": "an invented man in a 1970s suit frozen mid-laugh in a crowded neon-lit club corridor, waiters passing, warm rich colour, freeze frame motion blur on others",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense",
+     "fun"
+    ],
+    "topics": "money rise fall crime business empire scam mafia wall street"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: Michael Ballhaus, Robert Richardson, Rodrigo Prieto",
+     "methods": "long Steadicam takes into rooms; freeze frames; whip pans and fast push-ins; saturated reds"
+    },
+    "music": {
+     "who": "no regular one: he uses existing songs, often chosen with Robbie Robertson",
+     "methods": "rock, soul and doo-wop songs as a running commentary; music laid wall to wall in montages"
+    },
+    "cut": {
+     "who": "Thelma Schoonmaker",
+     "methods": "jump cuts, freeze frames, voice-over over montage; rhythm from the music"
+    },
+    "design": {
+     "who": "Dante Ferretti",
+     "methods": "period cities rebuilt in detail; clubs, casinos, streets"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#140C0A",
+     "#5C1A14",
+     "#A8322A",
+     "#D9A55A",
+     "#F1E1C4",
+     "#2E4A5E"
+    ],
+    "saturation": 1.1,
+    "contrast": 1.12,
+    "lift": 0,
+    "words": "rich saturated reds and gold, smoky bars, warm tungsten and neon, deep blacks"
+   }
+  },
+  {
+   "id": "edgar-wright",
+   "name": "Edgar Wright",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-comedy-of-escalation",
+   "vision": "Comedy made from editing. Every cut, sound and match is a joke; everything set up early pays off later.",
+   "beats": [
+    "A quick-cut routine: five tiny actions in two seconds, each with a sound",
+    "The plan, explained in a fast montage",
+    "The plan goes wrong in an escalating chain",
+    "Every early setup pays off, in order",
+    "The same quick-cut routine, now changed"
+   ],
+   "story": "Setups and payoffs; escalating chaos; rhythm cut to music.",
+   "camera": "Whip pans, snap zooms, extreme close-ups of mundane actions, match cuts from one shot to the next.",
+   "light": "Clean, bright, comic.",
+   "edit": "Ultra-fast montage of ordinary actions, cut to music, match cuts and wipes.",
+   "sound": "A punchy sound effect on every action; songs that cut exactly to action.",
+   "words": "Quick, witty lines that come back later.",
+   "actors": "Fast, physical comedy.",
+   "moves": [
+    "A two-second montage of tiny actions, each with a sound",
+    "Match cuts that carry the movement",
+    "Setups paid off at the end"
+   ],
+   "explainer": "Turn each process step into a quick-cut montage with a sound on every action. Plant small details early and pay them off at the end.",
+   "short": "Three quick-cut routines, each 2 seconds, joined by whip pans; the last one pays off the first.",
+   "avoid": "Copying his films; sound effects with no action; random cuts that are not jokes.",
+   "check": [
+    "Quick-cut montage with sound per action",
+    "At least one setup pays off",
+    "Cuts land on the beat"
+   ],
+   "look": "snap zoom close-up, quick-cut montage frames, bright comic colour, match cut energy",
+   "picture": "a grid-like split of four extreme close-ups of mundane actions in a kitchen: a kettle switch, a toaster lever, a key turning, a door slamming, invented hands, bright comic colour, snap zoom energy",
+   "suits": {
+    "goals": [
+     "entertain",
+     "teach",
+     "vlog",
+     "sell"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "cooking routine process how to recipe daily morning"
+   },
+   "crew": {
+    "camera": {
+     "who": "Bill Pope; later Chung-hoon Chung",
+     "methods": "whip pans, snap zooms, tight close-ups of hands doing small tasks; precise compositions; saturated night colour"
+    },
+    "music": {
+     "who": "Steven Price (scores); much is cut to existing songs",
+     "methods": "songs placed so action lands on the beat; a sound effect on every small action"
+    },
+    "cut": {
+     "who": "Paul Machliss; earlier Chris Dickens",
+     "methods": "rapid-fire montage of tiny actions, smash cuts, transitions hidden in movement, cutting to the beat"
+    },
+    "design": {
+     "who": "Marcus Rowland",
+     "methods": "ordinary pubs, flats and streets made graphic; bold colour"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#111111",
+     "#C2232B",
+     "#F2C12E",
+     "#2F6FB5",
+     "#F5F2EA",
+     "#3CA05A"
+    ],
+    "saturation": 1.2,
+    "contrast": 1.1,
+    "lift": 0,
+    "words": "bold pop primaries, clean comic-book colour, bright hard light"
+   }
+  },
+  {
+   "id": "malick",
+   "name": "Terrence Malick",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "essay",
+   "vision": "Grace in nature and memory. Whispered questions over light, wind and grass; scenes dissolve into each other like memory.",
+   "beats": [
+    "Light through leaves, and a whispered question",
+    "Fragments of a life, out of order, drifting",
+    "Nature cutaways: water, birds, grass in wind",
+    "A loss, shown sideways, never said directly",
+    "Light again; the question answered with an image"
+   ],
+   "story": "Poetic, elliptical; memory rather than plot.",
+   "camera": "Floating handheld or steadicam, wide lenses, low to the grass, looking up at the sky, constantly moving.",
+   "light": "Only natural light, the hour around sunset and sunrise, backlit hair, sun flare.",
+   "edit": "Elliptical, jumping between moments; scenes never complete.",
+   "sound": "Choral or classical music, wind, whispered voice-over.",
+   "words": "Whispered questions to God, to a mother, to oneself.",
+   "actors": "Free, wandering, touching grass and walls.",
+   "moves": [
+    "A whispered question over golden-hour light",
+    "A floating camera looking up through trees",
+    "Nature cutaways between human moments"
+   ],
+   "explainer": "Use for reflective subjects: whisper questions, cut to nature, golden light. Avoid hard facts on screen; let one fact land at the end.",
+   "short": "Golden-hour floating shots, two whispered questions, one image answer.",
+   "avoid": "Copying his scenes; harsh artificial light; dense facts.",
+   "check": [
+    "Natural golden light only",
+    "Voice-over is a question",
+    "Nature cutaways"
+   ],
+   "look": "golden-hour backlight, floating wide lens, tall grass, sun flare, whispered memory",
+   "picture": "an invented young woman walking through tall wheat at golden hour with her hand brushing the grain, camera low in the grass looking up, sun flare through her hair, wide lens, floating feeling",
+   "suits": {
+    "goals": [
+     "story",
+     "vlog"
+    ],
+    "moods": [
+     "calm",
+     "warm"
+    ],
+    "topics": "nature faith memory family farm childhood"
+   },
+   "crew": {
+    "camera": {
+     "who": "Emmanuel Lubezki on four films; earlier Néstor Almendros",
+     "methods": "natural light only, often at magic hour; wide-angle lenses floating on Steadicam or handheld; backlit faces; grass, water and sky"
+    },
+    "music": {
+     "who": "no regular one: classical pieces and several composers",
+     "methods": "choral and classical music over long montages; whispered voice-over; wind and birdsong"
+    },
+    "cut": {
+     "who": "no regular one: several editors per film",
+     "methods": "elliptical montage of fragments; time drifts; scenes dissolve into images"
+    },
+    "design": {
+     "who": "Jack Fisk",
+     "methods": "real built houses and farms in real landscapes"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1B1F14",
+     "#4F5A2E",
+     "#9C9A5A",
+     "#E2B868",
+     "#F7E8C6",
+     "#7FA6C8"
+    ],
+    "saturation": 1,
+    "contrast": 1,
+    "lift": 0.02,
+    "words": "golden hour natural light, grass, sky and skin, sun flaring through leaves"
+   }
+  },
+  {
+   "id": "wong-kar-wai",
+   "name": "Wong Kar-wai",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-parallel-lives",
+   "vision": "Longing and missed chances in the city at night. Time slips, people almost meet, and music repeats like a memory.",
+   "beats": [
+    "Neon night and a voice counting time",
+    "Person A's lonely routine",
+    "Person B's lonely routine, in the same places",
+    "A near meeting, in slow smeared motion",
+    "Time passes; the moment is gone; the music returns"
+   ],
+   "story": "Fragments of two lives that almost touch; time stamps; voice-over.",
+   "camera": "Handheld, step-printed smeared motion, shooting through glass and doorframes, tight corridors.",
+   "light": "Saturated neon reds and greens, rain, practical city light.",
+   "edit": "Step-printing, jump cuts, repeated music cues.",
+   "sound": "One song or waltz repeated at every encounter; city noise; voice-over.",
+   "words": "Melancholy voice-over with exact times and expiry dates.",
+   "actors": "Lonely, stylish, unspoken feelings.",
+   "moves": [
+    "Smeared step-printed motion",
+    "Shooting through glass and doorframes",
+    "A repeated song at each near meeting"
+   ],
+   "explainer": "For human or city subjects: exact times on screen, two parallel routines, one repeated music cue, neon colour.",
+   "short": "Two people, same street, smeared motion, a time stamp, one repeated cue.",
+   "avoid": "Copying his scenes, costumes or songs.",
+   "check": [
+    "Time stamps or counting",
+    "A repeated music cue",
+    "Smeared motion or framing through glass"
+   ],
+   "look": "neon red and green, smeared motion, framed through glass, rain, longing",
+   "picture": "an invented woman in a red coat seen through a rain-streaked noodle shop window at night, neon reds and greens, smeared motion blur of passers-by, framed by the doorframe",
+   "suits": {
+    "goals": [
+     "story",
+     "vlog"
+    ],
+    "moods": [
+     "warm",
+     "calm"
+    ],
+    "topics": "city night love food loneliness"
+   },
+   "crew": {
+    "camera": {
+     "who": "Christopher Doyle",
+     "methods": "handheld, step-printed smears of motion; saturated neon and tungsten; cramped corridors framed through doors and glass; heavy grain"
+    },
+    "music": {
+     "who": "Shigeru Umebayashi on two films; also existing songs",
+     "methods": "one repeated waltz or song as a motif; slow motion matched to it"
+    },
+    "cut": {
+     "who": "William Chang Suk-ping (also production and costume designer)",
+     "methods": "repetition, slow motion, jump cuts; time stated by on-screen clocks and captions"
+    },
+    "design": {
+     "who": "William Chang Suk-ping",
+     "methods": "narrow stairs, wallpapers and patterned dresses; red, green and amber"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0C1410",
+     "#1F5E3A",
+     "#C42A2F",
+     "#E3A23A",
+     "#F0E0B0",
+     "#2C3E7A"
+    ],
+    "saturation": 1.25,
+    "contrast": 1.1,
+    "lift": 0.01,
+    "words": "saturated neon green and red, smeared night light, warm lamps, rain on glass"
+   }
+  },
+  {
+   "id": "pta",
+   "name": "Paul Thomas Anderson",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "bio",
+   "vision": "Ambitious, lonely people and the strange families they build or break, shown in long flowing takes, rich period texture and music that does not comfort.",
+   "beats": [
+    "A long unbroken take into a world in full swing",
+    "The ambitious person and what they want more than anything",
+    "The surrogate family or mentor around them",
+    "The ambition turns sour; the music turns dissonant",
+    "A strange, quiet final image that stays unresolved"
+   ],
+   "story": "A character study more than a plot. Ensembles, mentors and disciples; ambition that eats people.",
+   "camera": "Long steadicam takes moving through crowded rooms; slow push-ins on faces that hold too long; wide period frames shot on film.",
+   "light": "Warm practical period light, visible film grain, rich colour.",
+   "edit": "Patient scenes, then sudden explosions; music-led montages of an era.",
+   "sound": "Dissonant modern strings against period pictures; or perfectly chosen period pop.",
+   "words": "Intense, odd, overlapping dialogue that reveals need.",
+   "actors": "Intense, unpredictable performances.",
+   "moves": [
+    "A long take into a busy world",
+    "A slow push-in on an intense face",
+    "Dissonant strings under calm pictures"
+   ],
+   "explainer": "For profiles of a person or company: one long take into their world, the ambition stated, then a slow push-in as it turns, dissonant music under the turn.",
+   "short": "One long take into the world, one push-in on a face, a strange final image.",
+   "avoid": "Copying his scenes or characters; tidy happy endings.",
+   "check": [
+    "At least one long take",
+    "A slow push-in on a face",
+    "The music sits against the picture"
+   ],
+   "look": "warm period film grain, long take, intense face, dissonant mood",
+   "picture": "an invented oil prospector in 1910s work clothes standing alone in a dusty field at dusk beside a wooden derrick, film grain, warm period colour, framed for a slow push-in on his intense face",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense",
+     "warm"
+    ],
+    "topics": "oil business founder ambition cult inventor"
+   },
+   "crew": {
+    "camera": {
+     "who": "Robert Elswit (to 2014); later Michael Bauman",
+     "methods": "long Steadicam takes, 35 mm and 65 mm film, VistaVision; warm natural light; slow push-ins on faces"
+    },
+    "music": {
+     "who": "Jonny Greenwood (from 2007); earlier Jon Brion",
+     "methods": "dissonant strings, unsettling clusters and sudden percussion; music against comfort"
+    },
+    "cut": {
+     "who": "Dylan Tichenor; later Andy Jurgensen",
+     "methods": "long takes, then breakneck cross-cutting; scenes that run on past comfort"
+    },
+    "design": {
+     "who": "no regular one: Jack Fisk, Mark Tildesley and others",
+     "methods": "period places built in full; oil fields, dressmaking houses, Valley streets"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1A140F",
+     "#5A3E24",
+     "#A8743C",
+     "#D9B27A",
+     "#F2E4C8",
+     "#3F5A6B"
+    ],
+    "saturation": 0.95,
+    "contrast": 1.05,
+    "lift": 0.03,
+    "words": "warm 1970s film amber and brown, soft grain, natural window light"
+   }
+  },
+  {
+   "id": "peele",
+   "name": "Jordan Peele",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-slow-burn-dread",
+   "vision": "Social horror: a real social fear turned into a genre metaphor, with comedy that tips slowly into dread.",
+   "beats": [
+    "A friendly, funny, ordinary day",
+    "One social detail is slightly wrong",
+    "People smile too long; the hidden rule becomes clear",
+    "The metaphor revealed: what this really is about",
+    "The rule broken, the meaning shown in one image"
+   ],
+   "story": "Comedy into dread; a hidden rule; the metaphor is the point.",
+   "camera": "Symmetrical frames, people staring into the lens, slow push-ins on frozen smiles.",
+   "light": "Clean daylight that feels wrong; deep blacks at night.",
+   "edit": "Patient and polite, then sharp.",
+   "sound": "Choirs, familiar songs slowed and turned eerie.",
+   "words": "Polite talk that hides something.",
+   "actors": "Smiles held too long; a tear while smiling.",
+   "moves": [
+    "A smile held too long",
+    "A familiar tune turned eerie",
+    "The metaphor revealed"
+   ],
+   "explainer": "For social subjects: start funny and familiar, reveal the hidden rule as an eerie metaphor, then state it plainly.",
+   "short": "A friendly hook, one wrong detail, a stare into the lens.",
+   "avoid": "Copying his films, masks or images.",
+   "check": [
+    "Comedy turns to dread",
+    "A clear metaphor",
+    "An uncanny stare"
+   ],
+   "look": "clean daylight that feels wrong, symmetry, smiles held too long",
+   "picture": "an invented summer garden party in bright daylight where every guest smiles too widely and stares at the camera, perfect symmetry, a single guest in the middle with a tear on a smiling face",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "society race social fear suburb"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: Toby Oliver, Mike Gioulakis, Hoyte van Hoytema",
+     "methods": "symmetrical frames, slow zooms, faces staring into the lens; bright daylight that still feels wrong"
+    },
+    "music": {
+     "who": "Michael Abels",
+     "methods": "choral voices, strings and rhythmic chanting; a familiar song turned uncanny"
+    },
+    "cut": {
+     "who": "no regular one: Gregory Plotkin; later Nicholas Monsour",
+     "methods": "comedy timing turned into suspense; long holds before the scare"
+    },
+    "design": {
+     "who": "Ruth De Jong (later films)",
+     "methods": "everyday homes and ranches with one thing wrong; red as the warning colour"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0A0C10",
+     "#22303D",
+     "#5E6E7A",
+     "#C9CFD2",
+     "#F2F2EE",
+     "#B3202A"
+    ],
+    "saturation": 0.9,
+    "contrast": 1.15,
+    "lift": 0,
+    "words": "cool clean shadows, bright suburban daylight that feels wrong, one red accent"
+   }
+  },
+  {
+   "id": "lynch",
+   "name": "David Lynch",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-unreliable-narrator",
+   "vision": "The dream under the ordinary town. Industrial hums, slow dread, and images that feel meaningful in a way you cannot explain.",
+   "beats": [
+    "A perfect, ordinary picture",
+    "A low hum, and something rotting just underneath",
+    "A jump in dream logic",
+    "An uncanny figure or room",
+    "The ordinary picture again, now strange"
+   ],
+   "story": "Dream logic; the ordinary made uncanny; questions left open.",
+   "camera": "Slow push-ins, macro close-ups of textures, long held frames.",
+   "light": "Saturated reds and blues, deep darkness, flicker.",
+   "edit": "Slow and strange; sudden jolts.",
+   "sound": "A constant low industrial drone; slowed-down music.",
+   "words": "Odd, flat, sincere lines.",
+   "actors": "Strange calm; sincere oddness.",
+   "moves": [
+    "A constant low industrial hum",
+    "A macro shot of something rotting under perfection",
+    "A dream-logic jump"
+   ],
+   "explainer": "For mysteries and unexplained things: a perfect surface, a hum, a macro of what is underneath, an open question at the end.",
+   "short": "A perfect lawn, a hum, a macro, a cut to black.",
+   "avoid": "Copying his curtains, rooms or characters.",
+   "check": [
+    "A low hum under everything",
+    "The ordinary looks uncanny",
+    "A dream-logic jump"
+   ],
+   "look": "saturated reds, deep darkness, uncanny ordinary, industrial hum",
+   "picture": "a perfect suburban white picket fence with red roses under a blue sky, and in the grass at the bottom of the frame a dark close-up of beetles moving, saturated colour, uncanny stillness",
+   "suits": {
+    "goals": [
+     "story",
+     "entertain"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "mystery dream town unexplained disappearance"
+   },
+   "crew": {
+    "camera": {
+     "who": "Frederick Elmes; later Peter Deming",
+     "methods": "deep reds and blacks, flickering lights, slow push-ins into darkness; hard pools of light"
+    },
+    "music": {
+     "who": "Angelo Badalamenti",
+     "methods": "slow, dreamy synth pads, jazz bass and a sad melody; heavy room-tone drones"
+    },
+    "cut": {
+     "who": "Mary Sweeney",
+     "methods": "slow, dreamlike holds; scenes that end later than expected"
+    },
+    "design": {
+     "who": "no regular one: Patricia Norris, Jack Fisk",
+     "methods": "curtains, wood panelling and diners; ordinary rooms made strange"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#060608",
+     "#3A0A10",
+     "#9E1B2A",
+     "#2A3E8C",
+     "#E8D9B8",
+     "#C9A030"
+    ],
+    "saturation": 1.1,
+    "contrast": 1.2,
+    "lift": 0,
+    "words": "deep black and velvet red, electric blue, warm lamp pools in darkness"
+   }
+  },
+  {
+   "id": "lanthimos",
+   "name": "Yorgos Lanthimos",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "parable",
+   "vision": "Absurd rules played completely straight. Flat delivery, wide distorting lenses and scraping strings make normal life look like a cruel experiment.",
+   "beats": [
+    "A rule stated flatly, as if normal",
+    "People obeying it without question",
+    "The rule's absurd consequence",
+    "Someone breaks it",
+    "A flat, unsettling ending"
+   ],
+   "story": "An absurd parable told with a straight face.",
+   "camera": "Fisheye and very wide lenses, low angles, sudden whip pans down corridors.",
+   "light": "Natural and cold; candlelight in period settings.",
+   "edit": "Abrupt; chapter titles.",
+   "sound": "Scraping, repetitive strings; harsh silence.",
+   "words": "Flat, stilted, too honest.",
+   "actors": "Deadpan and stiff.",
+   "moves": [
+    "A fisheye wide shot",
+    "Flat, stilted delivery",
+    "Scraping strings"
+   ],
+   "explainer": "For rules, systems and social norms: state the rule flatly, show absurd obedience, then show its cost.",
+   "short": "One rule, one fisheye shot, scraping strings, a flat last line.",
+   "avoid": "Copying his films or costumes.",
+   "check": [
+    "An absurd rule played straight",
+    "Flat delivery",
+    "A wide or fisheye lens"
+   ],
+   "look": "fisheye wide, cold natural light, deadpan figures, absurd order",
+   "picture": "invented people in formal clothes standing in a huge cold stately hall seen through a fisheye lens, all deadpan and facing the same blank wall",
+   "suits": {
+    "goals": [
+     "entertain",
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "fun",
+     "tense"
+    ],
+    "topics": "rules society absurd etiquette royal"
+   },
+   "crew": {
+    "camera": {
+     "who": "Thimios Bakatakis; later Robbie Ryan",
+     "methods": "fisheye and ultra-wide lenses, natural window and candle light, film grain; long whip pans; flat deadpan staging"
+    },
+    "music": {
+     "who": "no regular one: existing classical and modern pieces; Jerskin Fendrix on later films",
+     "methods": "jarring, repeated notes and strings; silence for the deadpan"
+    },
+    "cut": {
+     "who": "Yorgos Mavropsaridis",
+     "methods": "deadpan, abrupt cuts; long holds on awkward silence"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "stylised period rooms or sterile modern houses; rich fabrics or bare walls"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1C1E20",
+     "#4E5458",
+     "#8D9296",
+     "#C7CACB",
+     "#ECEBE6",
+     "#8A6E4E"
+    ],
+    "saturation": 0.7,
+    "contrast": 1,
+    "lift": 0.03,
+    "words": "cold flat natural light, grey and beige, wide distorted rooms, no glamour"
+   }
+  },
+  {
+   "id": "del-toro",
+   "name": "Guillermo del Toro",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "tell-fable",
+   "vision": "Fairy tales for grown-ups: monsters you love, cruelty from men, handmade clockwork worlds in amber and teal.",
+   "beats": [
+    "Once upon a time, in a hard place",
+    "A lonely hero",
+    "A creature that is kind",
+    "The cruelty of men",
+    "A sad, magical ending"
+   ],
+   "story": "A dark fairy tale with a real history behind it.",
+   "camera": "Gliding through crafted sets, rich detail.",
+   "light": "Amber candlelight against teal shadows.",
+   "edit": "Classical and flowing.",
+   "sound": "Waltzes, music boxes, lullabies.",
+   "words": "A storyteller's voice.",
+   "actors": "Creature performances with real bodies.",
+   "moves": [
+    "Amber against teal",
+    "Clockwork and handmade detail",
+    "A kind monster"
+   ],
+   "explainer": "For history with myths in it: frame it as a fairy tale with a real cruelty underneath.",
+   "short": "Once upon a time, a kind creature, a sad turn.",
+   "avoid": "Copying his creatures or films.",
+   "check": [
+    "Amber and teal palette",
+    "A fairy-tale frame",
+    "Handmade detail"
+   ],
+   "look": "amber candlelight and teal shadow, clockwork, gothic fairy tale",
+   "picture": "an invented gentle creature with moss-covered horns sitting beside a lonely girl in a candlelit stone cellar full of clockwork gears, amber light against teal shadow",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "warm",
+     "tense"
+    ],
+    "topics": "myth monster folklore history war legend"
+   },
+   "crew": {
+    "camera": {
+     "who": "Guillermo Navarro; later Dan Laustsen",
+     "methods": "amber against cyan; moving camera through dense sets; wipes hidden in pillars; rich, saturated light"
+    },
+    "music": {
+     "who": "no regular one: Javier Navarrete, Alexandre Desplat, Marco Beltrami",
+     "methods": "lullaby-like themes and fairy-tale orchestra"
+    },
+    "cut": {
+     "who": "no regular one: varies",
+     "methods": "graceful, flowing scenes with hidden transitions"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "gothic interiors, clockwork, insects and creatures made by hand"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0B1416",
+     "#1F4A50",
+     "#3F8A86",
+     "#D08A2E",
+     "#F0D6A0",
+     "#8E1E1E"
+    ],
+    "saturation": 1.1,
+    "contrast": 1.1,
+    "lift": 0.01,
+    "words": "gothic teal and cyan against amber candlelight, blood red, ornate shadow"
+   }
+  },
+  {
+   "id": "tarkovsky",
+   "name": "Andrei Tarkovsky",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "observe",
+   "vision": "Sculpting in time. Very long takes, water, wind and memory, so the viewer feels time pass.",
+   "beats": [
+    "Water and wind",
+    "A long take with one person",
+    "A memory, in another colour",
+    "A dream",
+    "The long take returns"
+   ],
+   "story": "Slow, spiritual, about time and memory.",
+   "camera": "Slow long takes and slow dollies; minutes without a cut.",
+   "light": "Muted colour; switching between sepia and colour for memory.",
+   "edit": "Very few cuts.",
+   "sound": "Dripping water, wind, distant trains.",
+   "words": "Few, poetic.",
+   "actors": "Still, inward.",
+   "moves": [
+    "A take of over a minute",
+    "Dripping water",
+    "Wind through grass"
+   ],
+   "explainer": "For reflective subjects: let one long take carry a section.",
+   "short": "One long, slow take with water and wind.",
+   "avoid": "Copying his films.",
+   "check": [
+    "A very long take",
+    "Water or wind",
+    "A slow pace"
+   ],
+   "look": "muted, wet, long take, wind, memory",
+   "picture": "an invented man sitting on the wet wooden floor of a half-flooded country house, rain dripping from the ceiling, muted sepia colour, wind bending the grass outside the open door",
+   "suits": {
+    "goals": [
+     "story",
+     "vlog"
+    ],
+    "moods": [
+     "calm"
+    ],
+    "topics": "memory faith time nature water"
+   },
+   "crew": {
+    "camera": {
+     "who": "Vadim Yusov; later Georgy Rerberg and Sven Nykvist",
+     "methods": "very long takes, slow tracking and push-ins; rain, wind, fire and water in shot; muted colour or monochrome switching"
+    },
+    "music": {
+     "who": "Eduard Artemyev (three films)",
+     "methods": "electronic drones mixed with natural sound; long silences"
+    },
+    "cut": {
+     "who": "Lyudmila Feiginova",
+     "methods": "few cuts; time felt in the shot itself"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "ruined rooms, flooded floors, bare woodland"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#14160F",
+     "#3C4230",
+     "#6E7458",
+     "#A8A88A",
+     "#DAD6C4",
+     "#7A5A3A"
+    ],
+    "saturation": 0.55,
+    "contrast": 1.05,
+    "lift": 0.02,
+    "words": "desaturated moss green and sepia, wet light, some scenes drained to near monochrome"
+   }
+  },
+  {
+   "id": "aronofsky",
+   "name": "Darren Aronofsky",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "risefall",
+   "vision": "Obsession and addiction from inside the body: tiny routines shown in very fast macro shots that repeat faster, and a camera strapped to the person.",
+   "beats": [
+    "The routine, in very fast macro shots",
+    "The obsession grows",
+    "The routine repeats, faster",
+    "Breakdown",
+    "Silence"
+   ],
+   "story": "A descent.",
+   "camera": "A camera rigged to the actor's body; extreme macro inserts.",
+   "light": "Harsh, high contrast.",
+   "edit": "Very fast montages of repeated macro inserts, each with a sharp sound.",
+   "sound": "Repeating string motifs that build.",
+   "words": "Little.",
+   "actors": "Intense.",
+   "moves": [
+    "A very fast macro routine with sounds",
+    "A body-mounted camera",
+    "A repeating motif"
+   ],
+   "explainer": "For habits, addiction and routines.",
+   "short": "A macro routine, three times, faster each time.",
+   "avoid": "Copying his films; glamorising drugs.",
+   "check": [
+    "A fast macro montage",
+    "Repetition that speeds up"
+   ],
+   "look": "harsh macro inserts, body camera, obsession",
+   "picture": "four extreme macro close-ups in a row: an eye dilating, a coffee pod, a match striking, a clock hand, invented, harsh high-contrast light",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "addiction habit obsession body sleep diet"
+   },
+   "crew": {
+    "camera": {
+     "who": "Matthew Libatique (all but one film)",
+     "methods": "handheld right behind the character's head; 16 mm grain; tight close-ups; body-mounted camera"
+    },
+    "music": {
+     "who": "Clint Mansell (to 2014)",
+     "methods": "repeating minimalist string motifs that rise to a crushing climax"
+    },
+    "cut": {
+     "who": "Andrew Weisblum (several films)",
+     "methods": "hip-hop montage: rapid repeated close-up sequences with sharp sounds"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "claustrophobic apartments and rooms"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0E0E10",
+     "#3A3C40",
+     "#6E7074",
+     "#B0B2B4",
+     "#E8E8E6",
+     "#9E2A2A"
+    ],
+    "saturation": 0.55,
+    "contrast": 1.18,
+    "lift": 0,
+    "words": "cold desaturated greys, hard grain, harsh close light, a sudden red"
+   }
+  },
+  {
+   "id": "sofia-coppola",
+   "name": "Sofia Coppola",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "observe",
+   "vision": "Loneliness in beautiful places, watched quietly and set to dreamy pop.",
+   "beats": [
+    "A beautiful, empty room",
+    "Someone bored or lonely",
+    "A small connection",
+    "A dreamy montage",
+    "A whisper we never hear"
+   ],
+   "story": "Mood over plot.",
+   "camera": "Still, observational frames; long looks out of windows; people small in big beautiful rooms.",
+   "light": "Soft pastel daylight.",
+   "edit": "Slow, dreamy montages that drift with the music.",
+   "sound": "Dreamy pop and shoegaze.",
+   "words": "Little.",
+   "actors": "Quiet, bored, wistful.",
+   "moves": [
+    "Pastel loneliness",
+    "A dreamy pop montage"
+   ],
+   "explainer": "For quiet human topics.",
+   "short": "A room, a face, a song.",
+   "avoid": "Copying her films.",
+   "check": [
+    "Quiet observation",
+    "A pastel palette"
+   ],
+   "look": "soft pastel, lonely luxury, still frame",
+   "picture": "an invented young woman sitting alone on a hotel window ledge looking over a city at dawn, soft pastel light, still frame",
+   "suits": {
+    "goals": [
+     "vlog",
+     "story"
+    ],
+    "moods": [
+     "calm",
+     "warm"
+    ],
+    "topics": "loneliness travel hotel fame"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: Lance Acord, Harris Savides, Philippe Le Sourd",
+     "methods": "soft natural window light, pastel colour, long quiet holds; faces in reflective silence"
+    },
+    "music": {
+     "who": "no regular one: bands and existing songs (Air, Phoenix)",
+     "methods": "indie pop and dreamy electronic songs over long montages"
+    },
+    "cut": {
+     "who": "Sarah Flack",
+     "methods": "quiet, slow rhythm; scenes that end on a look"
+    },
+    "design": {
+     "who": "no regular one: Anne Ross, K. K. Barrett",
+     "methods": "hotel rooms, palaces and suburbs; pastel and gold"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#3A3236",
+     "#B98C93",
+     "#E5C1C3",
+     "#F2E0C9",
+     "#FAF4EE",
+     "#8FA9B8"
+    ],
+    "saturation": 0.9,
+    "contrast": 0.95,
+    "lift": 0.06,
+    "words": "soft dreamy pastels, blush pink and cream, hazy window light, lifted blacks"
+   }
+  },
+  {
+   "id": "godard",
+   "name": "Jean-Luc Godard",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "essay",
+   "vision": "Break the rules of film on purpose to make the viewer think: jump cuts, words on screen, people talking straight to the camera.",
+   "beats": [
+    "A text card",
+    "Jump cuts",
+    "Talking to the camera",
+    "The essay",
+    "The end card"
+   ],
+   "story": "An essay.",
+   "camera": "Handheld; talking to the camera.",
+   "light": "Natural.",
+   "edit": "Jump cuts.",
+   "sound": "Music that cuts in and out.",
+   "words": "Words on screen.",
+   "actors": "Look into the camera.",
+   "moves": [
+    "Jump cuts",
+    "Text cards",
+    "Talking to the camera"
+   ],
+   "explainer": "For video essays: interrupt yourself with text cards, use jump cuts openly, and speak to the viewer directly.",
+   "short": "A text card, a jump cut, a line to camera.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Jump cuts"
+   ],
+   "look": "jump cut, bold text card, direct look into the lens",
+   "picture": "an invented woman in a striped top looking straight at the camera on a city street, with a bold red text card beside her",
+   "suits": {
+    "goals": [
+     "explain",
+     "review"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "essay culture film opinion art"
+   },
+   "crew": {
+    "camera": {
+     "who": "Raoul Coutard (1960s)",
+     "methods": "handheld, available light, real streets; bold primary colours; direct address to the lens"
+    },
+    "music": {
+     "who": "no regular one: Michel Legrand and Georges Delerue on some films",
+     "methods": "music stops and starts mid-phrase; sound cut against picture"
+    },
+    "cut": {
+     "who": "Agnès Guillemot",
+     "methods": "jump cuts, broken continuity, text cards between scenes"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real cafés, flats and streets; primary-colour accents"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#141414",
+     "#C21E2A",
+     "#1F4FA8",
+     "#F2D23A",
+     "#F7F4EC",
+     "#2E8A4E"
+    ],
+    "saturation": 1.25,
+    "contrast": 1.05,
+    "lift": 0,
+    "words": "flat primary red, blue and yellow, white walls, bright even light"
+   }
+  },
+  {
+   "id": "spike-lee",
+   "name": "Spike Lee",
+   "group": "Film directors: mood and image",
+   "recipe": "cinema",
+   "structure": "pov",
+   "vision": "Urgent, political, alive: people float toward us on a dolly, talk straight to the camera, and colour burns hot.",
+   "beats": [
+    "Talking to the camera",
+    "The neighbourhood",
+    "The heat rises",
+    "The flashpoint",
+    "The message"
+   ],
+   "story": "Political urgency.",
+   "camera": "The double dolly float; talking to the camera.",
+   "light": "Hot colours.",
+   "edit": "Bold.",
+   "sound": "Jazz and hip-hop.",
+   "words": "Direct.",
+   "actors": "Real.",
+   "moves": [
+    "The double dolly float",
+    "Talking to the camera"
+   ],
+   "explainer": "For opinion and social videos: float toward the camera on a dolly, speak straight to the viewer, colour the frame hot.",
+   "short": "A float, a line to camera, the message.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Talking to the camera"
+   ],
+   "look": "hot colour, floating dolly, a look straight into the lens",
+   "picture": "an invented man floating toward the camera along a hot summer city street, hot reds and oranges",
+   "suits": {
+    "goals": [
+     "news",
+     "explain"
+    ],
+    "moods": [
+     "tense",
+     "warm"
+    ],
+    "topics": "politics community justice protest"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: Ernest Dickerson early; later several",
+     "methods": "the double-dolly float; Dutch angles; saturated hot colour; characters speaking into the lens"
+    },
+    "music": {
+     "who": "Terence Blanchard (from 1991)",
+     "methods": "jazz-orchestral themes, trumpet lines"
+    },
+    "cut": {
+     "who": "Barry Alexander Brown",
+     "methods": "direct-address montages; archive footage cut into fiction"
+    },
+    "design": {
+     "who": "Wynn Thomas",
+     "methods": "neighbourhood blocks as a stage; murals and brownstones"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1A0E08",
+     "#8A2A10",
+     "#E0501E",
+     "#F2B030",
+     "#F7E6C0",
+     "#2E5E8A"
+    ],
+    "saturation": 1.2,
+    "contrast": 1.08,
+    "lift": 0.01,
+    "words": "hot saturated reds and oranges, summer heat, bold painted walls"
+   }
+  },
+  {
+   "id": "oppenheim",
+   "name": "Lance Oppenheim",
+   "group": "Documentary directors",
+   "recipe": "field",
+   "structure": "ethno",
+   "vision": "Real people inside the dream worlds they built for themselves. Every real scene is framed with the care of fiction: tender, composed, a little funny, never mocking.",
+   "beats": [
+    "A perfect tableau of the dream place, like a postcard",
+    "Who lives here and what they hoped it would give them",
+    "The private sadness under the dream",
+    "A scene arranged with the subject that feels truer than an interview",
+    "The opening tableau again, now fragile"
+   ],
+   "story": "Observational documentary shot with the grammar of fiction: scenes, not interviews; the subjects play themselves in moments set up with them.",
+   "camera": "Locked-off symmetrical tableaux, slow smooth dollies, gentle zooms; subjects placed in the middle of perfect, artificial places.",
+   "light": "Polished pastel sunlight; the warm glow of an advert for the dream.",
+   "edit": "Patient and musical; cut from the dream's surface to one private moment.",
+   "sound": "A gentle, slightly ironic orchestral or synth score.",
+   "words": "Only the subjects' own words; no narrator.",
+   "actors": "Real people, gently guided into scenes from their lives.",
+   "moves": [
+    "A symmetrical pastel tableau of real life",
+    "A slow, smooth dolly through a perfect place",
+    "A score that is tender and a little ironic"
+   ],
+   "explainer": "For places, communities and dream products: composed tableaux, no narrator, the subjects' own voices, a gentle score.",
+   "short": "Three perfect tableaux, one honest quote, the first tableau again.",
+   "avoid": "Mocking the subjects; copying his films.",
+   "check": [
+    "Composed, symmetrical frames",
+    "The subjects speak for themselves",
+    "A tender tone"
+   ],
+   "look": "pastel symmetrical tableau of real life, sunny dream-place polish",
+   "picture": "an invented elderly couple in matching pastel tracksuits standing beside a golf cart on a perfectly manicured street of identical houses, symmetrical tableau, soft polished sunlight",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "vlog"
+    ],
+    "moods": [
+     "warm",
+     "calm",
+     "fun"
+    ],
+    "topics": "community retirement fantasy place people town fair"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "David Bolen",
+     "methods": "stable, composed tableaux, often symmetrical, with a heightened, almost staged look; soft pastel light"
+    },
+    "music": {
+     "who": "Ari Balouzian",
+     "methods": "mellotron and jazz-tinged mood pieces; tender, slightly unreal"
+    },
+    "cut": {
+     "who": "no regular one: editing shared with Oppenheim himself",
+     "methods": "observational scenes cut like fiction"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real places chosen for colour and symmetry"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#2E3A3E",
+     "#7FB0B8",
+     "#E8B8A0",
+     "#F2DCA8",
+     "#FAF3E6",
+     "#D07A6A"
+    ],
+    "saturation": 1,
+    "contrast": 0.98,
+    "lift": 0.05,
+    "words": "soft sun-bleached pastels, aqua, peach and cream, gentle Florida daylight"
+   }
+  },
+  {
+   "id": "errol-morris",
+   "name": "Errol Morris",
+   "group": "Documentary directors",
+   "recipe": "field",
+   "structure": "claims",
+   "vision": "The search for truth through interviews and evidence. People speak straight into the lens, and stylised reenactments test what they say.",
+   "beats": [
+    "The claim, in the subject's own words",
+    "The interview, eye to eye",
+    "A stylised reenactment of the key detail",
+    "A contradiction",
+    "What we know, and what we never will"
+   ],
+   "story": "An investigation of truth; versions compared.",
+   "camera": "Subjects look straight into the lens through a teleprompter-style mirror rig; slow-motion close-ups of objects falling.",
+   "light": "Clean, slightly cool studio light.",
+   "edit": "Interview intercut with stylised reenactment and documents.",
+   "sound": "A minimal, repetitive score.",
+   "words": "Only the interviewees.",
+   "actors": "Interviewees.",
+   "moves": [
+    "The subject looks straight into the lens",
+    "A slow-motion object reenactment",
+    "A minimal, repeating score"
+   ],
+   "explainer": "For investigations and disputed facts: direct-gaze interviews, slow-motion reenactment of the key detail, an honest verdict.",
+   "short": "A claim to the lens, one slow-motion object, a verdict.",
+   "avoid": "Copying his films.",
+   "check": [
+    "A direct look into the lens",
+    "A stylised reenactment"
+   ],
+   "look": "direct-gaze interview, slow-motion object, clean backdrop",
+   "picture": "an invented middle-aged man in a suit looking directly into the lens against a plain grey backdrop, clean studio light",
+   "suits": {
+    "goals": [
+     "explain",
+     "news",
+     "review"
+    ],
+    "moods": [
+     "tense",
+     "calm"
+    ],
+    "topics": "truth case wrongful claim photo evidence"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "no regular one: Robert Richardson on one film; Robert Chappell (interviews) with Peter Donahue on another",
+     "methods": "interview subjects looking straight into the lens (the Interrotron); stylised slow-motion reenactments; extreme close-up inserts of objects"
+    },
+    "music": {
+     "who": "Philip Glass on several films",
+     "methods": "repeating minimalist arpeggios that drive the edit"
+    },
+    "cut": {
+     "who": "Karen Schmeer (several films)",
+     "methods": "interview cut with reenactment and archive; facts as images"
+    },
+    "design": {
+     "who": "no regular one: reenactment sets",
+     "methods": "stylised reenactment props on black"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0C0C0E",
+     "#2C2E32",
+     "#6A6C70",
+     "#B8B0A4",
+     "#EDE8E0",
+     "#8A3A2A"
+    ],
+    "saturation": 0.9,
+    "contrast": 1.1,
+    "lift": 0,
+    "words": "clean neutral interview light, dark plain background, sharp true skin"
+   }
+  },
+  {
+   "id": "herzog",
+   "name": "Werner Herzog",
+   "group": "Documentary directors",
+   "recipe": "field",
+   "structure": "essay",
+   "vision": "Ecstatic truth: a deeper truth reached by poetry and stylisation, not by facts alone. Obsessive people push against a nature that does not care, and the director's own grave voice says what he thinks.",
+   "beats": [
+    "The landscape, vast and indifferent, held in silence",
+    "The obsessive person and the impossible thing they want",
+    "Nature or fate pushes back and does not care",
+    "The narrator's own meditation: what this says about us",
+    "One last image that haunts and is never explained"
+   ],
+   "story": "A personal essay. The director is present as a voice with opinions; he steers people toward revealing moments and lets strange images run long.",
+   "camera": "Long lenses on vast landscapes; long, uncomfortable holds on faces after they stop talking; odd animals and odd details.",
+   "light": "Natural, often harsh: ice glare, jungle gloom, volcano glow.",
+   "edit": "Patient; lets a shot keep going after the 'end' until something unplanned happens.",
+   "sound": "Choral or sacred music over landscapes; wind; silence.",
+   "words": "Grave, formal first-person narration with strong, personal judgements ('the universe is not harmonious').",
+   "actors": "Real people who are driven to extremes.",
+   "moves": [
+    "A long hold on a face after it stops talking",
+    "A grave first-person meditation over landscape",
+    "Sacred music over an indifferent nature"
+   ],
+   "explainer": "For nature, danger and obsession: open on a silent landscape, introduce the obsessive, narrate in your own first-person voice with a real opinion, and end on a strange image you do not explain.",
+   "short": "One indifferent landscape, one grave sentence in first person, one strange final image.",
+   "avoid": "Imitating his accent or voice; copying his films; pretending staged moments are found.",
+   "check": [
+    "The narration states a personal view",
+    "At least one shot holds after the talking stops",
+    "Nature is shown as indifferent, not cute"
+   ],
+   "look": "vast indifferent nature, a lone obsessive, grave and strange",
+   "picture": "an invented lone researcher in a red parka standing at the edge of an Antarctic ice cliff staring at the grey sea, vast indifferent landscape, low grey sky, long-lens compression",
+   "suits": {
+    "goals": [
+     "explain",
+     "story"
+    ],
+    "moods": [
+     "epic",
+     "calm"
+    ],
+    "topics": "nature volcano wild obsession animal ice jungle"
+   },
+   "crew": {
+    "camera": {
+     "who": "Peter Zeitlinger (from the 1990s); earlier Thomas Mauch",
+     "methods": "handheld in real, often extreme places; natural light; long held faces after the answer"
+    },
+    "music": {
+     "who": "Popol Vuh (early); later Ernst Reijseger",
+     "methods": "choral, drones and cello; music for awe"
+    },
+    "cut": {
+     "who": "Joe Bini (1990s to 2010s); earlier Beate Mainka-Jellinghaus",
+     "methods": "long takes; holding past the end of an interview answer"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real jungles, ice, caves and volcanoes"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#141812",
+     "#3E4A38",
+     "#7E8670",
+     "#BFC0AE",
+     "#ECEADF",
+     "#4A6A8A"
+    ],
+    "saturation": 0.9,
+    "contrast": 1.05,
+    "lift": 0.01,
+    "words": "raw natural documentary colour, jungle greens, ice and ash, no polish"
+   }
+  },
+  {
+   "id": "ken-burns",
+   "name": "Ken Burns",
+   "group": "Documentary directors",
+   "recipe": "archive",
+   "structure": "timeline",
+   "vision": "History as a shared family story: still photographs brought alive by slow camera moves, ordinary people's letters read aloud, and a quiet period melody that returns.",
+   "beats": [
+    "One photograph and a letter read aloud: a single human voice from the past",
+    "The wider times: maps, newspapers and historians",
+    "The turning event, told through the people who lived it",
+    "The cost, counted in names and faces",
+    "The legacy: what it means today, over the first photograph"
+   ],
+   "story": "Chronological, in episodes; history told through individuals.",
+   "camera": "Slow pans and zooms across still photographs, moving from a face to a detail and back; rostrum moves.",
+   "light": "The archive's own sepia and silver tones.",
+   "edit": "Patient; one photograph per sentence; the music theme returns at each emotional peak.",
+   "sound": "A solo fiddle or period melody that returns; sound effects quietly placed under still photographs (distant cannon, a train).",
+   "words": "Actors voice real letters and diaries; historians on camera; a calm narrator.",
+   "actors": "Voice readers and talking-head historians.",
+   "moves": [
+    "A slow pan and zoom over a still photograph",
+    "A real letter read aloud by a voice",
+    "A returning period melody"
+   ],
+   "explainer": "For history: find letters, diaries and photographs; move slowly across them; let a voice read one human line in each section; return to one melody.",
+   "short": "One photograph, a slow zoom to a face, one line read from a real letter.",
+   "avoid": "Making up 'archive' photos and presenting them as real; music that is too modern for the period.",
+   "check": [
+    "Still images move slowly with purpose",
+    "Real first-person sources are quoted",
+    "A returning melody"
+   ],
+   "look": "sepia archive photograph, slow pan toward a face, handwritten letter",
+   "picture": "an invented sepia 1860s photograph of a young soldier in uniform lying on a wooden desk beside a handwritten letter and a pair of spectacles, warm lamp light",
+   "suits": {
+    "goals": [
+     "explain",
+     "teach"
+    ],
+    "moods": [
+     "warm",
+     "calm"
+    ],
+    "topics": "history war letters civil president"
+   },
+   "needs": "archive",
+   "crew": {
+    "camera": {
+     "who": "Buddy Squires (many series)",
+     "methods": "slow rostrum moves across still photographs; present-day landscapes in natural light"
+    },
+    "music": {
+     "who": "no regular one: period and folk music",
+     "methods": "fiddle, piano and period songs; one returning melody"
+    },
+    "cut": {
+     "who": "Paul Barnes; also Erik Ewers",
+     "methods": "letters read by actors over photographs; ambient sound under stills"
+    },
+    "design": {
+     "who": "no regular one: archive",
+     "methods": "photographs, letters and objects"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1E160E",
+     "#5A4430",
+     "#9A7E5E",
+     "#CDB898",
+     "#F0E6D2",
+     "#6A5038"
+    ],
+    "saturation": 0.45,
+    "contrast": 1.05,
+    "lift": 0.03,
+    "words": "sepia archival photographs, warm brown paper, soft vignette"
+   }
+  },
+  {
+   "id": "adam-curtis",
+   "name": "Adam Curtis",
+   "group": "Documentary directors",
+   "recipe": "collage",
+   "structure": "hidden",
+   "vision": "History as a hidden story of power and ideas. Forgotten archive is cut into a collage with ironic music, and a calm voice links things nobody linked before.",
+   "beats": [
+    "A strange, unexplained archive clip that hooks",
+    "A forgotten person with a big idea",
+    "How that idea spread into power, money or politics",
+    "The unintended result",
+    "Back to now: why we feel the way we do"
+   ],
+   "story": "An argument made from archive; wide connections across decades and countries.",
+   "camera": "Only archive footage: news outtakes, home movies, adverts; long uncut moments of people waiting.",
+   "light": "Whatever the archive has: video colour, grainy film.",
+   "edit": "Ironic juxtaposition; long holds on odd outtakes; hard cuts between serious and silly.",
+   "sound": "Unexpected pop, ambient and film-score music placed against the picture.",
+   "words": "A calm, certain narrator; short sentences in bold capital captions on black.",
+   "actors": "People from the archive.",
+   "moves": [
+    "Archive outtakes held too long",
+    "Music that comments ironically",
+    "Bold captions on black"
+   ],
+   "explainer": "For power, history and ideas: build an argument from archive you have rights to, link distant events, and use music against the picture.",
+   "short": "A strange archive clip, one bold caption, an ironic song cut.",
+   "avoid": "Copying his films or his exact caption design; conspiracy claims you cannot source; archive without rights.",
+   "check": [
+    "Every claim is sourced",
+    "Music comments on the picture",
+    "Archive is real and licensed"
+   ],
+   "look": "collage of 1970s and 1980s archive, bold white caption on black, ironic",
+   "picture": "an invented collage of 1970s archive photographs: a politician at a podium, a room-sized computer, dancers in a disco, joined on a black page with a bold white caption box left blank",
+   "suits": {
+    "goals": [
+     "explain",
+     "news"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "power politics history ideas internet"
+   },
+   "needs": "archive",
+   "crew": {
+    "camera": {
+     "who": "no regular one: archive footage only",
+     "methods": "found archive in every texture; slow-motion fragments"
+    },
+    "music": {
+     "who": "no regular one: existing songs and electronic music",
+     "methods": "ironic pop songs and ambient electronica laid against archive"
+    },
+    "cut": {
+     "who": "no regular one: Curtis edits his own films",
+     "methods": "collage of unrelated archive; captions in plain type; his own narration"
+    },
+    "design": {
+     "who": "no regular one: archive",
+     "methods": "archive only"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#101214",
+     "#3A4A5A",
+     "#8A6E4A",
+     "#C2B49A",
+     "#E8E2D4",
+     "#B8342A"
+    ],
+    "saturation": 0.8,
+    "contrast": 1,
+    "lift": 0.05,
+    "words": "faded archive video and film, washed teal and brown, sudden saturated red"
+   }
+  },
+  {
+   "id": "michael-moore",
+   "name": "Michael Moore",
+   "group": "Documentary directors",
+   "recipe": "host",
+   "structure": "pov",
+   "vision": "First-person advocacy. The filmmaker is the everyman on screen, using stunts, humour and ironic archive to take on the powerful.",
+   "beats": [
+    "A personal hook from the filmmaker's own life",
+    "The problem, with ironic archive and numbers",
+    "The stunt: trying to talk to someone powerful",
+    "The confrontation or the door shut in his face",
+    "The call to act"
+   ],
+   "story": "A one-sided argument stated openly as one side.",
+   "camera": "Handheld following the presenter into lobbies and offices.",
+   "light": "Natural, documentary.",
+   "edit": "Ironic archive and adverts cut against facts; comic timing.",
+   "sound": "Cheerful old songs played against grim facts.",
+   "words": "First-person narration, jokey and angry.",
+   "actors": "The presenter as everyman.",
+   "moves": [
+    "The presenter's stunt in a lobby",
+    "Ironic archive against a grim fact",
+    "A cheerful song under bad news"
+   ],
+   "explainer": "For opinion and advocacy: say openly that it is your view, use a stunt to make it concrete, keep facts checkable.",
+   "short": "A stunt hook, one ironic cut, one call to act.",
+   "avoid": "Misleading edits; hiding that it is one side; harassing workers who have no power.",
+   "check": [
+    "It says openly it is an opinion",
+    "Facts are checkable",
+    "The stunt targets power, not ordinary staff"
+   ],
+   "look": "handheld presenter stunt in a corporate lobby",
+   "picture": "an invented presenter in a baseball cap and sneakers holding a microphone at a polished corporate reception desk, a small camera crew behind him, handheld documentary feel",
+   "suits": {
+    "goals": [
+     "news",
+     "review"
+    ],
+    "moods": [
+     "fun",
+     "tense"
+    ],
+    "topics": "corporate politics health guns company"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "no regular one: varies",
+     "methods": "handheld, the filmmaker in frame"
+    },
+    "music": {
+     "who": "Jeff Gibbs (two films)",
+     "methods": "ironic pop songs and light scores against grim archive"
+    },
+    "cut": {
+     "who": "Kurt Engfehr (two films)",
+     "methods": "archive juxtapositions for comedy and outrage; stunts on camera"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real towns, offices and lobbies"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#16181A",
+     "#3A4A5E",
+     "#8A8E90",
+     "#C8C4B8",
+     "#F0EEE8",
+     "#C23A2E"
+    ],
+    "saturation": 1,
+    "contrast": 1.02,
+    "lift": 0.01,
+    "words": "plain television video colour, flat daylight, American red and blue"
+   }
+  },
+  {
+   "id": "theroux",
+   "name": "Louis Theroux",
+   "group": "Documentary directors",
+   "recipe": "host",
+   "structure": "ethno",
+   "vision": "A polite, curious presenter who lives among people with views very different from his own, asks simple questions and lets the silence afterwards reveal the truth.",
+   "beats": [
+    "Arrival in their world, a bit out of place",
+    "A gentle, naive question",
+    "An awkward silence the edit does not cut",
+    "A revelation the subject did not plan to share",
+    "Quiet reflection on what was learned"
+   ],
+   "story": "Immersion over several days; the presenter's relationship with the subjects is the story.",
+   "camera": "Handheld, close, in kitchens and cars.",
+   "light": "Natural.",
+   "edit": "Holds awkward silences; keeps the presenter's reactions.",
+   "sound": "Minimal music.",
+   "words": "Simple, polite, persistent questions.",
+   "actors": "The presenter and real people.",
+   "moves": [
+    "A naive question",
+    "A held awkward silence",
+    "The presenter's reaction kept in"
+   ],
+   "explainer": "For human stories and subcultures: ask simple questions on camera and keep the silence after the answer.",
+   "short": "A question, a silence of 3 seconds, the honest answer.",
+   "avoid": "Mocking people; tricking them.",
+   "check": [
+    "At least one held silence",
+    "Questions are simple",
+    "Respectful tone"
+   ],
+   "look": "handheld presenter in a stranger's home, awkward silence",
+   "picture": "an invented tall presenter in a jumper standing awkwardly in a stranger's cluttered kitchen holding a mug, the host watching him, handheld documentary framing",
+   "suits": {
+    "goals": [
+     "explain",
+     "story",
+     "vlog"
+    ],
+    "moods": [
+     "calm"
+    ],
+    "topics": "subculture cult community people belief"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "no regular one: varies",
+     "methods": "one handheld camera; the presenter in frame"
+    },
+    "music": {
+     "who": "no regular one: varies",
+     "methods": "little music; awkward silences kept"
+    },
+    "cut": {
+     "who": "no regular one: varies",
+     "methods": "long uncomfortable takes kept whole"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real homes and institutions"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#181A1A",
+     "#4A5254",
+     "#8E9494",
+     "#CACAC4",
+     "#F0EEE8",
+     "#5E7A5A"
+    ],
+    "saturation": 0.95,
+    "contrast": 1.02,
+    "lift": 0.01,
+    "words": "natural handheld documentary colour, ordinary rooms, available light"
+   }
+  },
+  {
+   "id": "wiseman",
+   "name": "Frederick Wiseman",
+   "group": "Documentary directors",
+   "recipe": "field",
+   "structure": "observe",
+   "vision": "Pure observation of institutions. No narrator, no music, no interviews, no captions: long scenes of people at work let the viewer decide what it means.",
+   "beats": [
+    "The building from outside, real sound",
+    "Ordinary work inside",
+    "A meeting where a decision is made",
+    "A problem handled by the people whose job it is",
+    "The building again"
+   ],
+   "story": "A portrait of an institution built from many long observed scenes.",
+   "camera": "Observational, at eye level, never staged.",
+   "light": "Natural and existing light.",
+   "edit": "Long scenes held until they reveal something; no music to guide feeling.",
+   "sound": "Only sound recorded on location.",
+   "words": "Only what people say to each other.",
+   "actors": "Real people at work.",
+   "moves": [
+    "No narrator, no music",
+    "Long observed scenes of work"
+   ],
+   "explainer": "For institutions and workplaces: show the work, let meetings play long, add nothing.",
+   "short": "Three observed moments of work with only real sound.",
+   "avoid": "Adding music or narration; staging scenes.",
+   "check": [
+    "No added narration or music",
+    "Scenes are observed, not staged"
+   ],
+   "look": "observational institution, existing light, no music",
+   "picture": "invented hospital staff in a busy corridor talking over a chart, observed from a distance at eye level, existing fluorescent light",
+   "suits": {
+    "goals": [
+     "explain"
+    ],
+    "moods": [
+     "calm"
+    ],
+    "topics": "institution hospital school city library police"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "John Davey (from about 1978); earlier William Brayne",
+     "methods": "handheld observation, long takes, available light, no interviews; Wiseman records the sound himself"
+    },
+    "music": {
+     "who": "no regular one: no music",
+     "methods": "no score, no narration; only sound recorded on location"
+    },
+    "cut": {
+     "who": "no regular one: Wiseman edits his own films",
+     "methods": "very long observed scenes; meaning built by order, not commentary"
+    },
+    "design": {
+     "who": "no regular one: real institutions",
+     "methods": "real hospitals, schools, offices"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#121212",
+     "#444444",
+     "#7E7E7E",
+     "#B8B8B8",
+     "#ECECEC",
+     "#8A7A5A"
+    ],
+    "saturation": 0.85,
+    "contrast": 1.02,
+    "lift": 0.01,
+    "words": "plain observational colour, institutional fluorescent and daylight, no grade"
+   }
+  },
+  {
+   "id": "varda",
+   "name": "Agnès Varda",
+   "group": "Documentary directors",
+   "recipe": "field",
+   "structure": "essay",
+   "vision": "A playful personal essay. The filmmaker appears on screen, collects people and objects, talks about her own ageing hands, and finds poetry in small things.",
+   "beats": [
+    "The filmmaker herself, introducing the hunt",
+    "The subject, found by wandering",
+    "Play: a visual joke or a self-portrait",
+    "A collage of the people met",
+    "A tender reflection"
+   ],
+   "story": "Wandering and collecting; the film is a gathering.",
+   "camera": "Small handheld camera; close-ups of her own hands.",
+   "light": "Natural.",
+   "edit": "Playful, digressive.",
+   "sound": "Light music; her own voice.",
+   "words": "Personal, witty narration.",
+   "actors": "The filmmaker and the people she meets.",
+   "moves": [
+    "The maker appears on screen",
+    "A playful self-portrait",
+    "Collected objects and people"
+   ],
+   "explainer": "For personal, curious topics: you appear, you collect examples, you joke, you reflect.",
+   "short": "You, one found thing, one playful line.",
+   "avoid": "Copying her films or her look.",
+   "check": [
+    "The maker appears",
+    "Playful tone",
+    "Collected examples"
+   ],
+   "look": "playful personal documentary, found objects, warmth",
+   "picture": "an invented elderly filmmaker with a two-tone bob holding a heart-shaped potato in a harvested field, a small camera on a strap, warm daylight",
+   "suits": {
+    "goals": [
+     "vlog",
+     "story"
+    ],
+    "moods": [
+     "warm",
+     "fun"
+    ],
+    "topics": "personal collect beach market"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "no regular one: varies",
+     "methods": "handheld, playful, essay-like images; real places; the director herself in frame"
+    },
+    "music": {
+     "who": "Michel Legrand on one film; otherwise varies",
+     "methods": "light, songlike themes"
+    },
+    "cut": {
+     "who": "no regular one: varies",
+     "methods": "essay cutting: digressions, puns and memories"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "beaches, markets and everyday rooms"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1A2430",
+     "#2E6FB0",
+     "#E0C13A",
+     "#E8E2D4",
+     "#F7F3EA",
+     "#C2402E"
+    ],
+    "saturation": 1.1,
+    "contrast": 1,
+    "lift": 0.02,
+    "words": "bright Mediterranean blue and yellow, whitewashed walls, sunny and playful"
+   }
+  },
+  {
+   "id": "kapadia",
+   "name": "Asif Kapadia",
+   "group": "Documentary directors",
+   "recipe": "archive",
+   "structure": "risefall",
+   "vision": "Archive only. No talking heads on screen: interviews are heard over real footage, so the documentary plays like a film happening now.",
+   "beats": [
+    "Archive of the moment everyone remembers",
+    "The rise, in home video and news footage",
+    "The peak",
+    "The fall, with voices of people who were there",
+    "The end, quiet"
+   ],
+   "story": "A rise and fall built entirely from footage of the time.",
+   "camera": "Archive footage only: news, home video, behind-the-scenes; never a filmed interview on screen.",
+   "light": "The archive's own.",
+   "edit": "Driven by the footage; long sequences play like scenes.",
+   "sound": "Audio interviews laid over the archive.",
+   "words": "Voices of people who were there, never seen speaking.",
+   "actors": "The people in the archive.",
+   "moves": [
+    "No talking heads on screen",
+    "Voices over archive"
+   ],
+   "explainer": "For biographies: use footage of the time and put interview audio over it instead of showing faces talking.",
+   "short": "Archive with one voice over it.",
+   "avoid": "Fake archive; footage without rights.",
+   "check": [
+    "No talking heads",
+    "Archive carries the story"
+   ],
+   "look": "grainy archive footage with voices over it",
+   "picture": "an invented grainy 1990s video frame of a racing driver surrounded by a crowd of reporters, timecode-free, washed video colour",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense",
+     "epic"
+    ],
+    "topics": "biography sport music fame singer racing"
+   },
+   "needs": "archive",
+   "crew": {
+    "camera": {
+     "who": "no regular one: archive only",
+     "methods": "archive footage and home video, never new talking heads on screen"
+    },
+    "music": {
+     "who": "Antonio Pinto (several films)",
+     "methods": "emotional scores under archive"
+    },
+    "cut": {
+     "who": "Chris King (several films)",
+     "methods": "archive cut as drama with interviews as voice only"
+    },
+    "design": {
+     "who": "no regular one: archive",
+     "methods": "archive only"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#14161A",
+     "#3E4E62",
+     "#8A7E6A",
+     "#C4B8A0",
+     "#ECE6DA",
+     "#B03A2E"
+    ],
+    "saturation": 0.85,
+    "contrast": 1,
+    "lift": 0.03,
+    "words": "mixed archive television and film colour, faded and warm, era by era"
+   }
+  },
+  {
+   "id": "reggio",
+   "name": "Godfrey Reggio",
+   "group": "Documentary directors",
+   "recipe": "timelapse",
+   "structure": "music",
+   "vision": "No words at all. Timelapse and slow motion of nature, cities and people set to minimalist music, so the viewer builds the meaning.",
+   "beats": [
+    "Nature, slow and huge",
+    "People and machines arrive",
+    "Speed: timelapse of traffic and crowds",
+    "Overload and chaos",
+    "Return to nature or one slow face"
+   ],
+   "story": "A tone poem: the order of images is the argument.",
+   "camera": "Timelapse, slow motion, aerials, long lenses on crowds.",
+   "light": "Natural; light trails at night.",
+   "edit": "Cut to the music.",
+   "sound": "Repetitive minimalist music.",
+   "words": "None.",
+   "actors": "None; people as part of the world.",
+   "moves": [
+    "Timelapse of cities and light trails",
+    "No words at all",
+    "Cut to minimalist music"
+   ],
+   "explainer": "For wordless explainers about speed, scale or change: the order of pictures is the argument.",
+   "short": "Timelapse to music, no words.",
+   "avoid": "Adding words or captions; copying his films or music.",
+   "check": [
+    "No words",
+    "Timelapse or slow motion",
+    "Cut to music"
+   ],
+   "look": "timelapse city, light trails, wordless",
+   "picture": "an invented timelapse of a city highway interchange at night with red and white light trails, long exposure, wide",
+   "suits": {
+    "goals": [
+     "explain",
+     "entertain"
+    ],
+    "moods": [
+     "epic",
+     "calm"
+    ],
+    "topics": "city speed technology nature traffic"
+   },
+   "crew": {
+    "camera": {
+     "who": "Ron Fricke (Koyaanisqatsi)",
+     "methods": "time-lapse and slow motion; aerial landscapes; crowds and machines"
+    },
+    "music": {
+     "who": "Philip Glass",
+     "methods": "repetitive minimalist music that carries the whole film, no words"
+    },
+    "cut": {
+     "who": "no regular one: shared with the cinematographer",
+     "methods": "rhythm of image to music"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "cities, deserts, factories"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0A1020",
+     "#1F3A6E",
+     "#5A7EB0",
+     "#D8A050",
+     "#F2E6CE",
+     "#B04A2A"
+    ],
+    "saturation": 1.05,
+    "contrast": 1.08,
+    "lift": 0.01,
+    "words": "deep blue city dusk against amber desert and streaking lights"
+   }
+  },
+  {
+   "id": "john-wilson",
+   "name": "John Wilson",
+   "group": "Comedy, TV and music video directors",
+   "recipe": "field",
+   "structure": "hidden",
+   "vision": "A shy narrator over found street footage. Every word is matched literally to a picture, and a simple 'how to' spirals into tangents that end somewhere sincere.",
+   "beats": [
+    "How to do something ordinary",
+    "A tangent that seems unrelated",
+    "A literal visual joke for each word",
+    "A deeper tangent with a real person",
+    "A sincere, quiet ending"
+   ],
+   "story": "A tangent spiral that ends up meaningful.",
+   "camera": "Handheld small camera on the street; strange found moments.",
+   "light": "Natural.",
+   "edit": "Each spoken word matched literally to something seen on the street.",
+   "sound": "Narration and street sound.",
+   "words": "Awkward, gentle first-person narration.",
+   "actors": "Strangers met on the street.",
+   "moves": [
+    "A literal picture for each word",
+    "A spiral of tangents",
+    "A sincere end"
+   ],
+   "explainer": "For everyday topics: narrate gently, find a literal street picture for each phrase, follow one tangent to something real.",
+   "short": "Five literal word-picture matches and one sincere line.",
+   "avoid": "Mocking strangers; filming people in private moments without care.",
+   "check": [
+    "Words match pictures literally",
+    "There is a tangent",
+    "The ending is sincere"
+   ],
+   "look": "handheld street footage, literal visual joke",
+   "picture": "an invented New York street corner with scaffolding, a pigeon on a 'wet paint' sign and a man carrying a mattress, handheld street feel",
+   "suits": {
+    "goals": [
+     "entertain",
+     "vlog",
+     "explain"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "everyday city how to street"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "John Wilson himself",
+     "methods": "handheld street footage of New York shot over years; found visual jokes"
+    },
+    "music": {
+     "who": "no regular one: no named composer",
+     "methods": "little music; deadpan narration"
+    },
+    "cut": {
+     "who": "Adam Locke-Norton",
+     "methods": "visual punchlines: the voice-over line matched to a found image"
+    },
+    "design": {
+     "who": "no regular one: real streets",
+     "methods": "real streets and shops"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1A1C1E",
+     "#4E5660",
+     "#8E8A80",
+     "#C8C0AE",
+     "#EEEBE4",
+     "#C8902E"
+    ],
+    "saturation": 1,
+    "contrast": 1,
+    "lift": 0.01,
+    "words": "plain everyday camcorder colour, grey city, sodium street light"
+   }
+  },
+  {
+   "id": "fielder",
+   "name": "Nathan Fielder",
+   "group": "Comedy, TV and music video directors",
+   "recipe": "field",
+   "structure": "experiment",
+   "vision": "Deadpan reality. A plan so elaborate it becomes absurd, carried out completely straight with real people, until the absurdity turns surprisingly human.",
+   "beats": [
+    "A small real problem",
+    "An over-elaborate plan to solve it",
+    "The rehearsal: building a replica, hiring actors",
+    "It escalates out of control",
+    "A sincere, awkward ending"
+   ],
+   "story": "An escalating plan, played straight, that reveals something true.",
+   "camera": "Plain documentary coverage; wide shots that show the absurd set.",
+   "light": "Flat and ordinary.",
+   "edit": "Holds awkward pauses; reaction shots of real people.",
+   "sound": "Little music; awkward silence.",
+   "words": "Flat, earnest narration about the plan.",
+   "actors": "Real people.",
+   "moves": [
+    "Deadpan narration of an absurd plan",
+    "A full-size rehearsal set",
+    "An awkward hold"
+   ],
+   "explainer": "For experiments and 'what if I really tried' videos: state the plan seriously, build it for real, keep the awkward moments.",
+   "short": "A plan, a rehearsal set, an awkward hold.",
+   "avoid": "Humiliating people who did not agree to it.",
+   "check": [
+    "Deadpan narration",
+    "The plan escalates",
+    "Awkward silence kept"
+   ],
+   "look": "flat light, deadpan, full-size rehearsal set in a warehouse",
+   "picture": "an invented man in a sweater standing in a full-size replica of a neighbourhood bar built inside a huge empty warehouse, flat light, deadpan",
+   "suits": {
+    "goals": [
+     "entertain",
+     "sell",
+     "review"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "experiment business plan rehearsal test"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "Marco Cordero (The Rehearsal)",
+     "methods": "reality-TV camera made to look plain and documentary; wides that reveal the built set"
+    },
+    "music": {
+     "who": "no regular one: varies",
+     "methods": "little music, deadpan"
+    },
+    "cut": {
+     "who": "Adam Locke-Norton",
+     "methods": "awkward pauses held; cuts that reveal the construction"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "full-size replicas of real places"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1E2024",
+     "#5A6670",
+     "#A8B0B4",
+     "#E0DCD0",
+     "#F7F6F2",
+     "#3F7AB0"
+    ],
+    "saturation": 0.95,
+    "contrast": 1,
+    "lift": 0.02,
+    "words": "flat bright reality-TV light, beige offices, corporate blue"
+   }
+  },
+  {
+   "id": "guest",
+   "name": "Christopher Guest",
+   "group": "Comedy, TV and music video directors",
+   "recipe": "field",
+   "structure": "interview",
+   "vision": "Mockumentary. Earnest people talk to the camera about something small that matters hugely to them, and the gap between their pride and reality is the comedy.",
+   "beats": [
+    "A proud talking head",
+    "The big event approaches",
+    "Delusions revealed in interviews",
+    "The event goes wrong",
+    "A talking head, still proud"
+   ],
+   "story": "Mockumentary of a small competition or event, mostly improvised.",
+   "camera": "Documentary coverage and talking heads.",
+   "light": "Natural.",
+   "edit": "Interviews intercut with the event.",
+   "sound": "Minimal.",
+   "words": "Improvised, earnest.",
+   "actors": "Earnest, proud people.",
+   "moves": [
+    "Earnest talking heads",
+    "Pride against reality"
+   ],
+   "explainer": "For funny, affectionate pieces about hobbies and communities.",
+   "short": "A proud talking head and one cut to reality.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Earnest talking heads",
+    "Gap between pride and reality"
+   ],
+   "look": "earnest talking head, small proud hobby",
+   "picture": "an invented earnest dog show owner in a patterned sweater holding a small trophy and talking to the camera in a living room full of rosettes",
+   "suits": {
+    "goals": [
+     "entertain"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "hobby competition community show contest"
+   },
+   "needs": "footage",
+   "crew": {
+    "camera": {
+     "who": "Roberto Schaefer (several films)",
+     "methods": "handheld documentary coverage of improvised scenes"
+    },
+    "music": {
+     "who": "no regular one: songs written by the cast",
+     "methods": "in-world songs played straight"
+    },
+    "cut": {
+     "who": "Robert Leighton (several films)",
+     "methods": "mockumentary built from many hours of improvisation"
+    },
+    "design": {
+     "who": "no regular one: real locations",
+     "methods": "real hotels, halls and shows"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1C1814",
+     "#5A4E40",
+     "#9A8C76",
+     "#D0C4AA",
+     "#F2ECDE",
+     "#5A7A8A"
+    ],
+    "saturation": 0.95,
+    "contrast": 1,
+    "lift": 0.02,
+    "words": "plain warm documentary colour, small-town interiors, unglamorous light"
+   }
+  },
+  {
+   "id": "gondry",
+   "name": "Michel Gondry",
+   "group": "Comedy, TV and music video directors",
+   "recipe": "stopobj",
+   "structure": "loop",
+   "vision": "Handmade, in-camera magic. Cardboard, felt and real objects are moved by hand, scenes loop and multiply, and every trick is done in front of the lens, so the wonder feels touchable.",
+   "beats": [
+    "One simple action that will become a loop",
+    "The first in-camera trick: a cut hidden in a pan, a set that changes behind the person",
+    "Layers add up: each loop adds a new element",
+    "The peak: everything moving at once in perfect sync",
+    "The loop returns to the first frame, changed"
+   ],
+   "story": "A loop that grows one layer at a time.",
+   "camera": "One continuous take or a locked frame; tricks done live with scale, mirrors, rear projection and pans that hide set changes.",
+   "light": "Practical and warm, as in a real workshop.",
+   "edit": "Loops and layered repetitions synced exactly to the music.",
+   "sound": "The music drives every move; each loop layer adds an instrument.",
+   "words": "None, or one handwritten sign.",
+   "actors": "Playful people interacting with handmade worlds.",
+   "moves": [
+    "An in-camera trick with no computer effects",
+    "A loop that adds one layer each time",
+    "Cardboard and felt worlds"
+   ],
+   "explainer": "For processes and cycles (water cycle, supply chain): build the system in cardboard and add one part each loop, synced to a beat.",
+   "short": "One loop in 4 seconds, repeated with a new layer three times.",
+   "avoid": "Copying his videos; computer effects pretending to be handmade.",
+   "check": [
+    "The trick is real and in camera",
+    "Each loop adds one thing",
+    "Handmade materials"
+   ],
+   "look": "handmade cardboard and felt world, warm practical light, in-camera trick",
+   "picture": "an invented man walking through a cardboard and felt city on a workshop table, a felt sun on a string, a hand visible moving a building, warm practical light",
+   "suits": {
+    "goals": [
+     "entertain",
+     "sell",
+     "teach"
+    ],
+    "moods": [
+     "fun"
+    ],
+    "topics": "process cycle loop handmade how it works"
+   },
+   "crew": {
+    "camera": {
+     "who": "Ellen Kuras (two films)",
+     "methods": "in-camera tricks, handheld; lights that go out to change the scene"
+    },
+    "music": {
+     "who": "Jon Brion (one film)",
+     "methods": "playful, tender, slightly broken themes"
+    },
+    "cut": {
+     "who": "Valdís Óskarsdóttir (one film)",
+     "methods": "memory-logic cutting; scenes collapsing into each other"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "cardboard, forced perspective and hand-made effects"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#2A2018",
+     "#8A5A30",
+     "#D8A060",
+     "#7AB0C8",
+     "#F4E8D0",
+     "#D0483A"
+    ],
+    "saturation": 1.1,
+    "contrast": 1,
+    "lift": 0.03,
+    "words": "handmade cardboard and felt colours, warm craft browns with sky blue and red"
+   }
+  },
+  {
+   "id": "hiro-murai",
+   "name": "Hiro Murai",
+   "group": "Comedy, TV and music video directors",
+   "recipe": "cinema",
+   "structure": "dread",
+   "vision": "Calm, surreal dread. Long choreographed takes in ordinary places where something absurd or violent happens, and the camera stays perfectly calm.",
+   "beats": [
+    "A calm, ordinary place, held still",
+    "Something slightly absurd enters",
+    "A long choreographed take moves through it",
+    "A sudden shock, and the camera does not flinch",
+    "Calm again, as if nothing happened"
+   ],
+   "story": "Surreal, dreamlike; meaning shown through images, not explained.",
+   "camera": "Long smooth takes with choreographed people; wide, still frames.",
+   "light": "Natural or a single warm light in darkness.",
+   "edit": "Very few cuts; the long take is the scene.",
+   "sound": "Music that switches mood sharply; silence.",
+   "words": "Few or none.",
+   "actors": "Calm, blank, then sudden movement.",
+   "moves": [
+    "A long, calm, choreographed take",
+    "A shock the camera does not react to",
+    "Ordinary places made surreal"
+   ],
+   "explainer": "For social or mood pieces: one long calm take through a place where the hidden problem appears in the background.",
+   "short": "One 20-second take, a calm camera, one shock.",
+   "avoid": "Copying his videos; gratuitous violence.",
+   "check": [
+    "A long take carries the piece",
+    "The camera stays calm at the shock"
+   ],
+   "look": "calm surreal long take, wide still frame, empty warehouse",
+   "picture": "an invented man in a white shirt dancing alone in the middle of a huge empty warehouse lit by one warm work light, wide still frame, calm and surreal",
+   "suits": {
+    "goals": [
+     "entertain",
+     "story"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "music society surreal"
+   },
+   "crew": {
+    "camera": {
+     "who": "Christian Sprenger",
+     "methods": "controlled naturalism, film-like digital, static wide frames that wait; soft natural light with deep shadows"
+    },
+    "music": {
+     "who": "no regular one: varies",
+     "methods": "little music; silence and room tone carry the dread"
+    },
+    "cut": {
+     "who": "Isaac Hagy and Kyle Reiter",
+     "methods": "holds that make comedy uneasy; sudden turns"
+    },
+    "design": {
+     "who": "no regular one: varies",
+     "methods": "real Atlanta locations made strange"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#08090C",
+     "#1E2630",
+     "#4E5A62",
+     "#A09886",
+     "#E2DCCC",
+     "#8A2A24"
+    ],
+    "saturation": 0.75,
+    "contrast": 1.15,
+    "lift": 0,
+    "words": "dark muted night, cold shadow, dim practical light, eerie calm"
+   }
+  },
+  {
+   "id": "miyazaki",
+   "name": "Hayao Miyazaki",
+   "group": "Animation directors",
+   "recipe": "animefilm",
+   "structure": "tell-miyazaki-quiet-interval",
+   "vision": "Kindness, nature, flight and work. Nobody is purely evil, and quiet intervals where nothing happens let the viewer breathe and feel.",
+   "beats": [
+    "Arrival and everyday chores",
+    "Wonder: something magical or natural",
+    "A quiet interval: wind, rain, a meal, nothing happens",
+    "Flight or flood: the big movement",
+    "Work again, changed"
+   ],
+   "story": "Gentle, episodic; quiet intervals are part of the story.",
+   "camera": "Gentle; looks up at skies; long holds on wind in grass.",
+   "light": "Soft watercolour light, big clouds.",
+   "edit": "Pauses that are held; no rush.",
+   "sound": "Piano and orchestra; wind; rain.",
+   "words": "Gentle, simple.",
+   "actors": "Kind, hardworking characters.",
+   "moves": [
+    "A quiet interval where nothing happens",
+    "Wind moving through grass and hair",
+    "Flight"
+   ],
+   "explainer": "For nature and craft: include a quiet interval in every section, show chores and work with care.",
+   "short": "Wind, a quiet pause, a lift into the sky.",
+   "avoid": "Copying his characters, creatures or films.",
+   "check": [
+    "A held quiet interval",
+    "Kindness, not villains",
+    "Nature moves"
+   ],
+   "look": "soft watercolour countryside, wind in grass, big clouds",
+   "picture": "an invented girl in a yellow raincoat sitting on a green hill as wind sweeps the grass, huge white clouds, soft watercolour light, hand-drawn animation feel",
+   "suits": {
+    "goals": [
+     "story",
+     "teach"
+    ],
+    "moods": [
+     "warm",
+     "calm"
+    ],
+    "topics": "nature flight craft plane forest"
+   },
+   "crew": {
+    "camera": {
+     "who": "Atsushi Okui (director of photography)",
+     "methods": "hand-painted backgrounds, gentle camera moves through layers; wind in grass and clouds; warm daylight"
+    },
+    "music": {
+     "who": "Joe Hisaishi",
+     "methods": "piano and orchestra themes, simple melodies; quiet moments with no music"
+    },
+    "cut": {
+     "who": "Takeshi Seyama",
+     "methods": "room for ma: pauses where nothing happens; calm, then flight"
+    },
+    "design": {
+     "who": "Kazuo Oga and Yōji Takeshige (art direction)",
+     "methods": "lush, painted nature and detailed old buildings"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#1E3A2A",
+     "#4E8A4A",
+     "#9CC46A",
+     "#7EB6E0",
+     "#F4EED8",
+     "#D0603A"
+    ],
+    "saturation": 1.1,
+    "contrast": 1,
+    "lift": 0.02,
+    "words": "lush painted greens, clear blue sky, warm sunlight, soft watercolour air"
+   }
+  },
+  {
+   "id": "kon",
+   "name": "Satoshi Kon",
+   "group": "Animation directors",
+   "recipe": "anime",
+   "structure": "tell-unreliable-narrator",
+   "vision": "Reality, memory and fantasy slide into each other through match cuts, until the viewer cannot tell which is real.",
+   "beats": [
+    "Reality, normal",
+    "A match cut into another reality",
+    "A dream or memory, seamless",
+    "Confusion: which is real",
+    "The truth, and the cost"
+   ],
+   "story": "Layered realities with seamless transitions.",
+   "camera": "Match cuts on shapes and movements across scenes.",
+   "light": "Realistic anime.",
+   "edit": "Match cuts and graphic matches that jump between worlds.",
+   "sound": "Electronic score.",
+   "words": "Normal dialogue that becomes unreliable.",
+   "actors": "Realistic anime characters.",
+   "moves": [
+    "A match cut between realities",
+    "Seamless jumps between memory and now"
+   ],
+   "explainer": "For psychology, memory and perception: jump between examples with match cuts on shape or movement.",
+   "short": "Three match cuts that jump between worlds.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Match cuts carry the story"
+   ],
+   "look": "realistic anime, match cut between worlds, mirror",
+   "picture": "an invented young woman looking into a mirror where her reflection is in a different room and time, realistic anime style",
+   "suits": {
+    "goals": [
+     "story",
+     "explain"
+    ],
+    "moods": [
+     "tense"
+    ],
+    "topics": "dream memory psychology perception mind"
+   },
+   "needs": "hard",
+   "crew": {
+    "camera": {
+     "who": "no regular one: varies",
+     "methods": "match cuts between dream and reality; realistic drawing"
+    },
+    "music": {
+     "who": "Susumu Hirasawa",
+     "methods": "electronic, layered and unsettling pop"
+    },
+    "cut": {
+     "who": "Takeshi Seyama",
+     "methods": "transitions that hide the cut: one reality becomes another in the same frame"
+    },
+    "design": {
+     "who": "Nobutaka Ike (art direction)",
+     "methods": "realistic city backgrounds that bend"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#141020",
+     "#4A2A6E",
+     "#C23A7A",
+     "#3AA0B0",
+     "#F0E4D0",
+     "#E0A030"
+    ],
+    "saturation": 1.15,
+    "contrast": 1.05,
+    "lift": 0.01,
+    "words": "saturated surreal magenta and teal, dream colours bleeding into the real"
+   }
+  },
+  {
+   "id": "shinkai",
+   "name": "Makoto Shinkai",
+   "group": "Animation directors",
+   "recipe": "animefilm",
+   "structure": "tell-parallel-lives",
+   "vision": "Sky, light and trains. Two people separated by distance or time, in hyper-detailed glowing worlds and pop-song montages.",
+   "beats": [
+    "The sky, glowing",
+    "Person A's world",
+    "Person B's world",
+    "The distance between them",
+    "The meeting, or the near-meeting"
+   ],
+   "story": "Separation and longing.",
+   "camera": "Looking up at skies; trains and cities; light through windows.",
+   "light": "Glowing skies, lens flare, rain catching light.",
+   "edit": "Montages set to songs.",
+   "sound": "Pop and rock songs; piano.",
+   "words": "Inner monologue.",
+   "actors": "Young people.",
+   "moves": [
+    "A glowing sky",
+    "Light through rain",
+    "A song montage"
+   ],
+   "explainer": "For space, weather and distance topics: glowing skies, light as the subject.",
+   "short": "A glowing sky and a song.",
+   "avoid": "Copying his films.",
+   "check": [
+    "Glowing light",
+    "Sky as a subject"
+   ],
+   "look": "glowing sky, lens flare, hyper-detailed city, trains",
+   "picture": "an invented commuter train crossing a bridge under a glowing orange and violet sky after rain, lens flare, hyper-detailed anime background",
+   "suits": {
+    "goals": [
+     "story"
+    ],
+    "moods": [
+     "warm",
+     "epic"
+    ],
+    "topics": "sky space weather distance comet rain"
+   },
+   "crew": {
+    "camera": {
+     "who": "Makoto Shinkai himself",
+     "methods": "photoreal painted skies, lens flares, light rays and reflections; trains, rain and city light"
+    },
+    "music": {
+     "who": "RADWIMPS (three films)",
+     "methods": "rock songs as the emotional climax"
+    },
+    "cut": {
+     "who": "Makoto Shinkai himself",
+     "methods": "montage cut to song; time-lapse skies"
+    },
+    "design": {
+     "who": "Takumi Tanji (art direction)",
+     "methods": "detailed real Tokyo streets and rural towns"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0E1A3A",
+     "#2A5AB0",
+     "#7EC0F0",
+     "#F2A05A",
+     "#FFF2DC",
+     "#E0507A"
+    ],
+    "saturation": 1.25,
+    "contrast": 1.02,
+    "lift": 0.02,
+    "words": "vivid blue sky and orange sunset, glowing clouds, lens light on everything"
+   }
+  },
+  {
+   "id": "tartakovsky",
+   "name": "Genndy Tartakovsky",
+   "group": "Animation directors",
+   "recipe": "toon",
+   "structure": "tell-wordless-picture-story",
+   "vision": "Wordless action told with bold shapes and rhythm: long, quiet stillness that explodes into very fast, clear action.",
+   "beats": [
+    "Who: one bold shape against the sky",
+    "What they want",
+    "Blocked by something bigger",
+    "The turn: a burst of very fast, clear action",
+    "Rest: stillness again"
+   ],
+   "story": "Wordless picture story; stillness and speed.",
+   "camera": "Bold graphic compositions, wide silhouettes, flat planes.",
+   "light": "Flat colour with strong silhouettes against coloured skies.",
+   "edit": "Long holds of stillness, then very fast cutting.",
+   "sound": "Silence and breath, then huge sound effects.",
+   "words": "None.",
+   "actors": "Bold graphic characters with clear poses.",
+   "moves": [
+    "No words at all",
+    "Long stillness, then fast action",
+    "Silhouettes on coloured skies"
+   ],
+   "explainer": "For wordless explainers: tell each step in silhouettes and poses, with stillness before each change.",
+   "short": "Stillness for 4 seconds, then a 2-second burst.",
+   "avoid": "Copying his characters or shows.",
+   "check": [
+    "No words",
+    "Stillness before speed",
+    "Readable silhouettes"
+   ],
+   "look": "bold graphic shapes, wordless, silhouettes on a red sky",
+   "picture": "an invented caveman and a huge reptile silhouetted against a red sky on a cliff edge, bold flat graphic shapes, wordless tension",
+   "suits": {
+    "goals": [
+     "entertain",
+     "story"
+    ],
+    "moods": [
+     "epic",
+     "tense"
+    ],
+    "topics": "action prehistoric animal fight dinosaur"
+   },
+   "crew": {
+    "camera": {
+     "who": "no regular one: animation",
+     "methods": "wide letterbox frames, flat colour shapes, long silent holds, sudden violence"
+    },
+    "music": {
+     "who": "Tyler Bates (with Joanne Higginbottom)",
+     "methods": "primal percussion and voice; silence until the strike"
+    },
+    "cut": {
+     "who": "no regular one: varies",
+     "methods": "long holds broken by fast action; no dialogue"
+    },
+    "design": {
+     "who": "Scott Wills (art direction)",
+     "methods": "graphic painted backgrounds with no outlines"
+    }
+   },
+   "palette": {
+    "colours": [
+     "#0A0A0A",
+     "#6E1A14",
+     "#C2321E",
+     "#E0A040",
+     "#F2E8D2",
+     "#2E4A6E"
+    ],
+    "saturation": 1.15,
+    "contrast": 1.15,
+    "lift": 0,
+    "words": "bold flat graphic colour, black and red, hard silhouette light"
+   }
+  }
+ ],
+ "crewNote": "crew: the director's regular collaborators (cinematographer, composer, editor, production designer) and the methods they are publicly known for, taken from published film credits (December 2026; spot-checked, so confirm a name before you credit it in public). \"no regular one\" means there is no single repeat collaborator; never invent one. Use the methods only: never their scenes, music, images or titles."
+}

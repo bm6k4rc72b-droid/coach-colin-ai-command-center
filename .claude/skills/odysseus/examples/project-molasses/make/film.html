@@ -1,0 +1,47 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../../../scripts/kit.js"></script><script>
+// The Boston molasses flood, 30 s, 9:16. Risograph: two inks (brown, teal) on off-white, the teal plate a few pixels off register.
+// Six shots from ../script.txt. Light card (../lights.md): low winter sun from the harbour side (left), hard; the flood is the darkest thing in every frame.
+const K = kit(document.querySelector('canvas'), { hold: 2, fps: 12 }), c = K.c, { hash, clamp, mix, prog } = K;
+const cv = document.querySelector('canvas'), S = cv.width / 1080;
+const PAPER = '#f1ead9', BR = '#6b3a1e', TE = '#16706e', BRT = 'rgba(107,58,30,.35)', TET = 'rgba(22,112,110,.3)';
+const SHOTS = [0, 4, 8, 13, 17, 21, 30], shot = t => SHOTS.findIndex((s, i) => t >= s && t < SHOTS[i + 1]);
+const mk = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return e };
+const grain = mk(cv.width, cv.height); { const g = grain.getContext('2d'), r = K.rng(5); for (let i = 0; i < 9000; i++) { g.fillStyle = `rgba(60,40,20,${r() * .12})`; g.fillRect(r() * grain.width, r() * grain.height, 2 * S, 2 * S) } }
+const poly = (pts, fill, off = 0) => { c.beginPath(); pts.forEach(([x, y], i) => i ? c.lineTo(x + off, y + off) : c.moveTo(x + off, y + off)); c.closePath(); c.fillStyle = fill; c.fill() };
+const wave = (y0, amp, ph, w = 1080) => [...Array(28)].map((_, i) => { const x = i / 27 * w; return [x, y0 - amp * (.6 + .4 * Math.sin(x / 90 + ph)) * (1 - Math.abs(i / 27 - .5) * .6)] });
+// both plates: brown in place, teal shifted off register
+const two = (fnB, fnT) => { fnT(6); fnB(0) };
+const cobbles = (y0, y1, a = .5) => { for (let r = 0; r < 14; r++) { const y = mix(y0, y1, (r / 14) ** 1.6), h = 6 + r * 4; for (let k = 0; k < 18; k++) { const x = (k + (r % 2) * .5) / 18 * 1080; c.fillStyle = `rgba(107,58,30,${a * .5})`; c.fillRect(x, y, 1080 / 18 - 6, h) } } };
+const houses = (base, h, off) => { for (let i = 0; i < 6; i++) { const x = i * 190 - 40, hh = h * (.7 + hash(i) * .5); poly([[x, base], [x, base - hh], [x + 90, base - hh - 50], [x + 180, base - hh], [x + 180, base]], i % 2 ? TET : BRT, off); for (let w = 0; w < 3; w++) { c.fillStyle = BR; c.fillRect(x + 25 + w * 50 + off, base - hh * .7, 26, 40) } } };
+const horse = (x, y, s, u) => { c.save(); c.translate(x, y); c.scale(s, s); c.fillStyle = BR; c.beginPath(); c.ellipse(0, 0, 90, 38, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(70, -10); c.lineTo(130, -80 + u * 20); c.lineTo(150, -70 + u * 20); c.lineTo(95, 10); c.fill(); for (const l of [-60, -35, 45, 70]) c.fillRect(l, 20, 10, 60 - u * 30); c.fillStyle = TE; c.fillRect(-260, -40, 150, 70); c.beginPath(); c.arc(-230, 40, 28, 0, 7); c.arc(-140, 40, 28, 0, 7); c.fill(); c.restore() };
+
+window.film = { seconds: 30, draw(t) {
+  K.begin(t, '#000'); c.setTransform(S, 0, 0, S, 0, 0); c.fillStyle = PAPER; c.fillRect(0, 0, 1080, 1920);
+  const n = shot(t), u = (t - SHOTS[n]) / (SHOTS[n + 1] - SHOTS[n]);
+  if (n === 0) { // WS, low, still: the wave comes down the street toward us
+    c.fillStyle = TET; c.fillRect(0, 0, 1080, 760); houses(900, 380, 0); cobbles(900, 1920, .6);
+    const y = mix(700, 1350, K.ease.in(u)); two(o => poly([...wave(y, 220, t * 3), [1080, 1920], [0, 1920]], BR, o), o => poly([...wave(y + 30, 200, t * 3 + 1), [1080, 1920], [0, 1920]], TE, o));
+  } else if (n === 1) { // MS, low, slow push in: the tank, rivets straining
+    const z = 1 + u * .18; c.save(); c.translate(540, 1100); c.scale(z, z); c.translate(-540, -1100);
+    c.fillStyle = TET; c.fillRect(0, 1250, 1080, 700); two(o => { c.fillStyle = BR; c.fillRect(220 + o, 380 + o, 640, 900) }, o => { c.fillStyle = TE; c.fillRect(220 + o, 380 + o, 640, 900) });
+    for (let r = 0; r < 8; r++) for (let k = 0; k < 7; k++) { const pop = u > .5 && hash(r * 9 + k) < (u - .5) * 1.6; c.fillStyle = pop ? PAPER : '#3d200f'; c.beginPath(); c.arc(260 + k * 95 + (pop ? (hash(k) - .5) * 60 * u : 0), 430 + r * 110 + (pop ? 40 * u : 0), pop ? 7 : 10, 0, 7); c.fill() }
+    if (u > .7) { c.fillStyle = BR; c.fillRect(530, 1280, 30, 640 * (u - .7) / .3) } c.restore();
+  } else if (n === 2) { // EWS, high, still: the wave over the horse and wagon
+    cobbles(0, 1920, .45); const fx = mix(-200, 700, K.ease.both(u)); horse(560, 1000, 1, clamp((fx - 300) / 300));
+    two(o => poly([[-10, -10], [fx, -10], ...[...Array(20)].map((_, i) => [fx + Math.sin(i + t * 4) * 50, i / 19 * 1940]), [-10, 1930]], BR, o), o => poly([[-10, -10], [fx - 40, -10], [fx - 40, 1930], [-10, 1930]], TE, o));
+  } else if (n === 3) { // insert, still: hands stuck in the cold flood
+    const set = prog(14, 16.5); two(o => poly([...wave(1100, 40 * (1 - set), t * 2), [1080, 1920], [0, 1920]], BR, o), o => poly([...wave(1140, 30, t * 2 + 2), [1080, 1920], [0, 1920]], TE, o));
+    for (const x of [400, 640]) { c.fillStyle = '#c9a27c'; c.save(); c.translate(x, 1080 + Math.sin(t * 6 + x) * 18 * (1 - set)); c.fillRect(-45, -260, 90, 260); for (let f = 0; f < 4; f++) c.fillRect(-45 + f * 24, -330, 18, 80); c.restore() }
+    c.fillStyle = BR; c.fillRect(0, 1100, 1080, 30);
+  } else if (n === 4) { // CU, eye level, still: the worker's face, eyes up
+    c.fillStyle = TET; c.fillRect(0, 0, 1080, 1920); two(o => { c.fillStyle = '#c9a27c'; c.beginPath(); c.ellipse(540 + o, 900 + o, 300, 380, 0, 0, 7); c.fill() }, o => { c.fillStyle = TE; c.beginPath(); c.ellipse(540 + o, 640 + o, 320, 170, 0, Math.PI, 0); c.fill() });
+    c.fillStyle = BR; for (const x of [430, 650]) { c.beginPath(); c.ellipse(x, 860, 50, 26, 0, 0, 7); c.fill(); c.fillStyle = PAPER; c.beginPath(); c.arc(x, 846 - prog(17, 18.5) * 8, 12, 0, 7); c.fill(); c.fillStyle = BR } c.fillRect(470, 1080, 140, 14);
+    poly([[0, 1920], [0, 1500 - prog(17, 21) * 120], [1080, 1460 - prog(17, 21) * 120], [1080, 1920]], BR);
+  } else { // EWS, high, crane up: the quiet street, brown to the windows
+    const up = K.ease.both(clamp(u * 1.3)); c.save(); c.translate(0, up * 420); c.fillStyle = TET; c.fillRect(0, -420, 1080, 900); houses(1100, 620, 0); poly([[0, 1920], [0, 860], [1080, 860], [1080, 1920]], BR); c.restore();
+  }
+  c.globalAlpha = 1; c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(grain, (hash(K.t | 0) - .5) * 4, 0);
+},
+  sounds: [{ t: 0, type: 'wind', dur: 4, gain: .5 }, { t: 1.5, type: 'whoosh', dur: 2.5, gain: .8 }, { t: 4.2, type: 'thud', gain: .8 }, { t: 6, type: 'hit', gain: .7 }, { t: 6.4, type: 'hit', gain: .6 }, { t: 7.2, type: 'hit', gain: .7 }, { t: 8, type: 'whoosh', dur: 3, gain: .9 }, { t: 21, type: 'wind', dur: 8, gain: .4 }],
+  music: { bpm: 60, notes: 'D2 x x x A2 x x x F2 x x x E2 x x x D2 x x x A2 x x x x x x x', gain: .35, from: 0, to: 26 } };
+</script>

@@ -1,0 +1,23 @@
+# Odysseus launch: 35 second Short, 9:16. One shot per block. Timed to the recorded voice (board/SHOTS.md).
+[0:00] SEE: a flood of full-screen library pictures, one every 3 frames, braking; 5,001 STYLES slams in SHOT: WS, still AT: library
+HEAR: 5,001 art styles.
+[0:02] SEE: cave painting, cyberpunk city, claymation, courtroom sketch, each on its word; its real prompt types over it SHOT: insert, still AT: library
+HEAR: Cave paintings to cyberpunk. Clay to courtroom sketch. Each one with the prompt that actually gets the look.
+[0:07] SEE: a wall of 60 tiles; on "boring" every tile falls away to black SHOT: WS, still AT: library
+HEAR: But the pictures are the boring part.
+[0:09] SEE: one line typed in a terminal, the cursor lands on "sentence" SHOT: CU, slow push in AT: terminal
+HEAR: Give Claude one sentence.
+[0:10] SEE: the terminal folds into the stick figure film, full frame SHOT: insert, push in AT: film
+HEAR: And it makes the whole film.
+[0:12] SEE: white flash on each style word: watercolor, anime, blueprint, the same shot each time SHOT: insert, still AT: film
+HEAR: Same sentence. Watercolor. Anime. Blueprint.
+[0:15] SEE: the blueprint film freezes and pulls back to one small clip on an empty edit timeline SHOT: insert, pull back AT: editor
+HEAR: But a style isn't a video.
+[0:17] SEE: each stage word drops its real piece onto a lane: script, camera, light, sound, thumbnail SHOT: WS, track left to right AT: editor
+HEAR: So it plans the rest. Script, camera, light, sound, thumbnail.
+[0:22] SEE: 21 agents, one per stage, stack in from idea to money; all grey; --approve types; on "yes" every row turns red at once SHOT: MS, tilt down AT: terminal
+HEAR: 21 agents, one per stage, from the first idea to the money it makes. And nothing moves until you say yes.
+[0:29] SEE: one tile opens into the wall of 5,001 tiles; ONE OF A KIND types in red, ODYSSEUS lands on "Odysseus" SHOT: EWS, zoom out AT: library
+HEAR: Free. Open source. One of a kind. Odysseus.
+[0:33] SEE: LINK IN BIO over the wall, then a dive into one tile that lands on the first frame, so it loops SHOT: insert, push in AT: library
+HEAR: Link's in the bio. Pick your style.

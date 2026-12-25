@@ -1,0 +1,129 @@
+{
+  "title": "Why the sky is blue but sunsets are red",
+  "for": "shorts",
+  "shape": "9:16",
+  "seconds": 60,
+  "post": "",
+  "level": "first",
+  "created": "2026-12-08",
+  "done": {
+    "light": "2026-12-08",
+    "make": "2026-12-08",
+    "package": "2026-12-08",
+    "edit": "2026-12-08",
+    "sound": "2026-12-08",
+    "finish": "2026-12-08"
+  },
+  "results": [],
+  "answers": {
+    "Where": "shorts",
+    "Length and shape": "60 seconds, 9:16",
+    "asked": "2026-12-08"
+  },
+  "handedIn": {
+    "purpose": "2026-12-08",
+    "idea": "2026-12-08",
+    "research": "2026-12-08",
+    "plan": "2026-12-08",
+    "rights": "2026-12-08",
+    "script": "2026-12-08",
+    "board": "2026-12-08",
+    "look": "2026-12-08",
+    "camera": "2026-12-08",
+    "light": "2026-12-08",
+    "package": "2026-12-08"
+  },
+  "approved": {
+    "purpose": "2026-12-08",
+    "idea": "2026-12-08",
+    "research": "2026-12-08",
+    "plan": "2026-12-08",
+    "rights": "2026-12-08",
+    "script": "2026-12-08",
+    "board": "2026-12-08",
+    "look": "2026-12-08",
+    "camera": "2026-12-08",
+    "light": "2026-12-08",
+    "package": "2026-12-08"
+  },
+  "auto": {
+    "purpose": true,
+    "idea": true,
+    "research": true,
+    "plan": true,
+    "rights": true,
+    "script": true,
+    "board": true,
+    "look": true,
+    "camera": true
+  },
+  "tokensMark": {
+    "session": "e6274d97-fc2d-41d7-9f8e-69efe2d90f02",
+    "line": 9999
+  },
+  "tokens": {
+    "idea": {
+      "fresh": 6067,
+      "reread": 816248,
+      "out": 2323,
+      "turns": 3
+    },
+    "research": {
+      "fresh": 14331,
+      "reread": 1675354,
+      "out": 3604,
+      "turns": 6
+    },
+    "plan": {
+      "fresh": 4999,
+      "reread": 858481,
+      "out": 1789,
+      "turns": 3
+    },
+    "rights": {
+      "fresh": 5092,
+      "reread": 868276,
+      "out": 1712,
+      "turns": 3
+    },
+    "script": {
+      "fresh": 14858,
+      "reread": 2377061,
+      "out": 5367,
+      "turns": 8
+    },
+    "board": {
+      "fresh": 7108,
+      "reread": 914783,
+      "out": 1958,
+      "turns": 3
+    },
+    "look": {
+      "fresh": 1453,
+      "reread": 310788,
+      "out": 560,
+      "turns": 1
+    },
+    "camera": {
+      "fresh": 7533,
+      "reread": 1253226,
+      "out": 2259,
+      "turns": 4
+    },
+    "light": {
+      "fresh": 2087,
+      "reread": 316945,
+      "out": 1148,
+      "turns": 1
+    },
+    "package": {
+      "fresh": 254763,
+      "reread": 13094927,
+      "out": 47469,
+      "turns": 54
+    }
+  },
+  "picks": {
+    "look": "watercolor"
+  }
+}

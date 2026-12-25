@@ -16,3 +16,7 @@ tools/3d-repos/vendor/
 tools/open-generative-ai/vendor/
 tools/vfx-forge/vendor/
 tools/angelo/vendor/
+
+# large optional parts, fetched by scripts/install-odysseus-extras.sh
+.claude/skills/odysseus/vendor/
+.claude/skills/odysseus/scripts/blender/

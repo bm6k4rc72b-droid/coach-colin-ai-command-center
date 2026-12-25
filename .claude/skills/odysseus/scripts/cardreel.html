@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Card reel</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@600;800&family=Playfair+Display:ital,wght@0,700;0,900;1,600&family=Caveat:wght@700&family=Oswald:wght@600&family=Courier+Prime:wght@700&family=EB+Garamond:ital,wght@0,600;1,500&family=Bodoni+Moda:wght@600&display=swap');
+html,body{margin:0;background:#111;overflow:hidden}canvas{display:block}
+</style></head><body><canvas id="c" width="1080" height="1920"></canvas>
+<script src="cardreel.data.js"></script>
+<script>
+// The card reel page (cardreel.mjs copies it into the reel as film.html; never edited per reel). guides/card-reel.md.
+// One layout, from the rules that worked: every card its own real photo filling the top 60 % with a slow push-in toward the face,
+// the line under it, the spoken words three at a time, the payoff on its own card. The look only changes paper, ink, type,
+// the photo treatment, the cut and the grain. Every frame comes from t alone.
+const W = 1080, H = 1920, PH = Math.round(H * 0.6), D = window.REEL, C = D.cards, cv = document.getElementById('c'); let g = cv.getContext('2d');
+const LOOKS = {
+  journal:   { bg: '#1f1b21', ink: '#f4efe6', acc: '#d8b46a', sub: '#9a9298', head: 'Cormorant Garamond', w: 600, filter: 'contrast(1.04) saturate(0.95)', cut: 0, grain: 0.035 },
+  newspaper: { bg: '#efe8d8', ink: '#1b1915', acc: '#9b2d20', sub: '#5d574c', head: 'Playfair Display', w: 900, filter: 'grayscale(1) contrast(1.2)', cut: 0.38, grain: 0.05 },
+  scrapbook: { bg: '#e9dfcc', ink: '#2a2420', acc: '#c0563b', sub: '#6d6259', head: 'Caveat', w: 700, filter: 'sepia(0.22) saturate(0.88) contrast(1.05)', cut: 0.42, grain: 0.04 },
+  film:      { bg: '#121110', ink: '#efe7d6', acc: '#e3a33b', sub: '#8d857a', head: 'Oswald', w: 600, filter: 'sepia(0.45) contrast(1.15) brightness(0.95) saturate(0.8)', cut: 0.34, grain: 0.09 },
+  letter:    { bg: '#f1e7d3', ink: '#2b2118', acc: '#8a2f2a', sub: '#7a6a58', head: 'EB Garamond', w: 600, filter: 'sepia(0.55) contrast(1.05)', cut: 0.45, grain: 0.045 },
+  museum:    { bg: '#1a1d1f', ink: '#f2efe9', acc: '#c9a45c', sub: '#9aa1a3', head: 'Bodoni Moda', w: 600, filter: 'contrast(1.08) saturate(0.92)', cut: 0.5, grain: 0.03 },
+  ledger:    { bg: '#f1ece2', ink: '#141414', acc: '#c0281e', sub: '#6f6a62', head: 'Playfair Display', w: 700, filter: 'grayscale(1) contrast(1.12) brightness(1.03)', cut: 0.32, grain: 0.035 },
+};
+const L = { ...LOOKS[D.look] || LOOKS.journal, ...(D.accent ? { acc: D.accent } : {}) };
+const ST = D.starts, END = ST[ST.length - 1];
+C.forEach((c, i) => { c.i = i; c.t0 = ST[i]; c.t1 = ST[i + 1]; c.d = c.t1 - c.t0; });
+const clamp = x => Math.max(0, Math.min(1, x)), ease = x => { x = clamp(x); return x * x * x * (x * (6 * x - 15) + 10) }, out3 = x => 1 - Math.pow(1 - clamp(x), 3);
+let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const IMG = {}, PROC = {};
+function proc(k) { if (PROC[k] || !IMG[k]) return PROC[k]; const im = IMG[k], s = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s); const x = c.getContext('2d'); x.filter = L.filter; x.drawImage(im, 0, 0, c.width, c.height); return (PROC[k] = c) }
+function wrap(text, font, maxW) { g.font = font; const out = []; let line = ''; for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (g.measureText(t).width > maxW && line) { out.push(line); line = w } else line = t } if (line) out.push(line); return out }
+// the photo: top 60 %, cover-fitted, a slow push-in toward the face (fx, fy in 0..1 of the photo), never past its edges
+function photo(c, k) {
+  const im = proc(c.img); if (!im) { if (!c.num) { g.fillStyle = '#000'; g.fillRect(0, 0, W, PH); return }
+    // a point with no photo: its number, large, in the accent, with a slow push-in like a photo's
+    const z = 1 + 0.06 * ease(k); g.save(); g.translate(W / 2, PH * 0.55); g.scale(z, z); g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    /* lining figures: an old-style 1 reads as a capital I */ g.font = '800 480px Inter, Arial, sans-serif'; g.fillStyle = L.acc; g.fillText(String(c.num), 0, 160);
+    // the label clears the numeral's tail (old-style 3, 4, 5 and 7 hang below the line in some faces)
+    const below = g.measureText(String(c.num)).actualBoundingBoxDescent || 0; g.font = '600 34px Inter'; g.letterSpacing = '8px'; g.fillStyle = L.sub; g.fillText(`${c.num} OF ${c.of}`, 0, 160 + Math.max(100, below + 70)); g.restore();
+    if (D.title) { g.save(); g.textAlign = 'center'; g.font = `${L.w} 84px '${L.head}', Georgia, serif`; g.fillStyle = L.ink; wrap(D.title, g.font, 960).forEach((l, n) => g.fillText(l, W / 2, 170 + n * 92)); g.restore() } return }
+  const z = 1.02 + 0.07 * ease(k), s = Math.max(W / im.width, PH / im.height) * z, w = im.width * s, h = im.height * s;
+  let x = W / 2 - (c.fx ?? 0.5) * w, y = PH * 0.42 - (c.fy ?? 0.35) * h;
+  x = Math.min(0, Math.max(W - w, x)); y = Math.min(0, Math.max(PH - h, y));
+  g.save(); g.beginPath(); g.rect(0, 0, W, PH); g.clip(); g.drawImage(im, x, y, w, h); g.restore();
+  const fade = g.createLinearGradient(0, PH - 160, 0, PH); fade.addColorStop(0, L.bg + '00'); fade.addColorStop(1, L.bg); g.fillStyle = fade; g.fillRect(0, PH - 160, W, 161);
+  if (c.credit) { g.save(); g.font = '600 19px Inter'; g.fillStyle = L.sub; g.textAlign = 'right'; g.fillText(c.credit, W - 36, PH + 30); g.restore() }
+}
+// the card's line, rising in; the payoff card sets it larger in the accent
+function words(c, lt) {
+  const pay = !!c.payoff, size = pay ? 104 : 86, font = `${L.w} ${size}px '${L.head}', Georgia, serif`, ls = wrap(c.big || '', font, 940), lh = size * 1.1;
+  let y = PH + 120 + (pay ? 40 : 0);
+  g.save(); g.font = font; g.textAlign = 'center'; g.fillStyle = pay ? L.acc : L.ink;
+  ls.forEach((l, i) => { const a = c.i === 0 ? 1 : out3((lt - 0.08 - i * 0.09) / 0.32); g.globalAlpha = a; g.fillText(l, W / 2, y + i * lh + (1 - a) * 24) });
+  if (c.small) { g.globalAlpha = c.i === 0 ? 1 : out3((lt - 0.6) / 0.35); g.font = `italic 500 52px '${L.head}', Georgia, serif`; g.fillStyle = pay ? L.ink : L.acc; wrap(c.small, g.font, 900).forEach((l, i) => g.fillText(l, W / 2, y + ls.length * lh + 30 + i * 60)) }
+  g.restore();
+}
+// the spoken words, three at a time, the one being said on an accent block
+function captions(t) {
+  const WD = D.words; if (!WD || !WD.length) return; let i = WD.findIndex(w => t < w.e + 0.05); if (i < 0 || t < WD[i].s - 0.25) return;
+  const first = i - WD[i].c, chunk = WD.slice(first, first + 3).filter(w => w.g === WD[i].g);
+  g.save(); g.font = '800 64px Inter'; g.textAlign = 'left'; const ws = chunk.map(w => g.measureText(w.w).width), gap = 18, tot = ws.reduce((a, b) => a + b, 0) + gap * (chunk.length - 1);
+  let x = W / 2 - tot / 2; const y = H - 150;
+  chunk.forEach((w, n) => { const on = first + n === i; if (on) { g.fillStyle = L.acc; g.fillRect(x - 10, y - 58, ws[n] + 20, 78) } g.fillStyle = on ? '#fff' : L.ink; g.fillText(w.w, x, y); x += ws[n] + gap });
+  g.restore();
+}
+function channel() { if (!D.channel) return; g.save(); g.font = '600 24px Inter'; g.letterSpacing = '7px'; g.textAlign = 'center'; g.fillStyle = 'rgba(255,255,255,0.82)'; g.shadowColor = 'rgba(0,0,0,0.5)'; g.shadowBlur = 8; g.fillText(D.channel.toUpperCase(), W / 2, 90); g.restore() }
+function card(c, lt) { g.fillStyle = L.bg; g.fillRect(0, 0, W, H); photo(c, clamp(lt / Math.max(0.1, c.d))); words(c, lt) }
+const OFF = [0, 1].map(() => { const c = document.createElement('canvas'); c.width = W; c.height = H; return c });
+function into(c, lt, cnv) { const keep = g; g = cnv.getContext('2d'); card(c, lt); g = keep; return cnv }
+const GR = [];
+function grain(t) { if (!L.grain) return; if (!GR.length) for (let n = 0; n < 4; n++) { const c = document.createElement('canvas'); c.width = 540; c.height = 960; const x = c.getContext('2d'), id = x.createImageData(540, 960); for (let i = 0; i < id.data.length; i += 4) { const v = rnd() * 255; id.data[i] = id.data[i + 1] = id.data[i + 2] = v; id.data[i + 3] = 255 } x.putImageData(id, 0, 0); GR.push(c) }
+  g.save(); g.globalAlpha = L.grain; g.globalCompositeOperation = 'overlay'; g.drawImage(GR[Math.floor(t * 24) % 4], 0, 0, W, H); g.restore() }
+function draw(t) {
+  t = Math.min(t, END - 1e-6); const i = C.findIndex(c => t < c.t1), c = C[i < 0 ? C.length - 1 : i], lt = t - c.t0, td = L.cut;
+  if (c.i === 0 || !td || lt >= td) card(c, lt);
+  else { const p = C[c.i - 1], A = into(p, p.d, OFF[0]), B = into(c, lt, OFF[1]), e = ease(lt / td);
+    if (D.look === 'letter') { g.drawImage(A, 0, 0); g.globalAlpha = e; g.drawImage(B, 0, 0); g.globalAlpha = 1 }
+    else if (D.look === 'scrapbook') { g.drawImage(A, 0, 0); g.drawImage(B, 0, H * (1 - e)) }
+    else if (D.look === 'film') { g.drawImage(A, 0, -e * H); g.drawImage(B, 0, H * (1 - e)) }
+    else if (D.look === 'ledger') { g.drawImage(A, 0, 0); g.save(); g.beginPath(); g.rect(0, 0, W * e, H); g.clip(); g.drawImage(B, 0, 0); g.restore(); g.fillStyle = L.acc; g.fillRect(W * e - 14, 0, 14, H) }
+    else { g.drawImage(A, -e * W, 0); g.drawImage(B, W * (1 - e), 0) } }
+  channel(); captions(t); grain(t);
+}
+let ready = null;
+async function setup() {
+  await Promise.all([...new Set(C.map(c => c.img))].map(k => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r() }; i.onerror = r; i.src = 'photos/' + k + '.jpg' })));
+  await Promise.all([`${L.w} 80px '${L.head}'`, `italic 500 40px '${L.head}'`, '800 40px Inter', '600 20px Inter'].map(f => document.fonts.load(f).catch(() => 0)));
+  Object.keys(IMG).forEach(proc);
+}
+window.film = { seconds: END, smooth: true, draw: async t => { if (!ready) ready = setup(); await ready; draw(t) } };
+</script></body></html>

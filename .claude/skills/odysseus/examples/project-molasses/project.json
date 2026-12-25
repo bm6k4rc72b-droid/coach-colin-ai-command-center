@@ -1,0 +1,32 @@
+{
+  "title": "The Boston molasses flood",
+  "for": "shorts",
+  "shape": "9:16",
+  "seconds": 30,
+  "post": {
+    "date": "2027-01-15",
+    "said": "the 15th, the anniversary"
+  },
+  "level": "first",
+  "created": "2026-12-04",
+  "done": {
+    "light": "2026-12-05",
+    "edit": "2026-12-05",
+    "sound": "2026-12-05",
+    "publish": "2026-12-05",
+    "promote": "2026-12-05",
+    "make": "2026-12-05"
+  },
+  "results": [
+    {
+      "date": "2026-12-05",
+      "views": 4800,
+      "retention": 71,
+      "note": "EXAMPLE NUMBERS, not a real upload: they show the shape of a log entry"
+    }
+  ],
+  "picks": {
+    "look": "risograph",
+    "hook": "a real disaster that sounds like a joke"
+  }
+}

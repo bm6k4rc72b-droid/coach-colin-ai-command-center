@@ -1,0 +1,283 @@
+{
+  "hook": {
+    "name": "Triple hook",
+    "beats": [
+      ["Context", 0.15, "Say and show what the video is about in the first half of the first sentence. Voice, picture and on-screen text all say the same thing."],
+      ["Lean", 0.45, "One or two sentences that push the viewer one way: a number, a pain, a benefit or a shock."],
+      ["Snapback", 0.4, "Pull them the other way: 'but that is not the strange part'. Change the picture hard at the same moment."]
+    ]
+  },
+  "methods": {
+    "simple": {
+      "name": "Hook, middle, payoff",
+      "level": "first video",
+      "for": "anything short when you are starting out",
+      "beats": [
+        ["Middle", 0.7, "The thing itself: three steps, three facts or one short story. One idea per sentence."],
+        ["Payoff", 0.22, "Give what the hook promised. Make it the best line."],
+        ["Next", 0.08, "One line: what to watch next, or a question to answer in the comments."]
+      ]
+    },
+    "open-close": {
+      "name": "Open and close loops",
+      "level": "getting good",
+      "for": "Shorts, Reels and TikTok that must hold every line; talking heads, podcasts, stories told in short lines (guides/script.md, \"Open and close loops\")",
+      "loop": [
+        ["Open", 0.45, "One short line that makes them go 'wait, what?': a fact with a piece missing. Mark it [OPEN: x]."],
+        ["Close and reopen", 0.55, "Answer it in one line, and let that answer itself open the next 'wait, what?'. Mark [CLOSE: x] [OPEN: y]."]
+      ],
+      "loopSeconds": 3.5,
+      "end": [
+        ["Payoff", 0.7, "Close the last loop with the biggest answer, or turn it on the viewer: they stayed, so it worked."],
+        ["Next", 0.3, "One line: follow, or the next video's open question."]
+      ],
+      "endShare": 0.2
+    },
+    "modern-arc": {
+      "name": "Modern story arc (loops)",
+      "level": "getting good",
+      "for": "Shorts, Reels and TikTok that must hold every second; also long videos, one loop per section",
+      "loop": [
+        ["Stakes", 0.25, "Someone to root for, something to lose, and a clock."],
+        ["Question", 0.2, "The one question the viewer now needs answered."],
+        ["Headfake", 0.3, "The answer they expect, then the opposite. Biggest picture change here."],
+        ["Rehook", 0.25, "Answer part of it and open the next question at once."]
+      ],
+      "loopSeconds": 12,
+      "end": [["Payoff", 0.85, "Close the last loop with the strongest reveal."], ["Next", 0.15, "Tease the next video in one line."]],
+      "endShare": 0.15
+    },
+    "explainer-curve": {
+      "name": "Explainer curve",
+      "level": "getting good",
+      "for": "how and why videos: how a thing works, why a thing happened",
+      "beats": [
+        ["Declare", 0.05, "Say the big claim plainly."],
+        ["Assess", 0.15, "Why it matters, with one exact number."],
+        ["Isolate", 0.17, "Zoom in on the one part that explains it."],
+        ["Process", 0.3, "The mechanism step by step. The longest and deepest part."],
+        ["Build", 0.2, "Put the parts back together; the picture grows. Then the twist and the fix: state the twist itself, with its number or picture, never a stock line like \"But here's the catch\" (guides/humanize.md, pattern 4)."],
+        ["Reveal", 0.13, "The payoff, then a yes or no question and the next video."]
+      ]
+    },
+    "three-act": {
+      "name": "Three acts",
+      "level": "first video",
+      "for": "stories with a person who wants something",
+      "beats": [
+        ["Setup", 0.25, "Who, where, what they want. End on the event that changes everything."],
+        ["Confrontation", 0.5, "They try, it gets harder. At the middle, a reversal. End at the lowest point."],
+        ["Resolution", 0.25, "The final try, the result, and what changed."]
+      ]
+    },
+    "story-circle": {
+      "name": "Story circle",
+      "level": "getting good",
+      "for": "character stories, mini docs, brand stories",
+      "beats": [
+        ["You", 0.1, "A person in their comfort zone."],
+        ["Need", 0.1, "They want something."],
+        ["Go", 0.12, "They enter a strange situation."],
+        ["Search", 0.16, "They adapt and struggle."],
+        ["Find", 0.12, "They get what they wanted."],
+        ["Take", 0.16, "They pay a heavy price for it."],
+        ["Return", 0.12, "They go back to the start."],
+        ["Change", 0.12, "They are different now. Show it."]
+      ]
+    },
+    "heros-journey": {
+      "name": "Hero's journey (short form)",
+      "level": "pro",
+      "for": "epic stories, history, myths, long documentaries",
+      "beats": [
+        ["Ordinary world", 0.08, "Life before."],
+        ["Call", 0.07, "Something asks them to leave."],
+        ["Refusal and mentor", 0.08, "Doubt, then help."],
+        ["Crossing", 0.07, "No way back."],
+        ["Tests and allies", 0.18, "Trials that teach."],
+        ["Ordeal", 0.14, "The worst moment; something dies, even an idea."],
+        ["Reward", 0.1, "What they won."],
+        ["Road back", 0.1, "The price of coming home."],
+        ["Return changed", 0.18, "Home again, different, with a gift for others."]
+      ]
+    },
+    "kishotenketsu": {
+      "name": "Kishotenketsu (four parts, no fight)",
+      "level": "getting good",
+      "for": "calm, surprising or poetic videos with no villain",
+      "beats": [
+        ["Ki: introduce", 0.25, "Show the world."],
+        ["Sho: develop", 0.25, "Go deeper into it."],
+        ["Ten: twist", 0.25, "Something unrelated or unexpected appears."],
+        ["Ketsu: join", 0.25, "Show how the twist and the world fit together."]
+      ]
+    },
+    "but-therefore": {
+      "name": "But and therefore chain",
+      "level": "getting good",
+      "for": "any story or explainer that feels like a list",
+      "beats": [
+        ["Start", 0.12, "What someone wanted."],
+        ["But", 0.18, "What went wrong."],
+        ["Therefore", 0.18, "What they did about it."],
+        ["But", 0.18, "Why that made it worse."],
+        ["Therefore", 0.18, "The bigger move."],
+        ["So", 0.16, "How it ended and what it means."]
+      ]
+    },
+    "pas": {
+      "name": "Problem, agitate, solve",
+      "level": "first video",
+      "for": "adverts, product videos, offers",
+      "beats": [
+        ["Problem", 0.25, "Name the pain in the viewer's own words."],
+        ["Agitate", 0.3, "Show what it costs them: time, money, pride."],
+        ["Solve", 0.3, "Show the fix working. Show, do not claim."],
+        ["Ask", 0.15, "One clear thing to do next."]
+      ]
+    },
+    "before-after": {
+      "name": "Before, after, bridge",
+      "level": "first video",
+      "for": "transformations: rooms, bodies, skills, businesses",
+      "beats": [
+        ["Before", 0.25, "Exactly how it was. Make it real."],
+        ["After", 0.25, "Show the result early; it is the hook's proof."],
+        ["Bridge", 0.4, "How it got from one to the other, step by step."],
+        ["Ask", 0.1, "What the viewer can do now."]
+      ]
+    },
+    "countdown": {
+      "name": "Ranked list, best last",
+      "level": "first video",
+      "for": "top 5s, tools, places, mistakes",
+      "beats": [
+        ["Rule", 0.08, "How you ranked them, in one line."],
+        ["Items", 0.74, "Each item: name, one proof, one surprise. Each one stronger than the last."],
+        ["Number one", 0.18, "The best, with the longest time and biggest picture."]
+      ]
+    },
+    "myth-fact": {
+      "name": "Myth, then fact",
+      "level": "first video",
+      "for": "busting a belief, science, history, health with care",
+      "beats": [
+        ["Myth", 0.2, "The belief, said as if it were true."],
+        ["Why we believe it", 0.2, "Where it comes from. Be fair."],
+        ["Fact", 0.35, "The truth, with the source on screen."],
+        ["So what", 0.25, "What to do differently now."]
+      ]
+    },
+    "tutorial": {
+      "name": "Tutorial",
+      "level": "first video",
+      "for": "how to make or fix something",
+      "beats": [
+        ["Result first", 0.12, "Show the finished thing."],
+        ["You need", 0.08, "Tools and time, on screen."],
+        ["Steps", 0.6, "One step per shot. Say the step, show the step."],
+        ["Common mistake", 0.12, "The one thing that goes wrong, and the fix."],
+        ["Result again", 0.08, "The finished thing, and what to try next."]
+      ]
+    },
+    "mystery": {
+      "name": "Mystery",
+      "level": "getting good",
+      "for": "true crime, unsolved history, strange places",
+      "beats": [
+        ["The odd fact", 0.12, "The thing that should not be."],
+        ["Clue one", 0.18, "Something found."],
+        ["Clue two", 0.18, "Something that does not fit."],
+        ["False answer", 0.18, "The answer everyone believed. Make it convincing."],
+        ["Real answer", 0.24, "What the clues really show."],
+        ["Echo", 0.1, "Return to the first odd fact; now it makes sense."]
+      ]
+    },
+    "essay": {
+      "name": "Video essay",
+      "level": "pro",
+      "for": "arguments, analysis, culture, film and game essays",
+      "beats": [
+        ["Thesis", 0.1, "Your claim, which a smart person could disagree with."],
+        ["Evidence one", 0.2, "Your best example."],
+        ["Evidence two", 0.2, "A different kind of example."],
+        ["Strongest objection", 0.18, "The best case against you, said fairly."],
+        ["Answer", 0.17, "Why your claim still stands, or how it changes."],
+        ["Conclusion", 0.15, "What this means beyond the topic."]
+      ]
+    },
+    "escalation": {
+      "name": "Comedy escalation",
+      "level": "getting good",
+      "for": "sketches, skits, funny shorts",
+      "beats": [
+        ["Normal", 0.15, "A normal situation and one odd rule."],
+        ["Bigger", 0.25, "The rule causes a small problem."],
+        ["Bigger again", 0.3, "Then a bigger one. Same rule, higher stakes."],
+        ["Top", 0.2, "The biggest version."],
+        ["Button", 0.1, "A small last joke that calls back to the start."]
+      ]
+    },
+    "vsl": {
+      "name": "Sales video (VSL)",
+      "level": "getting good",
+      "for": "one offer sold in 2 to 12 minutes: a course, a service, a product page, a landing page; people arrive from an ad or a link (guides/ads.md, \"A sales video that is watched to the end\")",
+      "beats": [
+        ["Who and what", 0.06, "Say who this is for, the one result, and who should leave now. No name, no thanks for watching."],
+        ["The problem, lived", 0.14, "One real person's day with it, in their words. A detail only they would know."],
+        ["Why it is not their fault", 0.1, "What they already tried and why it could not work."],
+        ["The one new idea", 0.15, "The mechanism: why this works when those did not. Show it, on screen, once."],
+        ["Proof", 0.18, "A real result with its number, name and date, then a second one from a different kind of buyer. [YOU: which ones may be shown?]"],
+        ["The offer", 0.15, "Exactly what they get, in order, then the price said out loud. Never leave the price for the page."],
+        ["The doubt", 0.1, "The strongest reason not to buy, said fairly, then answered."],
+        ["The risk", 0.05, "The guarantee in one line, only if it is real: what they do and what they get back."],
+        ["The step", 0.07, "One thing to do, what happens the minute after, and a deadline only if there is one."]
+      ]
+    },
+    "verdict-first": {
+      "name": "Verdict first (review)",
+      "level": "first video",
+      "for": "reviews and comparisons",
+      "beats": [
+        ["Verdict", 0.1, "Say who it is for and who should skip it."],
+        ["Best thing", 0.25, "Shown, not said."],
+        ["Worst thing", 0.25, "Be honest; it is why they trust you."],
+        ["Compared", 0.25, "Against the one thing they would buy instead."],
+        ["Verdict again", 0.15, "Who should get it, in one line."]
+      ]
+    },
+    "journey": {
+      "name": "Day or journey",
+      "level": "first video",
+      "for": "vlogs, travel, day in the life, route videos",
+      "beats": [
+        ["Goal", 0.12, "Where we are going or what must get done today."],
+        ["Leg one", 0.22, "Start and the first small problem."],
+        ["Leg two", 0.26, "The hardest part."],
+        ["Leg three", 0.24, "The surprise along the way."],
+        ["Arrival", 0.16, "Got there or not, and what it meant."]
+      ]
+    },
+    "sparkline": {
+      "name": "What is, what could be",
+      "level": "pro",
+      "for": "talks, pitches, causes, brand films",
+      "beats": [
+        ["What is", 0.2, "The world now."],
+        ["What could be", 0.2, "The better world."],
+        ["What is", 0.2, "The hard truth that stands in the way."],
+        ["What could be", 0.2, "How we get there."],
+        ["New bliss", 0.2, "The call to act, and the picture of the result."]
+      ]
+    }
+  },
+  "slop": [
+    "let's dive in", "dive into", "delve", "in today's fast-paced world", "in a world where", "buckle up", "game-changer", "game changer",
+    "unlock the secrets", "unleash", "tapestry", "testament to", "it's important to note", "without further ado", "stay tuned",
+    "smash that like button", "embark on a journey", "the ever-evolving", "ever-changing landscape", "navigate the complexities",
+    "a deep dive", "elevate your", "revolutionize", "seamlessly", "cutting-edge", "harness the power", "the world of",
+    "in conclusion", "at the end of the day", "it goes without saying", "you won't believe", "mind-blowing", "secrets of",
+    "here's the thing", "the truth is", "imagine a world", "picture this", "plays a crucial role", "a crucial role",
+    "not just", "more than just", "hidden gem", "whether you're a", "look no further", "ultimate guide", "landscape of"
+  ]
+}

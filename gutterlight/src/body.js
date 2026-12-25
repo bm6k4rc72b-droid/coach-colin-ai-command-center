@@ -1,8 +1,8 @@
 // People: loads the sculpted cast, lights each one from whatever burns nearest, and plays recordings of real movement on them.
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, rnd, damp, wrap, file, unzip, AIR, airy, stack, TIER } from './core.js';
 import { scene, emitters, City , SAFE } from './city.js';
-export const GEO = {}, HEAD = {}, CLIP = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
-async function models(n) {
+export const GEO = {}, HEAD = {}, CLIP = {}, SKIN = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
+export async function models(n) {
   const buf = await unzip(await file(n)), hl = new DataView(buf).getUint32(0, true), HD = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), base = 4 + hl, al = n => n + (-n & 3); Object.assign(HEAD, HD);
   for (const k in HD) {
     const e = HD[k], n = e.n, g = new THREE.BufferGeometry(); let o = base + e.o; const take = (T, m) => { const a = new T(buf, o, n * m); o += al(n * m * T.BYTES_PER_ELEMENT); return a; }, P = take(Uint16Array, 3), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; p[i] = e.lo[a] + P[i] / 65535 * (e.hi[a] - e.lo[a]); }
@@ -11,15 +11,38 @@ async function models(n) {
     g.setIndex(new THREE.BufferAttribute(e.wide ? new Uint32Array(buf, o, e.t * 3) : new Uint16Array(buf, o, e.t * 3), 1)); g.computeBoundingSphere(); GEO[k] = g;
   }
 }
+// ---- the people of Raven's Creed: each one is its own small file with pictures, fetched the first time somebody needs them
+const texOf = async (buf, [o, l, f], srgb) => { const S = TIER ? 1024 : 512, im = await createImageBitmap(new Blob([new Uint8Array(buf, o, l)], { type: 'image/' + f }), { resizeWidth: S, resizeHeight: S, resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' }), t = new THREE.Texture(im); t.flipY = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; if (srgb) t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; return t; };
+const WANT = {}; export const wear = (...L) => Promise.all(L.flat().map(k => HEAD[k] ? 1 : WANT[k] ||= (async () => {
+  if (k === 'gear') return models('cast/gear.bin'); const r = await fetch('assets/cast/' + k + '.bin'); if (!r.ok) throw new Error(k + ' ' + r.status); const buf = await unzip(await r.arrayBuffer()), hl = new DataView(buf).getUint32(0, true), HD = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl))), base = 4 + hl;
+  for (const q in HD) {
+    const e = HD[q], n = e.n, g = new THREE.BufferGeometry(), cut = (o, T, m) => new T(buf.slice(base + o, base + o + n * m * T.BYTES_PER_ELEMENT)), P = cut(e.oP, Uint16Array, 3), p = new Float32Array(n * 3); for (let i = 0; i < n * 3; i++) { const a = i % 3; p[i] = e.lo[a] + P[i] / 65535 * (e.hi[a] - e.lo[a]); }
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.BufferAttribute(cut(e.oN, Int8Array, 3), 3, true)); g.setAttribute('uv', new THREE.BufferAttribute(cut(e.oU, Float32Array, 2), 2)); if (e.rig) { g.setAttribute('skinIndex', new THREE.BufferAttribute(cut(e.oI, Uint8Array, 4), 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(cut(e.oW, Uint8Array, 4), 4, true)); }
+    const T = e.wide ? Uint32Array : Uint16Array; g.setIndex(new THREE.BufferAttribute(new T(buf.slice(base + e.oT, base + e.oT + e.t * 3 * T.BYTES_PER_ELEMENT)), 1)); g.computeBoundingSphere(); const x = {}; await Promise.all(Object.entries(e.tex).map(async ([m, v]) => { if (v) x[m] = await texOf(buf, [base + v[0], v[1], v[2]], m === 'map' || m === 'emi'); })); GEO[q] = g; SKIN[q] = { e, x }; HEAD[q] = e;
+  } })()));
+// their pictures, lit by the same street: nearest neon, rain on the cloth, lightning overhead
+export function skin(k, o = {}) {
+  const { e, x } = SKIN[k], u = lights(o), m = new THREE.MeshStandardMaterial({ map: x.map, normalMap: x.nrm || null, roughnessMap: x.orm || null, metalnessMap: x.orm || null, roughness: 1, metalness: x.orm ? 1 : .1, side: THREE.DoubleSide, envMapIntensity: .8 }); m.color.setScalar((e.mul || 1) * (o.lift || 1.25)); if (o.tint) m.color.multiply(new THREE.Color(...o.tint)); const gl = o.glow || e.glow; if (x.emi && gl) { m.emissiveMap = x.emi; m.emissive.setRGB(gl[0], gl[1], gl[2]).multiplyScalar(gl[3]); } m.u = u;
+  m.onBeforeCompile = s => {
+    airy(s); Object.assign(s.uniforms, binds(u)); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vP;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP = position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', SAFE); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vP; uniform vec3 uFl, uHue, uAmb, uKd[3], uKc[3]; uniform float uHueK, uLamp, uGhost;')
+      .replace('#include <color_fragment>', `#include <color_fragment>\n float dr = smoothstep(.50, .74, vn(vP.xy * vec2(46., 7.) + vec2(vP.z * 40., uT * .8))); diffuseColor.rgb *= .88; if (uGhost > 0. && h21(floor(gl_FragCoord.xy)) < uGhost) discard;`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, .22, .28 + .3 * dr);')
+      .replace('#include <lights_fragment_begin>', KEYS).replace('#include <lights_fragment_end>', FILL).replace('#include <opaque_fragment>', `float rm = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); vec3 cw = diffuseColor.rgb; outgoingLight += rm * (uKc[0] * .06 + uKc[1] * .05 + vec3(.014, .032, .036) + uBeacon * vec3(.0, .10, .09)) * (cw * 2. + .22); outgoingLight += uFl; outgoingLight = min(outgoingLight, vec3(30.)); if (!(dot(outgoingLight, vec3(1.)) < 1e3)) outgoingLight = cw * .1;\n#include <opaque_fragment>`);
+  }; m.customProgramCacheKey = () => 'skin'; return m;
+}
+const lights = o => o.u || { flash: { value: new THREE.Color(0, 0, 0) }, hue: { value: new THREE.Color(1, 1, 1) }, hueK: { value: o.hue ? 1 : 0 }, lamp: { value: 1 }, ghost: { value: 0 }, amb: { value: new THREE.Color(.03, .05, .055) }, kd: { value: [V3(0, 1, 0), V3(0, 1, 0), V3(0, 1, 0)] }, kc: { value: [V3(), V3(), V3()] } }, binds = u => ({ uFl: u.flash, uHue: u.hue, uHueK: u.hueK, uLamp: u.lamp, uGhost: u.ghost, uAmb: u.amb, uKd: u.kd, uKc: u.kc });
+const KEYS = `#include <lights_fragment_begin>
+ { IncidentLight kl; for (int i = 0; i < 3; i++) { kl.direction = normalize((viewMatrix * vec4(uKd[i], 0.)).xyz); kl.color = uKc[i]; kl.visible = true; RE_Direct(kl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } }`, FILL = `#include <lights_fragment_end>\n float upn = (vec4(normal, 0.) * viewMatrix).y * .5 + .5; reflectedLight.indirectDiffuse = diffuseColor.rgb * (uAmb * (.5 + .7 * upn) + uFlash * vec3(.5, .7, .8) * upn); reflectedLight.indirectSpecular *= .35 + 1.4 * dot(uAmb, vec3(1.));`;
 export async function loadPeople() {
   const mv = file('moves.bin').then(b => { const hl = new DataView(b).getUint32(0, true), h = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))); MW = h.w; MI = new Int16Array(b, 4 + hl); for (const [n, s, l, lp, h2, lb] of h.acts) CLIP[n] = { s, l, lp, hit: h2 / 30, T: (l - 1) / 30, limb: lb }; });
   await Promise.all([mv, ...['hero.bin', 'watch.bin', 'heavy.bin', 'provost.bin'].map(models), stack('cloth_c.webp', 5, 512, TIER ? 512 : 256, 1).then(t => clothC = t), stack('cloth_n.webp', 5, 512, TIER ? 512 : 256, 0).then(t => clothN = t)]);
 }
 export function paint(o = {}) {
-  const u = { flash: { value: new THREE.Color(0, 0, 0) }, hue: { value: new THREE.Color(1, 1, 1) }, hueK: { value: o.hue ? 1 : 0 }, lamp: { value: 1 }, ghost: { value: 0 }, amb: { value: new THREE.Color(.03, .05, .055) }, kd: { value: [V3(0, 1, 0), V3(0, 1, 0), V3(0, 1, 0)] }, kc: { value: [V3(), V3(), V3()] } };
+  const u = lights(o);
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: .8 }); m.u = u;
   m.onBeforeCompile = s => {
-    airy(s); Object.assign(s.uniforms, { uFl: u.flash, uHue: u.hue, uHueK: u.hueK, uLamp: u.lamp, uGhost: u.ghost, uAmb: u.amb, uKd: u.kd, uKc: u.kc, tClC: { value: clothC }, tClN: { value: clothN } });
+    airy(s); Object.assign(s.uniforms, { ...binds(u), tClC: { value: clothC }, tClN: { value: clothN } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aM; varying vec4 vM; varying vec3 vP, vPN;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvM = aM; vP = ${o.cape ? 'vec3(uv * vec2(1.3, 1.2), 0.)' : 'position'}; vPN = ${o.cape ? 'vec3(0., 0., 1.)' : 'normal'};`);
     s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', SAFE); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; varying vec4 vM; varying vec3 vP, vPN; uniform sampler2DArray tClC, tClN; uniform vec3 uFl, uHue, uAmb, uKd[3], uKc[3]; uniform float uHueK, uLamp, uGhost;
 vec3 slopeP(vec3 N, vec3 p, vec2 uv, vec2 sl){ vec3 a = dFdx(p), b = dFdy(p); vec2 c = dFdx(uv), d = dFdy(uv); vec3 e = cross(b, N), f = cross(N, a); vec3 T = e * c.x + f * d.x, B = e * c.y + f * d.y; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); return normalize(N + (T * sl.x - B * sl.y) * k); }`)
@@ -28,9 +51,7 @@ vec3 slopeP(vec3 N, vec3 p, vec2 uv, vec2 sl){ vec3 a = dFdx(p), b = dFdy(p); ve
  vec2 uvq = q * sc; vec3 tc = texture(tClC, vec3(uvq, ly)).rgb, tn = texture(tClN, vec3(uvq, ly)).rgb; float tl = dot(tc, vec3(.33)); if (fE < .3) cw *= mix(1., clamp(tl * (ly < .5 ? 5.5 : ly < 1.5 ? 4.6 : ly < 2.5 ? 4.6 : 3.4), .35, 1.8), k * .8); fR = clamp(mix(fR, tn.z, k * .45), .08, 1.);
  float dr = smoothstep(.50, .74, vn(vP.xy * vec2(46., 7.) + vec2(vP.z * 40., uT * .8))), wetb = .62; fR = mix(fR, .20, wetb * (.45 + .4 * dr) * (skin ? .5 : 1.)); cw *= 1. - .22 * wetb; if (uHueK > .5 && fE > .3) cw = uHue; diffuseColor.rgb = cw; if (uGhost > 0. && h21(floor(gl_FragCoord.xy)) < uGhost) discard;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = fR;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = fM;').replace('#include <normal_fragment_maps>', 'normal = slopeP(normal, -vViewPosition, uvq, (tn.xy * 2. - 1.) * k * .9 + vec2(0., dr * .06));')
-      .replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>
- { IncidentLight kl; for (int i = 0; i < 3; i++) { kl.direction = normalize((viewMatrix * vec4(uKd[i], 0.)).xyz); kl.color = uKc[i]; kl.visible = true; RE_Direct(kl, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight); } }`)
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n float upn = (vec4(normal, 0.) * viewMatrix).y * .5 + .5; reflectedLight.indirectDiffuse = diffuseColor.rgb * (uAmb * (.5 + .7 * upn) + uFlash * vec3(.5, .7, .8) * upn); reflectedLight.indirectSpecular *= .35 + 1.4 * dot(uAmb, vec3(1.));`)
+      .replace('#include <lights_fragment_begin>', KEYS).replace('#include <lights_fragment_end>', FILL)
       .replace('#include <opaque_fragment>', `float rm = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.2); outgoingLight += rm * (uKc[0] * .035 + uKc[1] * .035 + vec3(.012, .028, .032) + uBeacon * vec3(.0, .10, .09)) * (cw * 2. + .25); outgoingLight += cw * step(.2, fE) * fE * 5.5 * uLamp + uFl; outgoingLight = min(outgoingLight, vec3(30.)); if (!(dot(outgoingLight, vec3(1.)) < 1e3)) outgoingLight = diffuseColor.rgb * .1;\n#include <opaque_fragment>`);
   }; m.customProgramCacheKey = () => 'body' + (o.cape ? 1 : 0); return m;
 }
@@ -42,7 +63,7 @@ const T1 = new Float32Array(55), T2 = new Float32Array(55);
 export const bodies = new Set();
 export class Body {
   constructor(model, o = {}) {
-    const e = HEAD[model]; this.g = new THREE.Group(); this.inner = new THREE.Group(); this.g.add(this.inner); this.mat = paint(o); this.b = {}; const bones = Object.keys(e.rig).map(k => { const b = this.b[k] = new THREE.Bone(), [x, y, z, p] = e.rig[k], q = p ? e.rig[p] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); if (p) this.b[p].add(b); return b; });
+    const e = HEAD[model]; this.g = new THREE.Group(); this.inner = new THREE.Group(); this.g.add(this.inner); this.model = model; this.mat = SKIN[model] ? skin(model, o) : paint(o); this.wm = SKIN[model] ? paint({ u: this.mat.u }) : this.mat; this.b = {}; const bones = Object.keys(e.rig).map(k => { const b = this.b[k] = new THREE.Bone(), [x, y, z, p] = e.rig[k], q = p ? e.rig[p] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); if (p) this.b[p].add(b); return b; });
     this.mesh = new THREE.SkinnedMesh(GEO[model], this.mat); this.mesh.add(this.b.hips); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.inner.add(this.mesh); scene.add(this.g); this.s = o.s || 1; this.g.scale.setScalar(this.s); this.th = e.rig.thL[1]; this.hy = e.rig.hips[1]; this.fy = e.rig.ftL[1];
     this.pos = this.g.position; this.ry = 0; this.sp = 0; this.dir = 0; this.ph = random(); this.set = { idle: 'idle', walk: 'walk', jog: 'jog', run: 'sprint', ...(o.set || {}) }; this.P = new Float32Array(55); this.F = new Float32Array(55); this.fw = 0; this.ft = 1; this.act = null; this.over = null; this.lean = V3(); this.jolt = V3(); this.jv = V3(); this.ground = 1; this.look = null; this.lk = 0; this.key = ''; this.hung = []; this.amb = new THREE.Color(); this.el = random() * .3; sample(CLIP.idle, random(), this.P); bodies.add(this);
   }
@@ -70,8 +91,8 @@ export class Body {
   }
   light(dt) { this.el -= dt; if (this.el < 0) { this.el = .12; const E = emitters(this.pos, 4); this.E = E; } const u = this.mat.u, E = this.E; if (!E) return; const k = min(1, dt * 9); let r = 0, g = 0, b = 0; for (let i = 0; i < 4; i++) { const e = E[i], w = e.v; r += e.c[0] * w; g += e.c[1] * w; b += e.c[2] * w; if (i < 3) { va.set(e.p.x - this.pos.x, e.p.y - this.pos.y - 1.1, e.p.z - this.pos.z).normalize(); u.kd.value[i].lerp(va, k); const q = min(w * 2.6, 3.6); va.set(e.c[0] * q, e.c[1] * q, e.c[2] * q); u.kc.value[i].lerp(va, k); } } const a = u.amb.value, z = this.dim ?? 1; a.r = lerp(a.r, (.050 + r * .20) * z, k); a.g = lerp(a.g, (.095 + g * .20) * z, k); a.b = lerp(a.b, (.108 + b * .20) * z, k); const f = u.flash.value; f.multiplyScalar(exp(-dt * 14)); }
   at(n, x = 0, y = 0, z = 0, out = V3()) { return out.set(x, y, z).applyMatrix4(this.b[n].matrixWorld); }
-  arm(n, bone = 'hdR', p = [0, -.075, .02], r = [1.45, 0, 0], o = {}) { const m = new THREE.Mesh(GEO[n], o.mat || this.mat); m.position.set(...p); m.rotation.set(...r); m.castShadow = true; m.frustumCulled = false; this.b[bone].add(m); this.hung.push(m); return m; }
-  gone() { scene.remove(this.g); this.mat.dispose(); this.mesh.skeleton.dispose(); bodies.delete(this); }
+  arm(n, bone = 'hdR', p = [0, -.075, .02], r = [1.45, 0, 0], o = {}) { const m = new THREE.Mesh(GEO[n], o.mat || this.wm); m.position.set(...p); m.rotation.set(...r); m.castShadow = true; m.frustumCulled = false; this.b[bone].add(m); this.hung.push(m); return m; }
+  gone() { scene.remove(this.g); this.mat.dispose(); if (this.wm !== this.mat) this.wm.dispose(); this.mesh.skeleton.dispose(); bodies.delete(this); }
 }
 // ---- the storm cape: a sheet of points on springs, pinned at the shoulders, dragged by wind and pushed out by the body
 export class Cape {

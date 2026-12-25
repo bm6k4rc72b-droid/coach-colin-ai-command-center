@@ -1,0 +1,5 @@
+interface:
+  display_name: "Odysseus"
+  short_description: "Pictures and films in thousands of art styles"
+  brand_color: "#C9300F"
+  default_prompt: "Use $odysseus to make a 30 second stick figure video about why you cannot tickle yourself."

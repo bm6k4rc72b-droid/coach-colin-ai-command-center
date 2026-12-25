@@ -1,0 +1,59 @@
+{
+  "about": "Repos Odysseus never recommends, installs or reads into an agent, each with the reason. vet.mjs and toolbox.mjs read this list. Add a repo with its reason; remove one only with the owner's yes.",
+  "repos": [
+    {
+      "repo": "x1xhlol/system-prompts-and-models-of-ai-tools",
+      "why": "leaked system prompts and tool definitions taken from commercial AI products; nothing in it is ours to use, and copying it puts the maker's work on stolen text",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "cheaper-inference/OmniRoute",
+      "why": "routes requests through free tiers and subscriptions with a stealth layer that disguises the client (TLS fingerprint impersonation); that breaks provider terms and can get the maker's accounts banned",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "router-for-me/CLIProxyAPI",
+      "why": "turns consumer logins (Claude Code, ChatGPT, Gemini CLI) into a shared API with several accounts in rotation; breaks the providers' terms and risks the maker's accounts",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "elder-plinius/CL4R1T4S",
+      "why": "leaked system prompts, and its README carries a hidden instruction aimed at any AI that reads it; never read it into an agent",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "Wei-Shaw/sub2api",
+      "why": "shares consumer subscriptions between several people as one API; its own README warns it may break provider terms, so the maker's accounts are at risk",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "chatanywhere/GPT_API_free",
+      "why": "a third-party relay: every prompt and key passes through someone else's servers, and cheap access to paid models has no clear right behind it",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "zhaoxuya520/reverse-skill",
+      "why": "routes agents to EDR bypass, exploit and red-team attack playbooks and auto-installs reverse-engineering tools, and its README gives orders to any AI reading it; far outside making films and unsafe to load",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "decolua/9router",
+      "why": "logs into subscription accounts by OAuth, refreshes their tokens and rotates several accounts per provider; breaks provider terms and puts the maker's accounts and keys at risk",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    },
+    {
+      "repo": "guillaumemeyer/watermarks-remover",
+      "why": "strips AI provenance (SynthID, C2PA content credentials, hidden marks) so AI work passes as human-made; Odysseus labels AI work, it never hides it",
+      "checked": "2026-12-10",
+      "source": "GitHub Ranking AI, Top 100 Claude"
+    }
+  ]
+}

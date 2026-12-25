@@ -1,0 +1,157 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Risograph explainer: why your ears pop on a plane. Three ink drums (yellow, fluorescent pink, teal) print on cool white paper.
+// Every tint is a real dot screen, overprints make the extra colours, and the air itself is a halftone: the bigger the dot, the higher the pressure.
+// Score at 120 bpm: cuts on bar lines, plates press on half beats, the pop lands on the bar at 16 s.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 12 }), c = K.c, { hash, clamp, mix, prog } = K;
+const cv = document.querySelector('canvas'), W = cv.width, H = cv.height, S = W / 1920;
+const INK = { y: '#ffd400', p: '#ff4aa5', t: '#00808c' }, ORDER = ['y', 'p', 't'], PRESS = { y: 0, p: .25, t: .5 };
+const FONT = 'Bahnschrift, "Bahnschrift Condensed", "Arial Narrow", sans-serif';
+const rng = seed => { let s = seed * 7919 % 2147483647 || 1; return () => (s = s * 16807 % 2147483647) / 2147483647 };
+const mk = (w, h) => { const e = document.createElement('canvas'); e.width = w; e.height = h; return e };
+const plate = {}; for (const k of ORDER) plate[k] = mk(W, H).getContext('2d');
+
+// cool white stock with fibres and specks, made once
+const paper = mk(W, H); { const g = paper.getContext('2d'), r = rng(3); g.fillStyle = '#f2f3ef'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 2600; i++) { const x = r() * W, y = r() * H, a = r() * 6.3, l = (4 + r() * 14) * S; g.strokeStyle = `rgba(80,86,90,${.04 + r() * .05})`; g.lineWidth = S * .8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke() }
+  for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(50,55,60,${r() * .14})`; g.fillRect(r() * W, r() * H, S * 1.3, S * 1.3) } }
+// ink that did not take: soft thin patches, roller streaks and pinholes. Three pulls, one per frame in turn.
+const voids = [0, 1, 2].map(v => { const e = mk(W >> 1, H >> 1), g = e.getContext('2d'), r = rng(11 + v * 5), s = S / 2;
+  for (let i = 0; i < 60; i++) { const x = r() * e.width, y = r() * e.height, rad = (60 + r() * 220) * s, gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(0,0,0,${.08 + r() * .16})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2) }
+  for (let i = 0; i < 16; i++) { g.fillStyle = `rgba(0,0,0,${.03 + r() * .06})`; g.fillRect(0, r() * e.height, e.width, (2 + r() * 12) * s) }
+  g.fillStyle = '#000'; for (let i = 0; i < 16000; i++) { g.globalAlpha = .4 + r() * .6; g.beginPath(); g.arc(r() * e.width, r() * e.height, (.4 + r() * r() * 1.8) * s * 2, 0, 7); g.fill() } return e });
+
+// a screen tint: a dot pattern at 45 degrees covering `lvl` of the area
+const pats = {}; function tone(lvl, cell = 10) { const k = lvl.toFixed(2) + '/' + cell; if (pats[k]) return pats[k];
+  const e = mk(cell, cell), g = e.getContext('2d'), r = Math.sqrt(lvl / Math.PI) * cell; g.fillStyle = '#000'; for (const [x, y] of [[0, 0], [cell, 0], [0, cell], [cell, cell], [cell / 2, cell / 2]]) { g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() }
+  const p = c.createPattern(e, 'repeat'); p.setTransform(new DOMMatrix().rotateSelf(45)); return pats[k] = p }
+
+// path helpers in 1920x1080 design space
+const poly = (g, pts) => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath() };
+const blob = (g, pts) => { g.beginPath(); const n = pts.length, m = i => [(pts[i % n][0] + pts[(i + 1) % n][0]) / 2, (pts[i % n][1] + pts[(i + 1) % n][1]) / 2]; g.moveTo(...m(0)); for (let i = 1; i <= n; i++) g.quadraticCurveTo(...pts[i % n], ...m(i)); g.closePath() };
+let SW = 0; const J = k => (hash(k * 7.1 + SW * 13.3) - .5) * 5; // shapes are redrawn on threes, so outlines shift a hair every third frame
+const words = (g, s, x, y, size, { align = 'left', weight = 700 } = {}) => { g.font = `${weight} ${size}px ${FONT}`; g.textAlign = align; g.textBaseline = 'alphabetic'; s.split('\n').forEach((l, i) => g.fillText(l, x, y + i * size * 1.02)) };
+
+// air as halftone dots inside a clip: dot size follows pressure
+function air(g, P, clip, [x0, y0, x1, y1], seed, flow) { if (P <= 0) return; g.save(); clip(); g.clip(); const sp = 26, r = sp * .5 * Math.pow(P, 1.6);
+  for (let i = Math.floor((x0 - 40) / sp); i * sp < x1 + 40; i++) for (let j = Math.floor((y0 - 40) / sp); j * sp < y1 + 40; j++) {
+    let x = i * sp + (j % 2) * sp / 2 + J(i * 31 + j + seed) * .5, y = j * sp * .87 + J(i + j * 17 + seed) * .5; if (flow) [x, y] = flow(x, y);
+    g.beginPath(); g.arc(x, y, r, 0, 7); g.fill() } g.restore() }
+
+// ---- the ear diagram (shots 2 to 4) ----
+const TUBE = [[1062, 596], [990, 760], [806, 832]];
+function tubeAt(u) { const [a, b, d] = TUBE, v = 1 - u; return [v * v * a[0] + 2 * v * u * b[0] + u * u * d[0], v * v * a[1] + 2 * v * u * b[1] + u * u * d[1]] }
+function earDiagram(ink, g, t, s) {
+  const { pout, pin, open, gulp, bul } = s, b = (pout - pin) * 300 + (bul || 0), dc = [900 + b * .5, 430];
+  const head = () => { g.beginPath(); g.moveTo(640, -40); g.quadraticCurveTo(548, 380, 604, 700); g.quadraticCurveTo(648, 900, 626, 1120); g.lineTo(1960, 1120); g.lineTo(1960, -40); g.closePath() };
+  const canal = () => { g.beginPath(); g.moveTo(560, 384); g.lineTo(900, 362); g.quadraticCurveTo(900 + b, 430, 900, 498); g.lineTo(560, 486); g.closePath() };
+  const chamber = () => { g.beginPath(); g.moveTo(900, 362); g.quadraticCurveTo(900 + b, 430, 900, 498); g.bezierCurveTo(950, 610, 1210, 620, 1268, 470); g.bezierCurveTo(1300, 300, 1010, 250, 900, 362); g.closePath() };
+  const throat = () => { g.beginPath(); g.rect(712, 640, 76, 500) };
+  const w = mix(5, 44, open), tubeShape = () => { g.beginPath(); for (let k = 0; k <= 20; k++) { const [x, y] = tubeAt(k / 20); g.lineTo(x, y - w / 2) } for (let k = 20; k >= 0; k--) { const [x, y] = tubeAt(k / 20); g.lineTo(x, y + w / 2) } g.closePath() };
+  if (ink === 'y') { // bone and flesh: one big yellow screen with the air spaces cut out of it
+    g.fillStyle = tone(.42); head(); g.fill(); g.save(); g.globalCompositeOperation = 'destination-out'; for (const f of [canal, chamber, throat, tubeShape]) { f(); g.fill() } g.restore();
+  }
+  if (ink === 'p') { // the outer ear, the cochlea, the throat walls, and the air shut inside the middle ear
+    g.fillStyle = '#000'; g.beginPath(); g.moveTo(600, 170); g.bezierCurveTo(430 + J(4), 150, 400, 540, 566, 610 + J(5)); g.bezierCurveTo(610, 560, 520, 470, 560, 392); g.lineTo(574, 384); g.bezierCurveTo(520, 300, 560, 240, 612, 250); g.closePath(); g.fill();
+    g.strokeStyle = '#000'; g.lineWidth = 30; g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 60; k++) { const a = k / 60 * 9.4, r = 104 - k * 1.45; g.lineTo(1440 + Math.cos(a) * r, 450 + Math.sin(a) * r * .9) } g.stroke();
+    const gy = gulp == null ? -999 : mix(640, 1120, gulp), bulge = y => Math.max(0, 1 - Math.abs(y - gy) / 70) * 26;
+    for (const side of [-1, 1]) { g.beginPath(); for (let y = 640; y <= 1100; y += 10) g.lineTo(750 + side * (48 + bulge(y)), y); for (let y = 1100; y >= 640; y -= 10) g.lineTo(750 + side * (30 + bulge(y)), y); g.closePath(); g.fill() }
+    if (gulp != null && gulp > 0 && gulp < 1) { g.beginPath(); g.ellipse(750, gy, 34, 50, 0, 0, 7); g.fill() }
+    const cabinAir = () => { g.beginPath(); g.moveTo(-10, 236); g.lineTo(590, 236); g.quadraticCurveTo(560, 420, 590, 600); g.lineTo(-10, 600); g.closePath() };
+    air(g, pout, cabinAir, [0, 230, 600, 610], 4); air(g, pout, canal, [540, 340, 940, 520], 5); air(g, pout, throat, [700, 630, 800, 1100], 7);
+    air(g, pin, chamber, [880, 250, 1300, 620], 3);
+    if (open > .05) air(g, pin, tubeShape, [790, 580, 1080, 860], 9, s.flow);
+  }
+  if (ink === 't') { // walls, the drum, the little bones, and cabin air in the canal and throat
+    g.strokeStyle = '#000'; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.lineWidth = 7; g.beginPath(); g.moveTo(560, 384); g.lineTo(900, 362); g.moveTo(560, 486); g.lineTo(900, 498); g.stroke();
+    g.lineWidth = 7; chamber(); g.stroke();
+    g.lineWidth = 14; g.beginPath(); g.moveTo(900, 358); g.quadraticCurveTo(900 + b, 430, 900, 502); g.stroke(); // the eardrum
+    g.lineWidth = 12; g.beginPath(); g.moveTo(dc[0], dc[1]); g.lineTo(990 + b * .2, 372); g.stroke(); g.beginPath(); g.ellipse(1010 + b * .15, 362, 26, 20, .4, 0, 7); g.fill(); // hammer
+    g.beginPath(); g.moveTo(1030 + b * .1, 370); g.lineTo(1100, 400 + J(6) * .3); g.stroke(); g.lineWidth = 9; g.beginPath(); g.moveTo(1100, 400); g.lineTo(1150, 410); g.moveTo(1100, 440); g.lineTo(1150, 450); g.moveTo(1150, 400); g.lineTo(1150, 460); g.stroke(); // anvil and stirrup
+    g.lineWidth = 7; for (const side of [-1, 1]) { g.beginPath(); for (let k = 0; k <= 20; k++) { const [x, y] = tubeAt(k / 20); g.lineTo(x, y + side * w / 2) } g.stroke() }
+    g.lineWidth = 5; g.beginPath(); g.ellipse(1440, 452, 132, 122, .2, 0, 7); g.stroke(); g.lineWidth = 6; g.beginPath(); g.moveTo(1552, 470); g.bezierCurveTo(1640, 500, 1700, 560, 1800, 560); g.moveTo(1548, 430); g.bezierCurveTo(1660, 420, 1740, 380, 1860, 400); g.stroke(); // nerve
+    g.fillStyle = '#000'; words(g, 'EARDRUM', 884, 548, 30, { align: 'right' }); words(g, 'MIDDLE EAR', 1090, 236, 30, { align: 'center' }); words(g, 'TUBE TO THE THROAT', 1010, 900, 30); words(g, 'THROAT', 750, 628, 30, { align: 'center' }); words(g, 'CABIN AIR', 90, 222, 30);
+  }
+}
+
+// a hand cupped over the ear: palm and four fingers, filled on the yellow plate, outlined on the teal one
+function hand(g, hx, hy, outline) { const px = hx - 40, py = hy + 40, fing = [0, 1, 2, 3].map(f => { const a = -1.95 + f * .24, L = 150 - Math.abs(f - 1.4) * 16; return [[px + Math.cos(a) * 50, py + Math.sin(a) * 60], [px + Math.cos(a) * L + J(f + 60), py + Math.sin(a) * L]] });
+  g.lineCap = 'round'; g.lineJoin = 'round'; if (!outline) { g.lineWidth = 90; g.beginPath(); g.moveTo(px - 10, py + 60); g.lineTo(px - 150, py + 400); g.stroke(); g.lineWidth = 40; for (const [a, b] of fing) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke() } }
+  g.beginPath(); g.ellipse(px, py, 66, 80, .25, 0, 7); if (!outline) g.fill(); else { g.stroke(); for (const [a, b] of fing) { g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke() } g.beginPath(); g.moveTo(px - 60, py + 50); g.lineTo(px - 190, py + 400); g.moveTo(px + 50, py + 70); g.lineTo(px - 100, py + 420); g.stroke() } }
+
+// ---- the passenger at the window (shots 1 and 5) ----
+function cabin(ink, g, t, s) {
+  const win = () => { g.beginPath(); g.roundRect(1100, 210, 520, 690, 230) };
+  if (ink === 'y') {
+    g.fillStyle = tone(.6); g.beginPath(); g.roundRect(170, 470, 400, 700, [140, 140, 0, 0]); g.fill(); // seat back
+    if (s.mood === 'hurt') { const hx = 640, hy = 560; hand(g, hx, hy) }
+    g.save(); win(); g.clip(); g.fillStyle = tone(.22); g.fillRect(1100, 210, 520, 690); // sky
+    g.translate(1360, 555); g.rotate(s.tilt); g.fillStyle = '#000'; for (let k = 0; k < 6; k++) { g.fillRect(-400 + k * 150 + J(k + 40) * 2, s.horizon + 40 + (k % 2) * 60, 120, 50 + k * 12) } g.restore(); // fields
+  }
+  if (ink === 'p') {
+    g.fillStyle = '#000'; const hx = 640 + J(10), hy = 560;
+    g.beginPath(); g.moveTo(hx - 150, hy - 20); g.bezierCurveTo(hx - 150, hy - 190, hx + 120, hy - 200, hx + 140, hy - 60); g.lineTo(hx + 176, hy + 10); g.lineTo(hx + 140, hy + 30); g.bezierCurveTo(hx + 150, hy + 70 + s.jaw, hx + 120, hy + 120 + s.jaw, hx + 60, hy + 130 + s.jaw);
+    g.lineTo(hx + 40, hy + 200); g.bezierCurveTo(hx + 260, hy + 230, hx + 300, hy + 400, hx + 300, hy + 560); g.lineTo(hx - 330, hy + 560); g.bezierCurveTo(hx - 330, hy + 350, hx - 240, hy + 230, hx - 90, hy + 200); g.lineTo(hx - 100, hy + 120); g.bezierCurveTo(hx - 160, hy + 80, hx - 150, hy + 40, hx - 150, hy - 20); g.closePath(); g.fill();
+    g.save(); win(); g.clip(); g.translate(1360, 555); g.rotate(s.tilt); g.beginPath(); g.rect(-700, -700, 1400, 700 + s.horizon - 30); g.clip(); for (let k = 0; k < 4; k++) { const x = ((k * 230 - s.drift * 260) % 920 + 920) % 920 - 460, y = s.horizon - 120 - (k % 3) * 70; blob(g, [[x - 90, y], [x - 20, y - 50], [x + 70, y - 20], [x + 110, y + 30], [x - 110, y + 40]]); g.fill() } g.restore();
+    g.lineWidth = 30; g.strokeStyle = tone(.45); win(); g.stroke();
+  }
+  if (ink === 't') {
+    g.fillStyle = '#000'; const hx = 640 + J(10), hy = 560;
+    g.fillStyle = tone(.75); g.beginPath(); g.moveTo(hx - 160, hy + 10); g.bezierCurveTo(hx - 180, hy - 200, hx + 110, hy - 230, hx + 130, hy - 90); g.bezierCurveTo(hx + 40, hy - 120, hx - 60, hy - 60, hx - 80, hy + 60); g.closePath(); g.fill(); // hair
+    g.fillStyle = '#000'; g.strokeStyle = '#000'; g.lineCap = 'round'; g.lineWidth = 9;
+    if (s.mood === 'hurt') { g.beginPath(); g.moveTo(hx + 54, hy - 40); g.lineTo(hx + 84, hy - 26); g.lineTo(hx + 54, hy - 12); g.stroke(); g.beginPath(); g.moveTo(hx + 60, hy + 92); g.lineTo(hx + 76, hy + 84); g.lineTo(hx + 92, hy + 94); g.lineTo(hx + 108, hy + 86); g.stroke();
+      g.lineWidth = 5; hand(g, hx, hy, 1); g.lineWidth = 9; if (0) for (let f = 0; f < 4; f++) { const a = -2.0 + f * .28, x0 = hx - 40 + Math.cos(a) * 40, y0 = hy + 60 + Math.sin(a) * 40, x1 = hx - 40 + Math.cos(a) * 150, y1 = hy + 60 + Math.sin(a) * 150; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineWidth = 34; g.strokeStyle = tone(.35); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#000'; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke() }
+      for (let k = 0; k < 3; k++) { g.lineWidth = 5; g.beginPath(); g.arc(hx - 40, hy + 10, 120 + k * 34 + (SW % 2) * 8, -2.4, -1.6); g.stroke() } // pressure lines
+    } else { g.beginPath(); g.arc(hx + 68, hy - 34, 18, .2, Math.PI - .2); g.stroke(); g.beginPath(); g.ellipse(hx + 90, hy + 92 + s.jaw * .6, 18, 6 + s.jaw * .3, 0, 0, 7); g.fill(); g.lineWidth = 7; g.beginPath(); g.ellipse(hx - 20, hy + 10, 26, 40, 0, 0, 7); g.stroke() }
+    g.lineWidth = 56; win(); g.stroke(); // window frame
+    g.save(); win(); g.clip(); g.translate(1360, 555); g.rotate(s.tilt); g.fillStyle = tone(.55); g.fillRect(-700, s.horizon, 1400, 900);
+    if (s.runway) { g.fillStyle = '#000'; g.beginPath(); g.moveTo(-40, s.horizon); g.lineTo(40, s.horizon); g.lineTo(260, 600); g.lineTo(-260, 600); g.closePath(); g.fill(); g.fillStyle = '#fff'; g.globalCompositeOperation = 'destination-out'; for (let k = 0; k < 6; k++) { const y = s.horizon + 20 + k * k * 9 + ((s.drift * 40) % 30); g.fillRect(-4 - k, y, 8 + k * 2, 10 + k * 4) } g.globalCompositeOperation = 'source-over' } g.restore();
+  }
+}
+
+// ---- the five shots, cut on bar lines (one bar = 2 s at 120 bpm) ----
+const SHOTS = [
+  { a: 0, b: 4, draw(ink, g, t) { cabin(ink, g, t, { tilt: -.2, horizon: 210, drift: t * .6, jaw: 0, mood: 'hurt' }); if (ink === 't') words(g, 'WHY DO YOUR\nEARS POP?', 90, 170, 118) } },
+  { a: 4, b: 8, draw(ink, g, t) { const pout = mix(1, .6, prog(4.5, 7.5, 'both')); let pin = 1; for (const [at, to] of [[5.5, .86], [6.5, .72], [7.5, .62]]) if (t >= at) pin = to;
+      const open = [5.5, 6.5, 7.5].some(at => t >= at && t < at + .25) ? 1 : 0; earDiagram(ink, g, t, { pout, pin: Math.max(pin, pout), open, flow: (x, y) => [x - ((t * 120) % 26), y + ((t * 120) % 26)] });
+      if (ink === 't') { words(g, 'CLIMB', 90, 150, 132); words(g, 'Cabin air thins.\nSpare air slips out.', 90, 960, 44, { weight: 500 }) } } },
+  { a: 8, b: 12, draw(ink, g, t) { const pout = mix(.6, 1, prog(8.5, 11, 'both')); earDiagram(ink, g, t, { pout, pin: .6, open: 0 });
+      if (ink === 't') { words(g, 'LANDING', 90, 150, 132); words(g, 'Cabin air presses in.\nThe tube stays shut.', 90, 960, 44, { weight: 500 }) }
+      if (ink === 'p' && t >= 10.5) { g.save(); g.translate(1000, 712); g.rotate(-.5); g.lineWidth = 8; g.strokeStyle = '#000'; g.strokeRect(-92, -46, 184, 74); words(g, 'SHUT', 0, 14, 54, { align: 'center' }); g.restore() } } },
+  { a: 12, b: 18, draw(ink, g, t) { const open = prog(15, 15.5, 'out'), pin = mix(.6, 1, prog(15.2, 16, 'in')), snap = t >= 16 && t < 16.5 ? -60 * Math.cos((t - 16) * 22) * Math.exp(-(t - 16) * 9) : 0;
+      earDiagram(ink, g, t, { pout: 1, pin, open, gulp: t >= 14 && t < 15 ? (t - 14) : null, bul: snap, flow: (x, y) => { const k = (t * 160) % 26; return [x + k, y - k * .7] } });
+      if (ink === 't') { words(g, 'SWALLOW', 90, 150, 132); if (t < 16) words(g, 'A throat muscle\npulls the tube open.', 90, 960, 44, { weight: 500 }) }
+      if (t >= 16) { const big = (k, dx, dy) => { g.save(); g.translate(1460 + dx, 860 + dy); g.rotate(-.08); words(g, 'POP', 0, 0, 300, { align: 'center', weight: 800 }); g.restore() };
+        if (ink === 'p') big('p', 0, 0); if (ink === 't' && t >= 16.25) big('t', 0, 0); if (ink === 't' && t >= 16.5) words(g, 'Same air on both sides.', 90, 960, 44, { weight: 500 }) } } },
+  { a: 18, b: 24, draw(ink, g, t) { const chew = Math.abs(Math.sin((t - 18) * Math.PI)) * 18; cabin(ink, g, t, { tilt: .08, horizon: -20, drift: t * .4, jaw: chew, mood: 'calm', runway: 1 });
+      if (ink === 't') words(g, 'SWALLOW, YAWN\nOR CHEW ON THE WAY DOWN.', 90, 140, 76) } },
+];
+
+window.film = { seconds: 24, draw(t) {
+  K.begin(t, '#000'); SW = Math.floor(t * 4); const sh = SHOTS.find(s => t >= s.a && t < s.b) || SHOTS[SHOTS.length - 1], k = SHOTS.indexOf(sh);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.drawImage(paper, 0, 0);
+  for (const ink of ORDER) { const tin = sh.a + PRESS[ink]; let cover = k < 4 ? prog(sh.b - .5, sh.b, 'line') : 0; if (t < tin && !(ink === 't' && cover > 0)) continue;
+    const g = plate[ink]; g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); g.setTransform(S, 0, 0, S, 0, 0); g.fillStyle = g.strokeStyle = '#000';
+    if (t >= tin) sh.draw(ink, g, t);
+    if (ink === 't' && cover > 0) { g.setTransform(S, 0, 0, S, 0, 0); g.beginPath(); g.moveTo(-10, -10); for (let y = -10; y <= 1100; y += 30) g.lineTo(1940 * cover + J(y) * 3, y); g.lineTo(-10, 1100); g.closePath(); g.fill() } // the next plate rolls across and covers the frame
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = INK[ink]; g.fillRect(0, 0, W, H);
+    g.globalCompositeOperation = 'destination-out'; g.drawImage(voids[(Math.floor(t * 12) + ORDER.indexOf(ink)) % 3], 0, 0, W, H);
+    // registration: each plate drops a little high and settles; teal always lands two pixels off
+    const land = clamp((t - tin) / .17), base = { y: [0, 0], p: [-1, 1], t: [2, -2] }[ink], dy = (1 - land) * -16, dx = (1 - land) * (k % 2 ? 7 : -7) + hash(k * 3 + ORDER.indexOf(ink)) * 2;
+    c.globalCompositeOperation = 'multiply'; c.drawImage(g.canvas, (base[0] + dx) * S, (base[1] + dy) * S) }
+  c.globalCompositeOperation = 'source-over';
+  // the sheet is peeled off the drum at the end
+  const peel = prog(23, 23.9, 'in'); if (peel > 0) { const f = peel * 520 * S; c.fillStyle = '#1d1f22'; c.beginPath(); c.moveTo(W, H - f); c.lineTo(W, H); c.lineTo(W - f, H); c.closePath(); c.fill();
+    c.fillStyle = '#dcded8'; c.beginPath(); c.moveTo(W, H - f); c.lineTo(W - f * .9, H - f * .9); c.lineTo(W - f, H); c.closePath(); c.fill(); c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 3 * S; c.stroke() } },
+  sounds: (() => { const s = [], beat = .5, A = 110, n = st => 2 ** (st / 12) * A / 220;
+    for (const sh of [0, 4, 8, 12, 18]) { s.push({ t: sh, type: 'thud', gain: .55 }, { t: sh + .25, type: 'thud', gain: .45, pitch: 1.25 }, { t: sh + .5, type: 'thud', gain: .5, pitch: .9 }); if (sh < 18) s.push({ t: (sh === 12 ? 18 : sh + 4) - .5, type: 'scratch', dur: .5, gain: .9 }) }
+    for (let t = 4; t < 12; t += beat) { if ((t * 2) % 2 === 0) s.push({ t, type: 'thud', gain: .28, pitch: .7 }); s.push({ t: t + .25, type: 'tick', gain: .35 }) }
+    [0, 3, 7, 10, 12, 10, 7, 3].forEach((st, i) => { for (let b = 0; b < 2; b++) s.push({ t: 4 + i * .5 + b * 4 * 0, type: 'pluck', gain: .55, pitch: n(st) }) });
+    [12, 10, 7, 3, 0, 3, 0, -2].forEach((st, i) => s.push({ t: 8 + i * .5, type: 'pluck', gain: .55, pitch: n(st) }));
+    [0, 0, 3, 3, 7, 7, 3, 3].forEach((st, i) => s.push({ t: 4 + 4 + 4 * 0 + i * .5 + 0, type: 'pluck', gain: .0 }));
+    for (let i = 0; i < 16; i++) s.push({ t: 12 + i * .25, type: 'tick', gain: .18 + i * .02, pitch: 1 + i * .03 });
+    s.push({ t: 14, type: 'boing', gain: .5, pitch: .45 }, { t: 15, type: 'whoosh', dur: 1, gain: .7 }, { t: 16, type: 'pop', gain: 1.6, pitch: .8 }, { t: 16, type: 'hit', gain: .9 }, { t: 16.25, type: 'thud', gain: .7, pitch: 1.1 }, { t: 16.5, type: 'ding', gain: .6 });
+    [4, 8, 11, 16, 11, 8, 4, 8].forEach((st, i) => { s.push({ t: 16.5 + i * .5, type: 'pluck', gain: .5, pitch: n(st + 12) }) });
+    for (let t = 18; t < 23; t += .5) { s.push({ t, type: 'pluck', gain: .4, pitch: n([0, 4, 7, 11, 12, 11, 7, 4][Math.round((t - 18) * 2) % 8] + 12) }); if ((t * 2) % 2 === 0) s.push({ t, type: 'thud', gain: .22, pitch: .7 }) }
+    s.push({ t: 23, type: 'scratch', dur: .8, gain: 1.1 }, { t: 23.6, type: 'ding', gain: .35, pitch: .75 }); return s.filter(e => e.gain > 0) })() };
+</script>

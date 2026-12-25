@@ -1,0 +1,81 @@
+# Anyone3D
+
+**English** · [简体中文](README.zh-CN.md)
+
+**I solved digital humans, one face at a time.**
+
+I built a pipeline with **GPT-6.3 Astra + Blender** to turn a single portrait into a 3D head with an editable facial rig.
+
+**Real geometry. Editable shape keys. Continuous facial expressions.** Once the head is built, you can pose and render it entirely inside Blender.
+
+[![Sam V2 turning through 360° with five expression values shown alongside the Blender render](media/sam-360.webp)](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4)
+
+**Sam V2 · 360° expression demo** · [MP4 · 5 s · 1728 × 972 · 48 fps](https://raw.githubusercontent.com/CharlieDreemur/Anyone3D/main/media/sam-360.mp4) · [Sam’s build notes](examples/sam/README.md) · [Install](#install)
+
+## Download the Sam scene
+
+**[Blender 4.5 LTS · 237 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)** · **[Blender 5.2 LTS · 233 MB](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2.blend)** · [V2 release notes and SHA-256](https://github.com/CharlieDreemur/Anyone3D/releases/tag/sam-showcase-v2)
+
+Choose the file for your Blender version. Both include the same 240-frame animation and work without installing the skill or downloading textures. We tested them in Blender 4.5.13 and 5.2.5.
+
+[![Sam V2 from the front, at 33° and in profile. Click to download the Blender 4.5 LTS scene.](media/sam-v2-views.png)](https://github.com/CharlieDreemur/Anyone3D/releases/download/sam-showcase-v2/Sam_360_ThreeView_v2_LTS45.blend)
+
+The scene opens at frame **29** with the mouth closed. Go to frame **1** and press **Space** to play from the start. Select `Sam | Face` and open **Modifiers → Sam | Expressions** to adjust **Smile**, **Open**, **Blink**, **Frown** and **Sad**.
+
+<details>
+<summary>See the expression controls in Blender</summary>
+
+![Sam V2 at frame 1 with five expression sliders and the animation timeline](media/sam-blender-preview.png)
+
+</details>
+
+## How it works
+
+![OpenAI’s GPT Image turns Sam’s portrait into three expressions for review. The approved neutral image guides an optional Tripo mesh. Blender fits the face, rigs the mouth and renders five views.](media/workflow-en.webp)
+
+1. **Generate the sheet with GPT Image.** The agent attaches the portrait to the [expression prompt](references/prompt.md) and asks GPT Image for one 3:1 sheet on white. The head stays front-facing at the same scale, with matching hair, gaze and lighting. Only the expression changes. The agent splits Sam’s 2172 × 724 sheet into three 724 × 724 images, ordered smile, closed mouth and open mouth. It shows you all three and waits for approval. A revised sheet needs a fresh review.
+2. **Choose the starting mesh.** The closed-mouth image sets the resting pose. [Tripo](references/tripo.md) is optional, but **we strongly recommend it for better results** if you’re starting from a photo. You can also opt into [Meshy](references/meshy.md) with your own API key, supply your own GLB or build a local approximation. Uploads and possible charges require separate approval for the chosen provider and image. For Sam we reused a textured Tripo GLB. The gray view shows the same mesh with its textures hidden.
+3. **Fit and rig the head.** The agent [marks the eyes, nose, lips and chin](examples/sam/points.json) on the reference images and the scan. Blender aligns the mesh, separates the lips and builds the teeth, gums and tongue. The agent compares each pass against the three expressions and checks the silhouette at 35° and 90° before refining the fit.
+
+The skill generates `Head.blend` with two sliders under **Object Data Properties → Shape Keys**. Set `smile` to `0.4` and `jawOpen` to `0.2` for a slightly open smile. For the [Sam example](examples/sam/README.md), we reopened this file and tested seven combinations. No triangles flipped in any of those poses.
+
+## Install
+
+These commands use the default Codex skills folder. If you set `CODEX_HOME`, install under its `skills` directory. For other agents that support [SKILL.md](SKILL.md), place the repository in their skills directory.
+
+```sh
+git clone https://github.com/CharlieDreemur/Anyone3D.git "$HOME/.codex/skills/anyone3d"
+cd "$HOME/.codex/skills/anyone3d"
+python -m pip install -r requirements.txt
+```
+
+Use Python 3.10+ and Blender. Tested with Python 3.13, Pillow 12.2 and Blender 5.2.5. If your system restricts Python packages, activate a virtual environment first. Blender uses its bundled Python and NumPy.
+
+Put `blender` on your `PATH` or set `BLENDER` to the executable in the agent’s environment. In PowerShell use `$env:BLENDER = 'D:\Apps\Blender\blender.exe'`. On Linux or macOS use `export BLENDER=/path/to/blender`.
+
+## Start with a portrait
+
+Attach a portrait in a new session and send this prompt.
+
+```text
+$anyone3d Turn this portrait into a Blender head. Show me three front views on white
+with a smile, a closed mouth and an open mouth. Wait for my approval. Use the
+closed-mouth view as the default and help me choose a starting mesh. Deliver an
+editable .blend and five review renders.
+```
+
+The agent uses GPT Image through its host’s image tool. If that tool is unavailable, the agent gives you `prompt.txt`. Attach your portrait to that prompt in GPT Image and return the resulting sheet for splitting and review.
+
+For the GLB route, use a static, textured head with relaxed, closed lips and enough mesh density around the mouth. See the [fitting guide](references/fitting.md) for orientation and landmarks. For a dense single-mesh scan, optionally install Node.js 22+, run `npm ci --ignore-scripts` and add `--reduce 520000` to the inspection command. For an offline preview without a GLB, ask for the local approximation.
+
+## Try it offline
+
+Run from the repository root with a fresh output directory. No personal images, API keys, network connection or Node.js are needed.
+
+```sh
+python tests/smoke.py --scan --keep ../head-demo
+```
+
+The test draws a synthetic portrait, checks that unapproved jobs stop, splits the sheet and builds a local head. It then exports and reimports a textured GLB, fits expressions, checks the mouth geometry and triangle orientation, renders five views and reopens the saved file. Only the synthetic sample gets automatic approval.
+
+Open `../head-demo/test job/scanDemo/compare.html` to compare the results or try the sliders in `Head.blend` in the same directory. Omit `--keep ../head-demo` for a temporary run.

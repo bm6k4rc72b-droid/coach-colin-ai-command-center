@@ -1,0 +1,139 @@
+{
+ "title": "The Boston molasses flood",
+ "packed": "2026-12-05",
+ "picks": {
+  "look": "risograph",
+  "hook": "a real disaster that sounds like a joke"
+ },
+ "results": [
+  {
+   "date": "2026-12-05",
+   "views": 4800,
+   "retention": 71,
+   "note": "EXAMPLE NUMBERS, not a real upload: they show the shape of a log entry"
+  }
+ ],
+ "total_bytes": 1635281,
+ "files": [
+  {
+   "file": "board/animatic.html",
+   "bytes": 4466,
+   "sha256": "c9eefab9bde6f701"
+  },
+  {
+   "file": "board/boards.html",
+   "bytes": 3056,
+   "sha256": "b9e84aef7537e830"
+  },
+  {
+   "file": "board/shots.md",
+   "bytes": 1193,
+   "sha256": "0b431a7974cbed5a"
+  },
+  {
+   "file": "brief.md",
+   "bytes": 1835,
+   "sha256": "45b6fc494dc7b449"
+  },
+  {
+   "file": "budget.txt",
+   "bytes": 214,
+   "sha256": "ea8c660397700804"
+  },
+  {
+   "file": "edit/plan.md",
+   "bytes": 2555,
+   "sha256": "28b27c635bedfc47"
+  },
+  {
+   "file": "facts.md",
+   "bytes": 2354,
+   "sha256": "f4f2e3ec77f96914"
+  },
+  {
+   "file": "ideas.txt",
+   "bytes": 269,
+   "sha256": "665a95e1d8720629"
+  },
+  {
+   "file": "lights.md",
+   "bytes": 880,
+   "sha256": "01d22d44cb45579e"
+  },
+  {
+   "file": "make/film.html",
+   "bytes": 6761,
+   "sha256": "d7b1d9ec4bce1ca3"
+  },
+  {
+   "file": "make/frame-thumb.jpg",
+   "bytes": 229678,
+   "sha256": "c11456ddde213679"
+  },
+  {
+   "file": "money.md",
+   "bytes": 449,
+   "sha256": "67c8cda543ec1217"
+  },
+  {
+   "file": "out/package.txt",
+   "bytes": 619,
+   "sha256": "b2750289387b18b1"
+  },
+  {
+   "file": "out/shorts-preview.mp4",
+   "bytes": 609784,
+   "sha256": "7079e8d409962b3a"
+  },
+  {
+   "file": "out/thumb-check.jpg",
+   "bytes": 12736,
+   "sha256": "3109ec7b2e2f6b22"
+  },
+  {
+   "file": "out/thumb-vertical.jpg",
+   "bytes": 310006,
+   "sha256": "167b13c5d60623dc"
+  },
+  {
+   "file": "out/words.srt",
+   "bytes": 726,
+   "sha256": "b0b46568ed16dffb"
+  },
+  {
+   "file": "project.json",
+   "bytes": 637,
+   "sha256": "d7b6498d12879bd8"
+  },
+  {
+   "file": "promote.md",
+   "bytes": 2090,
+   "sha256": "c5da1f23f73e5ca7"
+  },
+  {
+   "file": "README.md",
+   "bytes": 4827,
+   "sha256": "bb8af40be244d7e1"
+  },
+  {
+   "file": "rights.md",
+   "bytes": 1136,
+   "sha256": "41d69c8a2b37bb37"
+  },
+  {
+   "file": "screening.md",
+   "bytes": 1695,
+   "sha256": "f592fc6bae4507e8"
+  },
+  {
+   "file": "script.txt",
+   "bytes": 1014,
+   "sha256": "822f9780afbad193"
+  },
+  {
+   "file": "sound/mix.m4a",
+   "bytes": 436301,
+   "sha256": "8edb461c2b1aa303"
+  }
+ ]
+}

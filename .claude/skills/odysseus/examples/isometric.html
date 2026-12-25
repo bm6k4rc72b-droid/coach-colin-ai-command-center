@@ -1,0 +1,51 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Isometric illustration: a tiny island town builds itself. Tiles drop into place, buildings rise, trees pop, a car loops the ring road, and dusk switches the windows on.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 30 }), c = K.c, { hash, clamp, mix, prog } = K;
+const N = 8, TW = 150, TH = 75, CX = 960, CY = 290;
+const P = (i, j, z = 0) => [CX + (i - j) * TW / 2, CY + (i + j) * TH / 2 - z];
+const hx = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+let D = 0; // dusk 0..1: every colour is pulled toward evening blue (three quarters of the way, so the town keeps its colours)
+const DD = () => D;
+const tone = (h, k = 1) => { const [r, g, b] = hx(h), D = 0.75 * DD(); return `rgb(${mix(r * k, r * k * .42 + 30, D) | 0},${mix(g * k, g * k * .4 + 22, D) | 0},${mix(b * k, b * k * .55 + 70, D) | 0})` };
+const poly = (pts, fill) => { c.beginPath(); pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill(); c.strokeStyle = 'rgba(30,25,50,.25)'; c.lineWidth = 1.5; c.stroke() };
+// a box: top, the face toward +j (left) and the face toward +i (right); one light from the upper left
+function box(i, j, w, d, z, h, col) { poly([P(i, j + d, z), P(i + w, j + d, z), P(i + w, j + d, z + h), P(i, j + d, z + h)], tone(col, .78)); poly([P(i + w, j, z), P(i + w, j + d, z), P(i + w, j + d, z + h), P(i + w, j, z + h)], tone(col, .6)); poly([P(i, j, z + h), P(i + w, j, z + h), P(i + w, j + d, z + h), P(i, j + d, z + h)], tone(col, 1.05)) }
+const ring = (i, j) => (i === 1 || i === 6 || j === 1 || j === 6) && i > 0 && i < 7 && j > 0 && j < 7;
+const TILES = []; for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) TILES.push([i, j, .2 + (i + j) * .09 + hash(i * 8 + j) * .1]);
+const TOP = (i, j) => i === 0 || j === 0 || i === 7 || j === 7 ? '#f0d79a' : ring(i, j) ? '#8d8f9c' : '#86c96a';
+// buildings: i, j, w, d, height, colour, when it rises, pitched roof
+const BLD = [[2, 2, 1, 1, 230, '#dde4f0', 2.4], [3, 2, 2, 1, 96, '#f2b47e', 2.7], [2, 3, 1, 2, 140, '#8db6e6', 3], [4, 4, 1, 1, 70, '#f6dcae', 3.3, 1], [5, 2, 1, 1, 120, '#c8a0dc', 3.5], [5, 4, 1, 1, 64, '#ef8f8f', 3.7, 1]];
+const TREES = [[3.5, 3.5, 3.9], [4.5, 3.5, 4], [3.5, 4.5, 4.1], [2.5, 5.5, 4.2], [4.5, 5.5, 4.3], [5.5, 5.5, 4.35], [3.5, 5.5, 4.4]];
+// the ring road through tile centres 1.5 .. 6.5
+const road = s => { const L = 5, u = (s % 1) * 4, k = Math.floor(u), f = (u - k) * L; return [[1.5 + f, 1.5, 0], [6.5, 1.5 + f, 1], [6.5 - f, 6.5, 2], [1.5, 6.5 - f, 3]][k] };
+function building([i, j, w, d, h, col, at, roof], t) { const u = prog(at, at + .6, 'back'), H = h * u; if (u <= 0) return; box(i + .08, j + .08, w - .16, d - .16, 0, H, col);
+  // windows: two per tile per floor on each visible face; at dusk most of them light up
+  for (let z = 22; z < H - 16; z += 34) for (const face of [0, 1]) { const n = (face ? d : w) * 2; for (let k = 0; k < n; k++) { const a = (k + .3) / n, b = (k + .7) / n, seed = i * 31 + j * 7 + z + k * 3 + face * 99, on = D > 0 && t > 6.4 + hash(seed) * 1.6 && hash(seed * 1.3) > .25;
+      const q = face ? [P(i + w - .08, j + .08 + (d - .16) * a, z), P(i + w - .08, j + .08 + (d - .16) * b, z), P(i + w - .08, j + .08 + (d - .16) * b, z + 16), P(i + w - .08, j + .08 + (d - .16) * a, z + 16)]
+        : [P(i + .08 + (w - .16) * a, j + d - .08, z), P(i + .08 + (w - .16) * b, j + d - .08, z), P(i + .08 + (w - .16) * b, j + d - .08, z + 16), P(i + .08 + (w - .16) * a, j + d - .08, z + 16)];
+      if (on) { c.save(); c.shadowColor = '#ffcf6a'; c.shadowBlur = 14; poly(q, '#ffd97a'); c.restore() } else poly(q, tone('#4d6688')) } }
+  if (roof && u >= .99) { const ap = P(i + w / 2, j + d / 2, H + 46); poly([P(i + .02, j + d - .02, H), P(i + w - .02, j + d - .02, H), ap], tone('#b8453a', .85)); poly([P(i + w - .02, j + .02, H), P(i + w - .02, j + d - .02, H), ap], tone('#b8453a', .62)) } }
+function tree([i, j, at], t) { const u = prog(at, at + .35, 'back'); if (u <= 0) return; const sway = Math.sin(t * 2 + i) * 2;
+  box(i - .05, j - .05, .1, .1, 0, 24 * u, '#7a5236'); const [x, y] = P(i, j, 24 + 30 * u); c.fillStyle = tone('#3f9a4e'); c.beginPath(); c.ellipse(x + sway, y, 34 * u, 38 * u, 0, 0, 7); c.fill(); c.fillStyle = tone('#6cc46a'); c.beginPath(); c.ellipse(x - 9 * u + sway, y - 11 * u, 18 * u, 18 * u, 0, 0, 7); c.fill() }
+function car(t) { const a = prog(4.4, 4.8, 'back'); if (a <= 0) return; const [i, j, dir] = road(.02 + (t - 4.4) * .085), lw = dir % 2 ? .22 : .42, ld = dir % 2 ? .42 : .22;
+  box(i - lw / 2, j - ld / 2, lw, ld, (1 - a) * 160 + 2, 16, '#e2473f'); box(i - lw * .3, j - ld * .3, lw * .6, ld * .6, (1 - a) * 160 + 18, 10, '#f4f1ea');
+  if (D > .2) { const [dx, dj] = [[1, 0], [0, 1], [-1, 0], [0, -1]][dir], [x, y] = P(i + dx * .5, j + dj * .5, 8); c.save(); c.globalCompositeOperation = 'lighter'; const g = c.createRadialGradient(x, y, 0, x, y, 70); g.addColorStop(0, `rgba(255,230,160,${.6 * D})`); g.addColorStop(1, 'rgba(255,230,160,0)'); c.fillStyle = g; c.fillRect(x - 70, y - 70, 140, 140); c.restore() } }
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#000'); D = prog(6, 8.2);
+  // the sea fills the frame, turning from day blue to a dusk violet with a warm glow low on the water
+  const sea = c.createLinearGradient(0, 0, 0, 1080); sea.addColorStop(0, `rgb(${mix(120, 52, D) | 0},${mix(198, 50, D) | 0},${mix(232, 118, D) | 0})`); sea.addColorStop(1, `rgb(${mix(58, 214, D) | 0},${mix(150, 120, D) | 0},${mix(208, 120, D) | 0})`); c.fillStyle = sea; c.fillRect(0, 0, 1920, 1080);
+  for (let k = 0; k < 4; k++) { const x = (k * 560 + t * 22) % 2300 - 200, y = 120 + k * 50; c.fillStyle = `rgba(255,255,255,${.55 - D * .35})`; c.beginPath(); c.ellipse(x, y, 110, 26, 0, 0, 7); c.ellipse(x + 60, y - 16, 70, 26, 0, 0, 7); c.fill() }
+    c.strokeStyle = `rgba(255,255,255,${.5 - D * .3})`; c.lineWidth = 3; for (let k = 0; k < 70; k++) { const i = -5 + hash(k * 3.3) * 18, j = -5 + hash(k * 7.1) * 18; if (i > -.5 && i < 8.5 && j > -.5 && j < 8.5) continue; const [x, y] = P(i + Math.sin(t + k) * .1, j, -30); c.globalAlpha = .5 + .5 * Math.sin(t * 2 + k); c.beginPath(); c.moveTo(x - 14, y); c.lineTo(x + 14, y); c.stroke() } c.globalAlpha = 1;
+  // tiles drop in from above, back to front, and bounce
+  TILES.slice().sort((a, b) => a[0] + a[1] - b[0] - b[1]).forEach(([i, j, at]) => { const u = prog(at, at + .45, 'back'); if (u <= 0) return; const z = (1 - u) * 420;
+    box(i, j, 1, 1, z - 26, 26, '#a8774f'); poly([P(i, j, z), P(i + 1, j, z), P(i + 1, j + 1, z), P(i, j + 1, z)], tone(TOP(i, j)));
+    if (ring(i, j) && u >= 1) { c.strokeStyle = tone('#f4f1ea'); c.lineWidth = 3; c.setLineDash([10, 12]); const hor = j === 1 || j === 6, a = hor ? P(i, j + .5) : P(i + .5, j), b = hor ? P(i + 1, j + .5) : P(i + .5, j + 1); if (!((i === 1 || i === 6) && (j === 1 || j === 6))) { c.beginPath(); c.moveTo(...a); c.lineTo(...b); c.stroke() } c.setLineDash([]) } });
+  // everything standing on the island, painted back to front
+  const items = [...BLD.map(b => [b[0] + b[2] / 2 + b[1] + b[3] / 2, () => building(b, t)]), ...TREES.map(tr => [tr[0] + tr[1], () => tree(tr, t)])];
+  if (t > 4.4) { const [i, j] = road(.02 + (t - 4.4) * .085); items.push([i + j, () => car(t)]) }
+  items.sort((a, b) => a[0] - b[0]).forEach(([, f]) => f());
+  // street lamps come on with the windows
+  if (D > .3) { c.save(); c.globalCompositeOperation = 'lighter'; [[1, 1], [7, 1], [7, 7], [1, 7], [4, 1], [7, 4], [4, 7], [1, 4]].forEach(([i, j], k) => { const on = clamp((t - 6.8 - k * .12) * 3); const [x, y] = P(i, j, 4); const g = c.createRadialGradient(x, y, 0, x, y, 90); g.addColorStop(0, `rgba(255,214,140,${.45 * on})`); g.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = g; c.fillRect(x - 90, y - 90, 180, 180) }); c.restore() } },
+  sounds: [...[...Array(14)].map((_, k) => ({ t: .3 + k * .1, type: 'pop', gain: .3, pitch: .8 + k * .03 })), ...[2.4, 2.7, 3, 3.3, 3.5, 3.7].map((t, k) => ({ t, type: 'boing', gain: .35, pitch: .9 + k * .08 })), ...[3.9, 4, 4.1, 4.2, 4.3].map(t => ({ t, type: 'pop', gain: .25, pitch: 1.5 })), { t: 4.5, type: 'thud', gain: .5 }, { t: 4.6, type: 'hum', dur: 5, gain: .25 }, ...[6.6, 7, 7.4, 7.8].map(t => ({ t, type: 'click', gain: .3 }))],
+  music: { bpm: 112, notes: 'F4 A4 C5 A4 G4 B4 D5 B4 E4 G4 C5 G4 F4 A4 C5 F5', gain: .28, to: 9.6 } };
+</script>

@@ -1,0 +1,35 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Neon sign: a noodle bar wakes up on a wet night. Each glass tube strikes, flickers and settles; the glow lights the bricks and the puddle; one tube buzzes out and back.
+const K = kit(document.querySelector('canvas'), { hold: 1, fps: 30 }), c = K.c, { hash, clamp, mix, prog } = K;
+const wall = document.createElement('canvas'); wall.width = 1920; wall.height = 1080; { const p = wall.getContext('2d'); p.fillStyle = '#120d12'; p.fillRect(0, 0, 1920, 1080);
+  for (let r = 0; r < 26; r++) for (let k = -1; k < 17; k++) { const x = k * 124 + (r % 2) * 62, y = r * 32; const v = 26 + hash(r * 31 + k) * 18; p.fillStyle = `rgb(${v + 14},${v * .55 | 0},${v * .5 | 0})`; p.fillRect(x + 3, y + 3, 118, 26) }
+  const g = p.createLinearGradient(0, 760, 0, 1080); g.addColorStop(0, '#0b0a0e'); g.addColorStop(1, '#050507'); p.fillStyle = g; p.fillRect(0, 780, 1920, 300) }
+// tubes: [points, colour, strike time]. The bowl, the steam, the chopsticks, an arrow, and four block letters
+const arc = (x, y, r, a0, a1, n = 24) => [...Array(n + 1)].map((_, k) => { const a = mix(a0, a1, k / n); return [x + Math.cos(a) * r, y + Math.sin(a) * r] });
+const L = (x, y, sh) => sh.map(s => s.map(([a, b]) => [x + a * 70, y + b * 100]));
+const LET = { L: [[[0, 0], [0, 1], [.7, 1]]], A: [[[0, 1], [.35, 0], [.7, 1]], [[.15, .6], [.55, .6]]], T: [[[0, 0], [.8, 0]], [[.4, 0], [.4, 1]]], E: [[[.7, 0], [0, 0], [0, 1], [.7, 1]], [[0, .5], [.55, .5]]] };
+const TUBES = [[arc(760, 380, 170, 0, Math.PI), '#ff3d7f', 1], [[[580, 380], [940, 380]], '#ff3d7f', 1.15], ...[0, 1, 2].map(i => [[...Array(12)].map((_, k) => [700 + i * 60 + Math.sin(k * .9 + i) * 16, 340 - k * 18]), '#e8f4ff', 1.8 + i * .15]),
+  [[[860, 150], [980, 360]], '#ffd23d', 2.4], [[[900, 140], [1000, 352]], '#ffd23d', 2.5],
+  ...'LATE'.split('').flatMap((ch, i) => L(1120 + i * 110, 240, LET[ch]).map(s => [s, '#3dd6ff', 3.2 + i * .35])), [[[1120, 420], [1500, 420], [1460, 395], [1500, 420], [1460, 445]], '#7dff6b', 5]];
+// a tube's brightness: dark, a stutter of flashes when struck, then on; tube 2 of the letters dies and comes back
+function lit(i, t) { const at = TUBES[i][2]; if (t < at) return 0; const s = t - at; if (s < .45) return hash(Math.floor(t * 30) * 7.1 + i) > .45 ? 1 : .08; if (i === 9 && t > 7 && t < 7.9) return hash(Math.floor(t * 30) + 3) > .6 ? .9 : .05; return .92 + Math.sin(t * 50 + i) * .04 }
+function tube(pts, col, b, blur) { if (b <= 0) return; c.save(); c.lineCap = c.lineJoin = 'round'; c.globalCompositeOperation = 'lighter';
+  c.shadowColor = col; c.shadowBlur = blur; c.strokeStyle = col; c.globalAlpha = b * .55; c.lineWidth = 16; c.beginPath(); pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke();
+  c.shadowBlur = 0; c.globalAlpha = b; c.lineWidth = 6; c.strokeStyle = '#fff6fa'; c.stroke(); c.restore() }
+function sign(t, blur) { c.save(); c.translate(0, 120); TUBES.forEach(([p, col], i) => { const b = lit(i, t); c.save(); c.strokeStyle = 'rgba(120,110,120,.35)'; c.lineWidth = 9; c.lineCap = c.lineJoin = 'round'; c.beginPath(); p.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.stroke(); c.restore(); tube(p, col, b, blur) }); c.restore() }
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#000'); const z = 1.04 - t * .004; c.setTransform(z, 0, 0, z, -960 * (z - 1), -500 * (z - 1)); c.drawImage(wall, 0, 0);
+  // glow on the bricks: one soft light per colour, as bright as its tubes
+  const cols = {}; TUBES.forEach(([p, col], i) => { const b = lit(i, t), [x, y0] = p[p.length >> 1], y = y0 + 120; const q = cols[col] || (cols[col] = [0, 0, 0, 0]); q[0] += x * b; q[1] += y * b; q[2] += b; q[3]++ });
+  c.save(); c.globalCompositeOperation = 'lighter'; for (const col in cols) { const [sx, sy, b, n] = cols[col]; if (b < .05) continue; const x = sx / b, y = sy / b, r = 520, g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col + '40'); g.addColorStop(1, col + '00'); c.globalAlpha = Math.min(1, b / n); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2) } c.restore();
+  // brackets and cable
+  c.strokeStyle = '#2a262c'; c.lineWidth = 5; c.beginPath(); c.moveTo(560, 240); c.lineTo(560, 590); c.moveTo(1560, 240); c.lineTo(1560, 590); c.stroke();
+  sign(t, 34);
+  // the puddle: the sign upside down, broken by ripples
+  c.save(); c.beginPath(); c.rect(0, 790, 1920, 290); c.clip(); c.translate(0, 1264); c.scale(1, -.6); c.globalAlpha = .45; c.filter = 'blur(3px)'; sign(t, 20); c.restore();
+  c.save(); c.globalCompositeOperation = 'source-over'; for (let i = 0; i < 26; i++) { const y = 800 + hash(i * 3.3) * 270, ph = (t * .8 + hash(i)) % 1; c.strokeStyle = `rgba(10,10,14,${.5 * (1 - ph)})`; c.lineWidth = 6; c.beginPath(); c.ellipse(hash(i * 7.7) * 1920, y, 30 + ph * 140, 4 + ph * 10, 0, 0, 7); c.stroke() } c.restore();
+  // rain, lit where it crosses the glow
+  for (let i = 0; i < 180; i++) { const x = (hash(i * 1.9) * 2100 + t * 120) % 2100 - 90, y = (hash(i * 2.7) * 1080 + t * 1500) % 1180 - 100; c.strokeStyle = `rgba(200,210,255,${.12 + hash(i) * .2})`; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x - 6, y + 40); c.stroke() } },
+  sounds: [{ t: 0, type: 'wind', gain: .5 }, { t: .95, type: 'click', gain: .7 }, { t: 1, type: 'hum', dur: 9, gain: .35 }, { t: 1.8, type: 'click', gain: .4 }, { t: 2.4, type: 'click', gain: .5 }, ...[0, 1, 2, 3].map(i => ({ t: 3.2 + i * .35, type: 'click', gain: .55 })), { t: 5, type: 'blip', gain: .4 }, { t: 7, type: 'scratch', gain: .4, dur: .9 }, { t: 7.9, type: 'click', gain: .7 }],
+  music: { bpm: 84, notes: 'A2 E3 A3 C4 G2 D3 G3 B3 F2 C3 F3 A3 E2 B2 E3 G#3', gain: .3, to: 9.6 } };
+</script>

@@ -1,0 +1,6 @@
+{
+  "name": "mote-handoff-study",
+  "private": true,
+  "scripts": { "start": "node preview.mjs" },
+  "dependencies": { "three": "0.180.0" }
+}

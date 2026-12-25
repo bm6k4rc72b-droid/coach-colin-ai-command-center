@@ -1,0 +1,48 @@
+<!DOCTYPE html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden;background:#000}canvas{display:block}</style><canvas></canvas><script src="../scripts/kit.js"></script><script>
+// Samurai anime: two swordsmen in a snowy field at low sun. Cel shading in two tones with hard shadow shapes, drawn on twos. Snow lands on a blade, one step, and both stand still.
+const K = kit(document.querySelector('canvas'), { hold: 2, fps: 24 }), c = K.c, { hash, clamp, mix, prog } = K;
+const poly = (pts, fill, line = '#1c1a26', w = 4) => { c.beginPath(); pts.forEach(([x, y], k) => k ? c.lineTo(x, y) : c.moveTo(x, y)); c.closePath(); c.fillStyle = fill; c.fill(); if (line) { c.strokeStyle = line; c.lineWidth = w; c.lineJoin = 'round'; c.stroke() } };
+const T = t => Math.floor(t * 12) / 12; // on twos: time moves in steps of two frames
+// a swordsman in profile: hakama, kimono, head with topknot; the shadow side is a second flat tone
+function samurai(x, y, s, dir, { step = 0, wind = 0, hak = '#59607a', top = '#8a6a52', draw = 0 } = {}) { c.save(); c.translate(x, y); c.scale(s * dir, s);
+  const fl = Math.sin(wind) * 14; poly([[-70 - step * 40, 0], [-40, -260], [40, -260], [80 + fl, -10], [30 + fl, 0], [0, -140], [-20, 0]], hak); poly([[0, -140], [40, -260], [80 + fl, -10], [30 + fl, 0]], '#3e4358', null);
+  c.fillStyle = '#1c1a26'; c.fillRect(-82 - step * 40, -12, 52, 14); c.fillRect(20 + fl, -12, 52, 14);
+  poly([[-46, -260], [-50, -420], [-20, -440], [44, -430], [52, -260]], top); poly([[10, -435], [44, -430], [52, -260], [20, -260]], '#5e4636', null); poly([[-50, -270], [54, -270], [54, -248], [-50, -248]], '#1c1a26', null);
+  c.fillStyle = '#e9c9a8'; c.beginPath(); c.arc(4, -488, 46, 0, 7); c.fill(); c.strokeStyle = '#1c1a26'; c.lineWidth = 4; c.stroke(); c.fillStyle = '#c99a7c'; c.beginPath(); c.arc(4, -488, 46, -1.2, 1.4); c.lineTo(4, -488); c.fill();
+  c.fillStyle = '#1c1a26'; c.beginPath(); c.arc(-6, -506, 50, Math.PI * 1.05, Math.PI * 1.95); c.fill(); c.beginPath(); c.ellipse(-30, -556, 22, 12, -.5, 0, 7); c.fill(); c.fillRect(28, -496, 18, 5);
+  // the sword: sheathed at the hip, or drawn and held low
+  c.strokeStyle = '#1c1a26'; c.lineWidth = 12; c.lineCap = 'round'; if (!draw) { c.beginPath(); c.moveTo(-60, -230); c.lineTo(110, -330); c.stroke() } else { c.beginPath(); c.moveTo(30, -300); c.lineTo(90, -280); c.stroke(); c.lineWidth = 13; c.beginPath(); c.moveTo(90, -280); c.lineTo(330, -130); c.stroke(); c.strokeStyle = '#dfe6ee'; c.lineWidth = 6; c.stroke() }
+  c.restore() }
+function snow(t, n, sp, size, seed) { c.fillStyle = '#f6f4f8'; for (let i = 0; i < n; i++) { const x = (hash(i * 1.3 + seed) * 2100 + T(t) * sp * .6 + Math.sin(T(t) + i) * 20) % 2100 - 90, y = (hash(i * 2.7 + seed) * 1180 + T(t) * sp) % 1180 - 50; c.beginPath(); c.arc(x, y, size * (.6 + hash(i) * .6), 0, 7); c.fill() } }
+window.film = { seconds: 10, draw(t) {
+  K.begin(t, '#000'); const tt = T(t);
+  if (t < 4 || t >= 6.6) {
+    // wide shot: low sun, banded sky, a white field with blue shadows, the lantern between them
+    const sky = c.createLinearGradient(0, 0, 0, 640); sky.addColorStop(0, '#4f5a86'); sky.addColorStop(.6, '#d68a6a'); sky.addColorStop(1, '#f2c58a'); c.fillStyle = sky; c.fillRect(0, 0, 1920, 660);
+    c.fillStyle = '#fff1c8'; c.beginPath(); c.arc(960, 600, 120, 0, 7); c.fill(); c.fillStyle = 'rgba(255,241,200,.25)'; c.beginPath(); c.arc(960, 600, 190, 0, 7); c.fill();
+    poly([[0, 600], [300, 520], [620, 580], [900, 540], [1300, 590], [1650, 520], [1920, 570], [1920, 660], [0, 660]], '#7a7fa6', null);
+    c.fillStyle = '#eef0f8'; c.fillRect(0, 640, 1920, 440); c.fillStyle = '#b9bfdc'; c.beginPath(); c.moveTo(0, 640); c.lineTo(1920, 640); c.lineTo(1920, 700); c.quadraticCurveTo(960, 660, 0, 700); c.fill();
+    const st = t >= 6.6 ? prog(7, 7.5) : 0, wind = tt * 2.4;
+    // long cel shadows toward the camera
+    c.fillStyle = '#c4cae6'; [[560 - st * 60, 1], [1360, -1]].forEach(([x]) => { c.beginPath(); c.moveTo(x - 60, 940); c.lineTo(x + 60, 940); c.lineTo(x + 160, 1080); c.lineTo(x - 160, 1080); c.fill() });
+    samurai(560 - st * 60, 940, .95, 1, { step: st > 0 && st < 1 ? 1 : 0, wind, draw: t >= 6.6 ? 1 : 0 }); samurai(1360, 940, .95, -1, { wind: wind + 1, hak: '#6e3b3b', top: '#3f4a5a', draw: t >= 6.6 ? 1 : 0 });
+    if (st > 0 && st < 1) { c.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 8; i++) { c.beginPath(); c.arc(470 + i * 18, 930 - hash(i) * 40 * st, 8 * (1 - st), 0, 7); c.fill() } }
+    const sway = Math.sin(tt * 2) * .08; c.save(); c.translate(960, 940); c.fillStyle = '#2a2430'; c.fillRect(-6, -230, 12, 230); c.translate(0, -230); c.rotate(sway); c.fillStyle = '#2a2430'; c.fillRect(-2, 0, 4, 20);
+    c.fillStyle = 'rgba(255,190,110,.35)'; c.beginPath(); c.arc(0, 60, 70, 0, 7); c.fill(); poly([[-30, 20], [30, 20], [36, 60], [30, 100], [-30, 100], [-36, 60]], '#f6d08a'); c.strokeStyle = 'rgba(120,70,30,.6)'; c.lineWidth = 2; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(-34, 36 + k * 18); c.lineTo(34, 36 + k * 18); c.stroke() } c.restore();
+    snow(t, 140, 120, 5, 1);
+  } else {
+    // close-up: the blade fills the frame, snow lands and stays, a glint runs along the edge
+    const bg = c.createLinearGradient(0, 0, 1920, 1080); bg.addColorStop(0, '#2c3150'); bg.addColorStop(1, '#8c5a5a'); c.fillStyle = bg; c.fillRect(0, 0, 1920, 1080);
+    c.strokeStyle = 'rgba(255,255,255,.08)'; c.lineWidth = 3; for (let i = 0; i < 40; i++) { const y = hash(i) * 1080; c.beginPath(); c.moveTo(0, y); c.lineTo(1920, y + 60); c.stroke() }
+    poly([[-40, 690], [1960, 310], [1960, 500], [-40, 900]], '#cfd8e4', '#1c1a26', 7); poly([[-40, 690], [1960, 310], [1960, 360], [-40, 745]], '#7d8aa0', null);
+    c.fillStyle = '#f2f6fb'; c.beginPath(); c.moveTo(-40, 900); for (let x = -40; x <= 1960; x += 40) c.lineTo(x, 900 - (x + 40) * .2 - 70 - Math.sin(x * .03) * 16 - Math.sin(x * .011) * 10); c.lineTo(1960, 500); c.closePath(); c.fill();
+    c.strokeStyle = '#ffffff'; c.lineWidth = 4; c.beginPath(); c.moveTo(-40, 896); c.lineTo(1960, 496); c.stroke();
+    const g = prog(5.6, 6.2), gx = mix(-200, 2100, g); if (g > 0 && g < 1) { c.save(); c.globalCompositeOperation = 'lighter'; const gl = c.createRadialGradient(gx, 800 - (gx + 40) * .19, 0, gx, 800 - (gx + 40) * .19, 160); gl.addColorStop(0, 'rgba(255,255,255,.9)'); gl.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gl; c.fillRect(gx - 160, 640 - (gx + 40) * .19, 320, 320); c.restore() }
+    // flakes falling large and close; three of them land on the blade and stay
+    snow(t, 30, 200, 12, 9); [[600, 4.6], [1100, 5], [1500, 5.3]].forEach(([x, at], i) => { const u = prog(at - .8, at, 'in'), y = mix(-40, 690 - (x + 40) * .19 - 8, u); c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(x, y, 24, u >= 1 ? 12 : 24, 0, 0, 7); c.fill(); c.strokeStyle = '#1c1a26'; c.lineWidth = 2; c.stroke() });
+  }
+  // a flash frame on the cuts, as cel animation does
+  if (Math.abs(t - 4) < .05 || Math.abs(t - 6.6) < .05) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillRect(0, 0, 1920, 1080) } },
+  sounds: [{ t: 0, type: 'wind', dur: 10, gain: .35 }, { t: 4, type: 'whoosh', gain: .4 }, { t: 4.6, type: 'tick', gain: .3 }, { t: 5, type: 'tick', gain: .3 }, { t: 5.3, type: 'tick', gain: .3 }, { t: 5.6, type: 'ding', gain: .5, pitch: 1.6 }, { t: 6.6, type: 'whoosh', gain: .4 }, { t: 7.05, type: 'step', gain: .7 }],
+  music: { bpm: 64, notes: 'D4 F4 G4 A4 C5 A4 G4 F4 D4 C4 D4 F4 G4 F4 D4 C4', gain: .26, to: 9.6 } };
+</script>

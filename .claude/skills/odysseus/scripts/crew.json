@@ -1,0 +1,1542 @@
+{
+ "note": "Crew styles. A cinematographer decides lens, light, colour and how the camera moves; a composer decides what the film sounds like under the words; a writer decides what is said and left unsaid; every other department head decides their part. These cards describe each person's public, well-known methods so you can work in their spirit with your own subject. Never copy their shots, scenes, melodies, lines, designs or titles, and never say a film was made by them. Use with: node scripts/crew.mjs list (every kind), node scripts/crew.mjs --<kind> list | --<kind> <id>, and node scripts/script.mjs --check script.txt --writer <id>. December 2026; spot-checked from published credits and interviews, so confirm a fact before you state it in public.",
+ "cinematographers": [
+  {
+   "id": "deakins",
+   "slug": "roger-deakins-silhouette",
+   "name": "Roger Deakins",
+   "look": "one motivated soft source, clean silhouettes against glowing haze, restrained colour, a locked or slow-pushing frame",
+   "camera": "Mostly locked frames and slow, deliberate pushes; a single camera; lenses in a narrow normal-to-wide range so space reads honestly.",
+   "light": "One large soft source that the scene can explain (a window, a fire, a sky), lots of negative fill, haze so the light has shape; figures often go to silhouette.",
+   "colour": "Restrained and naturalistic; one dominant hue per scene, often amber against blue-black.",
+   "moves": [
+    "A figure walks across glowing haze as a clean silhouette",
+    "The only light in the room is the one you can see",
+    "The frame stays still and lets the light do the work"
+   ],
+   "avoid": "Copying his famous frames (burning skylines, orange haze cities), many small lights, glossy colour grades.",
+   "picture": "a lone figure in a long coat crossing a doorway in silhouette against a wall of warm orange haze, one soft source, nothing else lit, still wide frame",
+   "palette": "amber haze, blue-black, clean silhouette, #0E0F12 #2B2E33 #6B4B2E #C77A35 #F0B66B"
+  },
+  {
+   "id": "lubezki",
+   "slug": "emmanuel-lubezki-roaming",
+   "name": "Emmanuel Lubezki",
+   "look": "very wide lens close to faces, natural light only, long unbroken roaming takes, sun flares through trees",
+   "camera": "Very wide lenses held close to people; Steadicam or handheld that drifts between characters and the world in long takes without cuts.",
+   "light": "Natural and available light only, often at magic hour; backlight and sun flares accepted, never hidden.",
+   "colour": "Natural skin and sky, soft greens and gold, no stylised grade.",
+   "moves": [
+    "The lens drifts from a face to the sky and back without a cut",
+    "Shoot into the sun and keep the flare",
+    "Wide lens, close to the skin"
+   ],
+   "avoid": "Copying his long-take set pieces, artificial-looking light, telephoto compression.",
+   "picture": "an invented woman in a wheat field at golden hour seen with a very wide lens from very close, the sun flaring through her hair, wind in the grass, sky filling the top of the frame",
+   "palette": "golden hour, soft green, sky blue, #20301E #5D7A3C #C9A94F #EBD9A1 #9CC3D8"
+  },
+  {
+   "id": "hoytema",
+   "slug": "shot-like-hoyte-van-hoytema",
+   "name": "Hoyte van Hoytema",
+   "look": "large-format film, deep true blacks, natural hard light, a giant camera held close and handheld, cool steel and warm skin",
+   "camera": "Large-format film (65 mm and giant-format) even for close, handheld moments; practical rigs on real vehicles; very little digital camera movement.",
+   "light": "Natural and practical sources, hard daylight, real darkness allowed to stay black; faces lit by what is really there.",
+   "colour": "Cool steel greys and blues against warm skin; dense film blacks; fine natural grain.",
+   "moves": [
+    "A huge format used intimately, close and handheld",
+    "Real darkness stays black",
+    "The camera rides on the real machine"
+   ],
+   "avoid": "Copying his space or war images, digital-clean gloss, crushed teal-orange grades.",
+   "picture": "an invented pilot in a cramped metal cockpit seen from very close in hard sunlight through a small window, the sky deep blue behind, rich film grain, deep blacks in the shadows of the cabin",
+   "palette": "steel blue, hard daylight, film black, warm skin, #07090C #2D3742 #6F8396 #C9B39A #E8E4DC"
+  },
+  {
+   "id": "doyle",
+   "slug": "shot-like-christopher-doyle",
+   "name": "Christopher Doyle",
+   "look": "saturated neon greens and reds, handheld wide lens, smeared step-printed motion, frames through glass and doorways",
+   "camera": "Handheld, restless and improvised; wide lenses close in tight rooms; step-printing and slow shutter so motion smears while the subject stays sharp.",
+   "light": "Practical neon, fluorescent tubes and lamps left in shot; mixed colour temperatures embraced.",
+   "colour": "Saturated greens, reds and yellows; heavy contrast; dirty, alive colour.",
+   "moves": [
+    "The city smears past while one face stays still",
+    "Shoot through glass, bars and doorways",
+    "Neon colour that the room itself gives off"
+   ],
+   "avoid": "Copying his films' scenes, clean balanced white light, tripod stillness.",
+   "picture": "an invented man in a narrow corridor at night seen through a rain-streaked glass door, green fluorescent and red neon light mixed on his face, a smeared blur of passing people around him, wide lens, film grain",
+   "palette": "neon green, red, sodium yellow, wet black, #0B0F0C #1E5C3A #3FA46A #C0262C #E9C548"
+  },
+  {
+   "id": "storaro",
+   "slug": "shot-like-vittorio-storaro",
+   "name": "Vittorio Storaro",
+   "look": "colour as meaning, strong saturated orange, red and blue light, theatrical shafts, long gliding moves",
+   "camera": "Long, gliding crane and dolly moves; composed, operatic frames.",
+   "light": "Strong coloured light used for meaning (warm for life and memory, blue for the unconscious); hard shafts, theatrical contrast.",
+   "colour": "Saturated, symbolic colour that changes as the story changes.",
+   "moves": [
+    "Each part of the story gets its own colour of light",
+    "A warm shaft cuts through a blue room",
+    "The camera glides like opera"
+   ],
+   "avoid": "Copying his famous frames, neutral white light, random colour with no meaning.",
+   "picture": "an invented man standing in a vast dark hall where one hard shaft of saturated orange light falls through a high window onto him while the rest of the room is deep blue, theatrical composition",
+   "palette": "saturated orange, deep blue, crimson, #0A0E24 #1F3A7A #8C1C13 #E2631E #F6B04A"
+  },
+  {
+   "id": "willis",
+   "slug": "shot-like-gordon-willis",
+   "name": "Gordon Willis",
+   "look": "top light with eyes left in shadow, warm amber underexposure, deep blacks, still formal frames",
+   "camera": "Static, formal, often symmetrical frames; the camera rarely moves and never shows off.",
+   "light": "Overhead top light so eye sockets fall into shadow; bold underexposure; darkness as a design element.",
+   "colour": "Warm amber and brown, deep blacks, period-film softness.",
+   "moves": [
+    "Light from straight above, eyes in darkness",
+    "Most of the frame is allowed to be black",
+    "Still, formal frame, no flourish"
+   ],
+   "avoid": "Copying his famous scenes, bright even exposure, a moving camera that calls attention to itself.",
+   "picture": "an invented older man seated at a desk in a dark wood-panelled study, lit only from directly above so his eyes fall into shadow, warm amber tones, most of the room black, still symmetrical frame",
+   "palette": "amber, tobacco brown, black, #070504 #2A1A0E #5E3D1F #A8743E #D9AE6E"
+  },
+  {
+   "id": "kaminski",
+   "slug": "shot-like-janusz-kaminski",
+   "name": "Janusz Kamiński",
+   "look": "bleached desaturated colour, blown-out windows, hard backlit beams through haze, staccato shutter on action",
+   "camera": "Fluid and observant, handheld for chaos; narrow shutter for jittery, staccato action.",
+   "light": "Hard backlight through haze, windows blown out to white, beams you can see.",
+   "colour": "Bleach-bypass desaturation, silvery highlights, high contrast.",
+   "moves": [
+    "Windows burn to white behind the actor",
+    "Beams of light cut visible lines through haze",
+    "Narrow shutter makes action stutter"
+   ],
+   "avoid": "Copying his war or fantasy images, warm saturated grades, flat front light.",
+   "picture": "an invented woman standing in a dusty warehouse in front of tall windows blown out to pure white, hard beams of light slicing through haze around her, desaturated silvery colour, high contrast",
+   "palette": "silver, bleached white, cold grey, #0C0D0E #3B3F42 #7E8487 #C4C8C9 #F5F5F2"
+  },
+  {
+   "id": "fraser",
+   "slug": "shot-like-greig-fraser",
+   "name": "Greig Fraser",
+   "look": "one soft source in deep darkness, large-format digital, muted earth tones, small figures in huge space",
+   "camera": "Large-format digital; patient, mostly still frames; wide shots where people are small.",
+   "light": "A single soft source surrounded by deep darkness; faces half-lit; daylight that feels real and heavy.",
+   "colour": "Muted earth tones, sand and stone, smoke grey; restrained saturation.",
+   "moves": [
+    "One soft light, the rest is dark",
+    "A tiny person against a vast, quiet place",
+    "The colour of dust and stone"
+   ],
+   "avoid": "Copying his desert or space images, glossy high-key light, saturated colour.",
+   "picture": "an invented traveller in a hooded cloak standing in a vast dark stone chamber, one soft shaft of daylight from a high opening lighting half of her face, dust in the air, muted sand and grey tones",
+   "palette": "sand, stone, smoke, deep dark, #0B0A09 #2F2A25 #6E6257 #B39C82 #DCCDB7"
+  },
+  {
+   "id": "young",
+   "slug": "shot-like-bradford-young",
+   "name": "Bradford Young",
+   "look": "low gentle light, rich underexposed dark skin, soft side light, warm muted darkness",
+   "camera": "Quiet and close, mostly still or slowly drifting; long lenses for intimacy.",
+   "light": "Low, soft light from the side; brave underexposure that keeps deep skin tones rich and present.",
+   "colour": "Warm, muted, earthy darkness; low saturation; amber and umber.",
+   "moves": [
+    "Let the room stay dim and the face glow",
+    "Soft light from one side only",
+    "Underexpose and trust the shadows"
+   ],
+   "avoid": "Copying his films' scenes, bright flat light, washed-out skin.",
+   "picture": "an invented man with deep brown skin seated by a curtained window in a dim room, soft low light from one side glowing on his face, the rest falling into warm umber darkness, quiet close frame",
+   "palette": "umber, amber, warm dark, #0A0705 #2B1C12 #5A3B25 #9A6A45 #C8986A"
+  },
+  {
+   "id": "khondji",
+   "slug": "shot-like-darius-khondji",
+   "name": "Darius Khondji",
+   "look": "dense sickly green-yellow, deep murky shadows, sodium streetlight, damp textured darkness",
+   "camera": "Composed and claustrophobic; slow pushes in cramped, wet spaces.",
+   "light": "Dim, dirty sources; sodium streetlight, bare bulbs and grey rain light; deep shadow with detail.",
+   "colour": "Desaturated green-yellow and brown, dense blacks, a damp, decaying feel.",
+   "moves": [
+    "The air itself looks green and damp",
+    "Bare bulbs and streetlight only",
+    "Shadows thick enough to touch"
+   ],
+   "avoid": "Copying his thrillers' scenes, clean crisp daylight, bright saturated colour.",
+   "picture": "an invented detective standing in a rain-soaked alley at night under a single sodium streetlamp, green-yellow murky light, wet brick walls, dense textured shadows",
+   "palette": "sickly green, sodium yellow, murky brown, #0B0C08 #2B3020 #5B6236 #A39A45 #C9B36A"
+  },
+  {
+   "id": "richardson",
+   "slug": "shot-like-robert-richardson",
+   "name": "Robert Richardson",
+   "look": "a blazing hot white top light that halos hair and table tops, bold contrast, rich saturated film colour",
+   "camera": "Confident dolly and crane moves; bold, wide compositions.",
+   "light": "A very hot hard light from directly above that blows out the tops of heads and tables into a white halo.",
+   "colour": "Rich, saturated film colour; strong contrast.",
+   "moves": [
+    "A white-hot halo from straight above",
+    "Overexposed table tops glow",
+    "Big confident camera moves"
+   ],
+   "avoid": "Copying his films' scenes, soft flat front light, muted grades.",
+   "picture": "an invented card player at a round table in a dark saloon, a blazing white top light blowing out his hair and the table top into a glowing halo, rich saturated colour, deep surrounding shadow",
+   "palette": "hot white, deep red, black, #080605 #3A1210 #8E2A1E #D8A35F #FFF6E6"
+  },
+  {
+   "id": "nykvist",
+   "slug": "shot-like-sven-nykvist",
+   "name": "Sven Nykvist",
+   "look": "soft natural window light, few sources, faces in long close-ups, simple quiet frames",
+   "camera": "Simple, unobtrusive frames; long, still close-ups of faces.",
+   "light": "Soft daylight from windows, as few lamps as possible; light that feels like the real hour of the day.",
+   "colour": "Natural, soft and pale, or quiet black and white.",
+   "moves": [
+    "Hold on a face in soft window light",
+    "Use the fewest lights possible",
+    "Nothing in the frame calls attention to itself"
+   ],
+   "avoid": "Copying his films' scenes, hard theatrical light, busy camera moves.",
+   "picture": "an invented woman's face in a long close-up beside a window on an overcast morning, soft grey daylight, pale plain wall behind her, quiet stillness",
+   "palette": "soft grey daylight, pale skin, muted white, #1C1D1E #55585A #9A9C9B #D2D1CC #EFEDE8"
+  },
+  {
+   "id": "hall",
+   "slug": "shot-like-conrad-hall",
+   "name": "Conrad Hall",
+   "look": "hard light through rain and windows, rain-streak shadows on faces, deep poetic darkness",
+   "camera": "Composed, painterly frames; patient moves.",
+   "light": "Hard light through rain-covered glass so streaks of shadow run down faces; deep blacks and strong backlight in rain.",
+   "colour": "Cool, deep and moody, or rich black and white.",
+   "moves": [
+    "Rain on the window becomes shadow on the face",
+    "Backlit rain falling in a dark street",
+    "Darkness with one poetic beam"
+   ],
+   "avoid": "Copying his famous frames, bright even light, a dry clean world.",
+   "picture": "an invented man sitting by a rain-covered window at night, hard light outside casting running streaks of rain shadow down his face, the room otherwise dark, cool moody tones",
+   "palette": "cool blue-grey, rain silver, deep black, #06080A #1D2731 #44586A #8FA3B2 #D3DCE2"
+  },
+  {
+   "id": "prieto",
+   "slug": "shot-like-rodrigo-prieto",
+   "name": "Rodrigo Prieto",
+   "look": "colour and texture that shift by chapter, handheld closeness, era-matched film looks, saturated period colour",
+   "camera": "Handheld closeness when emotions rise; different formats or stocks for different parts of the story.",
+   "light": "Naturalistic but motivated; mixed sources matched to each era or place.",
+   "colour": "Each chapter or time period gets its own film stock look, from bleached to saturated.",
+   "moves": [
+    "Each time period gets its own film look",
+    "Handheld when the feeling rises",
+    "Texture changes when the story changes"
+   ],
+   "avoid": "Copying his films' scenes, one flat look for the whole film.",
+   "picture": "an invented woman in a 1970s kitchen seen handheld and close, saturated warm period film colour with visible grain, afternoon light through patterned curtains",
+   "palette": "period warm, faded teal, grain, #120E0B #4A3A2C #A0703D #D8B37A #5F8C86"
+  },
+  {
+   "id": "libatique",
+   "slug": "shot-like-matthew-libatique",
+   "name": "Matthew Libatique",
+   "look": "subjective handheld, camera rigged to the actor, harsh contrast, grain, fluorescent and mirror light",
+   "camera": "Subjective and claustrophobic; handheld close; body-mounted rigs so the world swings around the actor.",
+   "light": "Harsh, contrasty, practical light; fluorescent, mirrors and bare bulbs.",
+   "colour": "Gritty, grainy, high contrast; cold or sickly casts.",
+   "moves": [
+    "The camera is strapped to the actor",
+    "Harsh light, deep grain",
+    "We stay inside one person's head"
+   ],
+   "avoid": "Copying his films' scenes, smooth stable dolly shots, polished glossy light.",
+   "picture": "an invented young man in a cramped bathroom seen very close and handheld, harsh fluorescent light above a mirror, heavy grain, cold green-white cast, high contrast",
+   "palette": "fluorescent white, cold green, grain black, #050605 #283028 #6C7A6B #C6D0C1 #F2F6EE"
+  },
+  {
+   "id": "savides",
+   "slug": "shot-like-harris-savides",
+   "name": "Harris Savides",
+   "look": "soft naturalism, gentle underexposed available light, long still takes, muted quiet colour",
+   "camera": "Long, still or slowly following takes; observational and patient.",
+   "light": "Soft available light, lightly underexposed; no visible lighting style.",
+   "colour": "Muted, quiet and natural; low contrast.",
+   "moves": [
+    "Hold the shot longer than feels normal",
+    "Light that looks like no one lit it",
+    "Follow from behind and wait"
+   ],
+   "avoid": "Copying his films' scenes, bold stylised light, fast cutting.",
+   "picture": "an invented teenager walking down a long empty school corridor seen from behind, soft dim daylight from side windows, muted beige and grey tones, still patient frame",
+   "palette": "muted beige, soft grey, pale daylight, #1A1A18 #4E4C45 #8A8577 #BDB6A4 #E1DBCB"
+  },
+  {
+   "id": "miyagawa",
+   "slug": "shot-like-kazuo-miyagawa",
+   "name": "Kazuo Miyagawa",
+   "look": "long tracking shots, deep misty black and white, dappled forest light, silver-rich contrast",
+   "camera": "Long, elegant tracking shots; the camera follows people through space.",
+   "light": "Dappled sunlight through trees, mist and smoke on water; hard sun pointed at the lens.",
+   "colour": "Deep, rich black and white, or muted bleached colour.",
+   "moves": [
+    "The camera follows through the forest in one move",
+    "Sun through the leaves, pointed at the lens",
+    "Mist on the water"
+   ],
+   "avoid": "Copying his famous frames, flat even light, a static camera with no journey.",
+   "picture": "an invented traveller in a straw hat walking through a misty forest in rich black and white, dappled sunlight breaking through the leaves toward the lens, deep blacks and bright silver highlights",
+   "palette": "silver, deep black, mist grey, #050505 #2A2A2A #6B6B6B #B4B4B4 #F0F0F0"
+  },
+  {
+   "id": "almendros",
+   "slug": "shot-like-nestor-almendros",
+   "name": "Néstor Almendros",
+   "look": "magic-hour natural light, window and candlelight, painterly soft fields and interiors",
+   "camera": "Simple, painterly compositions; calm and observing.",
+   "light": "Only natural light: the short magic hour after sunset, windows by day, candles and lamps by night.",
+   "colour": "Soft, painterly, warm-cool dusk colour; gentle grain.",
+   "moves": [
+    "Shoot only in the minutes after sunset",
+    "By night, candles light the room",
+    "Frames composed like paintings"
+   ],
+   "avoid": "Copying his films' famous fields or scenes, electric movie lights, hard midday sun.",
+   "picture": "an invented farm worker standing in a wide field of tall grass in the soft blue-gold minutes after sunset, a distant farmhouse with one lit window, painterly calm composition",
+   "palette": "dusk gold, lavender blue, soft green, #1E1F2A #4C5070 #8E8DA6 #D5B27A #EFD8A8"
+  }
+ ],
+ "composers": [
+  {
+   "id": "zimmer",
+   "name": "Hans Zimmer",
+   "sound": "huge low brass, synth drones, layered percussion, ostinatos that build",
+   "methods": "Repeating short cells that grow louder and denser; sound design and score merge; one simple motif stretched over a whole film.",
+   "moves": [
+    "A two-note figure repeated and built into a wall",
+    "Low brass and synth as one sound",
+    "A ticking or rising pulse under the scene"
+   ],
+   "suits": "scale, pressure, epic explainers",
+   "avoid": "Copying his themes, the famous foghorn blast as a cliché, wall-to-wall loudness with no rest."
+  },
+  {
+   "id": "williams",
+   "name": "John Williams",
+   "sound": "full symphony orchestra, bright brass fanfares, soaring strings, leitmotifs",
+   "methods": "A memorable theme for every character or idea that returns and changes; classic Hollywood orchestration; the music follows the action closely.",
+   "moves": [
+    "A theme for each character that returns transformed",
+    "Brass fanfare for wonder",
+    "Strings swell exactly on the reveal"
+   ],
+   "suits": "adventure, wonder, family stories",
+   "avoid": "Copying his melodies, synth substitutes for a big orchestra without care, constant mickey-mousing."
+  },
+  {
+   "id": "morricone",
+   "name": "Ennio Morricone",
+   "sound": "whistling, twangy guitar, voices, bells, unusual solo instruments with orchestra",
+   "methods": "Unusual solo sounds (whistle, voice, harmonica, bells) over orchestra; long melodies; music given space, sometimes as loud as the scene.",
+   "moves": [
+    "One strange solo instrument carries the theme",
+    "A wordless voice over a wide shot",
+    "Silence, then the theme hits"
+   ],
+   "suits": "westerns, duels, myth, wide landscapes",
+   "avoid": "Copying his melodies, using a whistle as a joke, cluttering the long silences."
+  },
+  {
+   "id": "herrmann",
+   "name": "Bernard Herrmann",
+   "sound": "strings only or odd ensembles, short repeating cells, dark brass and low woodwinds",
+   "methods": "Short obsessive motifs instead of long tunes; unusual ensembles (all strings, many harps, theremin); music that builds dread.",
+   "moves": [
+    "A short nervous figure repeated",
+    "All strings, sharp and cold",
+    "Low winds under the suspense"
+   ],
+   "suits": "suspense, mystery, obsession",
+   "avoid": "Copying his famous stabbing strings, long warm melodies, lush romance."
+  },
+  {
+   "id": "hisaishi",
+   "name": "Joe Hisaishi",
+   "sound": "solo piano, warm strings, simple minimalist patterns, gentle folk colour",
+   "methods": "Simple, singable melodies on piano or strings; minimalist repeating accompaniment; the music carries nostalgia and wonder.",
+   "moves": [
+    "A simple piano melody over a quiet landscape",
+    "Strings rise as the world opens up",
+    "Repeating gentle patterns under travel"
+   ],
+   "suits": "childhood, nature, gentle wonder, animation",
+   "avoid": "Copying his melodies, heavy drums, cynical tone."
+  },
+  {
+   "id": "johannsson",
+   "name": "Jóhann Jóhannsson",
+   "sound": "slow strings, deep drones, electronics, processed voices, organ",
+   "methods": "Slow, mournful textures that blur score and sound design; long held notes; dread and awe from very low sounds.",
+   "moves": [
+    "A drone so low it is felt",
+    "Slow strings that never resolve",
+    "Processed voices like distant machines"
+   ],
+   "suits": "scale, mystery, grief, science",
+   "avoid": "Copying his pieces, busy rhythms, bright major-key cheer."
+  },
+  {
+   "id": "greenwood",
+   "name": "Jonny Greenwood",
+   "sound": "strings played in unusual ways, dissonant clusters, ondes Martenot, sudden warm romance",
+   "methods": "Modernist string techniques (clusters, slides, scraping) mixed with lush romance; music that unsettles and then charms.",
+   "moves": [
+    "String clusters that slide and scrape",
+    "A sudden warm melody after the dissonance",
+    "Odd instruments that sound slightly wrong"
+   ],
+   "suits": "obsession, period drama, unease",
+   "avoid": "Copying his pieces, conventional heroic themes."
+  },
+  {
+   "id": "reznor-ross",
+   "name": "Trent Reznor and Atticus Ross",
+   "sound": "processed piano, distorted synth textures, pulses, industrial noise",
+   "methods": "Electronic textures and treated piano; repeating pulses; tension made from texture more than melody.",
+   "moves": [
+    "A soft piano note buried in electronic hiss",
+    "A pulse that tightens the scene",
+    "Distortion that grows as control is lost"
+   ],
+   "suits": "tech, crime, control, modern tension",
+   "avoid": "Copying their pieces, orchestral bombast, sweet melodies."
+  },
+  {
+   "id": "goransson",
+   "name": "Ludwig Göransson",
+   "sound": "unusual found and folk sounds, recorder, reversed audio, big synth and orchestra hybrids",
+   "methods": "Builds a signature sound from one unusual source (an instrument, a voice, reversed audio) and grows it into the score.",
+   "moves": [
+    "One strange signature sound becomes the theme",
+    "Reversed audio for time or memory",
+    "Folk instruments meet huge synths"
+   ],
+   "suits": "sci-fi, heroes, time, culture-specific worlds",
+   "avoid": "Copying his themes, generic orchestral filler."
+  },
+  {
+   "id": "gudnadottir",
+   "name": "Hildur Guðnadóttir",
+   "sound": "solo cello, low drones, sparse textures, recorded real sounds of the place",
+   "methods": "Very sparse, low and close; one solo instrument; sounds recorded from the real location folded into the score.",
+   "moves": [
+    "One cello alone, very close",
+    "A drone made from the place's real sounds",
+    "Almost silence, then a low swell"
+   ],
+   "suits": "grief, disaster, isolation, character studies",
+   "avoid": "Copying her pieces, busy melodies, big drums."
+  },
+  {
+   "id": "desplat",
+   "name": "Alexandre Desplat",
+   "sound": "light, precise orchestration, plucked strings, harp, celesta, woodwinds, waltz rhythms",
+   "methods": "Delicate, clockwork-precise textures; plucked and tuned percussion; elegant themes that feel like a music box.",
+   "moves": [
+    "Plucked strings ticking like a clock",
+    "Celesta and harp for magic",
+    "A light waltz that keeps moving"
+   ],
+   "suits": "whimsy, fairy tale, period comedy, elegance",
+   "avoid": "Copying his themes, heavy brass, thick bass."
+  },
+  {
+   "id": "glass",
+   "name": "Philip Glass",
+   "sound": "repeating arpeggios, organ, strings, gradually shifting patterns",
+   "methods": "Minimalism: short repeating patterns that slowly shift; hypnotic pulse; music as a clock for images.",
+   "moves": [
+    "Arpeggios that repeat and slowly change",
+    "A steady pulse under time-lapse",
+    "Organ and strings in patterns"
+   ],
+   "suits": "time-lapse, cities, process, documentary",
+   "avoid": "Copying his pieces, stop-start rhythms, sentimental swells."
+  },
+  {
+   "id": "richter",
+   "name": "Max Richter",
+   "sound": "slow strings, solo piano, soft electronics, recomposed classical feeling",
+   "methods": "Slow, sorrowful string melodies over gentle electronics; very simple harmony; music that holds a feeling for a long time.",
+   "moves": [
+    "A slow string line over a soft drone",
+    "Piano notes with long gaps",
+    "A melody that rises once and falls"
+   ],
+   "suits": "memory, loss, reflective documentary",
+   "avoid": "Copying his pieces, upbeat rhythms, sudden stingers."
+  },
+  {
+   "id": "vangelis",
+   "name": "Vangelis",
+   "sound": "lush analogue synths, big reverb, slow brass-like synth melodies, piano",
+   "methods": "Analogue synthesizer orchestras; wide reverb; slow, emotional melodies played live.",
+   "moves": [
+    "A warm synth melody in a huge space",
+    "Slow-motion with a synth swell",
+    "Analogue pads under a city at night"
+   ],
+   "suits": "future cities, triumph, retro sci-fi",
+   "avoid": "Copying his themes, thin preset synths, fast busy rhythms."
+  },
+  {
+   "id": "badalamenti",
+   "name": "Angelo Badalamenti",
+   "sound": "slow dreamy synth pads, cool jazz bass, lonely melodies, deep reverb",
+   "methods": "Dreamy, slow and romantic with something wrong underneath; jazz-lounge feel; long sustained pads.",
+   "moves": [
+    "A slow dreamy pad with a lonely melody",
+    "Cool jazz bass in a dark room",
+    "Beauty with dread underneath"
+   ],
+   "suits": "small towns, mystery, dreams, unease",
+   "avoid": "Copying his themes, bright upbeat pop."
+  },
+  {
+   "id": "mansell",
+   "name": "Clint Mansell",
+   "sound": "string quartet loops, electronics, building repetitive themes",
+   "methods": "A short repeated theme that builds in intensity across the film; strings and electronics together.",
+   "moves": [
+    "One string theme repeated until it overwhelms",
+    "Electronics grow under the strings",
+    "The theme returns faster at the climax"
+   ],
+   "suits": "obsession, addiction, fate",
+   "avoid": "Copying his themes, varied meandering scores."
+  },
+  {
+   "id": "newman",
+   "name": "Thomas Newman",
+   "sound": "marimba, hammered dulcimer, plucked textures, soft piano, unusual percussion",
+   "methods": "Shimmering, patterned textures from plucked and struck instruments; gentle, slightly odd and warm.",
+   "moves": [
+    "Marimba and plucked strings shimmering",
+    "Soft piano over a quiet suburban scene",
+    "Odd small percussion for quirky life"
+   ],
+   "suits": "everyday life, quiet drama, quirky stories",
+   "avoid": "Copying his themes, bombastic brass."
+  },
+  {
+   "id": "hurwitz",
+   "name": "Justin Hurwitz",
+   "sound": "big-band jazz, piano, swinging brass, romantic orchestral waltz",
+   "methods": "Jazz and classic musical writing; a melody that returns in many styles; the music drives the rhythm of the cut.",
+   "moves": [
+    "A piano theme that becomes big band",
+    "Drums drive the edit",
+    "The theme returns slow and sad"
+   ],
+   "suits": "ambition, love, performance, music stories",
+   "avoid": "Copying his songs, ambient drones."
+  },
+  {
+   "id": "levi",
+   "name": "Mica Levi",
+   "sound": "sliding, detuned strings, eerie microtones, sparse percussion",
+   "methods": "Strings that slide between notes and feel alien; very sparse; uncomfortable and hypnotic.",
+   "moves": [
+    "Strings sliding and detuned",
+    "A short eerie phrase repeated",
+    "Long silence broken by one strange sound"
+   ],
+   "suits": "alien, horror, the uncanny",
+   "avoid": "Copying her pieces, comforting melodies."
+  },
+  {
+   "id": "sakamoto",
+   "name": "Ryuichi Sakamoto",
+   "sound": "solo piano, ambient electronics, field recordings, Asian and Western blend",
+   "methods": "Spare piano melodies; ambient textures and recorded sounds of nature; East-West blend; restraint.",
+   "moves": [
+    "A spare piano phrase with space",
+    "Field recordings of rain or wind as music",
+    "Ambient electronics under nature"
+   ],
+   "suits": "nature, memory, cross-cultural stories",
+   "avoid": "Copying his pieces, loud dense orchestration."
+  },
+  {
+   "id": "martinez",
+   "name": "Cliff Martinez",
+   "sound": "glassy synth pulses, cool ambient electronics, crystal baschet sounds",
+   "methods": "Cool, glassy, pulsing electronics; detached and hypnotic; mood over melody.",
+   "moves": [
+    "A glassy pulse under a night drive",
+    "Cool ambient synths",
+    "Hypnotic, detached calm"
+   ],
+   "suits": "night, crime, cool detachment, tech",
+   "avoid": "Copying his pieces, warm orchestral swells."
+  },
+  {
+   "id": "giacchino",
+   "name": "Michael Giacchino",
+   "sound": "classic orchestra, jazz brass, playful themes, heartfelt piano",
+   "methods": "Strong melodic themes; jazzy or playful when fun, heartfelt piano and strings for emotion; one theme used in many moods.",
+   "moves": [
+    "A playful jazz brass theme",
+    "The same theme slowed for a heartfelt moment",
+    "Orchestra for adventure"
+   ],
+   "suits": "family, heroes, adventure, emotional montage",
+   "avoid": "Copying his themes, cold ambient textures."
+  }
+ ],
+ "writers": [
+  {
+   "id": "chekhov",
+   "name": "Anton Chekhov",
+   "known": "short stories and plays; the rule that a gun shown early must go off later",
+   "rules": [
+    {
+     "rule": "Nothing on stage that does not pay off: every thing, fact or promise set up early is used later, and nothing important arrives unannounced. Mark them in the script as [PLANT: name] and [PAYOFF: name]; every --check runs this.",
+     "test": "plants"
+    },
+    {
+     "rule": "Start late: cut the first lines you wrote, the warm-up, and begin where something is already happening.",
+     "test": "late-start"
+    },
+    {
+     "rule": "Show one exact detail instead of a feeling: not \"the night was beautiful\" but the glint of moonlight on a broken bottle.",
+     "test": "abstract"
+    },
+    {
+     "rule": "End without a lecture: leave the meaning to the viewer, never a moral spelled out in the last line.",
+     "test": "no-moral"
+    },
+    {
+     "rule": "Be fair to every character: no villains drawn to be hated, no heroes drawn to be admired."
+    }
+   ],
+   "avoid": "Copying his plots or lines; a twist that was never planted."
+  },
+  {
+   "id": "hemingway",
+   "name": "Ernest Hemingway",
+   "known": "the iceberg theory: most of the meaning stays under the surface",
+   "rules": [
+    {
+     "rule": "Short declarative sentences; average under 15 words.",
+     "test": "short-sentences"
+    },
+    {
+     "rule": "Few adverbs: let the verb do the work.",
+     "test": "adverbs"
+    },
+    {
+     "rule": "Concrete nouns and plain verbs, not feelings named outright.",
+     "test": "abstract"
+    },
+    {
+     "rule": "Leave out what the viewer can feel without being told; the unsaid part carries the weight."
+    }
+   ],
+   "avoid": "Imitating his voice or subjects; terseness so extreme the facts go missing."
+  },
+  {
+   "id": "vonnegut",
+   "name": "Kurt Vonnegut",
+   "known": "eight rules for writing short stories, and story shapes drawn as curves",
+   "rules": [
+    {
+     "rule": "Give the viewer at least one character they can root for."
+    },
+    {
+     "rule": "Every sentence must do one of two things: reveal character or advance the action."
+    },
+    {
+     "rule": "Start as close to the end as possible.",
+     "test": "late-start"
+    },
+    {
+     "rule": "Make awful things happen to the people you like, so we see what they are made of."
+    },
+    {
+     "rule": "Give the viewer as much information as possible as soon as possible; confusion is not suspense."
+    },
+    {
+     "rule": "Write to please one person."
+    }
+   ],
+   "avoid": "Copying his jokes or catchphrases."
+  },
+  {
+   "id": "orwell",
+   "name": "George Orwell",
+   "known": "six rules from \"Politics and the English Language\"",
+   "rules": [
+    {
+     "rule": "Never use a figure of speech you are used to seeing in print.",
+     "test": "cliche"
+    },
+    {
+     "rule": "Never use a long word where a short one will do.",
+     "test": "long-words"
+    },
+    {
+     "rule": "If it is possible to cut a word out, cut it out.",
+     "test": "filler"
+    },
+    {
+     "rule": "Never use the passive where you can use the active.",
+     "test": "passive"
+    },
+    {
+     "rule": "Never use jargon or a foreign phrase if there is an everyday word for it."
+    },
+    {
+     "rule": "Break any of these rules sooner than say anything outright barbarous."
+    }
+   ],
+   "avoid": "Treating the rules as a style rather than as clarity."
+  },
+  {
+   "id": "leonard",
+   "name": "Elmore Leonard",
+   "known": "ten rules of writing; leave out the part readers skip",
+   "rules": [
+    {
+     "rule": "Never open with the weather.",
+     "test": "weather-open"
+    },
+    {
+     "rule": "Keep exclamation points under control.",
+     "test": "exclaim"
+    },
+    {
+     "rule": "Never use \"suddenly\" or \"all hell broke loose\".",
+     "test": "suddenly"
+    },
+    {
+     "rule": "Avoid adverbs, above all next to \"said\".",
+     "test": "adverbs"
+    },
+    {
+     "rule": "Avoid a prologue; start with the story."
+    },
+    {
+     "rule": "Leave out the part viewers tend to skip."
+    }
+   ],
+   "avoid": "Copying his crime plots or characters."
+  },
+  {
+   "id": "twain",
+   "name": "Mark Twain",
+   "known": "plain speech, humour and the exact word",
+   "rules": [
+    {
+     "rule": "Cut \"very\" and its cousins; they weaken what they touch.",
+     "test": "filler"
+    },
+    {
+     "rule": "Use the right word, not its second cousin."
+    },
+    {
+     "rule": "Do not say the old lady screamed: bring her on and let her scream."
+    }
+   ],
+   "avoid": "Folksy dialect as decoration."
+  },
+  {
+   "id": "carver",
+   "name": "Raymond Carver",
+   "known": "pared-down stories of ordinary lives",
+   "rules": [
+    {
+     "rule": "No cheap tricks: plain words, exact everyday detail.",
+     "test": "adverbs"
+    },
+    {
+     "rule": "Name things, not feelings.",
+     "test": "abstract"
+    },
+    {
+     "rule": "End where the story stops, not where it is explained."
+    }
+   ],
+   "avoid": "Bleakness as a pose."
+  },
+  {
+   "id": "leguin",
+   "name": "Ursula K. Le Guin",
+   "known": "craft of sound and rhythm in prose (Steering the Craft)",
+   "rules": [
+    {
+     "rule": "Read every line aloud; the sound is half the meaning."
+    },
+    {
+     "rule": "Vary sentence length: rhythm comes from short against long.",
+     "test": "vary"
+    },
+    {
+     "rule": "Point of view is a choice: know whose eyes we are behind in every line."
+    }
+   ],
+   "avoid": "Copying her worlds."
+  },
+  {
+   "id": "saunders",
+   "name": "George Saunders",
+   "known": "revision by rereading as a first-time reader",
+   "rules": [
+    {
+     "rule": "Reread each line as a stranger and mark it plus or minus; fix every minus, again and again."
+    },
+    {
+     "rule": "Escalate: each beat must raise the stakes from the one before."
+    },
+    {
+     "rule": "Every line must earn its place by being more specific than the last draft."
+    }
+   ],
+   "avoid": "Copying his satire or voice."
+  },
+  {
+   "id": "didion",
+   "name": "Joan Didion",
+   "known": "exact observation and rhythm in essays",
+   "rules": [
+    {
+     "rule": "Precise images over opinions.",
+     "test": "abstract"
+    },
+    {
+     "rule": "Find the one detail that tells the whole scene."
+    },
+    {
+     "rule": "Let the rhythm of the sentences carry the mood."
+    }
+   ],
+   "avoid": "Borrowing her first-person persona."
+  },
+  {
+   "id": "ephron",
+   "name": "Nora Ephron",
+   "known": "journalism and screenplays; find the point and lead with it",
+   "rules": [
+    {
+     "rule": "Lead with the point: what does the viewer need to know first? Say that."
+    },
+    {
+     "rule": "Everything is material: use what really happened to you."
+    },
+    {
+     "rule": "Dialogue sounds like people talking over each other, not taking turns."
+    }
+   ],
+   "avoid": "Copying her films' scenes."
+  },
+  {
+   "id": "wilder",
+   "name": "Billy Wilder",
+   "known": "screenwriting tips quoted in \"Conversations with Wilder\"",
+   "rules": [
+    {
+     "rule": "Grab the viewer by the throat and never let go."
+    },
+    {
+     "rule": "Develop a clear line of action for the lead."
+    },
+    {
+     "rule": "Hide plot points subtly and elegantly: let the viewer add two plus two."
+    },
+    {
+     "rule": "If you have a problem with the third act, the real problem is in the first act."
+    },
+    {
+     "rule": "When the last event happens, end; do not hang around.",
+     "test": "no-moral"
+    },
+    {
+     "rule": "Voice-over must not describe what the viewer already sees."
+    }
+   ],
+   "avoid": "Copying his films' plots or lines."
+  },
+  {
+   "id": "sorkin",
+   "name": "Aaron Sorkin",
+   "known": "intention and obstacle; dialogue as music",
+   "rules": [
+    {
+     "rule": "Every scene: someone wants something and something stands in the way."
+    },
+    {
+     "rule": "Dialogue has rhythm like music: read it for sound and speed."
+    },
+    {
+     "rule": "Characters are what they do to get what they want."
+    }
+   ],
+   "avoid": "Walk-and-talk speeches with no obstacle."
+  },
+  {
+   "id": "mckee",
+   "name": "Robert McKee",
+   "known": "Story: substance, structure, style",
+   "rules": [
+    {
+     "rule": "Every scene turns a value from positive to negative or the reverse; a scene that does not turn is cut."
+    },
+    {
+     "rule": "The gap: what a character expects to happen and what really happens."
+    },
+    {
+     "rule": "Conflict is the fuel; no conflict, no story."
+    }
+   ],
+   "avoid": "Formula without feeling."
+  },
+  {
+   "id": "pixar",
+   "name": "Pixar story rules (Emma Coats)",
+   "known": "the 22 story tips posted by a Pixar storyboard artist",
+   "rules": [
+    {
+     "rule": "We admire a character more for trying than for succeeding."
+    },
+    {
+     "rule": "The story spine: Once upon a time... Every day... One day... Because of that... Because of that... Until finally..."
+    },
+    {
+     "rule": "Coincidences that get characters into trouble are great; coincidences that get them out are cheating."
+    },
+    {
+     "rule": "Simplify and focus; combine characters; skip detours."
+    }
+   ],
+   "avoid": "Pixar's characters or worlds."
+  },
+  {
+   "id": "poe",
+   "name": "Edgar Allan Poe",
+   "known": "the unity of effect, from \"The Philosophy of Composition\"",
+   "rules": [
+    {
+     "rule": "Decide the single effect first; every word must work toward it."
+    },
+    {
+     "rule": "Write the ending first, then build everything toward it."
+    },
+    {
+     "rule": "Keep it short enough to take in at one sitting.",
+     "test": "short-sentences"
+    }
+   ],
+   "avoid": "Gothic decoration in place of an effect."
+  },
+  {
+   "id": "aristotle",
+   "name": "Aristotle",
+   "known": "the Poetics: plot, reversal and recognition",
+   "rules": [
+    {
+     "rule": "Unity of action: one whole action with a beginning, a middle and an end."
+    },
+    {
+     "rule": "Reversal and recognition: the strongest turns are where the situation flips and someone learns the truth."
+    },
+    {
+     "rule": "Plot first, character second."
+    }
+   ],
+   "avoid": "Treating the rules as a formula."
+  },
+  {
+   "id": "serling",
+   "name": "Rod Serling",
+   "known": "fables with a turn at the end",
+   "rules": [
+    {
+     "rule": "Wrap a real idea in an ordinary situation that goes wrong."
+    },
+    {
+     "rule": "The ending turns: plant it so it is surprising and inevitable."
+    },
+    {
+     "rule": "Say the thing the viewer would not let you say straight."
+    }
+   ],
+   "avoid": "Copying his episodes or narration."
+  }
+ ],
+ "editors": [
+  {
+   "id": "murch",
+   "name": "Walter Murch",
+   "known": "film editor and sound designer; \"In the Blink of an Eye\"",
+   "methods": "The rule of six for a cut, in order of weight: emotion, story, rhythm, eye trace, the two-dimensional screen plane, three-dimensional space. Give up the lower ones to keep the higher ones. Cut where a person would blink: at the end of a thought.",
+   "moves": [
+    "Cut on the blink, at the end of a thought",
+    "Emotion over continuity when they conflict",
+    "Watch the cut small (as a thumbnail) to judge it"
+   ],
+   "avoid": "Cutting for perfect continuity while the feeling dies."
+  },
+  {
+   "id": "schoonmaker",
+   "name": "Thelma Schoonmaker",
+   "known": "long-time editor of Martin Scorsese",
+   "methods": "Cuts for performance and energy; picks takes by what the actor gives; uses jump cuts, freeze frames, fast montage and music to drive a sequence.",
+   "moves": [
+    "A montage driven by a song",
+    "A freeze frame on the turning point",
+    "Choose the take by the performance, not the polish"
+   ],
+   "avoid": "Copying Scorsese's sequences."
+  },
+  {
+   "id": "kahn",
+   "name": "Michael Kahn",
+   "known": "long-time editor of Steven Spielberg",
+   "methods": "Invisible cutting that serves the story; action that is always clear about who, where and what.",
+   "moves": [
+    "Every cut answers the viewer's next question",
+    "Action geography stays clear",
+    "Hold on a face for the reaction"
+   ],
+   "avoid": "Cuts that show off."
+  },
+  {
+   "id": "menke",
+   "name": "Sally Menke",
+   "known": "editor of Quentin Tarantino's early films",
+   "methods": "Lets long dialogue scenes play, holds tension by holding the shot, cuts chapters out of order.",
+   "moves": [
+    "Hold the shot past comfort",
+    "Scenes as chapters, out of order",
+    "Cut on the line that lands"
+   ],
+   "avoid": "Copying Tarantino scenes."
+  },
+  {
+   "id": "sixel",
+   "name": "Margaret Sixel",
+   "known": "editor of Mad Max: Fury Road",
+   "methods": "Very fast action kept readable by keeping the point of interest in the centre of the frame across cuts, so the eye never hunts.",
+   "moves": [
+    "Centre-framed action across fast cuts",
+    "Many short shots, one clear line of motion",
+    "Speed changes inside a sequence"
+   ],
+   "avoid": "Fast cutting where the eye has to search."
+  },
+  {
+   "id": "allen",
+   "name": "Dede Allen",
+   "known": "editor of Bonnie and Clyde and Dog Day Afternoon",
+   "methods": "Abrupt, energetic cuts and sound that starts before the picture (pre-lap) to pull the viewer into the next scene.",
+   "moves": [
+    "Pre-lap: next scene's sound starts early",
+    "Abrupt cut at the height of a moment",
+    "Overlapping action across cuts"
+   ],
+   "avoid": "Smooth, sleepy transitions."
+  },
+  {
+   "id": "walker",
+   "name": "Joe Walker",
+   "known": "editor of Denis Villeneuve's films",
+   "methods": "Patience and dread: long holds, silence used as tension, rhythm set by sound design as much as picture.",
+   "moves": [
+    "Silence before the reveal",
+    "A slow push held long",
+    "Cut on a sound, not a line"
+   ],
+   "avoid": "Rushing a scene that needs to breathe."
+  }
+ ],
+ "designers": [
+  {
+   "id": "ken-adam",
+   "name": "Ken Adam",
+   "known": "production designer of early Bond films and Dr. Strangelove",
+   "methods": "Huge, bold, expressionist sets with strong shapes and dramatic angles that make power feel monumental.",
+   "moves": [
+    "One giant geometric room",
+    "Strong diagonal shapes",
+    "Light built into the set"
+   ],
+   "avoid": "Copying the war room or Bond lairs."
+  },
+  {
+   "id": "ferretti",
+   "name": "Dante Ferretti",
+   "known": "production designer for Fellini and Scorsese",
+   "methods": "Rich, theatrical period worlds built from research and exaggerated for emotion.",
+   "moves": [
+    "Period street rebuilt with heightened colour",
+    "Layered depth in every set",
+    "Research first, then exaggerate"
+   ],
+   "avoid": "Copying his sets."
+  },
+  {
+   "id": "beachler",
+   "name": "Hannah Beachler",
+   "known": "production designer of Black Panther and Moonlight",
+   "methods": "Worlds built from deep cultural research, with a history behind every building and a reason for every material.",
+   "moves": [
+    "A world bible before any drawing",
+    "Each place shows its history",
+    "Colour tied to culture and character"
+   ],
+   "avoid": "Surface decoration with no history."
+  },
+  {
+   "id": "stockhausen",
+   "name": "Adam Stockhausen",
+   "known": "production designer of Wes Anderson's later films",
+   "methods": "Symmetrical, colour-coded sets, cutaway rooms and miniatures, every object chosen for the frame.",
+   "moves": [
+    "A colour code for each place",
+    "Cutaway set seen flat-on",
+    "Miniatures for wide views"
+   ],
+   "avoid": "Copying Anderson's sets."
+  },
+  {
+   "id": "greenwood",
+   "name": "Sarah Greenwood",
+   "known": "production designer of Atonement and Pride & Prejudice",
+   "methods": "Period realism with character: lived-in rooms where the mess and wear tell the story.",
+   "moves": [
+    "A lived-in period room",
+    "Wear and clutter as character",
+    "One room that changes with the story"
+   ],
+   "avoid": "Museum-clean period sets."
+  },
+  {
+   "id": "craig",
+   "name": "Stuart Craig",
+   "known": "production designer of the Harry Potter films",
+   "methods": "Fantasy grounded in real architecture, so the impossible feels like a place you could visit.",
+   "moves": [
+    "Base the fantasy on a real building",
+    "Scale that the camera can explore",
+    "A place that grows over a series"
+   ],
+   "avoid": "Copying Hogwarts."
+  }
+ ],
+ "decorators": [
+  {
+   "id": "mcmillan",
+   "name": "Stephenie McMillan",
+   "known": "set decorator of the Harry Potter films",
+   "methods": "Fills every shelf and drawer with objects that belong to the people who live there, so a set reads as owned, not dressed.",
+   "moves": [
+    "Every object belongs to a character",
+    "Layers: wall, shelf, table, hand",
+    "Wear on what gets used"
+   ],
+   "avoid": "Props from nowhere; empty sets."
+  }
+ ],
+ "costume": [
+  {
+   "id": "atwood",
+   "name": "Colleen Atwood",
+   "known": "costume designer for Tim Burton and Rob Marshall",
+   "methods": "Bold silhouettes that tell you who a character is from across the room; texture and shape before detail.",
+   "moves": [
+    "Silhouette first",
+    "A colour per character",
+    "Texture that reads on camera"
+   ],
+   "avoid": "Copying her costumes."
+  },
+  {
+   "id": "carter",
+   "name": "Ruth E. Carter",
+   "known": "costume designer of Black Panther and Malcolm X",
+   "methods": "Costumes grown from cultural research and history, each garment carrying where a character comes from.",
+   "moves": [
+    "Research boards per character",
+    "Real traditions reworked for the story",
+    "Colour by group or tribe"
+   ],
+   "avoid": "Costume as surface decoration."
+  },
+  {
+   "id": "powell",
+   "name": "Sandy Powell",
+   "known": "costume designer of Orlando and The Favourite",
+   "methods": "Period costume reinvented with modern materials and colour to show character rather than copy history.",
+   "moves": [
+    "Period shape, modern material",
+    "Costume that changes as the character changes",
+    "One daring colour"
+   ],
+   "avoid": "Copying her costumes."
+  },
+  {
+   "id": "canonero",
+   "name": "Milena Canonero",
+   "known": "costume designer for Kubrick and Wes Anderson",
+   "methods": "Colour as storytelling and precise period research; uniforms and colour codes for groups.",
+   "moves": [
+    "A uniform for each group",
+    "Colour tells the story",
+    "Period accuracy, then simplify"
+   ],
+   "avoid": "Copying her costumes."
+  },
+  {
+   "id": "durran",
+   "name": "Jacqueline Durran",
+   "known": "costume designer of Little Women and Atonement",
+   "methods": "A colour arc for each character across the film, so you can follow them by their clothes.",
+   "moves": [
+    "A colour per character, changing over time",
+    "Clothes that look worn and lived in",
+    "Period through the eyes of the character"
+   ],
+   "avoid": "Costume colour with no meaning."
+  },
+  {
+   "id": "head",
+   "name": "Edith Head",
+   "known": "Hollywood costume designer of the studio era",
+   "methods": "Dress for character and for the camera: the costume tells the audience who someone is before they speak.",
+   "moves": [
+    "Costume says who they are at once",
+    "Silhouette for the black and white frame",
+    "Change the costume at the turning point"
+   ],
+   "avoid": "Copying her gowns."
+  }
+ ],
+ "makeup": [
+  {
+   "id": "baker",
+   "name": "Rick Baker",
+   "known": "make-up effects artist (An American Werewolf in London)",
+   "methods": "Practical prosthetic transformations shown on camera in real time.",
+   "moves": [
+    "A transformation in stages",
+    "Real material on the face, lit like skin",
+    "Hold on the change"
+   ],
+   "avoid": "Rubber that looks like rubber."
+  },
+  {
+   "id": "smith",
+   "name": "Dick Smith",
+   "known": "make-up artist, father of modern prosthetic ageing",
+   "methods": "Old-age and character make-up built in thin overlapping pieces so the skin still moves.",
+   "moves": [
+    "Thin overlapping pieces",
+    "Age that moves with the face",
+    "Test on camera before the shoot"
+   ],
+   "avoid": "Thick masks that freeze the face."
+  },
+  {
+   "id": "hiro",
+   "name": "Kazu Hiro",
+   "known": "prosthetic make-up artist (Darkest Hour, Bombshell)",
+   "methods": "Photo-real portrait prosthetics that change a face while keeping the actor's expression.",
+   "moves": [
+    "Change the face, keep the eyes free",
+    "Skin texture matched under every light",
+    "Subtle over showy"
+   ],
+   "avoid": "Likeness of real people without consent."
+  }
+ ],
+ "sound": [
+  {
+   "id": "burtt",
+   "name": "Ben Burtt",
+   "known": "sound designer of Star Wars and WALL-E",
+   "methods": "Builds sounds from real recordings layered together, so invented machines and creatures sound real.",
+   "moves": [
+    "Layer two real sounds into one new one",
+    "Record the world, not a library",
+    "A signature sound per character"
+   ],
+   "avoid": "Copying his famous sounds."
+  },
+  {
+   "id": "rydstrom",
+   "name": "Gary Rydstrom",
+   "known": "sound designer and re-recording mixer (Saving Private Ryan, Jurassic Park)",
+   "methods": "Selective sound: drop everything but one sound, or go silent, to put the viewer inside a character.",
+   "moves": [
+    "Cut to near-silence at the peak",
+    "One sound carries the scene",
+    "Point-of-view sound"
+   ],
+   "avoid": "Wall-to-wall noise."
+  },
+  {
+   "id": "murch-sound",
+   "name": "Walter Murch",
+   "known": "sound designer of Apocalypse Now; coined the title",
+   "methods": "Worldizing: play sound back in a real space and re-record it so it sits in the world; the mix as a story choice.",
+   "moves": [
+    "Re-record music in a real room",
+    "Sound that tells you where you are",
+    "Only two or three layers in focus at a time"
+   ],
+   "avoid": "Clean library sound that floats."
+  },
+  {
+   "id": "thom",
+   "name": "Randy Thom",
+   "known": "sound designer (The Right Stuff, The Polar Express)",
+   "methods": "Design for sound from the script: write scenes that give sound room, with point-of-view listening.",
+   "moves": [
+    "Leave room in the scene for sound",
+    "Hear what the character hears",
+    "Quiet before loud"
+   ],
+   "avoid": "Sound added only at the end."
+  },
+  {
+   "id": "lievsay",
+   "name": "Skip Lievsay",
+   "known": "sound designer of the Coen brothers' films",
+   "methods": "Very little or no score; the room tone, wind and small sounds carry the tension.",
+   "moves": [
+    "No music in the tensest scene",
+    "Room tone as score",
+    "One small sound made huge"
+   ],
+   "avoid": "Music telling the viewer how to feel."
+  }
+ ],
+ "colourists": [
+  {
+   "id": "vanhurkman",
+   "name": "Alexis Van Hurkman",
+   "known": "colourist and author of the Color Correction Handbook",
+   "methods": "Balance first with the scopes (primaries), then shape the look (secondaries), then keep skin tones on the skin-tone line.",
+   "moves": [
+    "Primaries before looks",
+    "Skin on the skin-tone line",
+    "Match shots to a hero shot"
+   ],
+   "avoid": "A look laid over unbalanced shots."
+  },
+  {
+   "id": "sonnenfeld",
+   "name": "Stefan Sonnenfeld",
+   "known": "colourist and founder of Company 3",
+   "methods": "Bold, high-contrast commercial looks with separation between skin and background.",
+   "moves": [
+    "Separate skin from the background",
+    "Strong contrast, clean blacks",
+    "One look across a whole film"
+   ],
+   "avoid": "Teal and orange by default."
+  }
+ ],
+ "stunts": [
+  {
+   "id": "stahelski",
+   "name": "Chad Stahelski and David Leitch",
+   "known": "stunt coordinators turned directors (87eleven)",
+   "methods": "Actors trained to do the fights so the camera can stay wide and long; fights designed as choreography with clear geography.",
+   "moves": [
+    "Wide and long so the action is real",
+    "Train the actor, not the double",
+    "Each hit has a reaction"
+   ],
+   "avoid": "Shaky close-ups that hide bad fights."
+  },
+  {
+   "id": "chan",
+   "name": "Jackie Chan",
+   "known": "actor, stunt performer and action choreographer",
+   "methods": "Fights built from the props and the place, with comedy; big impacts shown twice from two angles.",
+   "moves": [
+    "Use what is in the room",
+    "Show the big hit twice",
+    "Comedy inside the fight"
+   ],
+   "avoid": "Copying his signature stunts."
+  },
+  {
+   "id": "keaton",
+   "name": "Buster Keaton",
+   "known": "silent-film comedian who did his own stunts",
+   "methods": "Real, dangerous physical gags shot wide in one take so the audience knows it is real.",
+   "moves": [
+    "Wide and unbroken to prove it",
+    "A machine or house as the partner",
+    "Deadpan face in chaos"
+   ],
+   "avoid": "Copying his gags."
+  },
+  {
+   "id": "canutt",
+   "name": "Yakima Canutt",
+   "known": "stuntman and second-unit director (Stagecoach, Ben-Hur chariot race)",
+   "methods": "Invented safety rigs for horse and vehicle stunts; planned big action so it is repeatable and safe.",
+   "moves": [
+    "Safety rig first, then the stunt",
+    "Plan the action as a sequence of shots",
+    "Real speed, real dust"
+   ],
+   "avoid": "Danger without a safety plan."
+  }
+ ],
+ "effects": [
+  {
+   "id": "corbould",
+   "name": "Chris Corbould",
+   "known": "special effects supervisor (Bond films, Christopher Nolan's films)",
+   "methods": "Practical effects on set: real explosions, real vehicles, real rigs, so the actors and camera react to something there.",
+   "moves": [
+    "Do it for real when you can",
+    "Rig it safe and repeatable",
+    "Let the camera feel the blast"
+   ],
+   "avoid": "CG fire when a real one would do."
+  },
+  {
+   "id": "winston",
+   "name": "Stan Winston",
+   "known": "creature effects (Terminator, Jurassic Park)",
+   "methods": "Full-size animatronics and puppets on set so actors act against something real.",
+   "moves": [
+    "A real creature on set",
+    "Mix puppet and CG where each is best",
+    "Design from the inside (the skeleton) out"
+   ],
+   "avoid": "Copying his creatures."
+  },
+  {
+   "id": "muren",
+   "name": "Dennis Muren",
+   "known": "visual effects supervisor at ILM",
+   "methods": "Shoot real reference for every effect and match its light, grain and motion; the effect must obey the plate.",
+   "moves": [
+    "Shoot a real reference first",
+    "Match light and grain to the plate",
+    "Motion with weight"
+   ],
+   "avoid": "Effects that float above the plate."
+  },
+  {
+   "id": "trumbull",
+   "name": "Douglas Trumbull",
+   "known": "visual effects (2001: A Space Odyssey, Blade Runner)",
+   "methods": "Light-based practical effects: slit-scan, smoke and models lit for scale.",
+   "moves": [
+    "Models lit for scale",
+    "Smoke for depth",
+    "Long exposures and light streaks"
+   ],
+   "avoid": "Copying his famous shots."
+  },
+  {
+   "id": "harryhausen",
+   "name": "Ray Harryhausen",
+   "known": "stop-motion creature animator",
+   "methods": "Stop-motion creatures composited into live action, with personality in every pose.",
+   "moves": [
+    "Personality in each pose",
+    "Creatures that interact with real actors",
+    "Plan every frame on paper"
+   ],
+   "avoid": "Copying his creatures."
+  }
+ ],
+ "casting": [
+  {
+   "id": "dougherty",
+   "name": "Marion Dougherty",
+   "known": "casting director who championed unknown faces",
+   "methods": "Cast real, unfamiliar faces from theatre and life over stars, for truth.",
+   "moves": [
+    "A face that looks like the part",
+    "Theatre and street over glossy",
+    "Cast against type when it reveals"
+   ],
+   "avoid": "Casting by looks alone."
+  },
+  {
+   "id": "stalmaster",
+   "name": "Lynn Stalmaster",
+   "known": "casting director, first to receive an honorary Oscar for casting",
+   "methods": "Cast the whole ensemble, down to one-line parts, as carefully as the leads.",
+   "moves": [
+    "Every small part cast with care",
+    "Chemistry read in pairs",
+    "Cast the voice too"
+   ],
+   "avoid": "Weak small parts that break the world."
+  }
+ ],
+ "producers": [
+  {
+   "id": "corman",
+   "name": "Roger Corman",
+   "known": "producer famous for fast, low-budget films and new talent",
+   "methods": "Fast and cheap: reuse sets, shoot two stories in one location, hire hungry new people and give them a shot.",
+   "moves": [
+    "Reuse every set twice",
+    "A tight schedule as discipline",
+    "Give new talent a chance"
+   ],
+   "avoid": "Cheap where it shows on screen."
+  },
+  {
+   "id": "blum",
+   "name": "Jason Blum",
+   "known": "producer of the Blumhouse low-budget model",
+   "methods": "Small budgets, few locations, small casts, and creative freedom in return.",
+   "moves": [
+    "One house, small cast",
+    "Budget cap traded for freedom",
+    "Concept you can say in a line"
+   ],
+   "avoid": "Spending money to fix a weak idea."
+  }
+ ],
+ "secondunit": [
+  {
+   "id": "canutt-2u",
+   "name": "Yakima Canutt",
+   "known": "second-unit director of the Ben-Hur chariot race",
+   "methods": "Second unit shoots the big action and inserts away from the main shoot, matched to the main unit's look.",
+   "moves": [
+    "Match lens and light to the main unit",
+    "Shoot the action as a planned sequence",
+    "Inserts for every key prop"
+   ],
+   "avoid": "Second-unit shots that look like another film."
+  },
+  {
+   "id": "armstrong",
+   "name": "Vic Armstrong",
+   "known": "stuntman and second-unit director (Indiana Jones double)",
+   "methods": "Plans action as a story with clear geography, shot by a separate unit that matches the main look.",
+   "moves": [
+    "Storyboard the action",
+    "Geography first",
+    "Match the main unit exactly"
+   ],
+   "avoid": "Action that breaks continuity."
+  }
+ ]
+}
