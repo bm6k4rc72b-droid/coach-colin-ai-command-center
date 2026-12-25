@@ -211,6 +211,14 @@ jobs:
           mkdir -p dist/ombra/pad
           cp titans/ombra/pad/index.html dist/ombra/pad/index.html
 
+      # Gutterlight is a small folder: a page, its script (built with esbuild and committed) and its assets.
+      - name: Copy Gutterlight
+        run: |
+          rm -rf dist/gutterlight
+          mkdir -p dist/gutterlight
+          cp gutterlight/index.html gutterlight/style.css gutterlight/game.js dist/gutterlight/
+          cp -r gutterlight/assets dist/gutterlight/assets
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |
