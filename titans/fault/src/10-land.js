@@ -103,7 +103,7 @@ function skyTick(p, dt = 1 / 60) {
   const f = GALE.fl; flashL.intensity = f * 3.0; flashL.visible = f > .01; if (f > .01) { const v = GALE.flV.value; flashL.target.position.copy(e); flashL.position.copy(e).add(TA.set(v.x, max(.25, v.y), v.z).multiplyScalar(60)); flashL.target.updateMatrixWorld(); } hemi.intensity = .85 + f * .7; serpTick(dt);
   flare(TA.copy(e).addScaledVector(SUND, 900), [1.5, .98, .52], .50 * (1 - D * .6), 500);
 }
-GALE.thunder = (p, d) => { SFX.thunder(d); if (d < 170) { dent(p.x, p.z, 2.6, .9); heat(p.x, p.z, 5, .9); burst(p, 20, { c: [1.6, 1.9, 2.8], sp: 8, vy: 8, l: .7, s: .12, g: 12 }); dust(p, 2, 10); } };
+GALE.thunder = (p, d) => { SFX.thunder(d); if (d < 170) { dent(p.x, p.z, 2.6, .9); heat(p.x, p.z, 5, .9); burst(p, 20, { c: [1.6, 1.9, 2.8], sp: 8, vy: 8, l: .7, s: .12, g: 12 }); dust(p, 2, 5); const ic = onIce(p.x, p.z); crust(p.x, p.z, 4.2, ic ? { icy: 1, c: [.40, .56, .68], c1: [.10, .30, .42], kick: 4.4, glow: [.4, .6, 1.4] } : { c: [.52, .56, .62], c1: [.085, .078, .075], kick: 4.4, glow: [.5, .8, 2.2] }); swarm(p.clone().setY(p.y + .5), 700, { c: [1.6, 2.0, 3.2], sp: 13, up: 1.6, vy: 4, l: 1.8, s: .06, g: 12 }); crawl(p, 6, [.9, 1.5, 3.4], 1.8); } };
 // ---- the World Serpent, wound through the northern cliffs. He watches. He has not decided.
 const SERP = { P: [[-900, 40, 160], [-905, 128, 0], [-890, 60, -170], [-900, 150, -350], [-860, 70, -560], [-830, 190, -720], [-690, 120, -850], [-520, 205, -800], [-430, 236, -690], [-396, 196, -590]].map(a => V3(...a)), m: null, h: null, t: 0 };
 function buildSerpent() {
