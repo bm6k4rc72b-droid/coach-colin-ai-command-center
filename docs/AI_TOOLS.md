@@ -551,3 +551,41 @@ The post's fifth skill is sent only by private message to people who comment, so
 ## awesome-gta6-reverse-engineering
 
 [This repo](https://github.com/Ahmet-Dedeler/awesome-gta6-reverse-engineering) (CC0) is a reading list, not a program, so it is cloned and read. The projects it links to open, copy or run Rockstar's own game files. None of those are installed or used here, and nothing from any Rockstar game is in this repository. The Manhattan game is built from original work and the MIT-licensed Cinematic City kit.
+
+## Body movement from words
+
+[Kimodo](https://github.com/nv-tlabs/kimodo) by NVIDIA (2026) with [kimodo.cpp](https://github.com/localai-org/kimodo.cpp) is the newest free tool found that turns a sentence into full body animation without a graphics card. It makes the sword moves, parries, dodges, falls and runs in Rimebrand. Steps, move list and licences: `titans/tools/motion/README.md`.
+
+| Also looked at | Why not used |
+| --- | --- |
+| HY-Motion 1.0 (Tencent) | Needs a strong NVIDIA graphics card |
+| Quaternius Universal Animation Library 2 (free, CC0) | Good sword combos, but its download page can't be reached from here. Version 1 is already in use |
+| Text2Motion and Motion Gen for Blender | Paid |
+
+## The "20 repos for game development" reel
+
+Eight of the twenty were already here: Claude Code Game Studios, Unity MCP, Blender MCP, Three.js, TRELLIS.2, Rapier, ACE-Step and Chatterbox. The other twelve are downloaded as source code, not built into programs. None of the twelve is used in the games yet.
+
+| Repo | Version | Licence | What it is for | To use it |
+| --- | --- | --- | --- | --- |
+| [godogen](https://github.com/htdt/godogen) | `07eaa1d` | MIT | Skills that build Godot games | Needs the Godot editor |
+| [Babylon.js](https://github.com/BabylonJS/Babylon.js) | `75d126b` | Apache 2.0 | 3D web engine | A swap for Three.js, not an addition |
+| [Phaser](https://github.com/phaserjs/phaser) | `f23171b` | MIT | 2D web games | Ready for a future 2D game |
+| [Godot](https://github.com/godotengine/godot) | `1d0a6fe` | MIT | Full game engine | Install the desktop app from godotengine.org |
+| [Terrain3D](https://github.com/TokisanGames/Terrain3D) | `ea9067b` | MIT | Landscapes in Godot | Godot add-on |
+| [Material Maker](https://github.com/RodZill4/material-maker) | `bc8ed14` | MIT | Surface textures | Desktop app |
+| [Blockbench](https://github.com/JannisX11/blockbench) | `a9603c8` | GPL 3 | Low-poly models | Desktop app, or blockbench.net |
+| [Jolt Physics](https://github.com/jrouwe/JoltPhysics) | `cdd8a15` | MIT | Physics for native games | Rapier does this job here |
+| [Effekseer](https://github.com/effekseer/Effekseer) | `b570008` | MIT | Effects editor | Desktop app |
+| [Recast Navigation](https://github.com/recastnavigation/recastnavigation) | `9f4ce64` | Zlib | Paths for enemies | Library for native games |
+| [ComfyUI](https://github.com/Comfy-Org/ComfyUI) | `42fcf29` | GPL 3 | Picture and video workflows | Wants a graphics card |
+| [Pixelorama](https://github.com/Orama-Interactive/Pixelorama) | `f77839e` | MIT | Pixel art | Desktop app |
+
+## The "Godot AI, GLSL Studies, MifBlender, Threedog" reel
+
+| Repo | Version | Licence | What it is | Where it stands |
+| --- | --- | --- | --- | --- |
+| [GLSL Studies](https://github.com/gokayfem/glsl-studies) | `fbd8580` | MIT | 1,000 small lighting and material programs | In use: Rimebrand's wool, canvas, leather and iron, its blade trail and its sparks (`titans/tools/studies/bake.mjs`, `titans/rime/src/49-studies.js`, `titans/THIRD_PARTY_NOTICES.md`) |
+| [MifBlender](https://github.com/mifsopo1/MifBlender) | see Batch 16 | see Batch 16 | Lets an AI agent work in Blender | Installed earlier. The new Rimebrand hero is built in Blender with the repo's own script (`titans/tools/rime.py`) |
+| [Godot AI](https://github.com/hi-godot/godot-ai) | `3fcf3df` | MIT | Lets an AI agent work in the Godot editor | Downloaded. Needs the Godot editor open on a computer, and these games don't use Godot |
+| [Threedog](https://github.com/penstic123-code/Threedog.js-Game-Engine) | `4cc8ab0` | MIT | A Three.js game engine for AI agents, with play-testing | Downloaded. A different engine, so a choice for a new game, not an add-on for these |

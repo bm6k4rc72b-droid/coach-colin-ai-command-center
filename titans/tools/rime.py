@@ -30,7 +30,7 @@ def plates(b, col, trim, E=FRE, P=FR, off=.036, lames=3, sp=1.0):
         b.cuff('fa' + S, 'hd' + S, .10, .95, .07, col, prof=[.074, .078, .070, .060, .056, .074], n=18, **P); b.cuff('fa' + S, 'hd' + S, .88, .97, .07, trim, prof=[.070, .078], n=18, **E)
         b.cuff('th' + S, 'sh' + S, .08, .88, .1, col, prof=[.112, .118, .110, .098, .086], n=20, **P); b.cuff('sh' + S, 'ft' + S, -.12, .10, .08, trim, prof=[.05, .086, .094, .086, .05], n=16, bind='sh' + S, **P); b.cuff('sh' + S, 'ft' + S, .08, .95, .08, col, prof=[.080, .088, .084, .070, .064, .072], n=18, **P)
 def helm(b, col, trim, eye, horns=0, crest=True, **k):
-    e = b.em; y = e[1]; z = e[2] - .082; P = FR; N = 26; v, f = [], []; prof = [(-.150, .088), (-.110, .108), (-.050, .118), (0, .121), (.050, .118), (.100, .096), (.138, .058), (.158, .018)]
+    e = b.em; y = e[1]; z = e[2] - .082; P = FR; N = 26; v, f = [], []; prof = [(-.158, .074), (-.120, .096), (-.060, .112), (0, .119), (.046, .119), (.088, .104), (.122, .078), (.146, .046), (.164, .010)]
     for h, r in prof:
         for i in range(N): a = i / N * 2 * pi; s = math.sin(a); c = math.cos(a); beak = .030 * max(0, c) ** 6 * (1 - max(0, h) * 5 if h > 0 else 1 + h * 1.5); v.append((s * r * .94, y + h, z + c * (r * 1.10 + beak)))
     for j in range(len(prof) - 1): f += [[j * N + i, j * N + (i + 1) % N, (j + 1) * N + (i + 1) % N, (j + 1) * N + i] for i in range(N)]
@@ -38,12 +38,27 @@ def helm(b, col, trim, eye, horns=0, crest=True, **k):
     for g in (1, -1): b.tube([(g * .014, y - .004, F(.014, 0) + .002 + .006, .0095), (g * .040, y + .002, F(.040, 0) + .006, .0115), (g * .070, y + .010, F(.070, 0) + .003, .007)], 0x05070a, 8, bind='head', sq=.8, rough=.9); b.tube([(g * .018, y - .003, F(.018, 0) + .0135, .0045), (g * .042, y + .002, F(.042, 0) + .0145, .0058), (g * .064, y + .009, F(.064, 0) + .009, .0025)], eye, 6, bind='head', glow=3.2, paint=0, edge=0, ao=0); b.tube([(g * .006, y + .024, F(.006, 0) + .008, .008), (g * .045, y + .026, F(.045, 0) + .006, .009), (g * .095, y + .044, F(.095, 0) + .004, .006)], trim, 8, bind='head', **FRE)
     b.tube([(0, y - .145, z + .118, .007), (0, y - .06, z + .156, .010), (0, y + .02, z + .160, .011), (0, y + .085, z + .118, .010), (0, y + .145, z + .040, .009), (0, y + .150, z - .04, .008), (0, y + .06, z - .125, .007)], trim, 8, bind='head', **FRE)
     for i in range(5): b.box((.004, .040, .006), ((i - 2) * .020, y - .085, F((i - 2) * .02, 0) + .000), 0x05070a, bevel=.001, bind='head', rough=.9)
+    # built up like a real one: a riveted brow band, cheek plates standing off the face, a comb along the skull, lames down the neck and mail under them
+    IRN = dict(metal=.9, rough=.36, paint=.18, edge=.75); X = lambda a, h, o=0: (math.sin(a) * (.119 * .94 + o), y + h, z + math.cos(a) * (.119 * 1.10 + o) + .030 * max(0, math.cos(a)) ** 6)
+    b.sheet(lambda u, v: X((u - .5) * 2 * pi * .998, .066 - .034 * v + .012 * math.cos((u - .5) * 2 * pi), .005 + .003 * math.sin(v * pi)), 48, 4, trim, thick=.005, bind='head', **FRE)
+    for i in range(14): a = (i + .5) / 14 * 2 * pi; q = X(a, .049 + .012 * math.cos(a), .012); b.lathe([(.001, .005), (.005, .003), (.0065, 0)], q, 0xb9b2a0, 7, rot=(pi / 2, 0, 0) if abs(math.cos(a)) > .7 else (0, math.copysign(pi / 2, math.sin(a)), 0), bind='head', **FR)
+    for g in (1, -1):
+        def cheek(u, v, g=g): a = g * (.42 + 1.15 * u); lo = .150 - .045 * u + .020 * math.sin(u * pi); h = -.022 + .030 * u - (lo - .022 + .030 * u) * v; k = 1 - .20 * v ** 1.7; q = X(a, h, .007 + .006 * math.sin(v * pi)); return (q[0] * k, q[1], z + (q[2] - z) * (1 - .10 * v ** 2))
+        b.sheet(cheek, 14, 10, col, thick=.006, bind='head', **IRN); b.tube([(*(np.array(cheek(u, 0)) + [0, .001, 0]), .0036) for u in np.linspace(0, 1, 10)] + [(*cheek(1, v), .0036) for v in np.linspace(.1, 1, 7)] + [(*cheek(u, 1), .0036) for u in np.linspace(.92, 0, 9)] + [(*cheek(0, v), .0036) for v in np.linspace(.92, .02, 8)], trim, 6, bind='head', **FRE)
+        q = X(g * 1.62, .012, .010); b.lathe([(.001, .012), (.010, .010), (.017, .005), (.020, 0)], q, trim, 14, rot=(0, g * pi / 2, 0), bind='head', **FRE)
+    b.sheet(lambda u, v: ((v - .5) * .010 * (1 - .6 * math.sin(u * pi)), y + .157 * math.cos((u * 1.30 - .52) * pi / 2 * 1.25) + (.010 + .020 * math.sin(u * pi)) * (1 - abs(2 * v - 1)), z - .002 + .122 * -math.sin((u * 1.30 - .52) * pi / 2 * 1.25)), 26, 3, trim, thick=.010, bind='head', **FRE)
+    for i in range(3): b.sheet(lambda u, v, i=i: (lambda a, r: (math.sin(a) * r * .98, y - .086 - .034 * i - .046 * v, z - .006 + math.cos(a) * r * 1.06))(pi + (u - .5) * 3.3, .116 + .012 * i + .030 * v ** 1.5), 26, 4, col, thick=.005, bind='head' if i < 2 else 'neck', **IRN)
+    b.sheet(lambda u, v: (lambda a, r: (math.sin(a) * r, y - .135 - .10 * v - .006 * abs(math.sin(a * 9)) * v, z + .006 + math.cos(a) * r))(u * 2 * pi, .088 + .062 * v ** 1.2), 44, 8, 0x4c545c, thick=.006, bind='neck', metal=.9, rough=.55, paint=.3, edge=.3)
     if horns:
         for g in (1, -1): b.tube([(g * (.095 + .15 * math.sin(t * 1.5) * horns), y + .07 + .24 * t * t * horns, z - .01 - .10 * math.sin(t * 2.4) + .09 * t * t, .038 * (1 - t * .94)) for t in np.linspace(0, 1, 12)], 0xb8a888, 10, bind='head', rough=.6, edge=.5, jit=.05)
     return y, z
 def under(b): y = b.fc[:, 1]; return (b.w('ftL', 'ftR') < .5) & (b.w('head') < .3) & ~((y > 1.06) & (y < 1.42) & (b.w('uaL', 'uaR', 'faL', 'faR') < .1))
 def r_guard():   # a March guard: hoarfrost iron, wolf mantle, torn oxblood cloak
     b = Body('r_guard', 'male', CA, .8, .1, [], 1.25, (1.10, 1.08), cape=True); y = b.fc[:, 1]; b.cut(under(b), 0x2b2d33, off=.010, fold=.006, smooth=2, hem=False, **CLO); plates(b, 0x6f7a86, 0x8a6a3c); helm(b, 0x77828e, 0x8a6a3c, 0x7fd8ff)
+    P = []
+    for t in np.linspace(0, 1, 44): a = t * 2 * pi; xx = -.155 * math.cos(a); yy = 1.23 + .19 * math.cos(a); q = b.at(xx, yy, back=math.sin(a) < 0, off=.062) if abs(math.sin(a)) > .24 else np.array([xx * 1.26, yy, .11 * math.sin(a)]); P.append((*q, .021))
+    b.tube(P, 0x33211a, 8, sq=.34, bind='skin', **LEAT)
+    for t in np.linspace(.07, .43, 9): a = t * 2 * pi; q = b.at(-.155 * math.cos(a), 1.23 + .19 * math.cos(a), off=.070); b.lathe([(.001, .006), (.006, .004), (.0085, 0)], tuple(q), 0xa8854a, 8, rot=(pi / 2, 0, 0), bind='skin', **FRE)
     b.belt(1.0, 0x3a2418, 0xa8854a, off=.040, h=.075); b.coat(0x4a1f22, .98, .50, 1.5, (pi / 2, .42), .06, .036, rag=.10); b.sheet(lambda u, v: ((u - .5) * (.20 + .05 * v), .95 - .42 * v - .05 * abs(math.sin(u * 9)) * v ** 4, .19 + .05 * v - .05 * (2 * u - 1) ** 2), 14, 10, 0x5e2527, thick=.01, bind='apron', **CLO); clogs(b, 0x5e6872, 0x1a1512)
     ragcape(b, 0x5a2024); fuzz(b, [(.25, 1.44, -.02), (.19, 1.50, .06), (.08, 1.485, .125), (0, 1.47, .145), (-.08, 1.485, .125), (-.19, 1.50, .06), (-.25, 1.44, -.02), (-.16, 1.52, -.12), (0, 1.54, -.15), (.16, 1.52, -.12), (.25, 1.44, -.02)], .055, 0x8a8378, 300, 'chest', .085)
 def r_captain():   # the Bridge-warden: taller, crowned in ram horn, gold gone green with cold
@@ -62,17 +77,49 @@ def r_caller():   # a Rime-caller: hood, blind silver mask, ice grown through th
     for S, g in (('L', 1), ('R', -1)):
         b.sheet(lambda u, v: tuple(b.limb('fa' + S, 'hd' + S, .1 + .85 * v) + np.array([math.cos(u * 2 * pi), -(.10 + .30 * v) * max(0, -math.sin(u * 2 * pi)) * 1.2, math.sin(u * 2 * pi)]) * (.055 + .06 * v)), 22, 8, 0xaab8c4, thick=.008, bind=['fa' + S, 'hd' + S], **CLO)
         for i in range(9): t = R.uniform(-.1, .7); p = b.limb('ua' + S, 'fa' + S, t) + np.array([g * .04, .03, R.uniform(-.05, .05)]); d = np.array([g * R.uniform(.3, 1), R.uniform(.3, 1), R.uniform(-.5, .5)]); d = d / np.linalg.norm(d) * R.uniform(.08, .22); b.tube([(*p, .017), (*(p + d * .6), .012), (*(p + d), .0005)], 0xbfeaff, 5, bind='ua' + S, rough=.08, glow=.35, flat=10)
-def r_hero():   # the Lampwarden: dark travelling leathers, one iron shoulder, a wool scarf the wind can have
-    b = Body('r_hero', 'male', CA, .7, -.1, [], 1.1, (1.06, 1.04), cape=True); y = b.fc[:, 1]; e = b.em; arms = b.w('uaL', 'uaR', 'faL', 'faR'); b.cut((b.w('ftL', 'ftR') < .5) & (b.w('head') < .3), 0x2a2622, off=.010, fold=.010, smooth=3, hem=False, **CLO); b.cut((y > 1.0) & (y < 1.47) & (arms < .3), 0x4a2f20, off=.030, smooth=8, thick=.012, fold=.003, **LEAT); b.coat(0x27303a, 1.02, .40, 1.5, (pi / 2, .34), .07, .034, rag=.08, trim=0x8a6a3c); b.belt(1.02, 0x2a1a12, 0xa8854a, off=.040, h=.07); b.skin(0xb98262, sel=b.w('head', 'neck') > .5, brow=0x2a1c14, browt=.01); b.beard(0x2a1c14, 260, .045, -.10, .004, 1.0)
-    b.sheet(lambda u, v: ((u - .5) * .07 - .16 + .32 * v, 1.44 - .36 * v, .165 + .02 * math.sin(v * pi)), 3, 14, 0x2a1a12, thick=.01, bind='chest', **LEAT)
+def r_hero():   # the Lampwarden: quilted wool, a laced leather cuirass in plates, one iron shoulder, the hood thrown back
+    b = Body('r_hero', 'male', CA, .74, -.12, [], 1.1, (1.07, 1.04), cape=True); y = b.fc[:, 1]; e = b.em; W = b.w; arm = W('uaL', 'uaR', 'faL', 'faR'); IR = dict(metal=.9, rough=.38, paint=.18, edge=.7); BR = dict(metal=.95, rough=.34, paint=.14, edge=.6)
+    b.skin(0xb98262, sel=W('head', 'neck') > .5, lip=0x8a5646, eye=0x3f6f7c, brow=0x2a1c14, browt=1.15, stub=.5)
+    # hair: near black, going grey with frost, swept back off the brow and tied behind
+    h = b.hairline(.060, .040, -.030); b.cut(b.hairline(.058, .020, -.050), 0x1c1410, off=.0025, **HAI); b.hair(0x2e2119, h, 560, .115, (.06, .10, -1), .022, .0042, wave=.004, drop=.45, base=.009, seed=21); R = np.random.default_rng(8)
+    b.tube([(math.cos(t) * .022, e[1] + .030 + math.sin(t) * .024, e[2] - .184, .006) for t in np.linspace(0, 2 * pi, 14)], 0x8a6a3c, 6, bind='head', **BR)
+    for i in range(18): a = R.uniform(-1, 1); q = R.uniform(.12, .22); b.tube([(a * .016, e[1] + .030 + R.uniform(-.012, .02), e[2] - .186, .007), (a * .032, e[1] + .010, e[2] - .186 - q * .35, .007), (a * .045, e[1] - q * .45, e[2] - .19 - q * .45, .005), (a * .050, e[1] - q * .95, e[2] - .19 - q * .42, .001)], 0x33251c, 5, bind='head', **HAI)
+    for g in (1, -1):
+        for i in range(3): b.tube([(g * (.052 + .006 * i), e[1] + .070 - .004 * i, e[2] - .004 - .012 * i, .0045), (g * (.074 + .004 * i), e[1] + .036, e[2] + .004 - .014 * i, .0045), (g * (.080 + .003 * i), e[1] - .02 - .02 * i, e[2] - .002 - .016 * i, .0032), (g * .076, e[1] - .062 - .014 * i, e[2] - .002 - .014 * i, .0008)], 0x33251c, 5, bind='head', **HAI)
+    b.beard(0x2a1c14, 420, .020, -.118, .0026, 1.0)
+    # quilted gambeson under everything, stitched in rows
+    b.cut((W('ftL', 'ftR') < .5) & (W('head') < .3) & (y < 1.0), 0x2b2b2c, off=.012, fold=.012, smooth=3, hem=False, **CLO)
+    b.cut((arm > .25) & (W('hdL', 'hdR') < .5) | ((y > .98) & (y < 1.49) & (arm <= .25) & (W('head') < .3)), 0x39424c, off=lambda v: .016 + .0045 * np.abs(np.sin(v[:, 1] * 62 + np.abs(v[:, 0]) * 30)), smooth=2, thick=.008, hem=False, **CLO)
+    # the cuirass: breast, belly lames and back in boiled leather, each edge bound and riveted
+    noarm = W('uaL', 'uaR', 'faL', 'faR', 'hdL', 'hdR') < .16; b.cut((y > 1.17) & (y < 1.44) & noarm, 0x382016, off=lambda v: .034 + .010 * np.exp(-(v[:, 0] / .03) ** 2) * (v[:, 2] > 0), smooth=8, thick=.014, **LEAT)
+    for k in range(3): b.cut((y > 1.015 + .055 * k) & (y < 1.082 + .055 * k) & noarm, (0x2c1a12, 0x321d14, 0x382016)[k], off=.028 + .003 * k, smooth=5, thick=.012, **LEAT); b.ring(1.082 + .055 * k, .0050, 0x2a1a12, off=.041 + .003 * k, n=40, **LEAT)
+    b.tube([(*(p + [0, .004, 0]), .015) for p in b.around(1.462, 30, .036)], 0x3a2418, 10, bind='chest', cap=False, sq=.8, **LEAT)
+    for g in (1, -1):   # piping that follows the ribs, with rivets on it
+        P = [b.at(g * (.030 + .115 * t ** .8), 1.425 - .225 * t ** 1.5, off=.058) for t in np.linspace(0, 1, 14)]; b.tube([(*p, .0048) for p in P], 0xa8854a, 6, bind='skin', **BR)
+        for t in (.12, .36, .6, .84): p = b.at(g * (.052 + .110 * t), 1.40 - .225 * t ** 1.5, off=.054); b.lathe([(.001, .006), (.007, .004), (.009, 0)], tuple(p), 0xa8854a, 8, rot=(pi / 2, 0, 0), bind='skin', **BR)
+    for i in range(6):   # laced up the front
+        yy = 1.405 - i * .026; a, c = b.at(-.017, yy, off=.063), b.at(.017, yy - .022, off=.063); d, f = b.at(.017, yy, off=.063), b.at(-.017, yy - .022, off=.063); b.tube([(*a, .0032), (*c, .0032)], 0xb59a6c, 5, bind='chest', **CLO); b.tube([(*d, .0032), (*f, .0032)], 0xb59a6c, 5, bind='chest', **CLO)
+    # one broad baldric that lies on the chest and goes round the back, a buckle, and the lamp-lens it is named for
+    P = []
+    for t in np.linspace(0, 1, 50): a = t * 2 * pi; xx = .150 * math.cos(a); yy = 1.235 + .185 * math.cos(a); q = b.at(xx, yy, back=math.sin(a) < 0, off=.056) if abs(math.sin(a)) > .24 else np.array([xx * 1.24, yy, .11 * math.sin(a)]); P.append((*q, .023))
+    b.tube(P, 0x2e1c12, 8, sq=.32, bind='skin', **LEAT); b.box((.066, .054, .014), tuple(b.at(.052, 1.300, off=.070)), 0xa8854a, rot=(0, 0, -.85), bevel=.006, bind='chest', **BR)
+    q = b.at(-.052, 1.172, off=.066); b.lathe([(.001, .010), (.016, .010), (.020, .014), (.026, .010), (.028, 0)], tuple(q), 0xa8854a, 20, rot=(pi / 2, 0, 0), bind='spine', **BR); b.lathe([(.001, .015), (.010, .013), (.016, .009)], tuple(q), 0x8fe4ff, 14, rot=(pi / 2, 0, 0), bind='spine', glow=2.2, paint=0, edge=0, ao=0)
+    # iron shoulder on the left, a leather one on the right
+    for k in range(4): b.cuff('uaL', 'faL', -.26 + k * .145, .05 + k * .15, .13, 0x67727d, prof=[.03 if k == 0 else .104, .122 - .007 * k, .137 - .010 * k, .142 - .012 * k], n=28, bind='uaL', **IR); b.cuff('uaL', 'faL', .024 + k * .15, .050 + k * .15, .15, 0xa8854a, prof=[.144 - .012 * k, .146 - .012 * k], n=28, bind='uaL', **BR)
+    for k in range(2): b.cuff('uaR', 'faR', -.22 + k * .16, .10 + k * .17, .11, 0x4a2d1d, prof=[.03 if k == 0 else .094, .104, .114 - .006 * k, .116 - .010 * k], n=26, bind='uaR', **LEAT); b.cuff('uaR', 'faR', .085 + k * .17, .110 + k * .17, .11, 0x8a6a3c, prof=[.116 - .010 * k, .118 - .010 * k], n=26, bind='uaR', **BR)
     for S, g in (('L', 1), ('R', -1)):
-        b.cuff('fa' + S, 'hd' + S, .16, .92, .06, 0x59636e, prof=[.066, .068, .062, .055, .052, .057], n=20, **FR); b.cuff('sh' + S, 'ft' + S, .02, .95, .08, 0x33241a, prof=[.082, .084, .076, .066, .062, .070], n=18, **LEAT); b.cuff('sh' + S, 'ft' + S, -.12, .10, .08, 0x59636e, prof=[.05, .086, .092, .084, .05], n=16, bind='sh' + S, **FR)
-    for k in range(3): b.cuff('uaL', 'faL', -.24 + k * .16, .07 + k * .16, .13, 0x59636e, prof=[.03 if k == 0 else .105, .120 - .007 * k, .134 - .010 * k, .140 - .012 * k], n=22, bind='uaL', **FR); b.cuff('uaL', 'faL', .04 + k * .16, .066 + k * .16, .15, 0xa8854a, prof=[.142 - .012 * k, .144 - .012 * k], n=22, bind='uaL', **FRE)
-    clogs(b, 0x33241a, 0x1a1512); ragcape(b, 0x2b2733, .22, .42, .26, .0, .2, 14); fuzz(b, [(.24, 1.45, -.02), (.15, 1.51, .06), (0, 1.485, .135), (-.15, 1.51, .06), (-.24, 1.45, -.02), (0, 1.53, -.14), (.24, 1.45, -.02)], .05, 0x6a5a4a, 220, 'chest', .08)
-    def hood(u, v):   # up over the head and down on to the shoulders, with a soft point at the back
-        a = (u - .5) * 4.3; k = abs(u - .5) * 2; bk = max(0, math.cos(a)); q = min(1, v / .5); w = max(0, (v - .5) / .5); r = .150 * math.sin(q * pi / 2) * (1 - .10 * math.sin(w * pi)) + .055 * w ** 3; yy = e[1] + .015 + .165 * math.cos(q * pi / 2) - .30 * w + .03 * bk * math.sin(q * pi) + .012 * k * (1 - v); f = .006 * math.sin(a * 5) * w
-        return (math.sin(a) * (r + f), yy, e[2] - .075 - math.cos(a) * (r * 1.14 + f + .045 * math.sin(q * pi) * bk) + .05 * k ** 3 * (1 - .6 * v))
-    b.sheet(hood, 34, 22, 0x2b2733, thick=.012, bind='head', **CLO)
+        b.cuff('ua' + S, 'fa' + S, .84, 1.10, .07, 0x67727d if S == 'L' else 0x4a2d1d, prof=[.058, .073, .080, .076, .060], n=18, bind='fa' + S, **(IR if S == 'L' else LEAT))
+        b.cuff('fa' + S, 'hd' + S, .16, .92, .06, 0x5c6771, prof=[.069, .070, .064, .057, .053, .058], n=26, **IR); [b.cuff('fa' + S, 'hd' + S, t, t + .05, .06, 0xa8854a, prof=[r, r + .003, r], n=26, **BR) for t, r in ((.15, .071), (.88, .059))]; [b.cuff('fa' + S, 'hd' + S, t, t + .06, .06, 0x2e1c12, prof=[r, r + .002, r], n=22, **LEAT) for t, r in ((.36, .070), (.62, .062))]
+        b.cuff('th' + S, 'sh' + S, .30, .74, .1, 0x4a2d1d, prof=[.100, .106, .100, .092], n=22, **LEAT); [b.cuff('th' + S, 'sh' + S, t, t + .05, .1, 0x2e1c12, prof=[r, r + .003, r], n=22, **LEAT) for t, r in ((.38, .108), (.60, .101))]
+        b.cuff('sh' + S, 'ft' + S, .02, .95, .08, 0x33241a, prof=[.082, .084, .076, .066, .062, .070], n=22, **LEAT); [b.cuff('sh' + S, 'ft' + S, t, t + .045, .08, 0x1f140d, prof=[r, r + .003, r], n=20, **LEAT) for t, r in ((.22, .086), (.44, .078), (.66, .068))]; b.cuff('sh' + S, 'ft' + S, -.12, .10, .08, 0x5c6771, prof=[.05, .086, .094, .086, .05], n=20, bind='sh' + S, **IR)
+    # skirts, two belts, pouches, a rolled map, the sash end
+    b.coat(0x27303a, 1.02, .40, 1.5, (pi / 2, .34), .07, .034, rag=.08, trim=0x8a6a3c); b.belt(1.03, 0x2a1a12, 0xa8854a, off=.056, h=.062); b.belt(.965, 0x3a2418, None, off=.078, h=.030)
+    b.box((.085, .105, .055), (.215, .905, .060), 0x4a2f1f, rot=(0, .7, 0), bevel=.014, bind='hips', **LEAT); b.box((.090, .040, .062), (.217, .945, .062), 0x3a2418, rot=(0, .7, 0), bevel=.010, bind='hips', **LEAT); b.box((.070, .080, .045), (-.212, .915, .064), 0x3a2418, rot=(0, -.7, 0), bevel=.012, bind='hips', **LEAT); b.tube([(-.10, .955, -.195, .022), (.09, .940, -.195, .022)], 0xb9a27c, 12, bind='hips', **CLO)
+    b.sheet(lambda u, v: ((u - .5) * (.13 + .05 * v) - .02, .985 - .44 * v - .05 * abs(math.sin(u * 7)) * v ** 4, .185 + .06 * v - .03 * (2 * u - 1) ** 2 + .008 * math.sin(u * 14)), 14, 12, 0x5e2a2a, thick=.008, bind='apron', **CLO)
+    clogs(b, 0x33241a, 0x1a1512); ragcape(b, 0x2b2733, .23, .45, .24, .0, .2, 14, 0x8a6a3c); fuzz(b, [(.25, 1.45, -.02), (.17, 1.515, .05), (.09, 1.505, .105), (-.09, 1.505, .105), (-.17, 1.515, .05), (-.25, 1.45, -.02), (-.13, 1.53, -.13), (.13, 1.53, -.13), (.25, 1.45, -.02)], .045, 0x7a6a58, 420, 'chest', .075)
+    # the hood, thrown back: two heavy rolls round the neck and a soft bag behind
+    for i, (yy, r, of, c) in enumerate(((1.488, .030, .040, 0x2f2a38), (1.512, .024, .030, 0x37313f))): b.tube([(*(p + [0, .008 * math.sin(k * .8 + i * 2) + .020 * max(0, -math.cos(k / 30 * 2 * pi)) * 0, 0]), r * (1 + .16 * math.sin(k * 1.7 + i))) for k, p in enumerate(b.around(yy, 30, of))], c, 10, bind='chest', cap=False, sq=.9, jit=.05, **CLO)
+    b.sheet(lambda u, v: ((u - .5) * 2 * (.135 - .075 * v ** 1.6), 1.530 - .26 * v - .02 * math.cos((u - .5) * 6), -.150 - .085 * math.sin(v * pi) * (1 - ((u - .5) * 2) ** 2) - .012 * math.sin(u * 15 + v * 4) - .045 * v), 22, 14, 0x2f2a38, thick=.010, bind='chest', **CLO)
 def r_arms():
     m = Mdl('r_axe'); m.tube([(0, y, .004 * math.sin(y * 9), .018 - .002 * abs(y)) for y in np.linspace(-.55, .95, 12)], 0x4a3324, 10, **LEAT); [m.lathe([(.022, -.02), (.026, 0), (.022, .02)], (0, y, 0), 0x8a6a3c, 10, **MET) for y in (-.54, -.1, .25, .66)]
     for g in (1, -1):

@@ -1,0 +1,27 @@
+// The mark a blade leaves in the air: a hot leading rim, speed strokes behind it and a torn inner edge that burns away.
+// The shape follows "Crimson blade cleave" and "Molten sparks" in GLSL Studies by gokayfem (MIT, see THIRD_PARTY_NOTICES.md).
+class Cleave {
+  constructor(c) { this.c = c; this.pt = []; this.N = 60; const n = this.N, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); g.setAttribute('q', new THREE.BufferAttribute(new Float32Array(n * 6), 3)); const ix = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } g.setIndex(ix);
+    this.u = { uC: { value: V3() }, uS: { value: 0 } }; this.m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, vertexShader: 'attribute vec3 q; varying vec3 vQ; void main(){ vQ = q; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec3 vQ; uniform vec3 uC; uniform float uS; float h2(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5); } float vn(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1., 0.)), f.x), mix(h2(i + vec2(0., 1.)), h2(i + 1.), f.x), f.y); }
+      void main(){ float v = vQ.x, a = vQ.y, s = vQ.z + uS; float n = vn(vec2(s * 2.2, v * 7.)) * .6 + vn(vec2(s * 5., v * 26.)) * .4;            // v: hilt to tip, a: age, s: metres along the cut
+        float torn = smoothstep(a * 1.05 - .20, a * 1.05 + .16, v * .92 + (n - .5) * .75), stroke = pow(vn(vec2(s * .9, v * 34.)), 3.) * (1. - a);
+        float rim = smoothstep(.10 + .10 * a, .0, 1. - v) * (1. - a), lead = exp(-a * 15.), edge = smoothstep(.0, .04, 1. - v); float body = torn * (1. - a) * (1. - a) * (.05 + .40 * v * v);
+        vec3 c = uC * (body + stroke * .85 * torn + rim * .75) + mix(uC, vec3(1.), .75) * (rim * rim * 1.1 * (1. - a) + lead * .35 * v); gl_FragColor = vec4(c * edge, 1.); }` })); this.m.frustumCulled = false; this.m.renderOrder = 5; this.m.visible = false; scene.add(this.m); }
+  push(a, b, on) {
+    const T = uT.value, P = this.pt, LIFE = .24; if (on) { const l = P[0], far = l ? l.b.distanceTo(b) : 0; if (!l || T - l.t > .12) { P.length = 0; this.u.uS.value = random() * 50; } if (!l || far > .02 || !P.length) P.unshift({ a: a.clone(), b: b.clone(), t: T, s: P.length ? l.s + far : 0 }); } while (P.length && T - P[P.length - 1].t > LIFE) P.pop(); if (P.length > 24) P.length = 24;
+    const L = P.length; this.m.visible = L > 1; if (L < 2) return; this.u.uC.value.set(...this.c); const g = this.m.geometry.attributes, n = this.N, cr = (k, i, f, o) => { const p0 = P[max(0, i - 1)][k], p1 = P[i][k], p2 = P[min(L - 1, i + 1)][k], p3 = P[min(L - 1, i + 2)][k], f2 = f * f, f3 = f2 * f; for (const x of ['x', 'y', 'z']) o[x] = .5 * (2 * p1[x] + (p2[x] - p0[x]) * f + (2 * p0[x] - 5 * p1[x] + 4 * p2[x] - p3[x]) * f2 + (3 * p1[x] - p0[x] - 3 * p2[x] + p3[x]) * f3); return o; };
+    for (let j = 0; j < n; j++) { const u = j / (n - 1) * (L - 1), i = min(L - 2, u | 0), f = u - i, age = min(1, max((T - lerp(P[i].t, P[i + 1].t, f)) / LIFE, u / (L - 1) * .55)), s = lerp(P[i].s, P[i + 1].s, f); cr('a', i, f, CLA); cr('b', i, f, CLB); g.position.setXYZ(j * 2, CLA.x, CLA.y, CLA.z); g.position.setXYZ(j * 2 + 1, CLB.x, CLB.y, CLB.z); g.q.setXYZ(j * 2, 0, age, s); g.q.setXYZ(j * 2 + 1, 1, age, s); } g.position.needsUpdate = g.q.needsUpdate = true;
+  }
+  gone() { scene.remove(this.m); this.m.geometry.dispose(); this.m.material.dispose(); }
+}
+const CLA = new THREE.Vector3(), CLB = new THREE.Vector3();
+// where a blade bites: a thrown fan of long molten streaks that fall and die, on top of the round sparks
+let MOLT = null; function molten(p, dir, n = 26, c = [3.4, 1.5, .45]) {
+  if (!MOLT) { const K = 260, g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(K * 6), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(K * 6), 3)); MOLT = { K, i: 0, on: 0, q: Array.from({ length: K }, () => ({ l: 0, p: V3(), v: V3(), c })), m: new THREE.LineSegments(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })) }; MOLT.m.frustumCulled = false; scene.add(MOLT.m); }
+  for (let k = 0; k < n; k++) { const s = MOLT.q[MOLT.i++ % MOLT.K], w = rnd(3, 11); s.p.copy(p); s.v.set(rnd(-1, 1), rnd(-.5, 1.1), rnd(-1, 1)).normalize().multiplyScalar(w * .55); if (dir) s.v.addScaledVector(dir, w * .75); s.c = c; s.l = s.L = rnd(.18, .55); } MOLT.on = 1;
+}
+function moltTick(dt) {
+  if (!MOLT || !MOLT.on) return; const P = MOLT.m.geometry.attributes.position, C = MOLT.m.geometry.attributes.color; let on = 0;
+  for (let i = 0; i < MOLT.K; i++) { const s = MOLT.q[i]; if (s.l > 0) { on++; s.l -= dt; s.v.y -= 15 * dt; s.v.multiplyScalar(exp(-1.6 * dt)); s.p.addScaledVector(s.v, dt); const h = H(s.p.x, s.p.z) + .01; if (s.p.y < h && s.p.y > h - .6) { s.p.y = h; s.v.y = abs(s.v.y) * .35; } } const k = s.l > 0 ? pow(s.l / s.L, 1.4) : 0; P.setXYZ(i * 2, s.p.x, s.p.y, s.p.z); P.setXYZ(i * 2 + 1, s.p.x - s.v.x * .022, s.p.y - s.v.y * .022, s.p.z - s.v.z * .022); C.setXYZ(i * 2, s.c[0] * k, s.c[1] * k * (.4 + .6 * k), s.c[2] * k * k); C.setXYZ(i * 2 + 1, 0, 0, 0); } P.needsUpdate = C.needsUpdate = true; MOLT.on = on; MOLT.m.visible = on > 0;
+}
