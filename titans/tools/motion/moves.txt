@@ -1,0 +1,43 @@
+la|55|An athletic swordsman takes a long lunging step forward and slashes a sword with the right hand powerfully from high right to low left across the whole body.
+lb|55|An athletic swordsman steps forward with the right foot and slashes a sword backhand from low left to high right with a full arm swing and body rotation.
+lc|60|An athletic swordsman steps forward and swings a sword horizontally from right to left in a wide arc at chest height, rotating the hips and shoulders fully.
+ld|65|A swordsman spins a full turn to the left while moving forward and slashes horizontally with the sword at the end of the spin.
+le|70|A swordsman leaps forward and brings the sword down overhead with both hands in a powerful slam, landing in a deep crouch.
+hv|75|A swordsman raises a sword high over the head with both hands, takes a big step forward and chops down with great force to the ground.
+th|55|A swordsman lunges forward in a deep fencing lunge, thrusting the sword straight ahead with the right arm fully extended.
+ra|55|A person runs forward three steps and slashes a sword from right to left while running.
+dl|40|A person in a fighting stance quickly dodges to the left with a large sideways hop and lands in a low stance.
+dr|40|A person in a fighting stance quickly dodges to the right with a large sideways hop and lands in a low stance.
+db|40|A person in a fighting stance quickly jumps backward away from an attack and lands in a low stance.
+ro|60|A person dives into a forward roll on the ground over the shoulder and comes back up to a standing fighting stance.
+pa|40|A person quickly raises a sword in front of the face to block an attack, then pushes the opponent's weapon away to the left.
+pb|40|A person quickly swings a sword upward to the right to parry an attack, knocking it aside, with one step.
+st|90|A person stands in a low sword fighting stance with bent knees, left foot forward, sword held in the right hand, shifting weight slightly.
+gd|60|A person stands in a low guard stance holding a sword diagonally in front of the chest with both hands.
+ta|60|A person holding a sword in each hand steps forward and slashes with the right sword and then the left sword crossing in front of the body.
+tb|65|A person holding a sword in each hand spins around once while moving forward with both arms extended slashing.
+tc|55|A person holding a sword in each hand steps forward and cuts outward with both swords at the same time, opening the arms wide.
+da|65|A person spins a long staff in front of the body with both hands and strikes forward with one end, then the other end, stepping forward.
+db2|65|A person holding a long staff with both hands turns around fully and swings the staff in a wide horizontal circle.
+ju|60|A person jumps high in the air and swings a sword down, landing in a low crouch.
+fk|50|A person performs a powerful forward push kick with the right leg.
+h1|40|A person is hit hard in the chest and staggers two steps backward with arms flung out.
+h2|40|A person is punched in the face from the side, the head and body twist away and they stumble.
+k1|65|A person is hit by a powerful blow, spins and falls down onto the ground and lies still.
+k2|75|A person is stabbed in the stomach, drops to both knees, then collapses forward onto the ground and lies still.
+sg|70|An exhausted person stumbles, off balance, bent over with arms hanging down, breathing heavily.
+fi|75|A swordsman steps in and stabs forward deeply with the sword, holds it, then pulls it out with a turn and slashes away.
+jg|80|A person jogs forward at a steady pace holding a sword low in the right hand.
+sp|80|A person sprints forward at full speed.
+ea|55|A warrior steps forward and swings a heavy axe down from overhead with the right hand.
+eb|55|A warrior steps forward and swings a heavy axe from right to left with the right hand and full body.
+
+# second round, seeds 11 and 12: the sidestep (and its reverse), the backstep, the kick and the heavy hit come from here
+dl|40|A swordsman holding a sword low in the right hand leaps sideways to the left, pushing off hard from the right leg, landing low.
+dr|40|A swordsman holding a sword low in the right hand leaps sideways to the right, pushing off hard from the left leg, landing low.
+db|40|A swordsman holding a sword low in the right hand leaps backward with a long quick hop, landing low.
+ro|78|A person runs one step, dives into a forward roll over the shoulder and comes straight back up onto both feet, running.
+le|65|A swordsman jumps up and forward high off the ground, swinging a sword down with both hands on landing.
+ju|60|A person jumps very high with a sword raised overhead and chops down while falling, landing in a deep crouch.
+fk|50|A martial artist steps forward and kicks straight ahead at chest height with full leg extension, a strong front kick.
+h1|45|A person is knocked backward by a heavy blow to the chest, the upper body folds, the arms fly forward, and they stumble back several steps.
