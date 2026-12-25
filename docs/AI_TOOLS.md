@@ -11,6 +11,17 @@ before being added. Pinned commits are the ones that were scanned.
 | Lemo-Opuscar | [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) @ `bc0992a` | 66 film styles made in code; Claude directs, draws and scores a short film | CAUTION (24/100), one false positive: `rm -rf .venv` on its own broken venv in `setup.sh` | Claude Code plugin (needs settings below) |
 | FreeLLMAPI | [tashfeenahmed/freellmapi](https://github.com/tashfeenahmed/freellmapi) @ `73e3f05` | One OpenAI-compatible endpoint routing across free LLM providers | n/a (a server, not a skill) | Run it yourself, see below |
 
+## Rebuilding an app you pay for
+
+[Jakeschincariol/replica-skill](https://github.com/Jakeschincariol/replica-skill) @ `77c9436` (MIT), from Nate Herk's reel. Eleven project
+skills in `.claude/skills/replica-*`, run in this order: `/replica-recon`, `-architect`, `-design`, `-build`, `-backend`, `-test`,
+`-diff`, `-entrepreneur`, `-brand`, `-launch`, `-deploy`. They rebuild what an app does, not its code, logo, words or content, and keep
+their notes in a `replica/` folder.
+
+Scan: "Do Not Install" (54/100). On review both HIGH findings were false positives: the word "description" next to an emoji joiner in the
+store-listing checker and its test. The rest were unpinned `npx playwright` commands. Every skill and script was checked; the scripts
+make no network calls. All 57 of the repo's tests pass.
+
 ## Video stack
 
 Scanned the same way. All four skill sets below scored "Do Not Install" (77–100) on the
