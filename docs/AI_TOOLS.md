@@ -508,8 +508,19 @@ One browser game runs on one engine, so not everything here can be inside the sa
 | Three.js, Rapier, Playwright, Blender with an MCP bridge | Used in every game: drawing, falling pieces, tests, models |
 | pmndrs/postprocessing, Tone.js, ZzFX | Used in other games in this repository. These four games have their own versions of the same jobs |
 | [OpenAI Skills](https://github.com/openai/skills) and [Codex Plugins](https://github.com/openai/plugins) | Read. The playtest checklist from the game plugin was followed by hand |
-| Codex CLI | Needs its owner's own ChatGPT sign-in |
+| Codex CLI | Installed and connected through the OpenAI key for this workspace. When it was asked to review Gutterlight, OpenAI answered that the account's quota was used up, so none of its work is in the game yet |
 | React Three Fiber, Drei, UIKit | Not used: they are for games written in React |
 | PlayCanvas, Babylon.js, Phaser, PixiJS | Not used: each is an engine that would replace Three.js |
 | Colyseus | Not used: it is a server for online matches and needs a host that is always on |
 | Godot | Not used here. It is the right choice for the separate native Vegas game |
+
+## Gutterlight (`gutterlight/`)
+
+| Tool | What it does there |
+| --- | --- |
+| Three.js 0.188, pmndrs/postprocessing, N8AO | Drawing, glow, film look, contact shadows |
+| Rapier | Walls, floors, falling and flying pieces |
+| Blender with Cycles | Builds and lights the city and builds the six characters |
+| MakeHuman base meshes, Quaternius Universal Animation Library, CMU motion capture, Poly Haven | Bodies, moves and surfaces |
+| Kokoro-82M, FluidSynth, MuseScore General | Voices and the orchestra in the score |
+| Playwright | Plays the whole game and checks it: `npm test` |
