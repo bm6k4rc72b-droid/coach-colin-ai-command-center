@@ -1,5 +1,5 @@
 // The Kagerou: a warship nobody built, somewhere far out on a bad night. Her hull and upper works are one model; every room, bulkhead and deckhead below is made of pieces that break.
-const SHZ = -3500, SEAY = -6.2, seaOn = () => !!FLD && !!FLD.sea, shipOn = () => !!FLD && FLD.id === 'ship', hullW = l => l < 30 ? 12 : max(.05, 12 * (1 - pow((l - 30) / 66, 2.3)));
+const SHZ = -3500, SEAY = -6.2, seaOn = () => !!FLD && !!FLD.sea, shipOn = () => !!FLD && FLD.id === 'ship' && !SKY.on, hullW = l => l < 30 ? 12 : max(.05, 12 * (1 - pow((l - 30) / 66, 2.3)));
 const SHR = [   // id, name, x0, x1, l0, l1, what people call it, its neighbours
   ['fan', 'Flight deck', -12, 12, -95, -62, ['flight deck', 'helideck', 'stern', 'back'], ['hang', 'port', 'star']],
   ['hang', 'Hangar', -9, 9, -62, -44, ['hangar bay', 'hangar'], ['fan', 'pass', 'port', 'star']],
