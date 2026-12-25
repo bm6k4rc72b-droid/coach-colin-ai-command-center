@@ -535,3 +535,7 @@ One browser game runs on one engine, so not everything here can be inside the sa
 | [odysseus](https://github.com/shihaanhussain/odysseus) (MIT code, CC BY 4.0 styles) | 5,110 picture and video styles, idea to finished video | Large extras: `scripts/install-odysseus-extras.sh`. Checked for updates only when asked |
 
 The post's fifth skill is sent only by private message to people who comment, so it is not installed.
+
+## awesome-gta6-reverse-engineering
+
+[This repo](https://github.com/Ahmet-Dedeler/awesome-gta6-reverse-engineering) (CC0) is a reading list, not a program, so it is cloned and read. The projects it links to open, copy or run Rockstar's own game files. None of those are installed or used here, and nothing from any Rockstar game is in this repository. The Manhattan game is built from original work and the MIT-licensed Cinematic City kit.

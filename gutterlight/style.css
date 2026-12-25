@@ -21,3 +21,6 @@
 @media (pointer:coarse),(max-width:760px){.menu h1{font-size:clamp(90px,28vh,200px)}.menu button{font-size:17px;padding:6px 12px}.sub{font-size:16px;bottom:5%}.lamp{left:12px;bottom:10px;transform:scale(.8);transform-origin:0 100%}.card h2{font-size:84px}.tip{white-space:normal;width:max-content;font-size:14px;bottom:30%}.obj span{font-size:15px}}
 
 body:has(.menu) .card,body:has(.menu) .wrd,body:has(.menu.dim) .sub{visibility:hidden}
+
+.talk{position:absolute;left:50%;bottom:31%;transform:translateX(-50%);background:#04090ad9;border-left:3px solid var(--teal);padding:8px 16px;font-size:16px;opacity:0;transition:opacity .15s;white-space:nowrap}.hud.on .talk.on{opacity:1}
+.menu.who .perk{max-width:430px;margin:10px 0 12px;padding-left:12px;border-left:3px solid var(--teal);font-size:16px;line-height:1.35;text-shadow:0 1px 8px #000}
