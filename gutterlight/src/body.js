@@ -1,4 +1,5 @@
 // People: loads the sculpted cast, lights each one from whatever burns nearest, and plays recordings of real movement on them.
+import { wkSee } from './wicked.js';
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, rnd, damp, wrap, file, unzip, AIR, airy, stack, TIER } from './core.js';
 import { scene, emitters, City , SAFE } from './city.js';
 export const GEO = {}, HEAD = {}, CLIP = {}, SKIN = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
@@ -87,7 +88,7 @@ export class Body {
     if (this.b.neck) { let hx = -.05, hyw = 0; if (this.look) { hyw = clamp(wrap(atan2(this.look.x - this.pos.x, this.look.z - this.pos.z) - this.ry), -1.1, 1.1); hx = clamp(-atan2(this.look.y - this.pos.y - 1.6, max(.5, hypot(this.look.x - this.pos.x, this.look.z - this.pos.z))), -.6, .6); } const q = 1 - exp(-7 * dt); this.lk = lerp(this.lk, hyw, q); this.lp = lerp(this.lp || 0, hx, q); eu.set(this.lp * .4 - J.x * .5, this.lk * .4, 0); this.b.neck.quaternion.setFromEuler(eu); eu.set(this.lp * .5 - J.x * .6, this.lk * .5, 0); this.b.head.quaternion.setFromEuler(eu); }
     this.g.rotation.y = this.ry; this.inner.rotation.x = this.lean.y; this.post?.(dt); this.g.updateMatrixWorld(true);
     if (this.ground > 0) { const f = min(va.setFromMatrixPosition(this.b.ftL.matrixWorld).y, vb.setFromMatrixPosition(this.b.ftR.matrixWorld).y) - this.pos.y - this.fy * this.s; const lying = P[53] < .5; if (!lying) { this.fo = lerp(this.fo || 0, clamp(f, -.25, .25), 1 - exp(-22 * dt)); h.position.y -= this.fo / this.s * this.ground; this.g.updateMatrixWorld(true); } }
-    this.mesh.skeleton.update(); this.light(dt);
+    wkSee(this); this.mesh.skeleton.update(); this.light(dt);
   }
   light(dt) { this.el -= dt; if (this.el < 0) { this.el = .12; const E = emitters(this.pos, 4); this.E = E; } const u = this.mat.u, E = this.E; if (!E) return; const k = min(1, dt * 9); let r = 0, g = 0, b = 0; for (let i = 0; i < 4; i++) { const e = E[i], w = e.v; r += e.c[0] * w; g += e.c[1] * w; b += e.c[2] * w; if (i < 3) { va.set(e.p.x - this.pos.x, e.p.y - this.pos.y - 1.1, e.p.z - this.pos.z).normalize(); u.kd.value[i].lerp(va, k); const q = min(w * 2.6, 3.6); va.set(e.c[0] * q, e.c[1] * q, e.c[2] * q); u.kc.value[i].lerp(va, k); } } const a = u.amb.value, z = this.dim ?? 1; a.r = lerp(a.r, (.050 + r * .20) * z, k); a.g = lerp(a.g, (.095 + g * .20) * z, k); a.b = lerp(a.b, (.108 + b * .20) * z, k); const f = u.flash.value; f.multiplyScalar(exp(-dt * 14)); }
   at(n, x = 0, y = 0, z = 0, out = V3()) { return out.set(x, y, z).applyMatrix4(this.b[n].matrixWorld); }
