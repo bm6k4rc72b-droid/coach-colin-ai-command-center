@@ -76,6 +76,8 @@ How Raven's Creed made its characters: a reference picture in an A-pose, turned 
 
 A new game starts at the forge (`src/43-forge.js`): twelve classes of weapon, twenty-seven choices on each. Every choice changes both the model, which is built in the browser, and the numbers. Twelve elements, twelve abilities and six kinds of power go with them, and each class of weapon does something of its own in a fight. The Armoury opens it again at any time. Section `forge` of the tests covers it.
 
+Every dungeon is a treasure hall inside (`src/46-vault.js`, models in `tools/gild.py`): coffered vaults, keepers fifteen metres high, gears that turn, falls out of stone mouths, heaps of coin you can climb, and a seated colossus over the last room whose eyes open when its keeper wakes. The Sum Below, a dungeon of its own near the Temple of the Hours, starts with a ride in a coin cart. `tools/slim.mjs` thins the models with meshoptimizer. Section `vault` of the tests covers it.
+
 ## Ombra Protocol
 
 - **Minds**: built-in personalities always work, with no account. The Voice screen can swap in a model that runs inside the browser (web-llm, needs WebGPU), your own Ollama, or Claude in a private copy opened inside Claude. No key is ever in the page.
