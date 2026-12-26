@@ -1,5 +1,6 @@
 // The island as plain numbers: streets, lots, what is solid, how tall, and how to get from here to there. No graphics in this file.
-const { abs, min, max, floor, round, hypot, random, PI, atan2, sin, cos } = Math;
+import { REAL } from './real.js';
+const { abs, min, max, floor, ceil, round, hypot, random, PI, atan2, sin, cos } = Math;
 export const AX = Array.from({ length: 7 }, (_, i) => -330 + 110 * i), SZ = Array.from({ length: 12 }, (_, j) => -396 + 72 * j), AW = 9, AS = 14.5, SW = 5.8, SS = 9.8, KERB = .15, EDGE = { x0: -376, x1: 376, z0: -412, z1: 446 };
 export const PARK = { x0: AX[2] + AS, x1: AX[4] - AS, z0: SZ[0] + SS, z1: SZ[3] - SS };
 export const AVN = ['Riverside', 'Ninth', 'Mercer', 'Grand', 'Lantern', 'Orchard', 'East Drive'], STN = ['Cloister', 'Alder', 'Birch', 'Parkgate', 'Fulton Row', 'Signal', 'Crossing', 'Tanner', 'Abara', 'Pearl', 'Custom', 'Battery'];
@@ -37,34 +38,54 @@ const COL = { brick: [[.42, .20, .15], [.50, .27, .19], [.36, .17, .14], [.55, .
 let R = rng(4711); const pick = a => a[floor(R() * a.length)], rr = (a, b) => a + (b - a) * R();
 export const solid = (x0, x1, z0, z1, h, o = {}) => { const s = { x0: min(x0, x1), x1: max(x0, x1), z0: min(z0, z1), z1: max(z0, z1), y0: 0, h, ...o }; SOLID.push(s); return s; };
 const tier = (x0, x1, z0, z1, y0, y1, st, col, seed, base = 0) => ({ x0, x1, z0, z1, y0, y1, st, col, seed, base });
-function tall(i, j) { const c = hypot((i - 2.5) * 1.1, (j - 5.2)), d = hypot(i - 3, (j - 9.6) * 1.2); return max(0, 1 - c / 3.2) * 1.0 + max(0, 1 - d / 2.4) * .85; }
-function build(x0, x1, z0, z1, i, j, f) {   // one building on its own lot
-  const T = tall(i, j), w = x1 - x0, d = z1 - z0, seed = floor(R() * 1e4), t = []; let st, h, col; const big = min(w, d) > 21;
-  if (R() < T * .95 && big) { st = R() < .5 ? 2 : R() < .55 ? 6 : 1; h = rr(58, 105) + T * rr(20, 100); } else if (j < 4 && i > 3 || i === 4) { st = R() < .6 ? 1 : 0; h = rr(26, 52); } else if (j >= 7 && i < 2) { st = R() < .45 ? 5 : 0; h = rr(12, 24); } else if (T > .25) { st = pick([0, 1, 3, 3, 2]); h = rr(24, 62); } else { st = pick([0, 0, 0, 4, 4, 1]); h = st === 4 ? rr(12, 16) : rr(15, 27); }
-  col = pick([COL.brick, COL.stone, COL.glass, COL.conc, COL.brown, COL.brick, COL.glass][st]); const fh = [3.3, 3.6, 3.9, 3.5, 3.5, 4.2, 3.9][st], y0 = 4.6; h = y0 + max(2, round((h - y0) / fh)) * fh;
-  t.push(tier(x0, x1, z0, z1, 0, y0, st, col, seed, 1)); let a = [x0, x1, z0, z1], y = y0;
-  if (h > 62 && st !== 6) { const k = st === 1 ? 3 : 2, H = h; for (let q = 0; q < k; q++) { const yy = q === k - 1 ? H : y0 + round((H - y0) * (st === 1 ? [.42, .72][q] : .34) / fh) * fh; t.push(tier(...a, y, yy, st, col, seed)); y = yy; const s = st === 1 ? .12 : .10, u = (a[1] - a[0]) * s, v = (a[3] - a[2]) * s; a = [a[0] + u, a[1] - u, a[2] + v, a[3] - v]; } a = t[t.length - 1]; a = [a.x0, a.x1, a.z0, a.z1]; } else t.push(tier(...a, y0, h, st, col, seed));
-  solid(x0, x1, z0, z1, t[1].y1); for (const q of t.slice(2)) solid(q.x0, q.x1, q.z0, q.z1, q.y1);
-  const L = { x0, x1, z0, z1, h, st, col, seed, t, f, i, j, top: a }; LOTS.push(L); crown(L); return L;
+// ---- the buildings. Every block is a slice of a real one (real.js: footprints, heights and setbacks out of Overture Maps); how a front is dressed is made up here
+// style: 0 tenement brick, 1 apartment house, 2 glass, 3 concrete, 4 brownstone, 5 warehouse, 6 bronze glass, 7 cast iron, 8 white brick, 9 setback limestone. [window bay, storey]
+export const STY = [[2.05, 3.1], [2.7, 3.3], [1.6, 3.9], [3.4, 3.5], [2.15, 3.3], [3.7, 4.0], [1.55, 3.9], [2.0, 3.9], [3.1, 2.9], [2.3, 3.6]];
+const Q0 = rng(90210), q1 = a => a[floor(Q0() * a.length)], PAINT = [[[.40, .15, .10], [.46, .20, .13], [.30, .12, .09], [.52, .30, .19], [.55, .42, .28], [.36, .17, .12], [.60, .55, .47], [.26, .13, .11]], [[.58, .47, .33], [.62, .55, .44], [.45, .25, .17], [.50, .38, .26], [.66, .61, .52], [.40, .20, .14]], [[.10, .17, .20], [.08, .12, .16], [.12, .19, .18], [.06, .10, .15]], [[.44, .43, .40], [.52, .50, .46], [.36, .36, .35], [.60, .57, .52]], [[.27, .155, .11], [.32, .19, .135], [.23, .14, .11], [.40, .30, .22], [.55, .50, .43]], [[.38, .17, .11], [.46, .25, .17], [.30, .20, .15], [.52, .44, .35]], [[.13, .10, .075], [.09, .085, .08], [.15, .13, .11]], [[.68, .65, .58], [.55, .53, .47], [.30, .33, .33], [.60, .50, .36], [.42, .20, .15], [.72, .71, .68]], [[.68, .66, .62], [.60, .57, .52], [.56, .50, .43], [.70, .69, .67]], [[.62, .56, .45], [.68, .62, .52], [.54, .49, .41]]];
+export function dress(src, h, w, mat) {   // which kind of front a building of this size has in this part of town
+  if (mat === 2) return h > 60 ? q1([2, 6]) : 2; if (mat === 3) return h > 60 ? 9 : 1; if (mat === 4) return 3; const mid = src === 'mid' || src === 'sq' || src === 'mhill';
+  if (h > 95) return mid ? q1([2, 6, 9, 9, 3, 2]) : q1([8, 1, 2, 9]); if (h > 48) return mid ? q1([9, 9, 1, 3, 6, 5]) : q1([1, 1, 8, 9]);
+  if (src === 'soho' || src === 'tri') return h > 14 ? q1([7, 7, 7, 5, 5, 0]) : q1([5, 0]); if (src === 'chel') return h > 24 ? q1([5, 7, 1, 5]) : q1([0, 0, 4, 5]);
+  if (src === 'uws' || src === 'ues') return w < 9.5 && h < 21 ? q1([4, 4, 4, 0, 1]) : h < 27 ? q1([0, 0, 1, 4]) : q1([1, 1, 1, 8]); if (src === 'evil') return h > 30 ? q1([8, 1]) : q1([0, 0, 0, 0, 5]); return h > 28 ? q1([1, 9, 5, 3]) : q1([0, 0, 5, 1]);
 }
-function crown(L) {   // what lives on the roof
-  const [x0, x1, z0, z1] = L.top, w = x1 - x0, d = z1 - z0, y = L.h, put = (k, u, v, ry = 0, s = 1) => ROOFS.push({ k, x: x0 + w * u, y, z: z0 + d * v, ry, s }), q = L.seed % 7;
-  if (y < 75 && L.st !== 2 && L.st !== 6 && R() < .55) put('r_tank_wood', rr(.25, .75), rr(.3, .7), rr(0, 6)); if (R() < .7) put('r_bulkhead', rr(.2, .8), rr(.25, .75), pick([0, PI / 2, PI]));
-  if (y > 60) { put('r_cooling_tower', .3, .5, 0); if (R() < .6) put('r_lattice_mast', .7, .5, 0, 1.3); put('r_rtu', .62, .28); } else { if (R() < .5) put('r_rtu', rr(.2, .8), rr(.2, .8), pick([0, PI / 2])); if (R() < .5) put('r_condenser', rr(.2, .8), rr(.2, .8)); if (R() < .4) put('r_skylight_ridge', rr(.3, .7), rr(.3, .7), pick([0, PI / 2])); if (R() < .4) put('r_sat_dish', rr(.15, .85), rr(.15, .85), rr(0, 6)); if (R() < .3) put('r_tv_aerial', rr(.2, .8), rr(.2, .8), rr(0, 6)); if (R() < .3) put('r_fan', rr(.2, .8), rr(.2, .8)); if (q < 3) put('r_crates', rr(.2, .8), rr(.2, .8), rr(0, 6)); put('r_vent_goose', rr(.1, .9), rr(.1, .9)); put('r_vent_mushroom', rr(.1, .9), rr(.1, .9)); }
+export const inside = (r, x, z) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < (r[j] - r[i]) * (z - r[i + 1]) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
+export function boxed(r, st = .5) {   // an outline as a few boxes the feet and wheels can bump into
+  let a = 1e9, b = -1e9, c = 1e9, d = -1e9; for (let i = 0; i < r.length; i += 2) { a = min(a, r[i]); b = max(b, r[i]); c = min(c, r[i + 1]); d = max(d, r[i + 1]); } const out = []; let open = [];
+  for (let z = c; z < d - .05; z += st) { const runs = [], zm = min(z + st / 2, (z + d) / 2); let s = null; for (let x = a; x < b + st; x += st) { const xm = min(x + st / 2, (x + b) / 2), v = x < b - .05 && inside(r, xm, zm); if (v && s === null) s = x; if (!v && s !== null) { runs.push([s, min(x, b)]); s = null; } } const next = []; for (const q of runs) { const o = open.find(o => o.x0 === q[0] && o.x1 === q[1]); if (o) { o.z1 = min(z + st, d); next.push(o); } else { const n = { x0: q[0], x1: q[1], z0: z, z1: min(z + st, d) }; out.push(n); next.push(n); } } open = next; }
+  return out;
 }
-function rowOf(x0, x1, z0, z1, i, j, f) { let x = x0; while (x < x1 - 1) { let w = tall(i, j) > .45 ? rr(24, 40) : rr(13, 24); if (x1 - x - w < 12) w = x1 - x; build(x, x + w, z0, z1, i, j, f); x += w; } }
+export function realBlock(key, i, j, keepOut) {
+  const [src, L] = REAL[key]; for (const [h10, mat, use, T] of L) {
+    const tiers = T.map(([a, b, r, f]) => ({ y0: a / 10, y1: b / 10, r: r.map(v => v / 10), f: f.filter((_, k) => !(k & 1)), lo: f.filter((_, k) => k & 1).map(v => v / 10) })); if (keepOut && tiers.some(t => t.r.some((v, k) => !(k & 1) && keepOut(v, t.r[k + 1])))) continue;
+    const X = tiers.flatMap(t => t.r.filter((_, k) => !(k & 1))), Z = tiers.flatMap(t => t.r.filter((_, k) => k & 1)), x0 = min(...X), x1 = max(...X), z0 = min(...Z), z1 = max(...Z), h = h10 / 10, seed = floor(Q0() * 1e4), st = dress(src, h, min(x1 - x0, z1 - z0), mat), col = q1(PAINT[st]);
+    if (tiers.length === 1 && h > 60 && (st === 9 || st === 1 || st === 8 && Q0() < .4)) step(tiers, h, st);
+    for (const t of tiers) for (const b of boxed(t.r)) solid(b.x0, b.x1, b.z0, b.z1, t.y1, t.y0 > .6 ? { y0: t.y0 } : {});
+    const l = { real: 1, src, use, x0, x1, z0, z1, h, st, col, seed, tiers, i, j, t: [] }; LOTS.push(l); crown(l);
+  }
+}
+function step(tiers, h) {   // the 1916 rule: a tall old building has to step back from the street as it climbs. The map gives only the outline, so the steps are ours
+  const b = tiers[0], r = b.r; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let k = 0; k < r.length; k += 2) { a = min(a, r[k]); c = max(c, r[k]); d = min(d, r[k + 1]); e = max(e, r[k + 1]); } if (c - a < 13 || e - d < 13) return; const cx = (a + c) / 2, cz = (d + e) / 2, hs = [.62, .83, 1]; let y = 0; const n = [];
+  hs.forEach((q, k) => { const s = 1 - k * .15, y1 = k === 2 ? h : round(h * q); n.push({ y0: y, y1, r: k ? r.map((v, m) => m & 1 ? round((cz + (v - cz) * s) * 4) / 4 : round((cx + (v - cx) * s) * 4) / 4) : r, f: k ? b.f.map(() => 0) : b.f, lo: k ? b.lo.map(() => 0) : b.lo.map(v => min(v, y1)) }); y = y1; }); tiers.splice(0, 1, ...n);
+}
+function crown(l) {   // what lives on the roof
+  const t = l.tiers.reduce((a, b) => b.y1 >= a.y1 ? b : a), r = t.r, y = t.y1; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let k = 0; k < r.length; k += 2) { a = min(a, r[k]); c = max(c, r[k]); d = min(d, r[k + 1]); e = max(e, r[k + 1]); } const had = [];
+  const put = (k, m, s = 1, ry = q1([0, PI / 2, PI])) => { for (let q = 0; q < 14; q++) { const x = a + (c - a) * Q0(), z = d + (e - d) * Q0(); if ([[m, m], [-m, m], [m, -m], [-m, -m]].every(([u, v]) => inside(r, x + u, z + v)) && !had.some(o => hypot(o[0] - x, o[1] - z) < m + o[2])) { had.push([x, z, m]); ROOFS.push({ k, x, y, z, ry, s }); return; } } };
+  const old = ![2, 3, 6].includes(l.st); if (y > 60 && !old) { put('r_cooling_tower', 3.4); put('r_rtu', 2.6); put('r_rtu', 2.6); if (y > 110 && Q0() < .4) put('r_lattice_mast', 1.5, 1.3); return; } put('r_bulkhead', 1.7); if (old && y > 19 && y < 130 && Q0() < .62) put('r_tank_wood', 2.3, y > 50 ? 1.25 : 1, Q0() * 6);
+  if (Q0() < .6) put('r_rtu', 2.4); if (Q0() < .55) put('r_condenser', 1); if (Q0() < .5) put('r_skylight_ridge', 1.6); if (Q0() < .4) put('r_sat_dish', .8, 1, Q0() * 6); if (Q0() < .7) put('r_vent_mushroom', .5); if (old && Q0() < .7) put('r_stack', .8); if (old && y < 30 && Q0() < .35) put('r_tv_aerial', .8, 1, Q0() * 6); if (Q0() < .5) put('r_vent_goose', .5);
+}
 for (let j = 0; j < 11; j++) for (let i = 0; i < 6; i++) {
   if (inPark(i, j)) continue; const x0 = AX[i] + AS, x1 = AX[i + 1] - AS, z0 = SZ[j] + SS, z1 = SZ[j + 1] - SS, k = SPECIAL[i + ',' + j]; BLOCKS.push({ i, j, x0, x1, z0, z1, k }); SLABS.push([AX[i] + AW, AX[i + 1] - AW, SZ[j] + SW, SZ[j + 1] - SW]); const m = (z0 + z1) / 2;
-  if (!k) { if (tall(i, j) > .8 && R() < .5) { const c = x0 + (x1 - x0) * rr(.42, .58); build(x0, c, z0, z1, i, j, 'B'); build(c, x1, z0, z1, i, j, 'B'); } else { rowOf(x0, x1, z0, m, i, j, 'N'); rowOf(x0, x1, m, z1, i, j, 'S'); } }
-  if (k === 'yard') { rowOf(x0 + 46, x1, z0, m, i, j, 'N'); rowOf(x0 + 46, x1, m, z1, i, j, 'S'); PLACES.yard = { x: x0 + 20, z: m + 4 }; const g = tier(x0 + 30, x0 + 46, z0 + 4, z1 - 4, 0, 7.4, 5, [.42, .22, .16], 77, 2); LOTS.push({ ...g, h: 7.4, t: [g], f: 'W', i, j, top: [g.x0, g.x1, g.z0, g.z1], garage: 1 }); solid(g.x0, g.x1, g.z0, g.z1, 7.4);
+  if (k !== 'vale') realBlock(i + ',' + j, i, j);
+  if (k === 'yard') { PLACES.yard = { x: x0 + 20, z: m + 4 }; const g = tier(x0 + 30, x0 + 46, z0 + 4, z1 - 4, 0, 7.4, 5, [.42, .22, .16], 77, 2); LOTS.push({ ...g, h: 7.4, t: [g], f: 'W', i, j, top: [g.x0, g.x1, g.z0, g.z1], garage: 1 }); solid(g.x0, g.x1, g.z0, g.z1, 7.4);
     solid(x0, x0 + 46, z0, z0 + .2, 2.6, { fence: 1 }); solid(x0, x0 + 46, z1 - .2, z1, 2.6, { fence: 1 }); solid(x0, x0 + .2, z0, m - 6, 2.6, { fence: 1 }); solid(x0, x0 + .2, m + 6, z1, 2.6, { fence: 1 }); }
-  if (k === 'plaza') { rowOf(x0, x1 - 30, z0, m, i, j, 'N'); rowOf(x0, x1 - 30, m, z1, i, j, 'S'); PLACES.square = { x: x1 - 8, z: m }; RAMPS.push({ x0: x1 - 30, x1: x1 - 14, z0: m - 9, z1: m + 9, h: 4.2, ax: 'x', dir: -1, steps: 1 }); }
-  if (k === 'market') { rowOf(x0, x1, z0, m - 8, i, j, 'N'); PLACES.market = { x: (x0 + x1) / 2, z: z1 - 12 }; }
+  if (k === 'plaza') { PLACES.square = { x: x1 - 8, z: m }; RAMPS.push({ x0: x1 - 30, x1: x1 - 14, z0: m - 9, z1: m + 9, h: 4.2, ax: 'x', dir: -1, steps: 1 }); }
+  if (k === 'market') { PLACES.market = { x: (x0 + x1) / 2, z: z1 - 12 }; }
   if (k === 'vale') { const cx = (x0 + x1) / 2, cz = m, a = { x0: cx - 26, x1: cx + 26, z0: cz - 19, z1: cz + 19 }, col = [.07, .10, .13]; const t = [tier(a.x0, a.x1, a.z0, a.z1, 10, 92, 2, col, 11), tier(a.x0 + 5, a.x1 - 5, a.z0 + 4, a.z1 - 4, 92, 172, 2, col, 11), tier(a.x0 + 11, a.x1 - 11, a.z0 + 8, a.z1 - 8, 172, 236, 2, col, 11), tier(cx - 8, cx + 8, cz - 6, cz + 6, 0, 10, 6, [.10, .10, .11], 12, 3)]; LOTS.push({ ...a, h: 236, t, f: 'V', i, j, top: [a.x0 + 11, a.x1 - 11, a.z0 + 8, a.z1 - 8], vale: 1 }); for (const q of t) solid(q.x0, q.x1, q.z0, q.z1, q.y1, { y0: q.y0 }); ROOFS.push({ k: 'r_lattice_mast', x: cx, y: 236, z: cz, ry: 0, s: 3 });
     for (let u = 0; u < 5; u++) for (const v of [-1, 1]) { const X = a.x0 + 3 + u * 11.5, Z = cz + v * 16; solid(X - .9, X + .9, Z - .9, Z + .9, 10, { col: 1 }); } PLACES.vale = { x: cx, z: a.z1 + 4 }; PLACES.vault = { x: cx, z: cz + 8 }; }
 }
 SLABS.push([PARK.x0 - 5.5, PARK.x1 + 5.5, PARK.z0 - 4, PARK.z1 + 4], [EDGE.x0, AX[0] - AW, EDGE.z0, EDGE.z1], [AX[6] + AW, EDGE.x1, EDGE.z0, EDGE.z1], [AX[0] - AW, AX[6] + AW, EDGE.z0, SZ[0] - SW], [AX[0] - AW, AX[6] + AW, SZ[11] + SW, EDGE.z1]);
-{ let x = -330; while (x < 330) { const w = rr(18, 34); build(x, min(330, x + w), EDGE.z0 - 26, EDGE.z0 - 1, 1, 0, 'S'); x += w; } }   // the north end is walled by houses
+for (let i = 0; i < 6; i++) realBlock(i + ',-1', i, -1);   // the north end is walled by houses
+R = rng(640262012);   // the rest of the furniture stands where it always stood
 // piers, one with a ramp at the end of it
 export const PIERS = [[-376, -470, -150, -122], [-376, -470, 20, 50], [-376, -482, 250, 284], [376, 452, -60, -34], [376, 470, 190, 222], [-60, -34, 446, 520], [90, 122, 446, 536]].map(([a, b, c, d]) => ({ x0: min(a, b), x1: max(a, b), z0: c, z1: d })); PLACES.pier = { x: 106, z: 470 }; PLACES.boat = { x: 106, z: 566 };
 export const BRIDGE = { x0: 330, x1: 700, z0: SZ[4] - 9, z1: SZ[4] + 9 }; solid(388, 389.5, SZ[4] - 9, SZ[4] + 9, 1.1, { rail: 1 });
@@ -117,6 +138,7 @@ for (let q = 0; q < 5; q++) solid(94, 96.6, 456 + q * 12.5, 468 + q * 12.5, 2.7 
 // ---- kerbside parking spaces, places to walk, and shops with doors
 export const SPOTS = []; R = rng(31337); for (const a of NODES) for (const t of a.to) { const b = NODES[t], av = isAve(a, b), [rx, rz] = rightOf(a, b), L = av ? 72 : 110, off = av ? 7.75 : 4.75, dx = Math.sign(b.x - a.x), dz = Math.sign(b.z - a.z); for (let s = av ? 19 : 22; s < L - (av ? 19 : 22); s += 6.6) if (R() < .62) SPOTS.push({ x: a.x + dx * s + rx * off, z: a.z + dz * s + rz * off, ry: atan2(dx, dz), q: R(), c: R() }); }
 export const SHOPS = [['paint', 'Fresh Coat', -1, 3, 1], ['paint', 'Fresh Coat', 5, 8, -1], ['paint', 'Fresh Coat', 4, 2, 1], ['tools', 'Lock & Barrel', 1, 6, 1], ['tools', 'Lock & Barrel', 4, 9, 1], ['cloth', 'Thimble & Thread', 2, 7, 1], ['cloth', 'Thimble & Thread', 5, 4, -1], ['food', 'Slice Harbor', 1, 8, 1], ['food', 'Slice Harbor', 3, 4, -1], ['food', 'Slice Harbor', 4, 5, 1], ['food', 'Slice Harbor', 5, 1, -1]].map(([k, name, i, j, s]) => { i = max(0, i); return { k, name, x: AX[i] + s * (k === 'paint' ? AS + 1 : AS - 1.2), z: SZ[j] + 36, ry: s > 0 ? -PI / 2 : PI / 2, s, i, j }; });
+for (const s of SHOPS) { const X = AX[s.i] + s.s * AS; if ([-3, 0, 3].every(d => floorAt(X + s.s, s.z + d, 999) > 3)) continue; const x0 = min(X, X + s.s * 6), x1 = max(X, X + s.s * 6), z0 = s.z - 4, z1 = s.z + 4, r = [x0, z0, x1, z0, x1, z1, x0, z1]; solid(x0, x1, z0, z1, 4.6); LOTS.push({ real: 1, src: 'fill', use: 2, x0, x1, z0, z1, h: 4.6, st: 5, col: PAINT[5][2], seed: s.i * 77 + s.j, tiers: [{ y0: 0, y1: 4.6, r, f: [0, 0, 0, 0], lo: [0, 0, 0, 0] }], i: s.i, j: s.j, t: [] }); }   // a shop needs a front to have its door in
 for (const s of SHOPS) if (s.k === 'paint') { for (const q of PROPS) if (hypot(q.x - s.x, q.z - s.z) < 9 && q.k !== 'lamp') q.off = 1; for (const t of TREES) if (hypot(t.x - s.x, t.z - s.z) < 9) t.off = 1; for (const q of SPOTS) if (hypot(q.x - s.x, q.z - s.z) < 12) q.off = 1; }
 for (const q of PROPS) if (abs(q.x - (PLACES.yard.x - 21)) < 8 && abs(q.z - PLACES.yard.z) < 9 && q.k !== 'lamp') q.off = 1; for (const t of TREES) if (abs(t.x - (PLACES.yard.x - 21)) < 8 && abs(t.z - PLACES.yard.z) < 9) t.off = 1; for (const q of SPOTS) if (abs(q.x - (PLACES.yard.x - 28)) < 10 && abs(q.z - PLACES.yard.z) < 10) q.off = 1;
 const kill = a => { for (let i = a.length - 1; i >= 0; i--) if (a[i].off) a.splice(i, 1); }; kill(TREES); kill(PROPS); kill(SPOTS); { const T = new Set(TREES.map(t => t.x + ',' + t.z)); for (let i = PROPS.length - 1; i >= 0; i--) if (PROPS[i].k === 'trunk' && !T.has(PROPS[i].x + ',' + PROPS[i].z)) PROPS.splice(i, 1); }
@@ -128,3 +150,11 @@ export const WALK = []; const WI = {}; for (const b of [...BLOCKS, { i: 2, j: 0,
 for (let i = 0; i < 7; i++) for (let j = 0; j < 12; j++) { const g = (a, b) => WI[`${i},${j},${a},${b}`], j2 = (a, b, ave) => { if (a && b) { a.to.push({ n: b.id, cross: 1, ave }); b.to.push({ n: a.id, cross: 1, ave }); } }; for (const s of [1, -1]) { j2(g(-1, s), g(1, s), 1); j2(g(s, -1), g(s, 1), 0); } }   // ave: 1 means you are walking over the avenue
 export const PGRID = new Map(); { for (const p of PROPS) { const k = cell(p.x, p.z); if (!PGRID.has(k)) PGRID.set(k, []); PGRID.get(k).push(p); } }
 export function nearProps(x, z, r, out = []) { out.length = 0; for (let a = floor((x - r) / C); a <= floor((x + r) / C); a++) for (let b = floor((z - r) / C); b <= floor((z + r) / C); b++) for (const p of PGRID.get((a + 40) * 200 + b + 40) || []) if (!p.gone && !p.flat && abs(p.x - x) < r + p.r && abs(p.z - z) < r + p.r) out.push(p); return out; }
+
+// Is this bit of ground shut in by buildings? Spreads out over open ground a metre at a time and gives up as soon as it meets the pavement. Returns the nearest pavement if there is no way out.
+export function shutIn(x, z) {
+  const b = BLOCKS.find(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1); if (!b) return null; const W = ceil(b.x1 - b.x0) + 2, H = ceil(b.z1 - b.z0) + 2, ox = b.x0 - 1, oz = b.z0 - 1, bad = new Uint8Array(W * H), k0 = floor(x - ox) + floor(z - oz) * W, q = [k0]; const near = new Set(); for (let i = 0; i <= W; i += 6) for (let j = 0; j <= H; j += 6) for (const s of solidsAt(ox + i, oz + j)) near.add(s);
+  for (const s of near) if (!s.off && s.h > 1.3 && !(s.y0 > 1.6)) for (let i = max(0, floor(s.x0 - .2 - ox)); i <= min(W - 1, floor(s.x1 + .2 - ox)); i++) for (let j = max(0, floor(s.z0 - .2 - oz)); j <= min(H - 1, floor(s.z1 + .2 - oz)); j++) { const cx = ox + i + .5, cz = oz + j + .5; if (cx > s.x0 - .3 && cx < s.x1 + .3 && cz > s.z0 - .3 && cz < s.z1 + .3) bad[i + j * W] = 1; }
+  bad[k0] = 1; while (q.length) { const k = q.pop(), i = k % W, j = floor(k / W); if (!i || !j || i === W - 1 || j === H - 1) return null; for (const n of [k - 1, k + 1, k - W, k + W]) if (!bad[n]) { bad[n] = 1; q.push(n); } }
+  const d = [x - b.x0, b.x1 - x, z - b.z0, b.z1 - z], m = d.indexOf(min(...d)); return m === 0 ? { x: b.x0 - 2.6, z } : m === 1 ? { x: b.x1 + 2.6, z } : m === 2 ? { x, z: b.z0 - 2 } : { x, z: b.z1 + 2 };
+}
