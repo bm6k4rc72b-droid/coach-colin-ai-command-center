@@ -644,3 +644,24 @@ games: their methods were studied and rebuilt in JavaScript. MPFB2 is a Blender 
 [googlecolab/google-colab-cli](https://github.com/googlecolab/google-colab-cli) (Apache 2.0, `8ba63ff`): starts and drives Colab
 machines from a terminal with the `colab` command. It needs a Google sign-in in a browser before it can start a machine, so nothing has
 been run on it yet.
+
+## Pictures to 3D models: TripoSR, Stable Fast 3D, TripoSG, TRELLIS.2, Meshoptimizer
+
+| Repo | Commit | Licence | State here |
+| --- | --- | --- | --- |
+| [VAST-AI-Research/TripoSR](https://github.com/VAST-AI-Research/TripoSR) | `107cefd` | MIT, weights too | **Works on an ordinary processor.** `tools/triposr/setup.sh`, then `tools/triposr/run.py`. Made the statues listed in `titans/README.md` |
+| [zeux/meshoptimizer](https://github.com/zeux/meshoptimizer) | `67a14bf` | MIT | **In use.** `titans/tools/slim.mjs` thins every new model pack |
+| [Stability-AI/stable-fast-3d](https://github.com/Stability-AI/stable-fast-3d) | `ff21fc4` | Stability Community Licence | Code downloaded. The weights are behind an accept-the-licence page on Hugging Face, which needs your own account |
+| [VAST-AI-Research/TripoSG](https://github.com/VAST-AI-Research/TripoSG) | `a2fce33` | MIT | Code downloaded. Needs a CUDA graphics card with 8 GB, which this machine does not have |
+| [microsoft/TRELLIS.2](https://github.com/microsoft/TRELLIS.2) | `75fbf01` | MIT | `tools/trellis2/setup.sh` is ready for a machine with a 24 GB NVIDIA card |
+
+- `titans/tools/i3d.py` turns TripoSR meshes into a game model pack: it stands them up, cuts off the ground slab, smooths the voxel
+  steps and darkens the folds. `slim.mjs` then thins them.
+
+## Music makers
+
+| Repo | Commit | Licence | State here |
+| --- | --- | --- | --- |
+| [facebookresearch/audiocraft](https://github.com/facebookresearch/audiocraft) (MusicGen) | `896ec7c` | MIT code, **CC-BY-NC 4.0 weights** (not for sale) | **In use.** `titans/tools/score.py` made Faultborn's 16 pieces from written descriptions, about three minutes each |
+| [SkyTNT/midi-model](https://github.com/SkyTNT/midi-model) | `f504d5c` | Apache 2.0 | Downloaded with its weights; writes notes, not finished sound. Not used in a game |
+| [ace-step/ACE-Step](https://github.com/ace-step/ACE-Step) | `2571b81` | Apache 2.0 | Code downloaded. Practical only with a graphics card |

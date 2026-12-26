@@ -1,4 +1,4 @@
-# Turn meshes made from pictures by TripoSR (tools/triposr/run.py) into a model pack for the games: python3 -I tools/i3d.py out.bin name=mesh.npz[:gold|bronze|stone|marble|own[:turn[:cut[:back]]]] ... (cut: share of the height taken off the bottom, .03; back: share of the depth to replace by the front)
+# Turn meshes made from pictures by TripoSR (tools/triposr/run.py) into a model pack for the games: python3 -I tools/i3d.py out.bin name=mesh.npz[:gold|bronze|stone|marble|own[:turn[:cut]]] ... (cut: share of the height taken off the bottom, .03)
 # It stands them up, faces them forward, cuts off the slab of ground the picture's shadow leaves, smooths away the voxel steps and darkens the folds. Slim the result with tools/slim.mjs.
 import sys, json, gzip, struct, numpy as np
 MATS = dict(gold=((.86, .60, .24), 242, 78), bronze=((.52, .36, .20), 225, 105), stone=((.56, .54, .51), 0, 232), marble=((.80, .78, .73), 0, 140), own=(None, 0, 190))
@@ -33,9 +33,6 @@ if __name__ == '__main__':
         v = np.stack([v[:, 1], v[:, 2], v[:, 0]], 1) * (1, 1, 1); v, f, c = weld(v, f, c); v, f, c = biggest(v, f, c); h = np.ptp(v[:, 1]); v, f, c = keep(v, f, c, v[:, 1] > v[:, 1].min() + h * cut)
         for i in range(5): v = v + .55 * (mean(v, f, v) - v); v = v - .57 * (mean(v, f, v) - v)
         if turn: a_ = np.radians(turn); C, S = np.cos(a_), np.sin(a_); v = np.stack([v[:, 0] * C + v[:, 2] * S, v[:, 1], v[:, 2] * C - v[:, 0] * S], 1)
-        if len(r) > 4:   # one picture says nothing about the back: keep the front and turn a copy of it round, so the statue faces both ways
-            z0 = np.quantile(v[:, 2], float(r[4])); v = v.copy(); v[:, 2] = np.maximum(v[:, 2], z0); f = f[(v[f][:, :, 2] > z0).any(1)]; b = v * (1, 1, -1) + (0, 0, 2 * z0); f = np.concatenate([f, f[:, ::-1] + len(v)]); v, f, c = weld(np.concatenate([v, b]), f, np.concatenate([c, c])); v, f, c = biggest(v, f, c)
-            for i in range(2): v = v + .5 * (mean(v, f, v) - v)
         v -= [(v[:, 0].min() + v[:, 0].max()) / 2, v[:, 1].min(), (v[:, 2].min() + v[:, 2].max()) / 2]; v /= v[:, 1].max(); n = normals(v, f)
         if (np.einsum('ij,ij->i', n, v - v.mean(0))).mean() < 0: f = f[:, ::-1]; n = -n
         w = v.copy()   # how deep in a fold each point lies: against the average of its surroundings
