@@ -71,3 +71,6 @@ Written afresh for these games; no source files were copied. Each project is und
 
 - The sixteen pedestrians of Ninth & Nowhere were generated with MPFB2 by the MakeHuman community, whose output is CC0. https://github.com/makehumancommunity/mpfb2
 - Walking and running (`stride.bin`) come from the Carnegie Mellon University Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
+
+## Kokoro (Faultborn's guide and bosses)
+The spoken lines in `fault/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices. No real person was cloned.
