@@ -3,7 +3,7 @@
 import { PI, sin, cos, abs, min, max, sqrt, atan2, exp, hypot, sign, clamp, lerp, sm, damp, SET } from './core.js'; import * as M from './map.js';
 const PEAK = .135, GEAR = [0, 9, 17, 27, 39, 90];   // the slip angle where a tyre holds best, and the speeds where the box changes up
 // where the power goes, how far the weight sits forward, how soft it rides, how strongly the back steps out
-const SET_ = { sedan: { fwd: 1, bal: .58, ride: 8.6 }, taxi: { bal: .54, ride: 7.4 }, hatch: { fwd: 1, bal: .61, ride: 9.4 }, suv: { all: 1, bal: .55, ride: 7.6, high: .74 }, minivan: { fwd: 1, bal: .57, ride: 7.4, high: .72 }, police: { bal: .53, ride: 9.6 }, pickup: { bal: .56, ride: 8, high: .74 }, van: { bal: .5, ride: 7.4, high: .85 }, box: { bal: .46, ride: 7, high: 1 }, bus: { bal: .42, ride: 6, high: .95 }, sport: { bal: .48, ride: 11.5, high: .42 }, moto: { bal: .5, ride: 9.5 } };
+const SET_ = { sedan: { fwd: 1, bal: .58, ride: 8.6 }, taxi: { bal: .54, ride: 7.4 }, hatch: { fwd: 1, bal: .61, ride: 9.4 }, suv: { all: 1, bal: .55, ride: 7.6, high: .74 }, minivan: { fwd: 1, bal: .57, ride: 7.4, high: .72 }, police: { bal: .53, ride: 9.6 }, pickup: { bal: .56, ride: 8, high: .74 }, van: { bal: .5, ride: 7.4, high: .85 }, box: { bal: .46, ride: 7, high: 1 }, bus: { bal: .42, ride: 6, high: .95 }, sport: { bal: .48, ride: 11.5, high: .42 }, moto: { bal: .5, ride: 9.5 }, drift: { bal: .53, ride: 11, high: .44 }, supercar: { bal: .43, ride: 12.5, high: .38 }, rally: { all: 1, bal: .56, ride: 9, high: .52 }, trail: { all: 1, bal: .52, ride: 6.8, high: .80 }, limo: { bal: .52, ride: 6.4 }, volt: { all: 1, bal: .50, ride: 9.4, high: .40 }, cruiser: { bal: .55, ride: 5.2, high: .62 }, micro: { bal: .45, ride: 8.6, high: .56 }, roadster: { bal: .51, ride: 9.6, high: .42 } };
 export const curve = x => x < 1 ? x * (1.5 - .5 * x * x) : max(.86, 1 - (x - 1) * .06);   // grip against slip: climbs, peaks, then slides
 export const grass = (x, z) => x > -95 && x < 95 && z > -385 && z < -191 ? 1 : 0;
 export function rig(c) { const h = c.h, S = c.S = { all: 0, fwd: 0, high: .56, ...SET_[c.kind] || SET_.sedan }; c.q = new Float32Array(4); c.qv = new Float32Array(4); c.bump = new Float32Array(4); c.load = new Float32Array(4).fill(2.4); c.sat = new Float32Array(4); c.gear = 1; c.rpm = .15; c.shift = 0; c.over = 0; c.spinF = 0; const T = h.T || .12; c.WH = [[h.F, T, 0], [h.F, -T, 0], [h.R, T, 1], [h.R, -T, 1]]; c.J = (c.L * c.L * 4 + c.W * c.W * 4) / 12 * 1.1; }
@@ -14,7 +14,7 @@ function engine(c, f, gas, dt) {   // how hard the engine pushes, per kilo
 }
 // one short step. f is speed along the car, r is speed sideways (left is positive); both change here, and so does c.w, the turning
 export function grip(c, f, r, dt, wet, dmg, on, me) {
-  const T = c.T, I = c.in, S = c.S, moto = c.kind === 'moto', v = abs(f), gas = on ? I.gas : 0, F = c.h.F, R = c.h.R, base = F - R, soft = grass(c.x, c.z), mu = T.g * (moto ? 1.32 : 1.2) * wet * (soft ? .74 : 1) * (me ? SET.assist ? 1.1 : 1 : 1.14), hb = I.hb;
+  const T = c.T, I = c.in, S = c.S, moto = c.kind === 'moto', v = abs(f), gas = on ? I.gas : 0, F = c.h.F, R = c.h.R, base = F - R, soft = grass(c.x, c.z), mu = T.g * (moto ? 1.32 : 1.2) * wet * (soft ? .74 : 1) * (me ? SET.assist ? 1.1 : 1 : 1.14), hb = I.hb, BK = min(1.42, 1.42 * (wet + .2));
   // the wheel only turns as far as the front tyres can use, so full lock at speed does not plough straight on
   const beta = atan2(r, max(v, 2)), loose = sign(beta) * max(0, abs(beta) - PEAK), most = min(moto ? .5 : .62, atan2(base * mu * .92, max(1, f * f)) + (me ? PEAK * 1.05 : PEAK * .8)), aim = clamp(I.st, -1, 1) * most, save = v > 5 && f > 0 ? clamp(loose * (me ? SET.assist ? .85 : .55 : .9), -.5, .5) : 0; c.steer = damp(c.steer, clamp(aim + save, -.68, .68), abs(aim) > abs(c.steer) ? 9 : 13, dt);
   let push = 0, stop = 0; const back = gas > 0 && f < -.6, brk = gas < 0 && f > .6; if (back || brk) stop = abs(gas) * 13.5; else if (gas > 0) push = engine(c, f, gas, dt) * dmg; else if (gas < 0) push = gas * 5 * max(0, 1 + f / 9); c.brake = back || brk || (on && !gas && f < .4) ? 1 : 0; if (!gas) c.rpm = damp(c.rpm, .15 + .5 * clamp(v / 50), 5, dt);
@@ -25,8 +25,8 @@ export function grip(c, f, r, dt, wet, dmg, on, me) {
     const share = S.all ? .25 : (S.fwd ? !rear : rear) ? .5 : 0; let fx = push * share, fy = 0, x = 0; const slow = abs(va) / dt * N * .9;
     if (hb && rear) { const m = hypot(vl, va), k = min(top * .8, m / dt * N); fx = -vl / (m || 1) * k; fy = -va / (m || 1) * k * .8; x = 1.6 * min(1, m / 4); }
     else {
-      if (stop) fx = -sign(f) * min(stop * (rear ? .19 : .31), top * (soft ? 1 : 1.42), v / dt * .25);   // the brakes know not to lock
-      const can = stop ? top * 1.42 : top; if (abs(fx) > can * .97) { c.over = max(c.over, abs(fx) / can - .97); x = 1 + (abs(fx) / can - .97) * 2; fx = sign(fx) * can * .97; }
+      if (stop) fx = -sign(f) * min(stop * (rear ? .19 : .31), top * (soft ? 1 : BK), v / dt * .25);   // the brakes know not to lock
+      const can = stop ? top * BK : top; if (abs(fx) > can * .97) { c.over = max(c.over, abs(fx) / can - .97); x = 1 + (abs(fx) / can - .97) * 2; fx = sign(fx) * can * .97; }
       const al = atan2(abs(va), max(abs(vl), 2.2)) / PEAK, left = sqrt(max(.05, 1 - (fx / can) ** 2 * (stop ? .72 : .9))); fy = -sign(va) * min(top * curve(al) * left, slow); x = max(x, al * .82);
     }
     c.sat[i] = x; sat = max(sat, x * min(1, v / 5)); if (!rear) { const p = fx * cs - fy * sn; fy = fx * sn + fy * cs; fx = p; } ax += fx; ay += fy; tw += (l * fy - a * fx) / c.J;
