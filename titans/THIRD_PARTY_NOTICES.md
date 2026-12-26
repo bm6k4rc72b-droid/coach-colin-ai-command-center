@@ -78,3 +78,11 @@ The spoken lines in `fault/assets/vox/` were made with [Kokoro-82M](https://hugg
 ## meshoptimizer
 
 `tools/meshopt/` holds the JavaScript build of [meshoptimizer](https://github.com/zeux/meshoptimizer) by Arseny Kapoulkine, MIT licence (`tools/meshopt/LICENSE.md`). It thins models before they are packed; no part of it ships in the games.
+
+## MusicGen (Faultborn's music)
+
+The recordings in `fault/assets/mus/` were made for this game from written descriptions with [MusicGen](https://github.com/facebookresearch/audiocraft) by Meta AI (code MIT, model weights [CC-BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/)). The descriptions are in `tools/score.py`. Because of the weights' licence the music must not be used in anything sold.
+
+## TripoSR (statues made from pictures)
+
+Shapes in `assets/*-idols.bin` were reconstructed with [TripoSR](https://github.com/VAST-AI-Research/TripoSR) by VAST AI Research and Stability AI (MIT) from pictures generated for this project.
