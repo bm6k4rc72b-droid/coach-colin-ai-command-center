@@ -604,3 +604,18 @@ controls, 68 OpenXR expressions, and a photo-to-head predictor.
   `titans/tools/facekit.mjs` writes the same code for Ninth. No photo of a real person is used.
 - `titans/tools/heads.py` blends sampled people who do not exist into the original heads of Ombra's Spur, Wolf and Grim
   (`titans/tools/heads.npz`, fitted onto the bodies by `titans/tools/models.py`).
+
+## Wicked Engine
+
+[turanszkij/WickedEngine](https://github.com/turanszkij/WickedEngine) (MIT): a C++ desktop game engine for Windows, Linux and
+consoles. It is a desktop program, so the browser games cannot run on it. They use its techniques instead.
+
+- Clone it at commit `eae0a22`, install `libsdl2-dev`, then `cmake -G Ninja -DWICKED_ENABLE_IPO=NO -DCMAKE_BUILD_TYPE=Release` and
+  `ninja`. All 387 steps build on Linux. It needs a Vulkan driver; without a graphics card, `mesa-vulkan-drivers` lets it start,
+  slowly. The clone and build live in the session container and go away with it.
+- `titans/shared/03-wicked.js` holds the browser versions: soft shadows from the simple shape of each body, light bleeding through
+  skin and leaves, and a meadow that follows the eye, bends in moving wind, is pushed aside by feet and thrown back by blasts.
+  The short contact shadows are in `pShade` in `titans/shared/20-fx.js`.
+- `node titans/tools/wickedkit.mjs` copies that file into Ninth & Nowhere and Gutterlight. Edit only the shared one.
+- `node titans/tests/wicked.mjs` checks all six games.
+- `WK.WKG` (only with `?test`) has the switches. On slow machines the grass thins out by itself.

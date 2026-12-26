@@ -1,4 +1,5 @@
 // People: loads the sculpted cast and plays recordings of real movement on them.
+import { wkSee } from './wicked.js';
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, damp, wrap, file, airy, SAFE, stack, TIER } from './core.js';
 import { scene, GEO, HEAD, models } from './kit.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js';
 // the library stands with its feet wide apart, ready for a fight: bring the legs and arms in, and straighten up
@@ -58,7 +59,7 @@ export class Body {
     if (this.b.neck) { let hx = -.05, hyw = 0; if (this.look) { hyw = clamp(wrap(atan2(this.look.x - this.pos.x, this.look.z - this.pos.z) - this.ry), -1.1, 1.1); hx = clamp(-atan2(this.look.y - this.pos.y - 1.6, max(.5, hypot(this.look.x - this.pos.x, this.look.z - this.pos.z))), -.6, .6); } const q = 1 - exp(-7 * dt); this.lk = lerp(this.lk, hyw, q); this.lp = lerp(this.lp || 0, hx, q); eu.set(this.lp * .4 - J.x * .5, this.lk * .4, 0); this.b.neck.quaternion.setFromEuler(eu); eu.set(this.lp * .5 - J.x * .6, this.lk * .5, 0); this.b.head.quaternion.setFromEuler(eu); }
     this.g.rotation.y = this.ry; this.inner.rotation.x = this.lean.y; this.post?.(dt); this.g.updateMatrixWorld(true);
     if (this.ground > 0) { const f = min(va.setFromMatrixPosition(this.b.ftL.matrixWorld).y, vb.setFromMatrixPosition(this.b.ftR.matrixWorld).y) - this.pos.y - this.fy * this.s; const lying = P[53] < .5; if (!lying) { this.fo = lerp(this.fo || 0, clamp(f, -.25, .25), 1 - exp(-22 * dt)); h.position.y -= this.fo / this.s * this.ground; this.g.updateMatrixWorld(true); } }
-    this.mesh.skeleton.update(); this.light(dt);
+    wkSee(this); this.mesh.skeleton.update(); this.light(dt);
   }
   light(dt) { faceGo(this, dt); const f = this.mat.u.flash.value; f.multiplyScalar(exp(-dt * 14)); }
   at(n, x = 0, y = 0, z = 0, out = V3()) { return out.set(x, y, z).applyMatrix4(this.b[n].matrixWorld); }
