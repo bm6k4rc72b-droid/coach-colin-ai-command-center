@@ -17,9 +17,9 @@ export const hush = () => { try { vs?.stop(); } catch { } vs = null; Mix.duck = 
 export const lineTime = id => list?.voice?.[id] || 0;
 // what the car under you, the sirens behind you and the weather sound like this moment
 const set = (l, v, r) => { if (!l) return; l.g.gain.setTargetAtTime(v, A.currentTime, .06); if (r) l.s.playbackRate.setTargetAtTime(r, A.currentTime, .05); };
-let gear = 1, rpm = .8; export function audioTick(dt, o) {
+let rpm = .8; export function audioTick(dt, o) {
   if (!A) return; const q = G.mode === 'pause' || G.mode === 'menu' ? 0 : 1; set(L.rain, q * o.rain * .7); set(L.city, .34 * q); set(L.wind, q * clamp((o.speed - 14) / 40) * .5); set(L.skid, q * clamp(o.skid) * .55, .9 + o.speed * .008); set(L.siren, q * o.siren * .32); set(L.heli, q * o.heli * .8); set(L.jet, q * o.jet * .4);
-  const c = o.car; let e = 0, b = 0, m = 0; if (c && !c.dead) { const f = Math.abs(c.fs || 0), g = [0, 9, 17, 26, 37, 90], n = g.findIndex(v => f < v) || 1; if (n !== gear && Math.abs(n - gear) > 0) { if (n > gear) rpm *= .72; gear = n; } const lo = g[gear - 1], hi = gear === 5 ? 56 : g[gear], t = .62 + clamp((f - lo * .55) / (hi - lo * .55)) * 1.05 + (c.in.gas > 0 ? .08 : 0); rpm = damp(rpm, t, 7, dt); const v = q * (.16 + .30 * Math.max(0, c.in.gas) + .10 * clamp(f / 30)); if (c.kind === 'moto') m = v; else if (c.T.m > 2400) b = v * 1.2; else e = v; } set(L.eng, e, rpm * (c?.kind === 'sport' ? 1.22 : 1)); set(L.big, b, rpm * .85); set(L.bike, m, rpm * 1.05);
+  const c = o.car; let e = 0, b = 0, m = 0; if (c && !c.dead) { const f = Math.abs(c.fs || 0), t = .62 + clamp(c.rpm, 0, 1.1) * 1.05 + (c.in.gas > 0 ? .08 : 0); rpm = damp(rpm, t, 9, dt); const v = q * (.16 + .30 * Math.max(0, c.in.gas) + .10 * clamp(f / 30)); if (c.kind === 'moto') m = v; else if (c.T.m > 2400) b = v * 1.2; else e = v; } set(L.eng, e, rpm * (c?.kind === 'sport' ? 1.22 : 1)); set(L.big, b, rpm * .85); set(L.bike, m, rpm * 1.05);
 }
 // ---- the radio: four stations, always running, so you join each song somewhere in the middle
 export const STATIONS = [['off', 'Radio off'], ['tide', '99.1 Low Tide'], ['block', 'Block 1080'], ['gold', 'Goldtooth FM'], ['wire', 'Live Wire']]; let rs = null, rg = null, rn = 0; const rb = {};
