@@ -140,6 +140,19 @@ def core():
         for k, b in enumerate((0, 1.5, 3, 4.5, 6)): p = c[(k * 2 + i) % 4] + 24; t = tt(3.0); x = np.sin(2 * np.pi * hz(p) * t + 2.2 * np.exp(-t * 3) * np.sin(2 * np.pi * hz(p) * 3.51 * t)) * np.exp(-t * 1.7) * np.minimum(1, t * 400); put(s, x, i * 8 + b, .10 + .05 * (k % 3 == 0), np.sin(k * 2.1 + i) * .8)
         if i % 2 == 0: t = tt(16 * Q + 2); e = np.sin(np.pi * t / t[-1]) ** 1.3; put(s, sum(np.sin(2 * np.pi * hz(q) * t * (1 + .0008 * np.sin(2 * np.pi * .1 * t + j)) + j) for j, q in enumerate((62, 69, 70, 74))) * e, i * 8, .040, .3 * (-1) ** (i // 2)); g += [(i * 8, 15.8, q, 52) for q in (50, 69, 70)]
     A = pool((52, g, lambda b: swell(b, 16, .1, .8)), (24, [(a, 1.4, p - 12, 54) for a, d, p in MEL if d >= 3], None)); return norm(hp(wet(s + A[0] * .6 + A[1] * .8, BIG, 1.2), 110), .75, .09)
+# ---- 6. the casino: a bass that walks on its toes, a vibraphone, one muted horn, and very large skin drums a long way under the floor
+def heist():
+    wb, vb, hn, st = [], [], [], []; d = np.zeros((N, 2), np.float32); f = np.zeros((N, 2), np.float32)
+    for i, (_, r, c) in enumerate(CH):
+        nx = CH[(i + 1) % len(CH)][1]; W = (r, r + 7 if r < 40 else r - 5, r + 12 if r < 38 else r, r + 10 if r < 38 else r - 2, r, r + 3, r + 5 if r < 40 else r - 5, nx + (1 if i % 2 else -1)); wb += [(i * 8 + k, .86, p, 104 if k % 4 == 0 else 88) for k, p in enumerate(W)] + [(i * 8 + 6.66, .3, W[6], 62)]
+        for b, v in ((1.66, 62), (4.0, 48), (5.66, 58)): vb += [(i * 8 + b + .015 * k, 2.2, p + 12, v - 4 * k) for k, p in enumerate(c[1:] + (c[1] + 9,))]
+        st += [(i * 8, 7.9, p, 44) for p in (r + 12, c[2], c[3] + 1 if i % 4 == 3 else c[3])]
+        for b, g, h in ((0, 1., 41), (.66, .3, 58), (3, .55, 47), (4.66, .35, 58), (5.5, .7, 41), (7, .4, 52)): put(d, drum(h, 1.5, 4.4, .25, 40 + i + int(b * 3), .5), i * 8 + b, g * .8, .3 * np.sin(b))
+        for q in range(8): put(f, noise(.12, 3200, 12000, 90 + q) * np.exp(-tt(.12) * (30 if q % 2 else 60))[:, None], i * 8 + q + (.66 if q % 2 else 0), .10 if q % 2 else .05, .3)
+        for q in (1, 3, 5, 7): put(f, noise(.05, 1500, 6000, 70 + q) * np.exp(-tt(.05) * 90)[:, None], i * 8 + q, .14, -.2)
+    for a, l, p in ((2.66, .3, 69), (3, 1.6, 70), (4.66, 2.4, 69), (18, .6, 67), (18.66, .3, 70), (19, 3, 74), (34.66, .3, 77), (35, 1, 76), (36, .6, 74), (36.66, 2.6, 70), (50, 1.6, 69), (51.66, .3, 65), (52, 3, 62), (66.66, .3, 74), (67, 1.6, 75), (68.66, 2.2, 74), (82, .6, 81), (82.66, .3, 79), (83, 3, 77), (98.66, .3, 74), (99, 1, 77), (100, .6, 76), (100.66, 2.6, 73), (114, 1.6, 74), (115.66, .3, 70), (116, 4, 69)): hn.append((a, l, p, 84))
+    A = pool((32, wb, None, 60, None, 0, False, .012), (11, vb, None, 84, None, 0, False, .010), (59, hn, None, 44, None, 0, False, .016), (48, st, lambda b: swell(b, 16, .2, .7), 64))
+    return norm(A[0] * 1.15 + wet(A[1], BIG, .5) * .75 + wet(hp(A[2], 220), BIG, .8) * .85 + wet(lp(A[3], 1500), BIG, .9) * .55 + wet(d, BIG, .55) * .85 + wet(f, TIGHT, .3) * .55, .85, .125)
 def once(kind):   # short pieces played on top: the alarm, the held breath before a choice, the end of a mission
     d = {'braam': 5.6, 'rise': 4.2, 'win': 8.5, 'drop': 4.5}[kind]; o = np.zeros((N, 2), np.float32); n = int(d * SR)
     if kind == 'braam': put(o, braam(38, 5, 3), 0, .8); put(o, drum(44, 2.2, 3, .8, 5), 0, 1.1); put(o, braam(39, 2.6, 5), 2.5, .35)
@@ -149,8 +162,8 @@ def once(kind):   # short pieces played on top: the alarm, the held breath befor
     y = norm(wet(o, BIG, .5), .92)[:n]; e = np.minimum(1, np.arange(n)[::-1] / (SR * 1.2)); return y * e[:, None]
 def save(x, f, k): p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'f32le', '-ar', str(SR), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-b:a', k, f], stdin=subprocess.PIPE); p.communicate(np.asarray(x, '<f4').tobytes())
 if __name__ == '__main__':
-    o = sys.argv[1]; os.makedirs(o, exist_ok=True); want = sys.argv[2:] or ['bed', 'voice', 'pulse', 'war', 'core', 'braam', 'rise', 'win', 'drop']
+    o = sys.argv[1]; os.makedirs(o, exist_ok=True); want = sys.argv[2:] or ['bed', 'voice', 'pulse', 'war', 'core', 'heist', 'braam', 'rise', 'win', 'drop']
     for k in want:
-        if k in ('bed', 'voice', 'pulse', 'war', 'core'): x = globals()[k](); save(np.concatenate([x[-SR // 2:], x, x[:SR]]), f'{o}/s_{k}.mp3', '112k')   # a little of the end before and the start after, so the loop points sit inside
+        if k in ('bed', 'voice', 'pulse', 'war', 'core', 'heist'): x = globals()[k](); save(np.concatenate([x[-SR // 2:], x, x[:SR]]), f'{o}/s_{k}.mp3', '112k')   # a little of the end before and the start after, so the loop points sit inside
         else: x = once(k); save(x, f'{o}/x_{k}.mp3', '128k')
         print(k, 'peak %.2f rms %.3f' % (np.abs(x).max(), np.sqrt((x ** 2).mean())), flush=True)
