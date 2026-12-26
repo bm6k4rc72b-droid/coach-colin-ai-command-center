@@ -619,3 +619,28 @@ consoles. It is a desktop program, so the browser games cannot run on it. They u
 - `node titans/tools/wickedkit.mjs` copies that file into Ninth & Nowhere and Gutterlight. Edit only the shared one.
 - `node titans/tests/wicked.mjs` checks all six games.
 - `WK.WKG` (only with `?test`) has the switches. On slow machines the grass thins out by itself.
+
+## MPFB2, motion matching, tyres, behaviour trees, roads and distance levels
+
+Seven repos asked for together. Six are add-ons for the Godot engine or a separate web game, so they cannot run inside these browser
+games: their methods were studied and rebuilt in JavaScript. MPFB2 is a Blender add-on and really runs here.
+
+| Repo | Commit | Licence | What the games got |
+| --- | --- | --- | --- |
+| [makehumancommunity/mpfb2](https://github.com/makehumancommunity/mpfb2) | `30c159e` | GPLv3 code, CC0 output | Sixteen invented adults for Ninth & Nowhere (`ninth/tools/mpfb_people.py`, dressed by `ninth/tools/folk.py`, three detail levels each) |
+| [GuilhermeGSousa/godot-motion-matching](https://github.com/GuilhermeGSousa/godot-motion-matching) | `96805e3` | MIT | `titans/shared/33-stride.js`: starts, stops, turns and runs chosen from real recordings. Ninth & Nowhere, Gutterlight, Rimebrand |
+| [DAShoe1/Godot-Easy-Vehicle-Physics](https://github.com/DAShoe1/Godot-Easy-Vehicle-Physics) | `c392257` | MIT | `ninth/src/tyre.js`: four tyres with grip, weight and slip, springs, gears, drifting |
+| [limbonaut/limboai](https://github.com/limbonaut/limboai) | `fb3ff80` | MIT | `ninth/src/tree.js`: behaviour trees for the crowd (`crowd.js`) and for police searches (`law.js`) |
+| [TheDuckCow/godot-road-generator](https://github.com/TheDuckCow/godot-road-generator) | `7cbefde` | MIT | Turn arrows, junction boxes and guides, manholes and drains in `ninth/src/city.js` |
+| [webgl-games/opencity](https://github.com/webgl-games/opencity) | `ba9514c` | MIT | Read for how people pause, are knocked down and get up again |
+| [mohsenph69/Godot-MTerrain-plugin](https://github.com/mohsenph69/Godot-MTerrain-plugin) | `e981512` | MIT | `titans/shared/34-levels.js`: lighter copies of far things in Ninth & Nowhere and Faultborn, and a fourth, coarser ground level in Faultborn |
+
+- `node titans/tools/wickedkit.mjs` copies the shared files into Ninth & Nowhere and Gutterlight. Edit only the ones in `titans/shared`.
+- The walking data (`stride.bin`) is made by `titans/tools/stride.py` from the Carnegie Mellon motion capture recordings.
+- Checks: `node titans/tests/stride.mjs`, and `crowd`, `drive`, `levels`, `search` in `ninth/tests`.
+
+## Google Colab CLI
+
+[googlecolab/google-colab-cli](https://github.com/googlecolab/google-colab-cli) (Apache 2.0, `8ba63ff`): starts and drives Colab
+machines from a terminal with the `colab` command. It needs a Google sign-in in a browser before it can start a machine, so nothing has
+been run on it yet.

@@ -14,9 +14,9 @@ function engine(c, f, gas, dt) {   // how hard the engine pushes, per kilo
 }
 // one short step. f is speed along the car, r is speed sideways (left is positive); both change here, and so does c.w, the turning
 export function grip(c, f, r, dt, wet, dmg, on, me) {
-  const T = c.T, I = c.in, S = c.S, moto = c.kind === 'moto', v = abs(f), gas = on ? I.gas : 0, F = c.h.F, R = c.h.R, base = F - R, soft = grass(c.x, c.z), mu = T.g * 1.06 * wet * (soft ? .74 : 1) * (me ? SET.assist ? 1.1 : 1 : 1.14), hb = I.hb;
+  const T = c.T, I = c.in, S = c.S, moto = c.kind === 'moto', v = abs(f), gas = on ? I.gas : 0, F = c.h.F, R = c.h.R, base = F - R, soft = grass(c.x, c.z), mu = T.g * (moto ? 1.32 : 1.2) * wet * (soft ? .74 : 1) * (me ? SET.assist ? 1.1 : 1 : 1.14), hb = I.hb;
   // the wheel only turns as far as the front tyres can use, so full lock at speed does not plough straight on
-  const beta = atan2(r, max(v, 2)), most = min(moto ? .5 : .62, atan2(base * mu * .92, max(1, f * f)) + (me ? PEAK * 1.05 : PEAK * .8)), aim = clamp(I.st, -1, 1) * most, save = v > 5 && f > 0 ? clamp(beta * (me ? SET.assist ? .85 : .55 : .9), -.5, .5) : 0; c.steer = damp(c.steer, clamp(aim + save, -.68, .68), abs(aim) > abs(c.steer) ? 9 : 13, dt);
+  const beta = atan2(r, max(v, 2)), loose = sign(beta) * max(0, abs(beta) - PEAK), most = min(moto ? .5 : .62, atan2(base * mu * .92, max(1, f * f)) + (me ? PEAK * 1.05 : PEAK * .8)), aim = clamp(I.st, -1, 1) * most, save = v > 5 && f > 0 ? clamp(loose * (me ? SET.assist ? .85 : .55 : .9), -.5, .5) : 0; c.steer = damp(c.steer, clamp(aim + save, -.68, .68), abs(aim) > abs(c.steer) ? 9 : 13, dt);
   let push = 0, stop = 0; const back = gas > 0 && f < -.6, brk = gas < 0 && f > .6; if (back || brk) stop = abs(gas) * 13.5; else if (gas > 0) push = engine(c, f, gas, dt) * dmg; else if (gas < 0) push = gas * 5 * max(0, 1 + f / 9); c.brake = back || brk || (on && !gas && f < .4) ? 1 : 0; if (!gas) c.rpm = damp(c.rpm, .15 + .5 * clamp(v / 50), 5, dt);
   const roll = (on ? .10 : .8) * v + (on ? .25 : 1.6) * min(1, v) + soft * min(1, v) * (1.2 + v * .06); let ax = -sign(f) * roll, ay = 0, tw = 0, sat = 0, sumN = 0; for (let i = 0; i < 4; i++) sumN += c.load[i]; const nk = sumN > .01 ? 9.8 / sumN : 0; c.over = 0;
   const cs = cos(c.steer), sn = sin(c.steer);
@@ -31,9 +31,10 @@ export function grip(c, f, r, dt, wet, dmg, on, me) {
     }
     c.sat[i] = x; sat = max(sat, x * min(1, v / 5)); if (!rear) { const p = fx * cs - fy * sn; fy = fx * sn + fy * cs; fx = p; } ax += fx; ay += fy; tw += (l * fy - a * fx) / c.J;
   }
-  const f0 = f, r0 = r; f += (ax + c.w * r0) * dt; r += (ay - c.w * f0) * dt; if (f0 * f < 0 && !gas) f = 0; c.w += tw * dt;
+  const f0 = f; f += ax * dt; r += ay * dt;   // the turn itself is added when the body's direction moves on
+  if (f0 * f < 0 && !gas) f = 0; c.w += tw * dt;
   // catching a slide: free to hang the tail out on purpose, steadied when it happens by accident
-  const lim = me ? hb || c.drift > 0 ? moto ? .34 : .66 : SET.assist ? .20 : .34 : .13; c.drift = hb && v > 6 ? 1.1 : max(0, (c.drift || 0) - dt * (gas > .3 && abs(beta) > .16 && abs(I.st) > .2 ? .35 : 2.2)); if (me && hb && hypot(f, r) > 6 && abs(beta) < lim) c.w += I.st * (moto ? 1 : 2.2) * dt; const go = hypot(f, r), past = go > 4 ? abs(atan2(r, f)) - lim : 0; if (past > 0) { const q = min(1, (me ? 9 : 14) * dt), t = sign(r) * (past * 5 + max(0, mu / go * .6)); if (t * sign(r) > c.w * sign(r)) c.w = lerp(c.w, t, q); } if (f > 3 && !hb && c.drift <= 0) c.w -= (c.w - clamp(f * Math.tan(clamp(c.steer - beta, -.6, .6)) / base, -mu / v * 1.1, mu / v * 1.1)) * min(1, (me ? 2.6 : 6) * dt);
+  const lim = me ? hb || c.drift > 0 ? moto ? .34 : .66 : SET.assist ? .20 : .34 : .17; c.drift = hb && v > 6 ? 1.1 : max(0, (c.drift || 0) - dt * (gas > .3 && abs(beta) > .16 && abs(I.st) > .2 ? .35 : 2.2)); if (me && hb && hypot(f, r) > 6 && abs(beta) < lim) c.w += I.st * (moto ? 1 : 2.2) * dt; const go = hypot(f, r), past = go > 4 ? abs(atan2(r, f)) - lim : 0; if (past > 0) { const q = min(1, (me ? 9 : 14) * dt), t = sign(r) * (past * 5 + max(0, mu / go * .6)); if (t * sign(r) > c.w * sign(r)) c.w = lerp(c.w, t, q); } if (f > 3 && !hb && c.drift <= 0) c.w -= (c.w - clamp(f * Math.tan(clamp(c.steer + beta, -.6, .6)) / base, -mu / v * 1.1, mu / v * 1.1)) * min(1, (me ? 2.6 : 6) * dt);
   // creeping along, a car simply goes where its wheels point
   const k = sm(4.5, 1.2, v); if (k > 0) { const want = f * Math.tan(c.steer) / base; c.w = lerp(c.w, want, k * min(1, 16 * dt)); r *= exp(-k * 14 * dt); } c.w = clamp(c.w, -2.7, 2.7);
   if (!on && abs(f) < .06) f = 0; const s = stop && !soft && v > 9 && abs(gas) > .6 ? .28 : 0; c.slip = v > 2.5 ? clamp(max((sat - 1.25) * .34, s, c.over * .8 * min(1, v / 4), hb && v > 5 ? .5 : 0)) : c.over > .15 && gas > .5 ? min(.6, c.over) : 0; return [f, r];

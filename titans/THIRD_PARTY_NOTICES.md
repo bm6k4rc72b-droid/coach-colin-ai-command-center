@@ -55,3 +55,19 @@ IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
 DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR
 OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
+
+## Methods studied from other open-source projects
+
+Written afresh for these games; no source files were copied. Each project is under the MIT License, whose text is given above under Wicked Engine.
+
+- `shared/33-stride.js`, after Godot Motion Matching. Copyright (c) 2024 Guilherme Sousa. https://github.com/GuilhermeGSousa/godot-motion-matching
+- `shared/34-levels.js`, after M-Terrain. Copyright (c) 2023 mohsenph69. https://github.com/mohsenph69/Godot-MTerrain-plugin
+- `../ninth/src/tyre.js`, after Godot Easy Vehicle Physics. Copyright (c) 2024 David Shoemaker, (c) 2021 Dechode, (c) 2024 Baron Wittman. https://github.com/DAShoe1/Godot-Easy-Vehicle-Physics
+- `../ninth/src/tree.js`, after LimboAI. Copyright (c) 2023-2025 Serhii Snitsaruk and the LimboAI contributors. https://github.com/limbonaut/limboai
+- Street markings in `../ninth/src/city.js`, after Godot Road Generator. Copyright (c) 2025 Moo-Ack! Productions. https://github.com/TheDuckCow/godot-road-generator
+- Pedestrian behaviour in `../ninth/src/crowd.js`, after OpenCity. Copyright (c) 2026 Charan Raj Kandula. https://github.com/webgl-games/opencity
+
+## People and movement
+
+- The sixteen pedestrians of Ninth & Nowhere were generated with MPFB2 by the MakeHuman community, whose output is CC0. https://github.com/makehumancommunity/mpfb2
+- Walking and running (`stride.bin`) come from the Carnegie Mellon University Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
