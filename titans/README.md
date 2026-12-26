@@ -7,6 +7,7 @@ Four original browser games that share one engine. Each builds to a single HTML 
 - **Rimebrand** (`rime/`): first person, frozen mountains, one blade of lamplight, the Rimebrand. Cross the Kings' Span to Hald Keep and bring a tower down on the dragon Vhorrun. Every wall, statue, bridge and tower is cut into real stones that fall, smash and can be thrown. Includes a forge for it (crystals, hilts, voices, staff and dual blades).
   Its second story, **The Reckoning**, is an original war in four battles (the Bellfields, the Drowned Orchard, Stormwright's Breakwater, the Reckoning House): the Ember Levy with their fire-lances against the Reckoners, machines that keep count. Soldiers fight beside you, bolts can be sent back, bells stun machines, and a wheel of six powers is on `G`. Armies, armour, places, names and lines were all made for this game (`tools/war.py`, `rime/src/72-war.js`, `rime/src/75-theatres.js`). Its third, **The High Moorings**, is fought at the sky: hold E to take hold of moth-winged fliers and harnessed dragons and let go to throw them, F to make a dragon burn for you, Q to slam, then tear the lift-bells off the *Grand Tally* and swing the ship through its own spire (`rime/src/77-sky.js`).
 - **Ombra Protocol** (`ombra/`): a first-person squad shooter you command by talking. Five missions at a rocket base, each with several ways through and choices that carry on. Orders come from the microphone, a dictation app, typing, clicks or hand signals on the webcam. The four teammates act on them, answer, remember and get better at what you ask of them. Buildings break into real pieces, a helicopter hunts with a searchlight, and guns are built from parts and ammunition made in different countries.
+  **Brimstone** is its night car chase: a six-wheeled armoured car with eight straight pipes, a rain-soaked city, traffic, roadblocks, an elevated railway, a helicopter and a hauler to stop. The road mirrors the street, everything beside it can be knocked down, and each mission keeps its own film look. The car, city, rivals, engine and skids were all made for this game (`tools/chase.py`, `ombra/tools/chase.py`, `ombra/src/79-*.js`).
 
 The names, characters, worlds, stories, music and sounds are original.
 
@@ -16,7 +17,7 @@ The names, characters, worlds, stories, music and sounds are original.
     node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | classes | town | story | sides | screens
-    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | moon | mars | ice
+    node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | jet 1-3 | ship 1-3 | parade | house | chase 1-3 …
     node tests/rime.mjs       # story | court | moves | foes | kit | falls | war | sky | screens 0-3
 
 `tools/models.py` rebuilds the models in headless Blender. It needs the MakeHuman data folder in `MH`.
