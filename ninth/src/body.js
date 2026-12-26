@@ -1,6 +1,6 @@
 // People: loads the sculpted cast and plays recordings of real movement on them.
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, damp, wrap, file, airy, SAFE, stack, TIER } from './core.js';
-import { scene, GEO, HEAD, models } from './kit.js'; export { GEO, HEAD };
+import { scene, GEO, HEAD, models } from './kit.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js';
 // the library stands with its feet wide apart, ready for a fight: bring the legs and arms in, and straighten up
 const HIP = 8190; function ease(c) { if (!c) return; for (let f = c.s; f < c.s + c.l; f++) { const o = f * MW; for (const [b, k] of [[3, .68], [4, .6], [5, .6], [6, .68], [7, .6], [8, .6], [9, .3], [11, .3]]) { if (b > 8 && c === CLIP.talk) continue; const i = o + b * 4, sg = MI[i + 3] < 0 ? -1 : 1; let x = MI[i] * (1 - k), y = MI[i + 1] * (1 - k), z = MI[i + 2] * (1 - k), w = MI[i + 3] + (sg * 32767 - MI[i + 3]) * k; const l = 32767 / Math.hypot(x, y, z, w); MI[i] = x * l; MI[i + 1] = y * l; MI[i + 2] = z * l; MI[i + 3] = w * l; } MI[o + 53] = MI[o + 53] + (HIP - MI[o + 53]) * .8; } }
 export const CLIP = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
@@ -10,12 +10,12 @@ export async function loadPeople() {
 const WANT = {}, IN = { n_vale: 'vale', n_vest: 'vest', n_bea: 'bea', o_c5: 'bea', o_c3: 'bea', o_c4: 'kid', o_c1: 'kid' }; export const need = (...L) => Promise.all(L.map(k => HEAD[k] ? 1 : WANT[IN[k]] ||= models(IN[k] + '.bin')));   // the rest of the cast arrive when first wanted
 // cloth, leather, steel and skin from one small set of photographs. from/to: the colour of the jacket, and what to dye it
 export function paint(o = {}) {
-  const u = { flash: { value: new THREE.Color(0, 0, 0) }, from: { value: new THREE.Color(o.from ?? 0) }, to: { value: new THREE.Color(o.to ?? 0) }, dye: { value: 0 }, ghost: { value: 0 } };
+  const u = { flash: { value: new THREE.Color(0, 0, 0) }, from: { value: new THREE.Color(o.from ?? 0) }, to: { value: new THREE.Color(o.to ?? 0) }, dye: { value: 0 }, ghost: { value: 0 }, ...faceU() };
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, envMapIntensity: .8 }); m.u = u;
   m.onBeforeCompile = s => {
     airy(s); Object.assign(s.uniforms, { uFl: u.flash, uFrom: u.from, uTo: u.to, uDye: u.dye, uGhost: u.ghost, tClC: { value: clothC }, tClN: { value: clothN } });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute vec4 aM; varying vec4 vM; varying vec3 vP, vPN;`).replace('#include <begin_vertex>', `#include <begin_vertex>\nvM = aM; vP = ${o.cape ? 'vec3(uv * vec2(1.3, 1.2), 0.)' : 'position'}; vPN = ${o.cape ? 'vec3(0., 0., 1.)' : 'normal'};`);
-    s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', SAFE); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; varying vec4 vM; varying vec3 vP, vPN; uniform sampler2DArray tClC, tClN; uniform vec3 uFl, uFrom, uTo; uniform float uDye, uGhost;
+    if (!o.cape) faceShader(s, u); s.fragmentShader = s.fragmentShader.replace('#include <dithering_fragment>', SAFE); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nprecision highp sampler2DArray; varying vec4 vM; varying vec3 vP, vPN; uniform sampler2DArray tClC, tClN; uniform vec3 uFl, uFrom, uTo; uniform float uDye, uGhost;
 vec3 slopeP(vec3 N, vec3 p, vec2 uv, vec2 sl){ vec3 a = dFdx(p), b = dFdy(p); vec2 c = dFdx(uv), d = dFdy(uv); vec3 e = cross(b, N), f = cross(N, a); vec3 T = e * c.x + f * d.x, B = e * c.y + f * d.y; float k = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); return normalize(N + (T * sl.x - B * sl.y) * k); }`)
       .replace('#include <color_fragment>', `vec3 cw = pow(clamp(vColor.rgb, 0., 1.), vec3(2.2)); float fM = vM.y, fR = vM.x, fE = vM.z; vec3 an = abs(vPN); vec2 q = an.x > an.y && an.x > an.z ? vP.zy : an.y > an.z ? vP.xz : vP.xy; float ly = 1., sc = 3.4, k = 1.; bool skin = abs(fM - .1) < .03;
  if (abs(fM - .15) < .03) { ly = 1.; sc = 4.2; fM = 0.; } else if (abs(fM - .35) < .06) { ly = 3.; sc = 2.6; fM = .55; } else if (fM > .7) { ly = 4.; sc = 3.2; k = .55; } else if (skin) { k = 0.; fM = 0.; } else if (abs(fM - .2) < .04) { ly = 2.; sc = 3.; k = .4; fM = 0.; } else { ly = 0.; sc = 2.8; fM = 0.; }
@@ -60,7 +60,7 @@ export class Body {
     if (this.ground > 0) { const f = min(va.setFromMatrixPosition(this.b.ftL.matrixWorld).y, vb.setFromMatrixPosition(this.b.ftR.matrixWorld).y) - this.pos.y - this.fy * this.s; const lying = P[53] < .5; if (!lying) { this.fo = lerp(this.fo || 0, clamp(f, -.25, .25), 1 - exp(-22 * dt)); h.position.y -= this.fo / this.s * this.ground; this.g.updateMatrixWorld(true); } }
     this.mesh.skeleton.update(); this.light(dt);
   }
-  light(dt) { const f = this.mat.u.flash.value; f.multiplyScalar(exp(-dt * 14)); }
+  light(dt) { faceGo(this, dt); const f = this.mat.u.flash.value; f.multiplyScalar(exp(-dt * 14)); }
   at(n, x = 0, y = 0, z = 0, out = V3()) { return out.set(x, y, z).applyMatrix4(this.b[n].matrixWorld); }
   arm(n, bone = 'hdR', p = [0, -.075, .02], r = [1.45, 0, 0], o = {}) { const m = new THREE.Mesh(GEO[n], o.mat || this.wm); m.position.set(...p); m.rotation.set(...r); m.castShadow = true; m.frustumCulled = false; this.b[bone].add(m); this.hung.push(m); return m; }
   gone() { scene.remove(this.g); this.mat.dispose(); if (this.wm !== this.mat) this.wm.dispose(); this.mesh.skeleton.dispose(); bodies.delete(this); }
