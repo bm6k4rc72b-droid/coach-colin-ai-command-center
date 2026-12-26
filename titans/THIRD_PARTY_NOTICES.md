@@ -72,6 +72,11 @@ Written afresh for these games; no source files were copied. Each project is und
 - The sixteen pedestrians of Ninth & Nowhere were generated with MPFB2 by the MakeHuman community, whose output is CC0. https://github.com/makehumancommunity/mpfb2
 - Walking and running (`stride.bin`) come from the Carnegie Mellon University Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu, created with funding from NSF EIA-0196217.
 
+## City plan (Ninth & Nowhere)
+
+- `../ninth/src/real.js` holds building outlines and heights derived from Overture Maps, release 2026-12-16.0: © OpenStreetMap contributors, Overture Maps Foundation. Available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); the derived data in that file is offered under the same licence. The game shows this credit under Pause, Credits.
+- `../ninth/assets/street_c.webp` and `street_n.webp` are packed from [Poly Haven](https://polyhaven.com) surfaces, CC0.
+
 ## Kokoro (Faultborn's guide and bosses)
 The spoken lines in `fault/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices. No real person was cloned.
 

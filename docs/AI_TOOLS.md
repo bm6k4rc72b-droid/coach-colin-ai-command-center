@@ -538,6 +538,12 @@ An original open city on an island like Manhattan: eight jobs, two leads, traffi
 | Blender 5 | Ten original cars, modelled in code by `ninth/tools/garage.py` and pictured by `lineup.py`; stones, leaves and shells dropped with rigid-body physics and baked to tiles by `scatter.py` and `scatter_pack.py` |
 | Playwright | `node ninth/tests/jobs.mjs 0` to `7` plays each job; `play.mjs` checks the open city; `map.mjs` the map; `body.mjs` falls, blows, rollovers, nitrous and the longboard; `terrain.mjs` mud, tracks, weather, grip and the ten cars |
 
+- The buildings are real: `ninth/tools/manhattan.py` takes footprints, heights and setbacks from
+  [Overture Maps](https://overturemaps.org) (which includes OpenStreetMap), fits blocks from Midtown, SoHo, Tribeca, Chelsea,
+  the East Village, Murray Hill and the Upper East and West Sides to the game's streets, and writes `src/real.js`.
+  Google's 3D tiles were not used: they need a key and may not be copied into a game.
+- `ninth/src/fronts.js` places floors, bays, doors and parts on each wall; `blocks.js` draws them. `tools/facade.py` models the
+  25 façade parts in Blender and `tools/street_pack.py` packs twelve Poly Haven surfaces. Test: `node ninth/tests/blocks.mjs`.
 - `ninth/src/terrain.js` keeps a moving map of what has pressed into the ground: tyre tracks, footprints, bodies and craters in snow,
   sand, mud and grass. Each wheel carries its own mud, which rain or water washes off and dry road wears away.
 - Weather can be set from the in-game phone: clear, rain, storm, snow, blizzard, fog and dust.
