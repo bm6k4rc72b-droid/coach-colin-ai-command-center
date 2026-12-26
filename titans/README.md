@@ -74,6 +74,8 @@ How Raven's Creed made its characters: a reference picture in an A-pose, turned 
 - **Classes**: `34-paths.js`. Breakwater (tank), Wellspring (healer), Farshore (area control). Each is twelve branches of nine features. A feature evolves twice, by being used or with points.
 - **Credits**: surfaces from Poly Haven (CC0).
 
+A new game starts at the forge (`src/43-forge.js`): twelve classes of weapon, twenty-seven choices on each. Every choice changes both the model, which is built in the browser, and the numbers. Twelve elements, twelve abilities and six kinds of power go with them, and each class of weapon does something of its own in a fight. The Armoury opens it again at any time. Section `forge` of the tests covers it.
+
 ## Ombra Protocol
 
 - **Minds**: built-in personalities always work, with no account. The Voice screen can swap in a model that runs inside the browser (web-llm, needs WebGPU), your own Ollama, or Claude in a private copy opened inside Claude. No key is ever in the page.
