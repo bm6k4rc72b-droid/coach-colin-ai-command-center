@@ -599,3 +599,8 @@ controls, 68 OpenXR expressions, and a photo-to-head predictor.
   `/home/user/google/gnm`, with the `predict` and `mitsuba` extras. PyTorch is left out: the CPU build here does not need it.
 - The model files come from Hugging Face on first use (`GNM.from_remote`), into `~/.cache/gnm/models`.
 - To set it up again: `uv pip install -e "gnm[predict,mitsuba]"` in a Python 3.12 or newer environment.
+- Used for the faces in Ombra, Rimebrand, Faultborn, Last Assize and Ninth & Nowhere: `titans/tools/faces.py` turns eight
+  expressions into one small map (`titans/shared/31-facemap.js`), `titans/shared/32-faces.js` plays them, and
+  `titans/tools/facekit.mjs` writes the same code for Ninth. No photo of a real person is used.
+- `titans/tools/heads.py` blends sampled people who do not exist into the original heads of Ombra's Spur, Wolf and Grim
+  (`titans/tools/heads.npz`, fitted onto the bodies by `titans/tools/models.py`).

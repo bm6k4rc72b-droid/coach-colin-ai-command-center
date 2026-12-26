@@ -21,7 +21,7 @@ SKN = dict(metal=.1, rough=.55, paint=.04, edge=.06, flat=80); CLO = dict(metal=
 MET = dict(metal=.9, rough=.3, paint=.1, edge=.5); ENG = dict(metal=.8, rough=.36, paint=.1, edge=.5); STO = dict(metal=.5, rough=.75, paint=.12, edge=.4, flat=70)
 def gauss(v, c, s): return np.exp(-(np.linalg.norm(v - c, axis=1) / s) ** 2)
 class Body(Mdl):
-    def __init__(s, name, sex, eth, muscle, weight, face=(), curl=.9, wide=(1, 1), cape=False):
+    def __init__(s, name, sex, eth, muscle, weight, face=(), curl=.9, wide=(1, 1), cape=False, head=None):
         V, P = PE['body'](sex, eth, muscle, weight, 0, face, curl); W = PE['W'].copy(); W[:, pbones.index('hdL')] = W[:, pbones.index('faL')] * PE['HAND']; W[:, pbones.index('hdR')] = W[:, pbones.index('faR')] * PE['HAND']; W[:, pbones.index('faL')] *= 1 - PE['HAND']; W[:, pbones.index('faR')] *= 1 - PE['HAND']; W /= np.maximum(W.sum(1, keepdims=True), 1e-9)
         B, J = PE['SK']['bones'], None; w = lambda b: W[:, pbones.index(b)]
         # turn the arms and legs down to the rest pose every clip was written for
@@ -34,6 +34,10 @@ class Body(Mdl):
                     R = PE['rot'](ax, math.asin(min(1, n))); wt = sum(w(q) for q in move)[:, None]; o = P[j]; V = V + (((V - o) @ R.T + o) - V) * np.clip(wt, 0, 1)
                     for q in move[1:]: P[q] = (P[q] - o) @ R.T + o
         lo = V[:NBV, 1].min(); V[:, 1] -= lo; P = {k: v - [0, lo, 0] for k, v in P.items()}; sc = np.array([wide[0], 1, wide[1]]); V = V * sc; P = {k: v * sc for k, v in P.items()}
+        if head:   # an original head from tools/heads.py: the bones move, the eyes stay
+            H = np.load(HERE + '/heads.npz'); eL, eR = V[14598:14670].mean(0), V[14670:14742].mean(0); em = (eL + eR) / 2; k_ = abs(eL[0] - eR[0]) / 2 / float(H['ex']); D = H[head].astype(float); D = D * k_; kd = KDTree(len(D)); [kd.insert(Vector(p * k_), i) for i, p in enumerate(H['pts'])]; kd.balance()
+            for i in np.nonzero((V[:, 1] > em[1] - .20) & (np.abs(V[:, 0]) < .14))[0]:
+                q = V[i] - em; n_ = kd.find_n(Vector(q), 14); w_ = np.exp(-np.array([(a[2] - n_[0][2]) / .006 for a in n_]) ** 2); d = (D[[a[1] for a in n_]] * w_[:, None]).sum(0) / w_.sum(); near = min(np.linalg.norm(V[i] - eL), np.linalg.norm(V[i] - eR)); V[i] = V[i] + d * sm(.0150, .030, near) * sm(-.195, -.125, q[1])
         r = {b: P[b] for b in pbones}; r['hips'] = r['hips'] * [0, 1, 1]
         for b, y, z in (('cp1', r['chest'][1] + .12, -.15), ('cp2', 1.0, -.22), ('cp3', .6, -.26)): r[b] = np.array([0, y, z * wide[1]])
         r = {k: r[k] for k in HUM}; super().__init__(name, r, HPAR); s.V = V; s.SB = V[:NBV]; s.F = PE['BODY']; s.sw = np.zeros((NBV, len(s.b))); [s.sw.__setitem__((slice(None), s.b.index(b)), W[:NBV, pbones.index(b)]) for b in pbones]
@@ -88,10 +92,10 @@ class Body(Mdl):
         def col(P, N):
             c = np.tile(base, (len(P), 1)); y = P[:, 1] - em[1]; z = P[:, 2] - em[2]; head = (P[:, 1] > em[1] - .16); lw = np.array([lipw[hd.find(Vector(p))[1]] if (h and abs(p[0]) < .05 and -.10 < p[1] - em[1] < -.04) else 0 for p, h in zip(P, head)])
             red = sum(gauss(P, e[q] + [g * .018, -.040, .01], .026) for q, g in (('L', 1), ('R', -1))) + gauss(P, em + [0, -.036, .045], .022); c = c * (1 + red[:, None] * [.10, -.10, -.10]); sh = sum(gauss(P, e[q] + [0, .002, .012], .022) for q in 'LR'); c = c * (1 - .30 * sh[:, None])
-            lw = np.clip((lw - .42) * 3.2, 0, 1); c = c * (1 - lw[:, None]) + lipc * lw[:, None]
+            lw = np.clip((lw - .50) * 5.0, 0, 1); ax_ = np.abs(P[:, 0]) / .025; lw = lw * np.clip((-.0610 - .0045 * ax_ ** 2 - y) / .0030, 0, 1); c = c * (1 - lw[:, None]) + lipc * lw[:, None]
             if stub: b = np.clip(1.4 * np.exp(-((y + .088) / .04) ** 2) * (z > -.07) * (N[:, 2] > -.6) - lw * 3, 0, 1) * head; c = c * (1 - stub * b[:, None] * [.55, .5, .42])
             return paint(P, N, c) if paint else c
-        s.cut(np.ones(len(s.F), bool) if sel is None else sel, col, hem=False, **(mat or SKN))
+        s.cut(np.ones(len(s.F), bool) if sel is None else sel, col, hem=False, **(mat or SKN)); s.skp = s.parts[-1]; s.lipat = lambda P: np.array([lipw[hd.find(Vector(p))[1]] if abs(p[0]) < .05 and -.10 < p[1] - em[1] < -.04 else 0 for p in P])
         for q, g in (('L', 1), ('R', -1)):
             c = e[q]; r = .0148
             def ec(P, N, c=c, g=g):
@@ -99,10 +103,10 @@ class Body(Mdl):
             bmx = s.ico(r, tuple(c), 0, 4, bind='head', rough=.08, paint=0, edge=0, ao=0, glow=0); s.parts[-1]['col'] = ec
             if glow: s.ico((.0066, .0066, .003), tuple(c + [0, 0, r * .92]), eye, 2, bind='head', glow=glow, paint=0, edge=0, ao=0)
             if browt:
-                for i in range(46):
-                    t = i / 45; x = -.016 + .049 * t; y = .0165 + .0085 * math.sin(min(1, t * 1.25) * 2.0) - .004 * t + rng.uniform(-.0024, .0024) * browt; p = s.at(c[0] + g * x, c[1] + y, off=.0004); d = np.array([g * .008, .0035 * (1 - 1.6 * t), 0]); p2 = s.at(*(p + d)[:2], off=.0016); 
+                for i in range(130):
+                    t = rng.uniform(0, 1); x = -.016 + .049 * t; y = .0165 + .0085 * math.sin(min(1, t * 1.25) * 2.0) - .004 * t + rng.uniform(-.0036, .0032) * browt * (1 - .55 * t); p = s.at(c[0] + g * x, c[1] + y, off=.0004); d = np.array([g * .008, .0035 * (1 - 1.6 * t), 0]); p2 = s.at(*(p + d)[:2], off=.0016); 
                     if np.linalg.norm(p2 - p) > .02: continue
-                    s.tube([(*p, .0013 * browt), (*((p + p2) / 2 + [0, 0, .0012]), .0015 * browt), (*p2, .0004)], brow, 4, bind='head', **HAI)
+                    s.tube([(*p, .00055 * browt), (*((p + p2) / 2 + [0, 0, .0009]), .00068 * browt), (*p2, .0002)], brow, 4, bind='head', **HAI)
             for g2 in ('helper-%s-eyelashes-%d' % (q.lower(), k) for k in (1, 2)):
                 f = PE['BF'].get(g2, []); 
                 if f and browt: u = sorted({i for a in f for i in a}); ix = {a: i for i, a in enumerate(u)}; s.add(s.V[u], [[ix[a] for a in w] for w in f], 0x0c0806, bind='head', **HAI)
@@ -118,11 +122,19 @@ class Body(Mdl):
                     out = (q - np.array(h[0])) @ np.array(h[1])
                     if out < base * .8: q = np.array(h[0]) + np.array(h[1]) * base
                 m2 = q - cen; m2 /= np.linalg.norm(m2); m = m2; d = d * (1 - .16 * drop) + np.array([0, -1, 0]) * .16 * drop * t * 2; k_ = d @ m; d -= m * k_ * (.7 if k_ < 0 else .92); d /= np.linalg.norm(d)
+            if ln > .12:   # long hair parts round the face
+                sd = 1 if (s.fc[i][0] or .001) > 0 else -1; P = [(x if not (z - s.em[2] > -.045 and y - s.em[1] < .052) else x + (sd * max(abs(x), .074 + .012 * abs(math.sin(y * 40))) - x) * sm(.052, .020, y - s.em[1]), y, z if not (z - s.em[2] > -.045 and y - s.em[1] < .052) else z - .030 * sm(.052, .0, y - s.em[1]), w) for x, y, z, w in P]
             s.tube(P, col, 5, sq=.6, bind='head' if ln < .2 else 'skin', **HAI)
     def beard(s, col, n=360, ln=.05, low=-.13, r=.003, wide=1.0, top=-.062):
         R = np.random.default_rng(9); c = s.fc - s.em; az = np.arctan2(np.abs(c[:, 0]), c[:, 2] + .085); lp = np.array([s.lip[f].mean() for f in s.F]); up = np.interp(az, [0, .25, .5, .9, 1.3], [top, top, -.052, -.035, -.005]); sel = (s.w('head', 'neck') > .7) & (c[:, 1] < up) & (c[:, 1] > low) & (az < 1.35 * wide) & (lp < .12) & (c[:, 2] > -.11)
-        s.cut(sel, col, off=.003, smooth=1, **HAI); idx = np.nonzero(sel)[0]
-        for i in R.choice(idx, n): p = s.fc[i]; f = np.array(s.N[s.F[i]]).mean(0); d = f * .5 + np.array([p[0] * 2, -1, .25]); d /= np.linalg.norm(d); L = ln * R.uniform(.6, 1.2); s.tube([(*(p + d * L * t + f * .004 * math.sin(t * pi) + [0, 0, .004 * t * t]), r * (1 - t ** 1.7) + .0004) for t in np.linspace(0, 1, 5)], col, 5, sq=.7, bind='head', **HAI)
+        if ln < .03 and getattr(s, 'skp', None):   # a short beard is a shadow in the skin with fine hairs standing in it, never a shell
+            old, em, hc = s.skp['col'], s.em, hexc(col)
+            def shade(P, N):
+                c = old(P, N) if callable(old) else np.tile(hexc(old), (len(P), 1)); q = P - em; a = np.arctan2(np.abs(q[:, 0]), q[:, 2] + .085); line = np.interp(a, [0, .25, .5, .9, 1.3], [-.050, -.050, -.052, -.035, -.005]); e = np.array([noise.noise(Vector((p[0] * 95, p[1] * 95, p[2] * 95))) for p in P]); k = lambda lo, hi, x: np.clip((x - lo) / (hi - lo), 0, 1); m = k(0, .012, line + e * .006 - q[:, 1]) * k(0, .02, q[:, 1] - low + e * .008) * k(1.35 * max(wide, .8), 1.2 * max(wide, .8), a) * (q[:, 2] > -.11) * (N[:, 1] < .75)
+                m = m * (1 - np.clip(s.lipat(P) * 3, 0, 1)) * (.62 + .30 * e); m = np.clip(m, 0, 1)[:, None] * .97; return c * (1 - m) + (hc * .8 + c * .12) * m
+            s.skp['col'] = shade; sk_ = np.asarray(old(np.array([em + [0, -.045, .06]]), np.array([[0, 0, 1.]]))[0]) if callable(old) else hexc(old); col = hc * .45 + sk_ * .30; idx = np.nonzero(sel)[0]; r = min(r, .00036); ln *= .34; n = int(n * 1.3)
+        else: s.cut(sel, col, off=.003, smooth=1, **HAI); idx = np.nonzero(sel)[0]
+        for i in R.choice(idx, n): p = s.fc[i]; p = np.array(s.bv.find_nearest(Vector(p + R.uniform(-.006, .006, 3)))[0]) if ln < .02 else p; f = np.array(s.N[s.F[i]]).mean(0); d = f * .5 + np.array([p[0] * 2, -1, .25]); d /= np.linalg.norm(d); L = ln * R.uniform(.6, 1.2); s.tube([(*(p + d * L * t + f * .004 * math.sin(t * pi) + [0, 0, .004 * t * t]), r * (1 - t ** 1.7) + .0004) for t in np.linspace(0, 1, 5)], col, 5, sq=.7, bind='head', **(HAI if ln > .02 else {**HAI, 'ao': 0, 'edge': 0}))
     def boots(s, col, y=.42, sole=0x1a1512, off=.012, trim=None, **k):
         k = {**LEAT, **k}; s.cut((s.fc[:, 1] < y) & (s.w('shL', 'shR', 'ftL', 'ftR') > .5), col, off=lambda v: off + .012 * sm(.10, .03, v[:, 1]), smooth=3, fold=.003, **k)
         for S, g in (('L', 1), ('R', -1)):
