@@ -81,7 +81,7 @@ A new game starts at the forge (`src/43-forge.js`): twelve classes of weapon, tw
 
 Every dungeon is a treasure hall inside (`src/46-vault.js`, models in `tools/gild.py`): coffered vaults, keepers fifteen metres high, gears that turn, falls out of stone mouths, heaps of coin you can climb, and a seated colossus over the last room whose eyes open when its keeper wakes. The Sum Below, a dungeon of its own near the Temple of the Hours, starts with a ride in a coin cart. `tools/slim.mjs` thins the models with meshoptimizer. Section `vault` of the tests covers it.
 
-The bronze guardian and the gold king in those halls, and in Rimebrand's Gilded Deep, were made from pictures: a picture is generated, `../tools/triposr/run.py` turns it into a mesh with TripoSR, `tools/i3d.py` smooths and gilds it, and `tools/slim.mjs` (meshoptimizer) thins it from about 110,000 triangles to 16,000 or fewer. The packs are `assets/fault-idols.bin` and `assets/rime-idols.bin`.
+The bronze guardian, gold king, horned beast and marble angel in those halls (the first three also in Rimebrand's Gilded Deep) were made from pictures: a picture is generated, `../tools/triposr/run.py` turns it into a mesh with TripoSR, `tools/i3d.py` smooths and gilds it, and `tools/slim.mjs` (meshoptimizer) thins each from up to 160,000 triangles to 16,000 or fewer. The packs are `assets/fault-idols.bin` and `assets/rime-idols.bin`.
 
 The music (`fault/assets/mus`) was made for this game with MusicGen: one piece for each situation, from the descriptions in `tools/score.py`. The game fades between them and falls back to its own synths when a piece is missing.
 

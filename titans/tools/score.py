@@ -19,7 +19,7 @@ PIECES = dict(
     raid=('dark castle siege, marching war drums, staccato cellos, arpeggiated synth bass, ominous bells, 112 bpm, determined', 22),
     lab=('quantum laboratory, precise minimal electronic pulses, evolving sine tones, glass harmonica, polyrhythm, deep sub, 110 bpm, cerebral and uneasy', 23),
     sea=('pirate sea battle with cyber edge, fast fiddle and accordion jig over breakbeat drums, distorted bass, low horns, 136 bpm, reckless', 24),
-    race=('high speed futuristic race, techno kick, roaring saw bass, tribal percussion, rising synth sirens, 150 bpm, exhilarating', 25),
+    race=('high speed futuristic race, techno kick, roaring saw bass, tribal percussion, rising synth sirens, 150 bpm, exhilarating, relentless constant drive, full drums and bass from start to end', 126),
     ride=('runaway mine cart ride, galloping percussion, frantic strings, brass swells, metallic clatter in rhythm, 160 bpm, thrilling and playful', 26))
 if __name__ == '__main__':
     import numpy as np, torch, scipy.io.wavfile as W; from transformers import AutoProcessor, MusicgenForConditionalGeneration
