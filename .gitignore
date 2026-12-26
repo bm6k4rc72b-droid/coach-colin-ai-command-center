@@ -20,3 +20,6 @@ tools/angelo/vendor/
 # large optional parts, fetched by scripts/install-odysseus-extras.sh
 .claude/skills/odysseus/vendor/
 .claude/skills/odysseus/scripts/blender/
+
+# Ombra is too big to keep built: the Pages workflow builds it from titans/ (node build.mjs ombra)
+titans/ombra/ombra-protocol.html

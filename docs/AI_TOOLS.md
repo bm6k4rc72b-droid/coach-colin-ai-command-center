@@ -589,3 +589,13 @@ Eight of the twenty were already here: Claude Code Game Studios, Unity MCP, Blen
 | [MifBlender](https://github.com/mifsopo1/MifBlender) | see Batch 16 | see Batch 16 | Lets an AI agent work in Blender | Installed earlier. The new Rimebrand hero is built in Blender with the repo's own script (`titans/tools/rime.py`) |
 | [Godot AI](https://github.com/hi-godot/godot-ai) | `3fcf3df` | MIT | Lets an AI agent work in the Godot editor | Downloaded. Needs the Godot editor open on a computer, and these games don't use Godot |
 | [Threedog](https://github.com/penstic123-code/Threedog.js-Game-Engine) | `4cc8ab0` | MIT | A Three.js game engine for AI agents, with play-testing | Downloaded. A different engine, so a choice for a new game, not an add-on for these |
+
+## GNM Head (Google)
+
+[google/GNM](https://github.com/google/GNM) (Apache 2.0): a parametric human head with 253 identity and 383 expression
+controls, 68 OpenXR expressions, and a photo-to-head predictor.
+
+- Installed on the build machine in its own Python environment, `/home/user/google/gnm-env`, from a clone at
+  `/home/user/google/gnm`, with the `predict` and `mitsuba` extras. PyTorch is left out: the CPU build here does not need it.
+- The model files come from Hugging Face on first use (`GNM.from_remote`), into `~/.cache/gnm/models`.
+- To set it up again: `uv pip install -e "gnm[predict,mitsuba]"` in a Python 3.12 or newer environment.

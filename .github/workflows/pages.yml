@@ -206,6 +206,7 @@ jobs:
           cp titans/assize/last-assize.html dist/last-assize/index.html
           cp titans/fault/faultborn.html dist/faultborn/index.html
           cp titans/rime/rimebrand.html dist/rimebrand/index.html
+          (cd titans && npm ci --no-audit --no-fund && node build.mjs ombra)   # over 100 MB when built, so only its sources are kept in git
           node titans/split.mjs titans/ombra/ombra-protocol.html dist/ombra
           cp -r titans/ombra/vision dist/ombra/vision
           mkdir -p dist/ombra/pad
