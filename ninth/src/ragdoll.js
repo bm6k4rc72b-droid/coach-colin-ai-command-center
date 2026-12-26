@@ -1,5 +1,6 @@
 // Limp bodies: fifteen weights on strings. Every knock-out, car hit and long fall is worked out, never played back.
 import { THREE, V3, sin, cos, abs, min, max, sqrt, hypot, exp, clamp, lerp, rnd, random, atan2, sign, wrap } from './core.js'; import * as M from './map.js'; import { cars } from './cars.js'; import * as F from './fx.js'; import { snd } from './audio.js';
+import { blob } from './terrain.js';
 export const RN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR'];
 const HIP = 0, HL = 1, HR = 2, CH = 3, SL = 4, SR = 5, HD = 6, EL = 7, WL = 8, ER = 9, WR = 10, KL = 11, AL = 12, KR = 13, AR = 14, N = 15;
 const RAD = [.13, .11, .11, .15, .11, .11, .12, .055, .05, .055, .05, .07, .06, .07, .06], IW = [.7, .8, .8, .6, .8, .8, 1, 1.5, 2, 1.5, 2, 1.1, 1.5, 1.1, 1.5];   // how light each part is: hands and feet get flung about
@@ -32,7 +33,7 @@ export class Rag {
     }
     this.floorNow = M.floorAt(p[0], p[2], p[1]); let q = 0; for (let i = 0; i < N * 3; i++) { v[i] = (p[i] - o[i]) / dt; } for (let i = 0; i < N; i++) if (this.on & 1 << i) { const f = exp(-dt * 11); v[i * 3] *= f; v[i * 3 + 2] *= f; if (v[i * 3 + 1] > 0) v[i * 3 + 1] *= .5; } for (let i = 0; i < N; i++) q = max(q, abs(v[i * 3]) + abs(v[i * 3 + 1]) + abs(v[i * 3 + 2])); this.still = q < .9 && this.on ? this.still + dt : 0; if (this.still > .1) for (let i = 0; i < N * 3; i++) v[i] *= exp(-dt * 9);
   }
-  slam(i, sp, nx, ny, nz, what) { if (sp < 3.4 || this.hitT > 0) return; this.hitT = .12; const P = this.at(i, V3()); this.onSlam?.(sp, P, V3(nx, ny, nz), what); if (ny > .5) { F.dust(P.x, P.y, P.z, min(7, 2 + sp * .5 | 0), .24); snd('body', { at: P, v: clamp(sp / 11, .25, 1) }); } }
+  slam(i, sp, nx, ny, nz, what) { if (sp < 3.4 || this.hitT > 0) return; this.hitT = .12; const P = this.at(i, V3()); this.onSlam?.(sp, P, V3(nx, ny, nz), what); if (ny > .5) { blob(P.x, P.z, i < 3 ? .42 : .26, clamp(sp / 5, .4, 1), .8); F.dust(P.x, P.y, P.z, min(7, 2 + sp * .5 | 0), .24); snd('body', { at: P, v: clamp(sp / 11, .25, 1) }); } }
   solid(dt, last) {
     const { p, v, o } = this; if (last) this.on = 0; for (let i = 0; i < N; i++) {
       const x = i * 3, r = RAD[i] * this.s; let X = p[x], Y = p[x + 1], Z = p[x + 2]; const g = M.floorAt(X, Z, Y) + r; if (Y < g) { const sp = -(v[x + 1]); p[x + 1] = Y = g; this.on |= 1 << i; if (last && i < 7) this.slam(i, sp, 0, 1, 0, null); }

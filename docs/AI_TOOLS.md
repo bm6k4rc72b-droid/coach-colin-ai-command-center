@@ -535,7 +535,12 @@ An original open city on an island like Manhattan: eight jobs, two leads, traffi
 | Three.js, pmndrs/postprocessing, N8AO, esbuild | Drawing, glow, wet streets, contact shadows, one small script |
 | MakeHuman base meshes, Quaternius Universal Animation Library, CMU motion capture, Poly Haven | People, moves and surfaces |
 | Kokoro-82M, FluidSynth, MuseScore General | 82 spoken lines, four radio stations, two action pieces |
-| Playwright | `node ninth/tests/jobs.mjs 0` to `7` plays each job; `node ninth/tests/play.mjs` checks the open city; `node ninth/tests/map.mjs` checks the map |
+| Blender 5 | Ten original cars, modelled in code by `ninth/tools/garage.py` and pictured by `lineup.py`; stones, leaves and shells dropped with rigid-body physics and baked to tiles by `scatter.py` and `scatter_pack.py` |
+| Playwright | `node ninth/tests/jobs.mjs 0` to `7` plays each job; `play.mjs` checks the open city; `map.mjs` the map; `body.mjs` falls, blows, rollovers, nitrous and the longboard; `terrain.mjs` mud, tracks, weather, grip and the ten cars |
+
+- `ninth/src/terrain.js` keeps a moving map of what has pressed into the ground: tyre tracks, footprints, bodies and craters in snow,
+  sand, mud and grass. Each wheel carries its own mud, which rain or water washes off and dry road wears away.
+- Weather can be set from the in-game phone: clear, rain, storm, snow, blizzard, fog and dust.
 
 ## Film skills from the "3D film studio" post
 
