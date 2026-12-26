@@ -2,16 +2,17 @@
 #   KIT=<repo>/source blender -b --factory-startup --python tools/kit.py -- cars|props|roof|crowd|trees out.bin
 import sys, os, json, gzip, re, math
 import numpy as np
-OUT = os.path.abspath(sys.argv[-1]); WHAT = sys.argv[-2]; K = os.environ['KIT']; sys.path.insert(0, K); os.chdir(K)
+OUT = os.path.abspath(sys.argv[-1]); WHAT = sys.argv[-2]; HERE = os.path.dirname(os.path.abspath(__file__)); K = os.environ.get('KIT', '')
+if K: sys.path.insert(0, K); os.chdir(K)
 import bpy
 from mathutils.bvhtree import BVHTree
 from mathutils import Vector
 # what each paint is in the game: colour, roughness, metal, glow, and a flag the shader reads (1 car paint, 2 brake lamp, 3 head lamp, 4/5 indicators, 6 glass, 7/8 beacons, 9 lit at night, 10..16 clothes tinted per person)
 T = {}
 def put(names, c, r=.6, m=0, e=0, f=0): [T.__setitem__(n, (c, r, m, e, f)) for n in names.split()]
-src = open('lib/mats/vehicles.py').read()
+src = open('lib/mats/vehicles.py').read() if K else ''
 for n, c, r, m in re.findall(r"\('(veh_\w+)', \(([^)]*)\), ([\d.]+)(?:, ([\d.]+))?", src): T[n] = (tuple(float(q) for q in c.split(',')), float(r), float(m or 0), 0, 0)
-for n, c in re.findall(r"(st_c_\w+)=\(([^)]*)\)", open('lib/mats/street.py').read()): put(n, tuple(float(q) for q in c.split(',')), .45)
+for n, c in re.findall(r"(st_c_\w+)=\(([^)]*)\)", (open('lib/mats/street.py').read() if K else '')): put(n, tuple(float(q) for q in c.split(',')), .45)
 put('veh_paint veh_paint_box', (.5, .5, .5), .30, .2, 0, 1); put('veh_white veh_roofwhite', (.72, .72, .70), .4); put('veh_alu', (.5, .51, .52), .4, .8); put('veh_orange', (.72, .20, .008), .35); put('veh_glass veh_glass_tint', (.015, .02, .022), .06, 0, 0, 6)
 put('veh_lens', (.5, .52, .55), .1); put('veh_head', (1, .95, .85), .1, 0, 0, 3); put('veh_tail', (.5, .012, .008), .15, 0, 0, 2); put('veh_stop', (.4, .010, .008), .15, 0, 0, 2); put('veh_ind_l', (.8, .28, .02), .15, 0, 0, 4); put('veh_ind_r', (.8, .28, .02), .15, 0, 0, 5); put('veh_marker', (.9, .3, .02), .2, 0, .3, 9)
 put('veh_taxi_lit', (1, .82, .5), .3, 0, .6, 9); put('veh_taxi_off', (.72, .7, .64), .3); put('veh_screen', (1, .42, .06), .3, 0, .5, 9); put('veh_dash', (.2, .3, .6), .4, 0, .2, 9); put('veh_police_r', (1, .04, .03), .15, 0, 0, 7); put('veh_police_b', (.05, .16, 1), .15, 0, 0, 8); put('veh_cabin', (1, .96, .86), .4, 0, .5, 9)
@@ -95,6 +96,7 @@ def trees():   # street trees: trunk, forks, and leaves as small bent cards
             c = cs[i % len(cs)]; d = r.normal(0, 1, 3); d /= np.linalg.norm(d); p = c + d * np.array([1, 1, .72]) * H * .155 * r.uniform(.35, 1) ** .5; s = r.normal(0, 1, 3); s -= d * (s @ d); s /= np.linalg.norm(s); t = np.cross(d, s); k = r.uniform(.13, .24); b = len(V); V.extend(q.tolist() for q in (p - s * k, p - t * k * .55 + d * .04, p + s * k, p + t * k * .55 + d * .04)); F.append([b, b + 1, b + 2, b + 3]); M.append(1)
         me = bpy.data.meshes.new('t'); me.from_pydata(V, [], F); [me.materials.append(bpy.data.materials.new(n)) for n in ('bark', 'leaf')]; me.polygons.foreach_set('material_index', M); me.update(); add(f'tree{j}', me, PROP)
 put('bark', (.10, .075, .055), .9); put('leaf', (.5, .5, .5), .75, 0, 0, 20)
-{'cars': cars, 'props': props, 'roof': roof, 'crowd': crowd, 'trees': trees}[WHAT]()
+def garage(): exec(compile(open(os.path.join(HERE, 'garage.py')).read(), 'garage.py', 'exec'), globals())
+{'garage': garage, 'cars': cars, 'props': props, 'roof': roof, 'crowd': crowd, 'trees': trees}[WHAT]()
 if MISS: print('NO LOOK FOR', MISS)
 h = json.dumps(HD).encode(); h += b' ' * (-len(h) % 4); open(OUT, 'wb').write(gzip.compress(len(h).to_bytes(4, 'little') + h + bytes(BLOB), 9)); print('wrote', OUT, os.path.getsize(OUT))
