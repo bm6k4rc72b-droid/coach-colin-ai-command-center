@@ -74,3 +74,7 @@ Written afresh for these games; no source files were copied. Each project is und
 
 ## Kokoro (Faultborn's guide and bosses)
 The spoken lines in `fault/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices. No real person was cloned.
+
+## meshoptimizer
+
+`tools/meshopt/` holds the JavaScript build of [meshoptimizer](https://github.com/zeux/meshoptimizer) by Arseny Kapoulkine, MIT licence (`tools/meshopt/LICENSE.md`). It thins models before they are packed; no part of it ships in the games.
