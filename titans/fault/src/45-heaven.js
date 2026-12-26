@@ -33,7 +33,7 @@ function heavenOn(k) {
 }
 const heavenOff = () => { if (heav) heav.visible = false; RAYS.length = 0; FALLS.forEach(f => scene.remove(f.b)); FALLS.length = 0; };
 function rSkyTick(p, dt) {
-  const e = camera.position; scene.fog.color.setRGB(...HL.fog); scene.fog.density = HL.fd; sun.intensity = HL.si; hemi.intensity = HL.hi; SUNO.set(round(p.x / 2) * 2, round(p.y / 2) * 2, round(p.z / 2) * 2); sun.target.position.copy(SUNO); sun.position.copy(SUNO).addScaledVector(HL.dn ? HIGH : SUND, 230); heavU.wild.value = lerp(heavU.wild.value, RAYS.length ? 1 : 0, .02); galeTick(dt, G.t, e, { k: 0, sea: 0, wet: 0 }); if (!HL.dn) flare(TA.copy(e).addScaledVector(SUND, 900), [1.6, .95, .5], .5, 500);
+  const e = camera.position; scene.fog.color.setRGB(...HL.fog); scene.fog.density = HL.fd; sun.intensity = HL.si; hemi.intensity = HL.hi; SUNO.set(round(p.x / 2) * 2, round(p.y / 2) * 2, round(p.z / 2) * 2); sun.target.position.copy(SUNO); sun.position.copy(SUNO).addScaledVector(HL.dn ? HIGH : SUND, 230); heavU.wild.value = lerp(heavU.wild.value, RAYS.length ? 1 : 0, .02); galeTick(dt, G.t, e, { k: WTHR.rain, sea: 0, wet: WTHR.rain * .55 }); if (!HL.dn) flare(TA.copy(e).addScaledVector(SUND, 900), [1.6, .95, .5], .5, 500);
   if (seaM && RL.key === 'patch') { seaM.position.set(round(e.x / 8) * 8, 0, round(e.z / 8) * 8); if (dt > 0) { raysTick(dt); fallsTick(dt); drakesTick(dt); } if (meadow) { const q = GRASSP[bioT(p.x, p.z)] || GRASSP[0], u = meadow.u; ['wkA', 'wkB', 'wkE', 'wkP'].forEach((k, i) => { TA.set(...q[i]); u[k].value.lerp(TA, .06); }); u.wkFr.value.w = 0; } }
 }
 // cosmic rays: a shower comes down somewhere in sight; stand in one and it charges you

@@ -1,0 +1,49 @@
+// One wind for a whole world. Gusts are soft patches of a noise picture that travel over the ground; code and graphics card read the same picture,
+// so the grass, the trees, a flag and a cape beside each other all feel the same gust at the same moment. Off unless the build says WINDON.
+const WIND = { use: WINDON, S: 0, a: 1.24, aT: 1.24, sp: 4, spT: 4, mood: 1, pick: -1, t: 40, in: 0, D: [0, 0], o: [0, 0], ph: 0, B: [], list: [1, 2, 1, 3], u: { uWi: { value: new THREE.Vector4(0, 1, 0, 0) }, uWo: { value: new THREE.Vector2() }, uWn: { value: null }, uWb: { value: [0, 1, 2].map(() => new THREE.Vector4()) } } };
+const WMOOD = [['Still', .8], ['Breeze', 4.2], ['Fresh wind', 8], ['Gale', 13.5], ['Storm', 19]], WREF = 14, WNS = 64, WTILE = 150;   // metres a second; WREF is what counts as 1 in the shaders
+const WNA = (() => { const h = (i, j, n) => { const s = Math.sin((((i % n) + n) % n) * 127.1 + (((j % n) + n) % n) * 311.7 + n) * 43758.5453; return s - Math.floor(s); }, A = new Float32Array(WNS * WNS); let lo = 9, hi = -9; for (let j = 0; j < WNS; j++) for (let i = 0; i < WNS; i++) { let v = 0; for (const [n, w] of [[3, .5], [7, .32], [15, .18]]) { const x = i / WNS * n, y = j / WNS * n, a = Math.floor(x), b = Math.floor(y), f = x - a, g = y - b, u = f * f * (3 - 2 * f), t = g * g * (3 - 2 * g); v += w * ((h(a, b, n) * (1 - u) + h(a + 1, b, n) * u) * (1 - t) + (h(a, b + 1, n) * (1 - u) + h(a + 1, b + 1, n) * u) * t); } A[j * WNS + i] = v; lo = Math.min(lo, v); hi = Math.max(hi, v); } const O = new Uint8Array(WNS * WNS * 4); for (let i = 0; i < A.length; i++) { O[i * 4] = O[i * 4 + 1] = O[i * 4 + 2] = (A[i] - lo) / (hi - lo) * 255; O[i * 4 + 3] = 255; } return O; })();
+const WI_GLSL = `uniform vec4 uWi; uniform vec2 uWo; uniform sampler2D uWn; uniform vec4 uWb[3];
+vec2 wiAt(vec2 p){ float g = texture2D(uWn, (p - uWo) / ${WTILE}.).r * .72 + texture2D(uWn, (p.yx - uWo.yx * 1.25) / 47. + .3).r * .28; vec2 w = uWi.xy * uWi.z * (.46 + 1.02 * smoothstep(.28, .78, g)); for (int i = 0; i < 3; i++) if (uWb[i].w > .01) { vec2 d = p - uWb[i].xy; float r = length(d) + .01, q = (r - uWb[i].z) / 5.; w += d / r * uWb[i].w * exp(-q * q); } return w; }`;
+const wiTex = (x, z) => { x = (x - Math.floor(x)) * WNS - .5; z = (z - Math.floor(z)) * WNS - .5; const i = Math.floor(x), j = Math.floor(z), f = x - i, g = z - j, q = (a, b) => WNA[((b + WNS) % WNS * WNS + (a + WNS) % WNS) * 4] / 255; return (q(i, j) * (1 - f) + q(i + 1, j) * f) * (1 - g) + (q(i, j + 1) * (1 - f) + q(i + 1, j + 1) * f) * g; };
+// the wind at one spot, in metres a second
+function windAt(x, z, o = new THREE.Vector3()) { const [a, b] = WIND.o, g = wiTex((x - a) / WTILE, (z - b) / WTILE) * .72 + wiTex((z - b * 1.25) / 47 + .3, (x - a * 1.25) / 47 + .3) * .28, k = WIND.S * WREF * (.46 + 1.02 * sm(.28, .78, g)); o.set(WIND.D[0] * k, 0, WIND.D[1] * k); for (const B of WIND.B) { const dx = x - B.x, dz = z - B.z, r = hypot(dx, dz) + .01, q = (r - B.r) / 5, w = B.k * exp(-q * q) * WREF; o.x += dx / r * w; o.z += dz / r * w; } return o; }
+function windBlast(x, z, k = 1) { if (!WIND.use) return; if (WIND.B.length > 2) WIND.B.shift(); WIND.B.push({ x, z, r: 1, k: min(2.4, k) }); }
+const windMood = i => { WIND.mood = i; WIND.spT = WMOOD[i][1]; WIND.t = rnd(38, 75); WIND.aT = WIND.a + rnd(-.8, .8); };
+function windTickW(dt) {   // called once a step by a game that has weather
+  const W = WIND, U = W.u; if (!U.uWn.value) { const t = U.uWn.value = new THREE.DataTexture(WNA, WNS, WNS, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = t.magFilter = THREE.LinearFilter; t.needsUpdate = true; }
+  if (W.pick >= 0) { if (W.mood !== W.pick) windMood(W.pick); } else if ((W.t -= dt) <= 0) { const L = W.list, was = W.mood; let n = L[floor(random() * L.length)]; if (n === was) n = L[(L.indexOf(n) + 1) % L.length]; windMood(n); if (W.said) W.said(n, was); }
+  W.sp += (W.spT - W.sp) * (1 - exp(-dt * .35)); W.a += clamp(W.aT - W.a, -dt * .06, dt * .06); const S = W.S = W.sp / WREF * (1 - (W.in || 0)), D = W.D; D[0] = sin(W.a); D[1] = cos(W.a); const v = (1.5 + W.sp * 1.15) * dt; W.o[0] = (W.o[0] + D[0] * v) % (WTILE * 47 * 4); W.o[1] = (W.o[1] + D[1] * v) % (WTILE * 47 * 4); W.ph = (W.ph + dt * (1 + S * 1.5)) % 6283.1853;
+  for (const b of W.B) { b.r += dt * 34; b.k *= exp(-dt * 2.6); } W.B = W.B.filter(b => b.k > .03); U.uWi.value.set(D[0], D[1], S, W.ph); U.uWo.value.set(W.o[0], W.o[1]); U.uWb.value.forEach((v, i) => { const b = W.B[i]; b ? v.set(b.x, b.z, b.r, b.k) : v.set(0, 0, 0, 0); });
+}
+// ---- cloth. The three cape bones hang where wind and movement would hold them; the ripples between are worked out on the graphics card
+const WCV = new THREE.Vector3(); function windCloth(A, d) {
+  const S = A.sp, c = cos(A.ry), s = sin(A.ry), w = windAt(A.pos.x, A.pos.z, WCV), fw = w.x * s + w.z * c, rw = w.x * c - w.z * s, f = fw - S.fv * A.s * 1.15, r = rw - S.sv * A.s * 1.15, q = hypot(f, r), n = q * .0125 * (q < 6 ? .55 + q * .075 : 1), up = clamp(-(A.vy || 0) * .05, -.25, .8), T = S.wt = (S.wt || 0) + d * (2.2 + min(q, 24) * .42), am = min(1.25, q / 13);
+  const spr = (p, v, to, K, D) => { S[v] += ((to - S[p]) * K - S[v] * D) * d; S[p] += S[v] * d; }, b = -f * n, l = r * n, sat = v => v / (1 + abs(v)), K = 26 + q * 2.2;
+  S.wl ??= S.wlv = S.w2 = S.w2v = S.w3 = S.w3v = S.wp = 0; spr('cx', 'cxv', clamp((b > 0 ? 1.45 * sat(b) : .10 * b) + .05 + up + sin(T * .9) * .07 * am + abs(l) * .10, .01, 1.35), K, 5.2); spr('wl', 'wlv', clamp(1.30 * sat(l * 1.15) + sin(T * .7 + 1) * .08 * am, -1.05, 1.05), K, 5.0);
+  spr('c2', 'c2v', clamp(S.cx * .16 - S.cxv * .07 + sin(T * 1.25 - 1.1) * .20 * am, -.32, .7), K * 1.5, 5.5); spr('c3', 'c3v', clamp(S.cx * .10 - S.c2v * .08 + sin(T * 1.6 - 2.5) * .30 * am, -.45, .8), K * 1.8, 5.2); spr('w2', 'w2v', clamp(S.wl * .34 - S.wlv * .06 + sin(T * 1.1 - 2) * .10 * am, -.5, .5), K * 1.5, 5.5); spr('w3', 'w3v', clamp(S.wl * .22 - S.w2v * .06 + sin(T * 1.45 - 3.4) * .16 * am, -.5, .5), K * 1.8, 5.2);
+  S.cz = S.wl; const g = clamp(hypot(fw, rw) / 60, 0, .30) * (A.air > 0 || A.fly ? 0 : 1) * (A.s < 1.5 ? 1 : .3); S.gx = lerp(S.gx || 0, -fw / (hypot(fw, rw) + 1) * g, 1 - exp(-d * 3)); S.gz = lerp(S.gz || 0, rw / (hypot(fw, rw) + 1) * g * .5, 1 - exp(-d * 3));   // and people lean into it
+  const u = A.mat.u && A.mat.u.cw; if (u) u.value.set(min(1.5, q / WREF), T, clamp(l, -1, 1), 0);
+}
+const WI_CLOTH = `
+#ifdef USE_SKINNING
+{ float c1 = 0., c2 = 0., c3 = 0.; for (int i = 0; i < 4; i++) { float j = skinIndex[i], w = skinWeight[i]; c1 += w * step(abs(j - uCp.x), .1); c2 += w * step(abs(j - uCp.y), .1); c3 += w * step(abs(j - uCp.z), .1); }
+ float cs = c1 + c2 + c3, cw = c1 * .30 + c2 * .80 + c3 * 1.15; vec3 Nw = vec3(0.); mat3 sk3 = mat3(skinMatrix);
+ if (cs > .2) { float a = cw * (.010 + .060 * uCw.x), s = 1.5 - position.y, x = position.x, t = uCw.y * 1.55, a1 = s * 5.2 - t + x * 2.2, a2 = s * 9.5 - t * 1.7 - x * 5.5 + 1., a3 = x * 10. + s * 3.2 - t * .8; float hem = smoothstep(.75, 1.25, s) * uCw.x; float a4 = x * 21. + s * 7. - t * 2.6; transformed += normalize(sk3 * vec3(0., 0., -1.)) * a * (.35 + sin(a1) * .62 + sin(a2) * .30 + sin(a3) * .34 + sin(a4) * .22 * hem); float ds = cos(a1) * 3.2 + cos(a2) * 2.85 + cos(a3) * 1.1 + cos(a4) * 1.5 * hem, dx = cos(a1) * 1.36 - cos(a2) * 1.65 + cos(a3) * 3.4 + cos(a4) * 4.6 * hem; Nw = (sk3 * vec3(-dx, ds, 0.)) * a * sign(-normal.z + .001); }
+ float cl = step(abs(aM.y - .15), .026) * (1. - min(1., cs * 3.)), ha = step(abs(aM.y - .20), .024) * (1. - min(1., cs * 3.)); float loose = cl * smoothstep(1.02, .50, position.y) * smoothstep(.16, .34, position.y) * smoothstep(.40, .30, abs(position.x)) + ha * smoothstep(1.62, 1.35, position.y) * .55 + ha * smoothstep(1.70, 1.85, position.y) * .30;
+ if (loose > .01) { mat3 M = mat3(modelMatrix); vec3 P = (modelMatrix * vec4(transformed, 1.)).xyz; vec2 w = wiAt(P.xz); float f = length(w), t = uCw.y * 1.8 + position.x * 9., y = position.y; w += vec2(-w.y, w.x) * .35 * sin(t * .8 + y * 11.); vec3 o = vec3(w.x, 0., w.y) * (.030 + .022 * sin(t - y * 13.) + .010 * sin(t * 2.3 + position.z * 17.)); o.y += f * .010 * sin(t * 1.4 + position.z * 9.); transformed += (min(1., 1.1 / (f + .01)) * o * M) / dot(M[0], M[0]) * loose; }
+ if (dot(Nw, Nw) > 0.) vNormal = normalize(vNormal + (modelViewMatrix * vec4(Nw, 0.)).xyz * .85 / length(modelMatrix[0].xyz));
+}
+#endif`;
+// robes and coats of the scanned bodies: aM.w says how far from the leg each point hangs
+const WI_ROBE = `
+if (aM.w > .01) { mat3 M = mat3(modelMatrix); vec3 P = (modelMatrix * vec4(transformed, 1.)).xyz; vec2 w = wiAt(P.xz); float f = length(w), t = uCw.y * 1.6, y = position.y, a = atan(position.x, position.z); w *= min(1., 1.2 / (f + .01)); f = min(f, 1.2);
+ float r1 = sin(t - y * 8. + a * 2.), r2 = sin(t * 1.7 - y * 13. - a * 5. + 1.); vec3 o = vec3(w.x, 0., w.y) * (.15 + .055 * r1 + .03 * r2) + vec3(-w.y, 0., w.x) * .035 * r2; o.y += f * (.035 + .03 * r1); transformed += (o * M) / dot(M[0], M[0]) * aM.w * aM.w;
+ vNormal = normalize(vNormal + (viewMatrix * vec4(w.x, 0., w.y, 0.)).xyz * (r1 * .35 + r2 * .3) * aM.w); }`;
+// trees and bushes: how far a leaf may move is painted into the model (aM.w)
+const WI_TREE = `vec2 wi = wiAt(w.xz); float f = length(wi), ph = uWi.w, q1 = w.x * .35 + w.z * .27; vec2 sd = vec2(-wi.y, wi.x); vec3 wo = vec3(wi.x, 0., wi.y) * (.30 + .16 * sin(ph * 1.7 + q1) + .06 * sin(ph * 5.1 + w.y * 1.3 + w.x)) + vec3(sd.x, 0., sd.y) * (.10 * sin(ph * 2.3 + q1 * 1.7) + .05 * sin(ph * 6.7 + w.z * 2.1)); wo.xz += .025 * vec2(sin(uT * 1.3 + q1), cos(uT * 1.1 + q1)); wo.y -= f * f * .07 + abs(sin(ph * 3.9 + w.x * 1.9)) * f * .04; mat3 M = mat3(modelMatrix);
+      #ifdef USE_INSTANCING
+      M = M * mat3(instanceMatrix);
+      #endif
+      transformed += (wo * aM.w * M) / dot(M[0], M[0]);`;
+if (/[?&]test/.test(location.search)) window.WI = { WIND, WMOOD, windAt, windBlast, windMood, windTickW };
