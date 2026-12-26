@@ -62,6 +62,11 @@ How Raven's Creed made its characters: a reference picture in an A-pose, turned 
 
 ## Faultborn
 
+- **The Patchwork** (title button, or the seam in Midgard): a second world, 3.6 km across, sewn from ten kinds of land, with its own sky of ringed planets, dragons and falling stars. Three temples, a physics-lab castle where looking at things decides what they are, three castles that need five recruited companions, a sea with ship battles and a captain to finish on foot, a flying temple with waterfalls, and a three-engined racer (B calls it).
+  - `42-gear.js` loot, sets and the Armoury (I). `43-realm.js` more than one world. `44-patch.js` the land. `45-heaven.js` the sky and dragons. `46-under.js` dungeons and the lab. `47-ride.js` racer and ships. `54-cast.js` enemies, bosses, companions. `64-guide.js` the quest and Ananke, the guide.
+  - Models: `tools/quilt.py`, `tools/quilt2.py`, `tools/skyhouse.py`. Voices: `fault/tools/voices.py` reads `fault/lines.json` with Kokoro.
+  - Tests: `node tests/fault.mjs patch|temples|raids|sea|loot`.
+
 - **The lake**: `10-land.js` shapes the ground from noise (`lakeE` is 0 in the middle of the lake and 1 at the shore, `SITE` holds the places), paints snow, ice and rock in one shader, and makes the sky, the snow and the serpent. `15-town.js` builds the cabins and the ruined city, `20-things.js` plants everything else. The models come from `tools/fimbul.py`.
 - **Breaking things**: every building is a grid of cells. Blades, thrown cars, powers, enemies and the giant all remove cells, and what loses its support falls. `28-cut.js` slices any mesh along a plane, so posts, cars and enemies come apart where the blade passed.
 - **The hammer**: `33-keel.js` holds the move table, the timing branches, Stillcut (hold T and aim the cut) and the style ranks (Cold, Warm, Struck, Ringing, White-hot, Faultborn). Repeating one move cools the rank. `throwHam` in `30-hero.js` is the throw and return (E or H).
