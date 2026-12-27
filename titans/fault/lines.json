@@ -1,36 +1,146 @@
 {
- "ananke": {"v": "bf_emma", "sp": 0.9, "L": {
-  "hello": "Don't get up. You are not lying down. You only remember being.|My name is Ananke. The Greeks used it for the thing even gods could not argue with. I would rather you argued.|This is the Patchwork. Nine worlds broke. Something sewed the pieces together, and it did not stop to read the labels.|Under this ground there is a ring of magnets twenty-seven kilometres round. In your friend's world it sits beneath a border, near Geneva. Here, somebody has built a castle on top.|Three temples hold the ring closed. The Choir, the Hours and the Kiln. Open them, and I will show you what is in the middle. It is a question. It has your face.",
-  "racer": "There is a machine by the stones. Three engines, one seat, and nothing holding them together but lightning. Get in. Try not to be the shape of the thing you hit.",
-  "atoms": "Pick up a stone. You never touched it. The electrons in your hand refused the electrons in the stone, and you called that refusal a stone.|Everything you have ever held, you have held at arm's length.",
-  "empty": "If you took the empty space out of every person who ever lived, what was left would fit inside an apple. So ask it properly. Not, why is there something. Ask, why does so little of it feel like so much.",
-  "choir": "This city dreamed itself. When the dreamers woke, it carried on. I find that rude, and very hopeful.|A song is not in the air, and it is not in the ear. It is only in the order. Perhaps you are like that. Perhaps you are an order that things are passing through.",
-  "choirend": "One lock. Listen. Every atom in you was somewhere else ten years ago. The one who walked in here has mostly left already. Something kept the tune.",
-  "clock": "The Regent of this house believes time is a thing you can own. Physics is less sure. Move quickly, and your clock runs slow. Stand on a mountain, and it runs fast. There has never been one now. There are only a great many heres.",
-  "clockend": "Two locks. Consider that the past is not gone, only elsewhere. Every good day you had is still there, exactly where you left it.",
-  "kiln": "The iron in your blood was made in a star, in the last day of its life. It was the thing that killed it. You are carrying a murder weapon, and it is how you breathe.",
-  "kilnend": "Three locks. The stars are not above you. You are what they do next.",
-  "sea": "Water. On this side of the map nobody wants to teach you anything. They want your boat. Take theirs instead.",
-  "sky": "Those are dragons. They are older than the seams. They will not hurt you unless you are interesting.|And that light on the edge of the sky is cosmic rays. Single particles from dying suns, each one hitting as hard as a thrown ball. About one passes through your hand every second. You have never once said ouch.",
-  "raid": "That castle is not on your road. Nothing is behind it that you need. That is what makes it a choice. The door wants six. Find five fools.",
-  "lab": "Welcome to Ringhold. Here they take two small things, throw them round a ring eleven thousand times a second, and make them meet. Then they look at the wreckage and ask it what the world is for.|The magnets are colder than the space between the stars. One point nine degrees above nothing at all. Care does that. Not power. Care.|You have two eyes, and you believe them. Let us see how that goes.",
-  "observe": "First room. The bridge is there while you look at it. When you look away it is every bridge it could have been.|One grain of light, sent at two doors, goes through both, until somebody asks it which. Then it is embarrassed, and picks one. This has been tested for a hundred years. It keeps being true.",
-  "observed": "You crossed on something that was only there because you paid attention. People do that for each other, too. It is most of what love is.",
-  "gravity": "Second room. Down is only a habit. Mass tells space how to curve, and space tells mass where to fall. Nobody ever pulled you. You were always going straight, in a room that bends.",
-  "tangle": "Third room. Two crystals, made together, kept apart. Strike one, and the other already knows. Not told. Knows. They checked it with light from stars, so that nobody could have cheated.|If two things that once touched are never quite two again, then think who you have touched.",
-  "code": "Fourth room. Here is the idea that keeps clever people awake. If a world could be computed, and one can make many, then most worlds would be made ones. So which is this?|Look. The walls are numbers now. The floor is numbers. And your heart is still beating, and you still do not want to die. So tell me what changed.|If this is a program, then somewhere it is a program in which a child laughed. That happened. No one can make it have not.",
-  "qubit": "The gold thing on the ceiling is a quantum computer. A coin in it is not heads or tails. It is a question being held open, very gently, at the bottom of a very cold well. If you want to know what life is, start there. Life is the warm place that learned to hold questions open.",
-  "mirror": "And here is the middle. It is only you. It is the one who took every other turning. It has won every fight you lost.|It thinks one of you must be the real one. I would not agree to that, if I were you. And I am, a little.",
-  "end": "So. You asked what life really is. You did. You asked it with every step.|I have watched the whole ring, from the first instant to the last. I can tell you how it is made. I cannot tell you what it is for. That was never in the equations. They left the space blank.|I think the blank is yours. I think that is the kindest thing about the universe. It is almost entirely empty, and it let you in.|Go on. The map is still there. So are you. That is two miracles, and it is not even evening.",
-  "death": "That was one way it went.|You fell. In the branch next door, you ducked. Go and be that one.|Nothing is lost. It is only written somewhere you cannot read yet.",
-  "loot": "That thing you are wearing remembers someone. Be good to it."}},
- "jest": {"v": "am_puck", "sp": 1.08, "L": {"in": "Six of you! I only set out five chairs. Oh, that is the fun of it. That is all of the fun of it.", "mid": "Ask me how I got this smile. Go on. It is different every time.", "out": "You never laughed once. I worked so hard."}},
- "mag": {"v": "bm_george", "sp": 0.94, "L": {"in": "You brought metal. To me. I could almost call it manners.", "mid": "They were afraid of us before we did anything at all. So I did something.", "out": "I only wanted a door that would hold."}},
- "null": {"v": "bm_lewis", "sp": 0.82, "L": {"in": "I had a name. I gave it for this. Kneel, and you will not have to give yours.", "mid": "There is someone under here. He has not spoken in years. Do not wake him.", "out": "Take it off. The mask. I would like to see the light with my own eyes."}},
- "tyr": {"v": "am_onyx", "sp": 0.84, "L": {"in": "There are too many of everything. I counted. I will take half. You may choose which half is sorry.", "mid": "Mercy is arithmetic. You are bad at arithmetic.", "out": "And now there is one fewer. So it worked."}},
- "organ": {"v": "bf_isabella", "sp": 0.84, "L": {"in": "Hush. The city is asleep. You are the only thing in it making a noise."}},
- "regent": {"v": "bm_fable", "sp": 1.0, "L": {"in": "You are late. You were always going to be late. I have it written down."}},
- "saint": {"v": "am_fenrir", "sp": 0.86, "L": {"in": "I have fired nine thousand pots, and not one saint. Come closer to the door."}},
- "merrow": {"v": "am_michael", "sp": 0.92, "L": {"in": "That is my water you are standing on. Gunners! Make them a hole to stand in instead."}},
- "you": {"v": "am_echo", "sp": 0.94, "L": {"in": "I took the other road every time. I have been so many places. None of them had me in them."}}
+ "ananke": {
+  "v": "bf_emma",
+  "sp": 0.9,
+  "L": {
+   "hello": "Don't get up. You are not lying down. You only remember being.|My name is Ananke. The Greeks used it for the thing even gods could not argue with. I would rather you argued.|This is the Patchwork. Nine worlds broke. Something sewed the pieces together, and it did not stop to read the labels.|Under this ground there is a ring of magnets twenty-seven kilometres round. In your friend's world it sits beneath a border, near Geneva. Here, somebody has built a castle on top.|Three temples hold the ring closed. The Choir, the Hours and the Kiln. Open them, and I will show you what is in the middle. It is a question. It has your face.",
+   "racer": "There is a machine by the stones. Three engines, one seat, and nothing holding them together but lightning. Get in. Try not to be the shape of the thing you hit.",
+   "atoms": "Pick up a stone. You never touched it. The electrons in your hand refused the electrons in the stone, and you called that refusal a stone.|Everything you have ever held, you have held at arm's length.",
+   "empty": "If you took the empty space out of every person who ever lived, what was left would fit inside an apple. So ask it properly. Not, why is there something. Ask, why does so little of it feel like so much.",
+   "choir": "This city dreamed itself. When the dreamers woke, it carried on. I find that rude, and very hopeful.|A song is not in the air, and it is not in the ear. It is only in the order. Perhaps you are like that. Perhaps you are an order that things are passing through.",
+   "choirend": "One lock. Listen. Every atom in you was somewhere else ten years ago. The one who walked in here has mostly left already. Something kept the tune.",
+   "clock": "The Regent of this house believes time is a thing you can own. Physics is less sure. Move quickly, and your clock runs slow. Stand on a mountain, and it runs fast. There has never been one now. There are only a great many heres.",
+   "clockend": "Two locks. Consider that the past is not gone, only elsewhere. Every good day you had is still there, exactly where you left it.",
+   "kiln": "The iron in your blood was made in a star, in the last day of its life. It was the thing that killed it. You are carrying a murder weapon, and it is how you breathe.",
+   "kilnend": "Three locks. The stars are not above you. You are what they do next.",
+   "sea": "Water. On this side of the map nobody wants to teach you anything. They want your boat. Take theirs instead.",
+   "sky": "Those are dragons. They are older than the seams. They will not hurt you unless you are interesting.|And that light on the edge of the sky is cosmic rays. Single particles from dying suns, each one hitting as hard as a thrown ball. About one passes through your hand every second. You have never once said ouch.",
+   "raid": "That castle is not on your road. Nothing is behind it that you need. That is what makes it a choice. The door wants six. Find five fools.",
+   "lab": "Welcome to Ringhold. Here they take two small things, throw them round a ring eleven thousand times a second, and make them meet. Then they look at the wreckage and ask it what the world is for.|The magnets are colder than the space between the stars. One point nine degrees above nothing at all. Care does that. Not power. Care.|You have two eyes, and you believe them. Let us see how that goes.",
+   "observe": "First room. The bridge is there while you look at it. When you look away it is every bridge it could have been.|One grain of light, sent at two doors, goes through both, until somebody asks it which. Then it is embarrassed, and picks one. This has been tested for a hundred years. It keeps being true.",
+   "observed": "You crossed on something that was only there because you paid attention. People do that for each other, too. It is most of what love is.",
+   "gravity": "Second room. Down is only a habit. Mass tells space how to curve, and space tells mass where to fall. Nobody ever pulled you. You were always going straight, in a room that bends.",
+   "tangle": "Third room. Two crystals, made together, kept apart. Strike one, and the other already knows. Not told. Knows. They checked it with light from stars, so that nobody could have cheated.|If two things that once touched are never quite two again, then think who you have touched.",
+   "code": "Fourth room. Here is the idea that keeps clever people awake. If a world could be computed, and one can make many, then most worlds would be made ones. So which is this?|Look. The walls are numbers now. The floor is numbers. And your heart is still beating, and you still do not want to die. So tell me what changed.|If this is a program, then somewhere it is a program in which a child laughed. That happened. No one can make it have not.",
+   "qubit": "The gold thing on the ceiling is a quantum computer. A coin in it is not heads or tails. It is a question being held open, very gently, at the bottom of a very cold well. If you want to know what life is, start there. Life is the warm place that learned to hold questions open.",
+   "mirror": "And here is the middle. It is only you. It is the one who took every other turning. It has won every fight you lost.|It thinks one of you must be the real one. I would not agree to that, if I were you. And I am, a little.",
+   "end": "So. You asked what life really is. You did. You asked it with every step.|I have watched the whole ring, from the first instant to the last. I can tell you how it is made. I cannot tell you what it is for. That was never in the equations. They left the space blank.|I think the blank is yours. I think that is the kindest thing about the universe. It is almost entirely empty, and it let you in.|Go on. The map is still there. So are you. That is two miracles, and it is not even evening.",
+   "death": "That was one way it went.|You fell. In the branch next door, you ducked. Go and be that one.|Nothing is lost. It is only written somewhere you cannot read yet.",
+   "loot": "That thing you are wearing remembers someone. Be good to it."
+  }
+ },
+ "jest": {
+  "v": "am_puck",
+  "sp": 1.08,
+  "L": {
+   "in": "Six of you! I only set out five chairs. Oh, that is the fun of it. That is all of the fun of it.",
+   "mid": "Ask me how I got this smile. Go on. It is different every time.",
+   "out": "You never laughed once. I worked so hard."
+  }
+ },
+ "mag": {
+  "v": "bm_george",
+  "sp": 0.94,
+  "L": {
+   "in": "You brought metal. To me. I could almost call it manners.",
+   "mid": "They were afraid of us before we did anything at all. So I did something.",
+   "out": "I only wanted a door that would hold."
+  }
+ },
+ "null": {
+  "v": "bm_lewis",
+  "sp": 0.82,
+  "L": {
+   "in": "I had a name. I gave it for this. Kneel, and you will not have to give yours.",
+   "mid": "There is someone under here. He has not spoken in years. Do not wake him.",
+   "out": "Take it off. The mask. I would like to see the light with my own eyes."
+  }
+ },
+ "tyr": {
+  "v": "am_onyx",
+  "sp": 0.84,
+  "L": {
+   "in": "There are too many of everything. I counted. I will take half. You may choose which half is sorry.",
+   "mid": "Mercy is arithmetic. You are bad at arithmetic.",
+   "out": "And now there is one fewer. So it worked."
+  }
+ },
+ "organ": {
+  "v": "bf_isabella",
+  "sp": 0.84,
+  "L": {
+   "in": "Hush. The city is asleep. You are the only thing in it making a noise."
+  }
+ },
+ "regent": {
+  "v": "bm_fable",
+  "sp": 1.0,
+  "L": {
+   "in": "You are late. You were always going to be late. I have it written down."
+  }
+ },
+ "saint": {
+  "v": "am_fenrir",
+  "sp": 0.86,
+  "L": {
+   "in": "I have fired nine thousand pots, and not one saint. Come closer to the door."
+  }
+ },
+ "merrow": {
+  "v": "am_michael",
+  "sp": 0.92,
+  "L": {
+   "in": "That is my water you are standing on. Gunners! Make them a hole to stand in instead."
+  }
+ },
+ "you": {
+  "v": "am_echo",
+  "sp": 0.94,
+  "L": {
+   "in": "I took the other road every time. I have been so many places. None of them had me in them."
+  }
+ },
+ "maybe": {
+  "v": "bm_fable",
+  "sp": 1.0,
+  "L": {
+   "hello": "Ahoy. Or goodbye. I never know which end of these I am on.|Captain Maybe. I lost my last ship to a storm, a card game and a goose. One of those is true. I find it unsettling to know which.|This is my cat. Her name is Evidence. I don't always like what she brings me, but I never argue with her.|You are in the Perhaps Isles. Five crews tore the only chart into five pieces, because none of them could agree where they were. Get the pieces, and we can find what's sitting in the middle of all this, eating the map.",
+   "ship": "Mind the step. There may not be one.|She's called The Likely Story. She floats on confidence and tar. Mostly tar.|Trim the sails, point the sharp end at the trouble, and look over whichever side you'd like to be loud on.",
+   "sea": "See the waves crossing? Where two crests meet, the water stands up twice as high. Where a crest meets a trough, nothing. That is interference, and it's the first secret of the small world.|An electron does that. One electron. On its own. With nobody to bump into.",
+   "twice": "Twice Grotto. Two doors, side by side. I once went through both. I'd had soup.|Send a single speck at two slits, and never ask which one it took. It lands as if both ways had counted. Do it a thousand times and you get stripes, like the sea makes.|Ask which door, and the stripes are gone. Not because you were rude. Because the answer got written down somewhere, and a thing that's been written down can't be two things.",
+   "twiceend": "There. Now, people will tell you that means your mind makes the world. Careful. A rock could have done the asking. A speck of dust. Measuring is just touching, and leaving a mark.|But here's a thing the monks and the physicists both know. You can't look at something without joining it. There isn't a balcony. We're all in the play.",
+   "stacks": "The Overdue. Librarians, once. They stopped lending, then they stopped returning, then they got boats.|Their captain is Madam Ibid. She'll quote herself at you.",
+   "bells": "Two bells, cast in one pour. One Here. One There. Ring this one and it sings high or low, and nobody alive can tell you which it will be.|But whatever it sings, the other one sings the opposite. Go and hear. Bring your own ears, mine have been unreliable since the goose.",
+   "bellsend": "Opposite. Every time. So, can I ring Here to send a message to There? No. I tried for a year. All There ever hears is a coin being tossed. It's only when we meet and compare notes that we find the two coins were one coin.|That's entanglement. Not a wire between two things. One thing, that happens to be in two places. No news travels. Only kinship.|My grandmother used to say the same about the living and the dead. She wasn't a physicist. I don't think she was wrong, I just can't prove it on a blackboard.",
+   "tithe": "The Salt Tithe. Monks, of a sort. A tenth of everything, for the good of everyone, kept by them.|I've nothing against prayer. I pray at the top of every wave. But when somebody sells you the silence, check your pockets.",
+   "brass": "The Brass Chapter. They believe the whole world is a clock, and that they've got the key. Lovely buttons. No jokes at all.|There's a room under that volcano, colder than the space between the stars. Hottest island in the sea, and they built a refrigerator. I'm told it thinks.",
+   "cold": "Don't lick anything.|An ordinary computer has bits. Up or down, yes or no. This one has qubits, and a qubit can lean. A bit of yes with a bit of no, and an angle between them that matters more than either.|People say it tries every answer at once. It doesn't, or it does you no good. You only get to read one. The art is to make all the wrong answers cancel, like trough and crest, so the right one is what's left standing.|And the reason it's cold is that heat is gossip. One warm jiggle leaks out, the world finds out what the qubit was up to, and the secret's over.",
+   "coldend": "His name was Decoherence. He isn't a villain, really. He's why teacups are only ever in one place. He's what happens when everything can see everything.|They're learning to beat him, you know. You spread one good qubit over hundreds of poor ones, and let them check each other without ever peeking at the secret. A choir covers for the one who's off key. I call that a church, on a good day.",
+   "keel": "Keelbone. The Rattlers live there. They count your bones before you do, and they round up.|Watch the sand. I'm not saying it's got people in it. I'm not saying it hasn't.",
+   "crypt": "Under the ribs. Every crew that ever sank is down here arguing about whose fault it was.|A quantum law I'm fond of: a closed system doesn't lose what it knows. The equations never throw a page away. Burn a letter, and in principle, it's all still there in the smoke.|It isn't a promise about you and me. But I've stood at a few gravesides, and I've been glad of that one.",
+   "shoal": "The Unwitnessed. One ship. You'll count five. They're not hiding, they just haven't settled on it.|Until something hits her, she's a little bit in each place. After that, she's only ever been in one. Put a cannonball in the question, and see what answers.",
+   "shoalend": "She was always going to be somewhere. That's not the same as always having been there. If you can feel the difference, you're further on than most of the clever ones.",
+   "eye": "Five pieces. Look at that. It isn't a map of the islands. It's a map of the gap in the middle.|We used to call it the Remainder. Whatever's left when you've divided up the world and it doesn't come out even.|I should mention, it's got arms.",
+   "arms": "Cut the arms. All of them. Then it'll have to look at us.",
+   "wrapped": "It's got hold of us! Swing your blade and cut her loose!",
+   "look": "There's the eye. Everything you've got. And don't blink, I've heard that matters. I've also heard it doesn't.",
+   "end": "Well. There it goes. I'd like to say I wasn't frightened, and in one version, I wasn't.|You came here wanting to know which story was true. So did I. Here's all I've got. The world at the bottom isn't made of little stones. It's made of maybes, that become definite when they meet each other.|That's not mysticism, that's Tuesday, in a laboratory. But it does sound a bit like something your heart already told you. That nothing is anything all on its own.|Whether there's somebody behind it, I can't say. My instruments don't go that far. Be kind, in case. Keep the ship. The cat says you've earned it.",
+   "qubit": "Ask me anything. I'll give you one answer at random and it'll be a good one.|A quantum computer isn't a faster computer. For most sums it's a very expensive heater. But for a few, breaking certain codes, and pretending to be a molecule, it takes a road the other sort can't walk.",
+   "cat": "You've heard of the cat in the box. Alive and dead, both at once. Schrödinger thought that was ridiculous. He made it up to complain. A cat is far too warm and far too nosy to stay undecided.|Evidence went in a box once. She was asleep. We were all very relieved, and none of us had learned anything.",
+   "teleport": "They can teleport a quantum state, you know. Truly. But the original is wiped clean in the doing, and you've got to send an ordinary message along behind, no faster than light. So it isn't magic. It's more like the post.",
+   "tunnel": "A small thing that hasn't the strength to climb a wall is sometimes found on the far side of it. Tunnelling. The sun runs on that. All that light, and every bit of it started with something getting through that shouldn't have.|I think of that when I'm low.",
+   "mimic": "That chest has teeth. I had a feeling. I had both feelings.",
+   "sand": "Up! They're in the sand!",
+   "barrels": "Barrels don't usually breathe.",
+   "dig": "A cross on the ground means one of two things. Somebody buried something, or somebody wants you standing right there.",
+   "storm": "Hold on to something. If it holds on back, let go.",
+   "b1": "A message in a bottle. It says: in an old Buddhist picture there's a net with a jewel at every knot, and in each jewel you can see all the others.|Somebody's written underneath: entanglement is smaller than this, and stranger. Two jewels, one reflection. Don't mix them up. Do enjoy both.",
+   "b2": "Another bottle. A physicist called Rovelli says a thing only has properties when it meets another thing. Then he read Nagarjuna, who said much the same, eighteen hundred years ago, with no laboratory at all.|It doesn't prove the old monk right. But I'd have liked to buy them both a drink.",
+   "b3": "This one's a drawing. When Niels Bohr was given a coat of arms, he put the yin and yang in the middle of it. And a motto. Opposites complete each other.|Wave and particle. You can see either, never both in one look. He thought that was a feature.",
+   "b4": "Schrödinger's name is on this one. He wrote the equation, and he read the Upanishads until the covers came off. He believed there was only one mind, and we were all of it.|The equation doesn't say that. He did. It matters who's talking.",
+   "b5": "It says: you can't copy an unknown quantum state. Not with any machine, ever. It's a theorem.|So at the very bottom, there's something that can only be given, never duplicated. I've no further comment. I've got something in my eye.",
+   "b6": "The last bottle. An English monk, six hundred years back, wrote that you reach God by a cloud of unknowing. And Heisenberg found there's a limit to what can be known about even one speck.|They weren't talking about the same thing. But they were both brave enough to stop pretending. That's all six. Have a hat.",
+   "death": "You died. In that one.|Up you get. I told the others you were resting.|That didn't count. I wasn't looking.|The cat found you. She'd like it back."
+  }
+ }
 }
