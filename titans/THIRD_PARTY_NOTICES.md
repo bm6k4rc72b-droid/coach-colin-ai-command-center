@@ -75,6 +75,7 @@ Written afresh for these games; no source files were copied. Each project is und
 ## City plan (Ninth & Nowhere)
 
 - `../ninth/src/real.js` holds building outlines and heights derived from Overture Maps, release 2026-12-16.0: © OpenStreetMap contributors, Overture Maps Foundation. Available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/); the derived data in that file is offered under the same licence. The game shows this credit under Pause, Credits.
+- `ombra/assets/pic/bark.webp` and `barkn.webp` are the Pine Bark surface from [Poly Haven](https://polyhaven.com), CC0.
 - `../ninth/assets/street_c.webp` and `street_n.webp` are packed from [Poly Haven](https://polyhaven.com) surfaces, CC0.
 
 ## Kokoro (Faultborn's guide and bosses)
