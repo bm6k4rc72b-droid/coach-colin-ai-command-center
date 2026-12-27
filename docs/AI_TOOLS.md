@@ -676,3 +676,19 @@ been run on it yet.
 | [facebookresearch/audiocraft](https://github.com/facebookresearch/audiocraft) (MusicGen) | `896ec7c` | MIT code, **CC-BY-NC 4.0 weights** (not for sale) | **In use.** `titans/tools/score.py` made Faultborn's 16 pieces from written descriptions, about three minutes each |
 | [SkyTNT/midi-model](https://github.com/SkyTNT/midi-model) | `f504d5c` | Apache 2.0 | Downloaded with its weights; writes notes, not finished sound. Not used in a game |
 | [ace-step/ACE-Step](https://github.com/ace-step/ACE-Step) | `2571b81` | Apache 2.0 | Code downloaded. Practical only with a graphics card |
+
+## High-end game graphics: FSR, Meshoptimizer, ONNX Runtime, llama.cpp, Accelerate, Blender
+
+Used for **Stitchfall** (`titans/stitch/`). There is no graphics card on this machine, which decides most of the last column.
+
+| Repo | Commit | Licence | State here |
+| --- | --- | --- | --- |
+| [GPUOpen-Effects/FidelityFX-FSR2](https://github.com/GPUOpen-Effects/FidelityFX-FSR2) | `1680d1e` | MIT | **In use.** The spatial upscaler and sharpener (FSR 1) from this repo are rewritten for the browser in `titans/stitch/src/68-fsr.js`. FSR 2 itself needs compute shaders and motion vectors, which WebGL 2 pages do not have |
+| [zeux/meshoptimizer](https://github.com/zeux/meshoptimizer) | `67a14bf` | MIT | **In use.** Every building piece has three levels of detail, made by `titans/tools/slim.mjs` |
+| [microsoft/onnxruntime](https://github.com/microsoft/onnxruntime) | `eb6af0d` | MIT | **In use** (1.29.0, processor only). Runs the voice model for every spoken line |
+| [ggml-org/llama.cpp](https://github.com/ggml-org/llama.cpp) | `fd36a77` | MIT | Downloaded. The game has no use for a language model, so it is not in it |
+| [huggingface/accelerate](https://github.com/huggingface/accelerate) | `b87587b` | Apache 2.0 | Downloaded. It spreads PyTorch work over graphics cards; there are none here |
+| [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `def2d5b` | MIT | Read, and its feel rules followed: input answered the same frame, hit stop, squared camera shake, field-of-view kicks |
+
+- Cutscenes: Blender Cycles on this machine (`titans/stitch/tools/film.py`). SheepIt is a render farm that needs your own account.
+- ZeroGPU is a Hugging Face service, not a repo. Nothing was sent to it.

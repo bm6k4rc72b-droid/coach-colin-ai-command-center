@@ -211,6 +211,9 @@ jobs:
           rm -rf dist/marrowfen && mkdir -p dist/marrowfen
           (cd titans && node build.mjs marrow)
           cp titans/marrow/marrowfen.html dist/marrowfen/index.html
+          rm -rf dist/stitchfall && mkdir -p dist/stitchfall
+          (cd titans && node build.mjs stitch)
+          cp titans/stitch/stitchfall.html dist/stitchfall/index.html
           cp -r titans/ombra/vision dist/ombra/vision
           mkdir -p dist/ombra/pad
           cp titans/ombra/pad/index.html dist/ombra/pad/index.html
