@@ -1,4 +1,4 @@
-# Last Assize, Faultborn, Rimebrand and Ombra Protocol
+# Last Assize, Faultborn, Rimebrand, Ombra Protocol and Marrowfen
 
 Four original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
@@ -18,7 +18,7 @@ The names, characters, worlds, stories, music and sounds are original.
 ## Build and test
 
     npm install
-    node build.mjs            # all four, or: node build.mjs assize | fault | rime | ombra
+    node build.mjs            # all five, or: node build.mjs assize | fault | rime | ombra | marrow
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | classes | town | story | sides | screens
     node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | jet 1-3 | ship 1-3 | parade | house | chase 1-3 …
@@ -142,3 +142,14 @@ nine weapons, four guns, the Aegis suit, the light-blade hilts and the four spir
 or props were left behind, and so were the third-party saber recordings, which need their makers' permission to be hosted publicly.
 Reefplate and Kilnplate are new suits made for this game (`tools/cast.py`), as are Oona Frostmark, Bassa Kindle, Isaura Vant, Garrow Pike and Ansa Verrel.
 The High Moorings' fliers, ship, bells and chain are modelled in `tools/sky.py`: `blender -b --factory-startup --python tools/models.py -- assets/rime-sky.bin '' r_sky`.
+
+## Marrowfen
+
+An original survival horror game (`marrow/`), live at `/marrowfen/`. A Warden from the Office of Closures crosses a drowned fen to sign that a de-extinction reserve is empty. It is not.
+
+- **Place**: fourteen joined rooms in `10-place.js` and `14-dress.js`, drawn from one stone material with twelve scanned surfaces, wet mirror floors and blood that stays where it fell. `16-light.js` burns a few of many written-down lamps at a time, and holds the torch, rain, lightning and blackouts.
+- **Animals** (`30-beast.js`, modelled by `tools/marrow.py`): the Lathe hunts in packs and stops when lit; the Hanger waits on the ceiling; the Knell has no eyes and hunts by sound; the Matron is the boss. The Sewn (`32-sewn.js`) get up again unless a blade cuts the thread.
+- **Warden** (`40-warden.js`): a four-cut chain, a held heavy, guard, parry and riposte, dodge, three sidearms and close shoulder camera. The killing cut slices the animal along the blade's own path with the cutter from Faultborn.
+- **Frights** (`50-dread.js`): scripted once each, plus a tension level that drives flicker, heartbeat, sounds behind you and the score.
+- **Sound**: `marrow/tools/sounds.py` synthesises every animal; `score.py` writes the five cues; `voices.py` records the Tannoy and the Warden. A few stone, steel and door recordings are shared with Ombra and Rimebrand.
+- Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | beasts | frights | route | walk | save | sound. The built page is not kept in git; Pages builds it.

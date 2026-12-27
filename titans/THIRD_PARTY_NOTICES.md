@@ -92,3 +92,10 @@ The recordings in `fault/assets/mus/` were made for this game from written descr
 ## TripoSR (statues made from pictures)
 
 Shapes in `assets/*-idols.bin` were reconstructed with [TripoSR](https://github.com/VAST-AI-Research/TripoSR) by VAST AI Research and Stability AI (MIT) from pictures generated for this project.
+
+## Marrowfen
+
+- Surfaces in `marrow/assets/tex/` are packed from [Poly Haven](https://polyhaven.com), CC0: castle_wall_slates, monastery_stone_floor, patterned_cobblestone, damaged_plaster, dirty_concrete, long_white_tiles, interior_tiles, green_metal_rust, dark_wooden_planks, brown_mud_leaves_01, church_bricks_03, medieval_blocks_05.
+- Spoken lines in `marrow/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices.
+- The score in `marrow/assets/mus/` is played by [FluidSynth](https://www.fluidsynth.org) with the MuseScore General sound bank (MIT).
+- Type: Instrument Serif and Pathway Extreme (SIL Open Font License 1.1).
