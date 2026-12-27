@@ -99,3 +99,37 @@ Shapes in `assets/*-idols.bin` were reconstructed with [TripoSR](https://github.
 - Spoken lines in `marrow/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices.
 - The score in `marrow/assets/mus/` is played by [FluidSynth](https://www.fluidsynth.org) with the MuseScore General sound bank (MIT).
 - Type: Instrument Serif and Pathway Extreme (SIL Open Font License 1.1).
+
+## Stitchfall
+
+- `stitch/src/68-fsr.js` is a GLSL rewrite of FidelityFX Super Resolution 1 (EASU and RCAS), from `ffx_fsr1.h` in [FidelityFX-FSR2](https://github.com/GPUOpen-Effects/FidelityFX-FSR2):
+
+```
+FidelityFX Super Resolution 2.2
+=================================
+Copyright (c) 2022-2023 Advanced Micro Devices, Inc. All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.  IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+```
+
+- Spoken lines in `stitch/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices, run on [ONNX Runtime](https://github.com/microsoft/onnxruntime) (MIT).
+- The score in `stitch/assets/mus/` is original, played by [FluidSynth](https://www.fluidsynth.org) with the MuseScore General sound bank (MIT); its synthesisers and drums are written in `stitch/tools/score.py`.
+- The opening film in `stitch/assets/film/` was rendered with [Blender](https://www.blender.org) Cycles from the game's own models.
+- Ground surfaces and walking motion are the ones credited above for the other games (Poly Haven, CC0; CMU motion capture).
+- Type: Texturina and Hanken Grotesk (SIL Open Font License 1.1).

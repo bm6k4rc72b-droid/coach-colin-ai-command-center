@@ -1,0 +1,42 @@
+# The score of Stitchfall. Original: a rising seven-note figure, one note for each realm, that every cue takes apart. Orchestra from MuseScore General (MIT) by FluidSynth; synths and drums written here.
+import sys, os, numpy as np; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)) + '/../../marrow/tools')
+from score import Cue, inst, SR, R
+from concurrent.futures import ProcessPoolExecutor
+D = 38; T7 = (0, 7, 10, 12, 14, 19, 17); hz = lambda m: 440 * 2 ** ((m - 69) / 12)
+def kick(c, b, k=1): n = int(.42 * SR); t = np.arange(n) / SR; c.hit(b, k * np.tanh(2 * np.sin(2 * np.pi * np.cumsum(46 + 190 * np.exp(-t * 46)) / SR) * np.exp(-t * 8)) * .62, .05)
+def snare(c, b, k=1): n = int(.34 * SR); t = np.arange(n) / SR; x = R.normal(0, 1, n); x = np.diff(x, prepend=0) * .5 + x * .3; c.hit(b, k * (.36 * x * np.exp(-t * 15) + .5 * np.sin(2 * np.pi * 186 * t) * np.exp(-t * 24)), .45)
+def hat(c, b, k=.1, d=60, pan=0): n = int(.12 * SR); t = np.arange(n) / SR; x = np.diff(np.diff(R.normal(0, 1, n), prepend=0), prepend=0); c.hit(b, k * x * .4 * np.exp(-t * d), .2, pan)
+def bass(c, b, d, m, k=1, wub=0, bite=9):   # two saws and a filter that opens and shuts
+    n = int(d * 60 / c.bpm * SR); t = np.arange(n) / SR; f = hz(m); e = bite * (np.exp(-t * 7) if not wub else .5 - .5 * np.cos(2 * np.pi * wub * t)) + 1.2; x = sum(np.sin(2 * np.pi * f * q * h * t + h) / h * np.exp(-h / e) for q in (1, 1.006) for h in range(1, 24)); x = np.tanh(1.6 * x) * np.minimum(1, t * 300) * np.minimum(1, (d * 60 / c.bpm - t) * 90); c.hit(b, x * .20 * k, .06)
+def arp(c, b, d, m, k=1, pan=0): n = int(.6 * SR); t = np.arange(n) / SR; f = hz(m); c.hit(b, k * .10 * sum(np.sign(np.sin(2 * np.pi * f * q * t)) * .5 + np.sin(2 * np.pi * f * q * t) for q in (1, 1.004)) * np.exp(-t * 9 / d), .7, pan)
+def swell(bars, beats): return lambda b: .4 + .6 * np.sin(np.pi * ((b % (bars * beats)) / (bars * beats))) ** 1.2
+def drums(c, bars, k=1, half=False, busy=1):
+    for b in range(bars):
+        o = b * 4; [kick(c, o + q, k) for q in ((0, 2.5) if half else (0, 1.5, 2.5, 3.25) if b % 2 else (0, .75, 2.5))]; [snare(c, o + q, k * .9) for q in ((2,) if half else (1, 3))]
+        [hat(c, o + i * .25, k * (.11 if i % 4 == 2 else .055) * busy, 60, .4 * (-1) ** i) for i in range(16)]
+        if b % 8 == 7: [snare(c, o + 3 + i * .125, k * (.25 + .08 * i)) for i in range(8)]
+def title(d):
+    c = Cue(16, 4, 76); H = [(0, 7, 12, 15), (-4, 3, 8, 12), (3, 10, 15, 19), (-2, 5, 10, 14)] * 4; c.drone(36.7, .5, 4); c.choir(293.7, .06, 3)
+    c.put(inst(48, [(i * 4, 4.2, D + 12 + p, 66) for i, q in enumerate(H) for p in q], c.L, 76, 56, swell(8, 4)), 1.2, .7); c.put(inst(42, [(i * 4, 4.1, D + q[0], 78) for i, q in enumerate(H)], c.L, 76, 80, swell(4, 4)), 1.2, .5)
+    c.put(inst(60, [(r * 32 + i * 2 + 4, 2.2 if i < 6 else 8, D + 24 + p, 78) for r in (0, 1) for i, p in enumerate(T7)], c.L, 76, 60, swell(8, 4)), 1.3, .9); c.put(inst(0, [(i * .5, 1.5, D + 36 + H[i // 8][(0, 2, 1, 3, 2, 1, 3, 2)[i % 8]], 44) for i in range(128)], c.L, 76, 46), .9, .9)
+    c.put(inst(47, [(b, 1, D - 2 + p, 92) for b, p in ((0, 0), (16, 0), (30, 0), (31, 0), (32, 0), (48, 0), (62, 0), (62.5, 0), (63, 0), (63.5, 0))], c.L, 76, 64), 1, .7); c.out('title', d, 4, .5)
+def roam(d):
+    c = Cue(24, 4, 92); H = ([(0, 7, 12, 14), (0, 7, 12, 15), (-4, 3, 7, 12), (-2, 5, 10, 14)] * 4 + [(3, 10, 14, 19), (-2, 5, 14, 17), (-4, 3, 12, 15), (-5, 2, 7, 11)] * 2); c.drone(73.4, .16, 3); c.put(inst(48, [(i * 4, 4.2, D + 12 + p, 50) for i, q in enumerate(H) for p in q], c.L, 92, 58, swell(8, 4)), .95, .8)
+    c.put(inst(46, [(b * 4 + q, 1, D + 24 + H[b][i % 4] + (12 if i > 3 else 0), 66) for b in range(24) for i, q in enumerate((0, .75, 1.5, 2, 2.75, 3.5))], c.L, 92, 44), 1.1, .8); c.put(inst(73, [(s + b, l, D + 36 + p, 60) for s in (16, 64) for b, l, p in ((0, 1.5, 0), (1.5, .5, 2), (2, 3, 7), (6, 1, 5), (7, 1, 3), (8, 4, 2), (14, 1, 3), (15, 1, 5), (16, 3, 7), (20, 4, 0))], c.L, 92, 74), 1.1, 1)
+    c.put(inst(45, [(b * 4 + q, .5, D + H[b][0] + (0 if q != 2.5 else 7), 74) for b in range(24) for q in (0, 1.5, 2.5)], c.L, 92, 72), 1, .4); [kick(c, b * 4 + q, .30) for b in range(8, 24) for q in (0, 2.5)]; [hat(c, b * .5, .035 if b % 2 else .05, 90, .5) for b in range(64, 192)]; c.out('roam', d, 3.4, .5)
+def neon(d):
+    c = Cue(24, 4, 104); H = [(0, 3, 7, 10), (0, 3, 7, 10), (-4, 0, 3, 7), (-2, 2, 5, 9)] * 6; c.drone(73.4, .22, 5); [arp(c, i * .25, 1, D + 24 + H[i // 16][(0, 2, 3, 1, 2, 0, 3, 2)[i % 8]] + (12 if i % 16 > 9 else 0), .55, .6 * (-1) ** i) for i in range(384) if i >= 64 or i % 2 == 0]
+    c.put(inst(50, [(i * 4, 4.2, D + 12 + p, 58) for i, q in enumerate(H) for p in q], c.L, 104, 60, swell(4, 4)), 1, .8); [bass(c, b * 4 + q, l, D - 0 + H[b][0], .8, 0, 5) for b in range(4, 24) for q, l in ((0, .9), (1.5, .4), (2.5, 1.2))]; drums(c, 24, .62, True, .8); c.put(inst(81, [(32 + r * 32 + i * 2, 2, D + 36 + p, 58) for r in (0, 1) for i, p in enumerate((7, 5, 3, 0, 2, 3, 10, 7))], c.L, 104, 70), .5, 1); c.out('neon', d, 3, .45)
+def fight(d):   # everything at once, quickly
+    c = Cue(32, 4, 172); rt = [0, 0, 0, 0, -4, -4, -2, -2, 0, 0, 3, 3, -5, -5, -4, -2] * 2; c.put(inst(48, [(b * 4 + j * .5, .4, D + 12 + rt[b] + (0, 0, 12, 0, 7, 0, 10, 12)[j], 108 if j in (0, 2, 4, 6) else 76) for b in range(32) for j in range(8)], c.L, 172, 50), .9, .25); [bass(c, b * 4 + q, l, D - 0 + rt[b], .95, 0 if b % 8 < 6 else 11.5, 13) for b in range(32) for q, l in ((0, .7), (.75, .4), (1.5, .7), (2.5, .4), (3, .9))]; drums(c, 32, .95)
+    c.put(inst(29, [(b * 4 + q, .5, D + rt[b] + p, 112) for b in range(32) for q in ((0, .5, 1.5, 2, 3) if b % 2 else (0, .75, 1.5, 2.5, 3.25)) for p in (0, 7)], c.L, 172, 80), .8, .15); c.put(inst(61, [(32 + r * 64 + i * 4, 4 if i < 6 else 8, D + 24 + p, 112) for r in (0, 1) for i, p in enumerate(T7)] + [(b * 4, .6, D + 12 + rt[b] + p, 118) for b in range(0, 32, 4) for p in (0, 7, 12)], c.L, 172, 62), 1.2, .5); [arp(c, i * .5, .8, D + 36 + rt[i // 8 % 32] + (0, 3, 7, 12, 10, 7, 3, 7)[i % 8], .5, .7 * (-1) ** i) for i in range(128, 256)]; c.out('fight', d, 2, .3, br='128k', bright=6500)
+def storm(d):   # the same hero with the ceiling off
+    c = Cue(24, 4, 150); rt = [0, 0, -4, -4, 3, 3, -2, -2] * 3; [bass(c, b * 4 + q, l, D + rt[b], 1.15, (5, 7.5, 10, 15)[(b + int(q)) % 4], 16) for b in range(24) for q, l in ((0, 1.4), (1.5, .9), (2.5, 1.4))]; drums(c, 24, 1.05, True, 1.2); c.put(inst(52, [(i * 8, 8.1, D + 24 + rt[i * 2] + p, 112) for i in range(12) for p in (0, 7, 12, 15 if rt[i * 2] in (0,) else 16)], c.L, 150, 64), 1.25, .9)
+    c.put(inst(48, [(b * 4 + j * .25, .22, D + 24 + rt[b] + (0, 7, 12, 7)[j % 4] + (12 if j > 11 else 0), 92) for b in range(24) for j in range(16)], c.L, 150, 44), .6, .35); c.put(inst(61, [(s + i * 4, 4, D + 24 + p, 122) for s in (0, 32, 64) for i, p in enumerate(T7)], c.L, 150, 70), 1.4, .7); [c.boom(b * 4, .9, 38) for b in range(0, 24, 2)]; c.out('storm', d, 3, .4, br='128k', bright=6500)
+def king(d):   # a waltz for a man with needles
+    c = Cue(32, 6, 176); rt = [0, 0, 1, 1, 0, 0, -2, -5] * 4; c.put(inst(19, [(b * 6, 6, D + 12 + rt[b] + p, 92) for b in range(32) for p in (0, 7, 12)], c.L, 176, 64), .7, .8); c.put(inst(6, [(b * 6 + j, .9, D + 24 + rt[b] + (0, 3, 7, 12, 8, 6)[j], 96) for b in range(32) for j in range(6)], c.L, 176, 40), 1.1, .4)
+    c.put(inst(48, [(b * 6 + j * .5, .4, D + 12 + rt[b] + (0, 12, 7, 0, 13, 12, 0, 12, 8, 7, 3, 1)[j], 106 if j % 3 == 0 else 72) for b in range(8, 32) for j in range(12)], c.L, 176, 84), 1, .3); [bass(c, b * 6 + q, l, D + rt[b], .9, 0 if b < 16 else 8.8, 13) for b in range(8, 32) for q, l in ((0, 1.4), (2, .8), (3, 1.4), (5, .8))]; [kick(c, b * 6 + q, .9) for b in range(32) for q in ((0, 3) if b < 8 else (0, 2.5, 3.5))]; [snare(c, b * 6 + q, .8) for b in range(8, 32) for q in (2, 5)]; [hat(c, b * .5, .07, 70, .5 * (-1) ** b) for b in range(96, 384)]
+    c.put(inst(52, [(b * 12, 12, D + 24 + p + rt[b * 2], 112) for b in range(8, 16) for p in (0, 7, 13 if b % 4 == 1 else 12, 15)], c.L, 176, 64), 1.2, .9); c.put(inst(58, [(b * 12, 5, D + rt[b * 2] + p, 118) for b in range(4, 16) for p in (0, 12)], c.L, 176, 60), 1, .4); c.out('king', d, 3, .4, br='128k', bright=6000)
+if __name__ == '__main__':
+    d = sys.argv[1]; os.makedirs(d, exist_ok=True)
+    with ProcessPoolExecutor(3) as P: [f.result() for f in [P.submit(globals()[n], d) for n in ('title', 'roam', 'neon', 'fight', 'storm', 'king')]]
