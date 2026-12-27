@@ -690,5 +690,8 @@ Used for **Stitchfall** (`titans/stitch/`). There is no graphics card on this ma
 | [huggingface/accelerate](https://github.com/huggingface/accelerate) | `b87587b` | Apache 2.0 | Downloaded. It spreads PyTorch work over graphics cards; there are none here |
 | [majidmanzarpour/threejs-game-skills](https://github.com/majidmanzarpour/threejs-game-skills) | `def2d5b` | MIT | Read, and its feel rules followed: input answered the same frame, hit stop, squared camera shake, field-of-view kicks |
 
+- Skills from the "11 skills" Short (AugmentClaude's [Racing Game Power Pack](https://augmentclaude.com/b/racing-game-power-pack)), read and followed, with the car ones left out. The effects written for Stitchfall after reading them:
+  heat haze, water caustics and light through leaves (`titans/stitch/src/69-real.js`, `10-land.js`), and a round stick dead zone with a response curve. The other effects on the list were already there.
+  Sources: the site's two graphics skills (MIT), [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0, `07bce98`) and [earshot](https://github.com/Leonxlnx/earshot) (MIT, `613c867`).
 - Cutscenes: Blender Cycles on this machine (`titans/stitch/tools/film.py`). SheepIt is a render farm that needs your own account.
 - ZeroGPU is a Hugging Face service, not a repo. Nothing was sent to it.
