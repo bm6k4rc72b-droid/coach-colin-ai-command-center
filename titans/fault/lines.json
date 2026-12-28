@@ -142,5 +142,39 @@
    "b6": "The last bottle. An English monk, six hundred years back, wrote that you reach God by a cloud of unknowing. And Heisenberg found there's a limit to what can be known about even one speck.|They weren't talking about the same thing. But they were both brave enough to stop pretending. That's all six. Have a hat.",
    "death": "You died. In that one.|Up you get. I told the others you were resting.|That didn't count. I wasn't looking.|The cat found you. She'd like it back."
   }
+ },
+ "marl": {
+  "v": "bf_alice",
+  "sp": 0.94,
+  "L": {
+   "arrive": "Somebody has come in on foot. On foot!|Over here, by the big wick, if you please.",
+   "met": "Pick a lamp. It does have to be yours.",
+   "gate": "That was his bell stopping. I heard it from here.|The gate is open. Mind the bridge, it is a long way down and nobody has measured it.",
+   "stars": "There they are. All three.|I am not crying, it is the soot."
+  }
+ },
+ "tam": {
+  "v": "am_liam",
+  "sp": 1.0,
+  "L": {
+   "fly": "Clear of the doors, then nose up and burn.|The bells are above the blue. You cannot miss them, they are the only ugly things up there.",
+   "won": "Was that the Abbess? Was that really the Abbess?|There are three bells still up. I have fuelled everything."
+  }
+ },
+ "tallow": {
+  "v": "bm_daniel",
+  "sp": 0.8,
+  "L": {
+   "hi": "Another little light. Hold still.|This will only take a moment.",
+   "half": "Drip. Drip. Drip."
+  }
+ },
+ "noct": {
+  "v": "bf_lily",
+  "sp": 0.86,
+  "L": {
+   "hi": "Do you know how loud they are, the stars? All night, every night.|I have given this city the first quiet it ever had.",
+   "half": "Then I will put you out myself."
+  }
  }
 }

@@ -709,4 +709,4 @@ renders them. Install: clone it and run `sh tools/install.sh`; that puts `bob` i
 
 - `bob spec` prints the language. `bob eval kit.pipe` checks, `--out x.glb` exports, `--render x.png` draws.
 - `titans/tools/bob/kit.py out.bin kit.pipe` turns a script into a model pack for the games; `sheet.py` draws every model of a kit in one picture.
-- Kits: `saltmere.pipe` (Marrowfen's shops and streets).
+- Kits: `saltmere.pipe` (Marrowfen's shops and streets), `cinderquay.pipe` (Faultborn's space port: buildings, hangar, four starfighters, hilts).

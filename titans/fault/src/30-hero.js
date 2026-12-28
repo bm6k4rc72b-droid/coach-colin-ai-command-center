@@ -33,10 +33,10 @@ function lockTick(dt) {
   if (hit.Tab) { if (lock) { lock = null; SFX.ui(); } else setLock(best(110, -.2)); } if (hit.KeyZ) lock ? lockNext(1) : setLock(best(110, -.2)); if (lock) { flick = flick * exp(-dt * 9) + mouse.dx; if (abs(flick) > 170 && G.t - flT > .4) { flT = G.t; lockNext(flick > 0 ? 1 : -1); flick = 0; } if (me.whl) lockNext(me.whl); } else flick = 0; me.whl = 0;
   if (lock && (!lock.on || dist3(lock.pos, me.pos) > 170)) { const d = lock.on; lock = null; if (!d) { const n = best(34, -1); n && setLock(n); } } if (lock) { const D = dist3(lock.pos, me.pos) - (lock.big || 0); cal = min(1, cal + dt * (1 + got('calib')) / (.7 + D * .012)); if (cal >= 1 && !calS) { calS = 1; SFX.calib(); } }
 }
-function gain(k, n) { me[k] = clamp(me[k] + n, 0, k === 'hp' ? me.max : k === 'heat' ? heatMax() : 100); } const heatMax = () => 100 + got('heat');
+function gain(k, n) { if (RL && RL.soul) return; me[k] = clamp(me[k] + n, 0, k === 'hp' ? me.max : k === 'heat' ? heatMax() : 100); } const heatMax = () => 100 + got('heat');
 function heal(n, quiet) { const h = me.hp; gain('hp', n * (1 + got('mend'))); const d = me.hp - h; if (d > .9 && !quiet) { num({ pos: me.pos, cy: 1.9 }, d, { heal: 1 }); burst(chestOf(me), 8, { c: [.5, 1.7, 1.6], sp: 1.4, vy: 2.4, l: .9, s: .09, g: -1, r: .6 }); } return d; }
 // ---- taking a hit
-function hurtMe(d, from, o = {}) {
+function hurtMe(d, from, o = {}) { if (RL && RL.soul) return soulHurt(d, from, o);
   if (me.st === 'dead' || clash || G.mode !== 'play' || me.st === 'wake') return false; const m = o.m, melee = !!m && !o.beam;
   if (me.st === 'slip' && me.t < .24 + got('thinw') && !me.thinD) { me.thinD = 1; me.thin = 1.25 + got('thin'); SFX.thin(); pOut.uniforms.sat.value = .45; flourish('Thin second', 1); gain('heat', 12); wave(chestOf(me), .6); return false; } if (me.inv > 0) return false;
   if (me.guard && (melee || o.shot) && G.t - me.gt < .19 + got('parryw')) return parried(m, from, o); const gu = me.guard && me.heat > 0; if (gu) { d *= .22 / (1 + got('guard')); wardH && wardH.hitAt(from); gain('heat', -d * 1.6 / (1 + got('guardc'))); SFX.block(); const p = rook.tip().lerp(chestOf(me), .5); burst(p, 10, { c: STEEL, sp: 6, l: .35, s: .06, g: 9 }); if (m && got('thorns')) m.hurt(got('thorns'), {}); if (o.beam && m && m.beam && !m.boss) { startClash(m); return true; } }
@@ -52,7 +52,7 @@ function dieMe() { go('dead'); rook.play('fall', .9); rook.act.stay = 1; me.fly 
 function dropHeld() { if (held) { held.b.setBodyType(RAPIER.RigidBodyType.Dynamic, true); held.hold = 0; held = null; } }
 const dirIn = () => { const x = (key.KeyD ? 1 : 0) - (key.KeyA ? 1 : 0) + stick.x, z = (key.KeyW ? 1 : 0) - (key.KeyS ? 1 : 0) + stick.y, l = max(1, hypot(x, z)); return [x / l, z / l]; };
 // ---- every frame
-function heroTick(dt) { if (ride && me.st !== 'dead') return rideTick(dt);
+function heroTick(dt) { if (ride && me.st !== 'dead') return rideTick(dt); if (RL && RL.soul) return soulTick(dt);
   const [ix, iz] = dirIn(), F = camF(), RT = V3(-cos(cam.yaw), 0, sin(cam.yaw)), mv = hypot(ix, iz) > .1, g = FL(me.pos.x, me.pos.z, me.pos.y + .3), up = me.pos.y - g, hv = key.KeyK || key.M2; me.t += dt; for (const k of ['inv', 'skin', 'vow', 'rip', 'thin', 'hang']) me[k] = max(0, (me[k] || 0) - dt); if (up < .1) me.slips = 0; me.slipC = max(0, (me.slipC || 0) - dt); me.calm = (me.calm || 0) + dt;
   if (hit.KeyC) me.gt = G.t; me.guard = !!key.KeyC && !me.fly && (free() || me.st === 'idle') && !beam; if (me.st !== 'dead') { if (me.calm > 6) gain('hp', dt * 3); gain('hp', dt * got('regen')); } gain('heat', dt * (beam || me.st === 'charge' ? 0 : me.boost ? 5 : 13 + got('heatr'))); if (me.st === 'dead') { me.v.y -= 24 * dt; me.pos.y = max(g, me.pos.y + me.v.y * dt); if (me.t > 3) revive(); return pose(dt, 0); }
   if (me.brk > 0) { me.brk -= dt / (14 + got('brkt')); me.strain = max(0, me.brk * 100); if (me.brk <= 0) { me.brk = 0; me.strain = 0; SFX.calm(); say2('The flint folds shut.'); } } lockTick(dt); styleTick(dt);

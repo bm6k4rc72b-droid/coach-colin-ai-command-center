@@ -21,9 +21,9 @@ function leaveRealm() { if (!RL) return; looseEnds(); hush1(); rideOff(1); if (R
 function goHome() { through('Back to the ice', () => { const p = MIDS.p; leaveRealm(); put(p[0], p[1], PI / 2); landTick(me.pos, true); save(); toast('Midgard', 'It is as cold as you left it'); }); }
 // ---- standing on things and walking into them, elsewhere
 const DN = 240, dcell = (x, z) => { const i = floor(x / 4) + DN / 2, j = floor(z / 4) + DN / 2; return i < 0 || j < 0 || i >= DN || j >= DN ? 0 : RL.G[j * DN + i]; };
-function rWall(x, y, z, r = 0) { if (!RL.dun) return 0; return dcell(x, z) !== 1 || r && (dcell(x - r, z) !== 1 || dcell(x + r, z) !== 1 || dcell(x, z - r) !== 1 || dcell(x, z + r) !== 1) ? 1 : 0; }
+function rWall(x, y, z, r = 0) { if (RL.soul) return qWall(x, y, z, r); if (!RL.dun) return 0; return dcell(x, z) !== 1 || r && (dcell(x - r, z) !== 1 || dcell(x + r, z) !== 1 || dcell(x, z - r) !== 1 || dcell(x, z + r) !== 1) ? 1 : 0; }
 function rFloor(x, z, y) { let g = HW(x, z); for (const p of RL.plats) { if (p.on && !p.on()) continue; const dx = x - p.x, dz = z - p.z, u = dx * cos(p.a) - dz * sin(p.a), v = dx * sin(p.a) + dz * cos(p.a); if (abs(u) > p.w || abs(v) > p.l) continue; const t = typeof p.y === 'function' ? p.y(u, v) : p.y; if (y > t - (RL.dun ? .9 : 2.4) && t > g) g = t; } return g; }
-function rPush(p, r) {
+function rPush(p, r) { if (RL.soul) return qPush(p, r);
   if (!RL.dun) return null; let h = null; r += .5; const ci = floor(p.x / 4), cj = floor(p.z / 4); for (let j = cj - 1; j <= cj + 1; j++) for (let i = ci - 1; i <= ci + 1; i++) { if (dcell(i * 4 + 2, j * 4 + 2) === 1) continue; const x0 = i * 4, z0 = j * 4, cx = clamp(p.x, x0, x0 + 4), cz = clamp(p.z, z0, z0 + 4), dx = p.x - cx, dz = p.z - cz, d = hypot(dx, dz); if (d > 1e-4) { if (d < r) { p.x += dx / d * (r - d); p.z += dz / d * (r - d); h = WHIT; } } else { const L = [[p.x - x0, -1, 0], [x0 + 4 - p.x, 1, 0], [p.z - z0, 0, -1], [z0 + 4 - p.z, 0, 1]].filter(q => dcell(i * 4 + 2 + q[1] * 4, j * 4 + 2 + q[2] * 4) === 1).sort((a, b) => a[0] - b[0])[0]; if (L) { p.x += L[1] * (L[0] + r); p.z += L[2] * (L[0] + r); h = WHIT; } } } return h;
 }
 // put what THINGS holds into the scene, a few hundred metres at a time
