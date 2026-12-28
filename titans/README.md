@@ -145,11 +145,13 @@ The High Moorings' fliers, ship, bells and chain are modelled in `tools/sky.py`:
 
 ## Marrowfen
 
-An original survival horror game (`marrow/`), live at `/marrowfen/`. A Warden from the Office of Closures crosses a drowned fen to sign that a de-extinction reserve is empty. It is not.
+An original open-world survival horror game (`marrow/`), live at `/marrowfen/`. A Warden from the Office of Closures comes to sign that a drowned town is empty. Guns only: the old blade code stays in the file, switched off by `GO` in `40-warden.js`.
 
-- **Place**: fourteen joined rooms in `10-place.js` and `14-dress.js`, drawn from one stone material with twelve scanned surfaces, wet mirror floors and blood that stays where it fell. `16-light.js` burns a few of many written-down lamps at a time, and holds the torch, rain, lightning and blackouts.
-- **Animals** (`30-beast.js`, modelled by `tools/marrow.py`): the Lathe hunts in packs and stops when lit; the Hanger waits on the ceiling; the Knell has no eyes and hunts by sound; the Matron is the boss. The Sewn (`32-sewn.js`) get up again unless a blade cuts the thread.
-- **Warden** (`40-warden.js`): a four-cut chain, a held heavy, guard, parry and riposte, dodge, three sidearms and close shoulder camera. The killing cut slices the animal along the blade's own path with the cutter from Faultborn.
-- **Frights** (`50-dread.js`): scripted once each, plus a tension level that drives flicker, heartbeat, sounds behind you and the score.
-- **Sound**: `marrow/tools/sounds.py` synthesises every animal; `score.py` writes the five cues; `voices.py` records the Tannoy and the Warden. A few stone, steel and door recordings are shared with Ombra and Rimebrand.
-- Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | beasts | frights | route | walk | save | sound. The built page is not kept in git; Pages builds it.
+- **World** (`08-map.js`, `18-reach.js`, `20-town.js`): Lantern Yard, the ruined town of Saltmere (over twenty buildings to go into and search), cottages, a raiders' yard, the causeway and the abbey reserve, streamed in chunks. The generator, bells, jukebox, projector, radio mast and lamps all work; lamps are save points and fast travel.
+- **Loot and levels** (`42-arms.js`, `46-folk.js`): fifteen kinds of gun rolled in five rarities with their own effects and names, outfits, perks, two shops and a bench. Every hit shows its number.
+- **People**: five who can join you, two at a time, with their own jobs; two traders. Bodies come from `tools/humans` (MPFB2 shapes, clothes draped in Blender, Humanoit's haircut, iris and pore code) and are lit by `shared/36-human.js`.
+- **Down below**: the Sump, the Counting House and the Kennels, each with a key, a locked hall, a keeper and a strong case.
+- **Furniture**: `tools/bob/saltmere.pipe` is a [Bob](https://github.com/Bndrwe/bob) script; `tools/bob/kit.py` builds it, bakes the shade and writes `assets/marrow-bob.bin`; `tools/bob/sheet.py` draws a picture of a whole kit.
+- **Animals** (`30-beast.js`), **the Sewn** (`32-sewn.js`) and **raiders** (`44-hand.js`); **frights** and the abbey story in `50-dread.js`.
+- **Sound**: `marrow/tools/sounds.py` synthesises every animal; `score.py` writes the cues; `voices.py` records the lines. Gun, stone, steel and door recordings are shared with Ombra and Rimebrand.
+- Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | loot | crew | dungeons | world | beasts | frights | route | walk | save | sound. The built page is not kept in git; Pages builds it.
