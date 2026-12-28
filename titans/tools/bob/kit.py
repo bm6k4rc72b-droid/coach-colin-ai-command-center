@@ -1,4 +1,5 @@
 # Turn Bob scripts (github.com/Bndrwe/bob, MIT) into a model pack for the games: python kit.py out.bin kit.pipe [longest edge in metres, .5]
+# Models over fourteen metres are split more coarsely, in step with their size.
 # A part called booth__seat belongs to the model "booth". Bob builds it as clean closed solids; this splits long faces, works out how much sky each point sees, rubs the corners bright and writes the pack.
 # Needs bpy (for its ray caster) and numpy. The material's name picks the shader: cloth_ and leather_ weave, gold_ carved gold, stone_ veined marble, glow_ light, leaf_ sways.
 import sys, os, json, struct, subprocess, tempfile, numpy as np
@@ -9,7 +10,7 @@ if r.returncode: sys.exit(1)
 b = open(glb, 'rb').read(); os.unlink(glb); n = struct.unpack('<I', b[12:16])[0]; G = json.loads(b[20:20 + n]); B = b[28 + n:]
 def acc(i):
     a = G['accessors'][i]; v = G['bufferViews'][a['bufferView']]; T = {5126: '<f4', 5123: '<u2', 5125: '<u4', 5121: 'u1'}[a['componentType']]; w = dict(SCALAR=1, VEC2=2, VEC3=3, VEC4=4)[a['type']]; return np.frombuffer(B, T, a['count'] * w, v.get('byteOffset', 0) + a.get('byteOffset', 0)).reshape(-1, w)
-def split(v, n, f):   # halve every edge longer than LONG until none is
+def split(v, n, f, LONG):   # halve every edge longer than LONG until none is
     for _ in range(9):
         E = np.sort(np.concatenate([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), 1); U, J = np.unique(E, axis=0, return_inverse=True); J = J.reshape(3, -1).T; long = np.linalg.norm(v[U[:, 0]] - v[U[:, 1]], axis=1) > LONG
         if not long.any(): break
@@ -36,7 +37,7 @@ def walk(i, M):
 for i in G['scenes'][G.get('scene', 0)]['nodes']: walk(i, np.eye(4))
 R = np.random.default_rng(4); D = R.normal(size=(40, 3)); D /= np.linalg.norm(D, axis=1, keepdims=True); PACK = {}; total = 0
 for k, L in SET.items():
-    P = [split(*x[:3]) for x in L]; V = np.concatenate([p[0] for p in P]); o = np.cumsum([0] + [len(p[0]) for p in P]); F = np.concatenate([p[2] + s for p, s in zip(P, o)]); N = np.concatenate([p[1] for p in P]); T = BVHTree.FromPolygons(V.tolist(), F.tolist()); size = np.ptp(V, 0).max(); far = min(1.6, max(.12, size * .45)); low = V[:, 1].min(); see = {}; S = np.zeros(len(V))
+    big = np.ptp(np.concatenate([x[0] for x in L]), 0).max(); P = [split(*x[:3], LONG * max(1, big / 14)) for x in L]; V = np.concatenate([p[0] for p in P]); o = np.cumsum([0] + [len(p[0]) for p in P]); F = np.concatenate([p[2] + s for p, s in zip(P, o)]); N = np.concatenate([p[1] for p in P]); T = BVHTree.FromPolygons(V.tolist(), F.tolist()); size = np.ptp(V, 0).max(); far = min(1.6, max(.12, size * .45)); low = V[:, 1].min(); see = {}; S = np.zeros(len(V))
     for i, (p, w) in enumerate(zip(V, N)):
         q = tuple(np.round(np.concatenate([p, w * .5]), 3))
         if q not in see:
