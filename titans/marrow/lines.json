@@ -62,5 +62,93 @@
  "w9": [
   "w",
   "All right. All right. Breathe."
+ ],
+ "co_hi": [
+  "corin",
+  "You're the one Closures sent. You're late. Everybody they send is late."
+ ],
+ "co_go": [
+  "corin",
+  "Right behind you."
+ ],
+ "co_hold": [
+  "corin",
+  "I'll hold this spot."
+ ],
+ "in_hi": [
+  "ines",
+  "Don't touch the door handle. Sorry. You're not one of them. Good."
+ ],
+ "in_go": [
+  "ines",
+  "Lead on. I've got the bag."
+ ],
+ "in_hold": [
+  "ines",
+  "I'll stay put. Shout if you're bleeding."
+ ],
+ "do_hi": [
+  "dot",
+  "You took your time. I had that lock open an hour ago, I was waiting for them to be asleep."
+ ],
+ "do_go": [
+  "dot",
+  "Go on then. I'm coming."
+ ],
+ "do_hold": [
+  "dot",
+  "Fine. I'll be here, picking something."
+ ],
+ "ba_hi": [
+  "bastian",
+  "That's close enough. Say something. All right. They never manage a full sentence."
+ ],
+ "ba_go": [
+  "bastian",
+  "Moving with you."
+ ],
+ "ba_hold": [
+  "bastian",
+  "Nothing gets past me here."
+ ],
+ "he_hi": [
+  "hettie",
+  "If you've come for the ferry, you're standing on what's left of it."
+ ],
+ "he_go": [
+  "hettie",
+  "Aye. Let's be going."
+ ],
+ "he_hold": [
+  "hettie",
+  "I'll mind the place."
+ ],
+ "c_ines2": [
+  "ines",
+  "Hold still. There. You'll keep."
+ ],
+ "ma_hi": [
+  "maud",
+  "Stand under the lamp so I can see you. Good. Now you're on the list."
+ ],
+ "ma_lt": [
+  "maud",
+  "The lights are on in Saltmere. Oh, look at that. Now hold it, because everything else can see them too."
+ ],
+ "qu_hi": [
+  "quill",
+  "Bring me anything that shoots, or anything that used to."
+ ],
+ "r_mast": [
+  "radio",
+  "Marrow mast, receiving. We count four other lamps along the coast. You are not the last. Repeat, you are not the last."
+ ],
+ "r_watch": [
+  "radio",
+  "Night turn, all units. The vault, the pump house, the west fields. That is where they are going down. Do not follow them down."
+ ],
+ "w10": [
+  "w",
+  "One hundred and eighteen closures. Never one that shot back."
  ]
 }
