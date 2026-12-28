@@ -1,6 +1,6 @@
 // The open country: ground, water, streets, houses you can walk into, and how a body, a shot or a camera meets all of it.
 const CHS = new Map(), CSZ = 64, chunkAt = (x, z) => { const i = floor(x / CSZ), j = floor(z / CSZ), k = i + ',' + j; let c = CHS.get(k); if (!c) CHS.set(k, c = { P: new Pile(), F: [], x: (i + .5) * CSZ, z: (j + .5) * CSZ }); return c; };
-const fixR = (geo, x, y, z, ry = 0, s = 1, o = {}) => chunkAt(x, z).F.push([geo, x, y, z, ry, s, o]), put_ = (rk, ...a) => rk === 'reach' ? fixR(...a) : fix(rk, ...a);
+const fixR = (geo, x, y, z, ry = 0, s = 1, o = {}) => chunkAt(x, z).F.push([homely(geo), x, y, z, ry, s, o]), put_ = (rk, ...a) => rk === 'reach' ? fixR(...a) : fix(rk, ...a);
 const block_ = (x, z, hx, hz, y1 = 1, o = {}) => { const s = { x, z, ry: 0, hx, hz, y0: 0, y1, ...o }; ROOMS.reach.solid.push(s); return s; }, post_ = (x, z, r, y1 = 3) => { const s = { x, z, r, y0: 0, y1 }; ROOMS.reach.solid.push(s); return s; };
 const LITW = [[], []], litPane = (ax, at, s, u0, u1, y0, y1, c, pw) => { const e = at + s * .02, q = ax === 'z' ? [[u0, y0, e], [u1, y0, e], [u1, y1, e], [u0, y1, e]] : [[e, y0, u0], [e, y0, u1], [e, y1, u1], [e, y1, u0]]; LITW[pw ? 1 : 0].push([q, c]); };
 // ---- a front with windows in it. ax: which way it faces, s: which side is outdoors

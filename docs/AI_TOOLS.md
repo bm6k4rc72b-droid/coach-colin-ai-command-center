@@ -695,3 +695,18 @@ Used for **Stitchfall** (`titans/stitch/`). There is no graphics card on this ma
   Sources: the site's two graphics skills (MIT), [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills) (Apache 2.0, `07bce98`) and [earshot](https://github.com/Leonxlnx/earshot) (MIT, `613c867`).
 - Cutscenes: Blender Cycles on this machine (`titans/stitch/tools/film.py`). SheepIt is a render farm that needs your own account.
 - ZeroGPU is a Hugging Face service, not a repo. Nothing was sent to it.
+
+## Humanoit
+
+[azakhary/humanoit](https://github.com/azakhary/humanoit) (MIT): a browser editor for realistic people. Installed at `/home/user/azakhary/humanoit`;
+`npm run test:public` passes. Its own base people download from Epic only after a person accepts the MetaHuman terms, so that step was not run.
+The games use its haircut, iris and pore code on free MPFB2 bodies instead: `titans/tools/humans/`.
+
+## Bob
+
+[Bndrwe/bob](https://github.com/Bndrwe/bob) (MIT): one small program that builds 3D models from a short script, checks they are closed solids, and
+renders them. Install: clone it and run `sh tools/install.sh`; that puts `bob` in `~/.local/bin` and a `bob` skill in `~/.claude/skills`.
+
+- `bob spec` prints the language. `bob eval kit.pipe` checks, `--out x.glb` exports, `--render x.png` draws.
+- `titans/tools/bob/kit.py out.bin kit.pipe` turns a script into a model pack for the games; `sheet.py` draws every model of a kit in one picture.
+- Kits: `saltmere.pipe` (Marrowfen's shops and streets).

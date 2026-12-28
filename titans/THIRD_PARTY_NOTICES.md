@@ -95,8 +95,10 @@ Shapes in `assets/*-idols.bin` were reconstructed with [TripoSR](https://github.
 
 ## Marrowfen
 
-- Surfaces in `marrow/assets/tex/` are packed from [Poly Haven](https://polyhaven.com), CC0: castle_wall_slates, monastery_stone_floor, patterned_cobblestone, damaged_plaster, dirty_concrete, long_white_tiles, interior_tiles, green_metal_rust, dark_wooden_planks, brown_mud_leaves_01, church_bricks_03, medieval_blocks_05.
+- Surfaces in `marrow/assets/tex/` are packed from [Poly Haven](https://polyhaven.com), CC0: castle_wall_slates, monastery_stone_floor, patterned_cobblestone, damaged_plaster, dirty_concrete, long_white_tiles, interior_tiles, green_metal_rust, dark_wooden_planks, brown_mud_leaves_01, church_bricks_03, medieval_blocks_05, asphalt_02, corrugated_iron_02, grey_plaster_03.
 - Spoken lines in `marrow/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices.
+- People (`assets/human/`, made by `tools/humans/`): shapes from [MPFB2](https://github.com/makehumancommunity/mpfb2), whose output is CC0. Haircuts, irises and skin pores use code adapted from [Humanoit](https://github.com/azakhary/humanoit) (MIT, (c) its authors) and its micro-normal picture (Apache-2.0). No MetaHuman mesh or texture is used.
+- Furniture and street kit (`assets/marrow-bob.bin`) is original, built with [Bob](https://github.com/Bndrwe/bob) (MIT); Bob itself is not included.
 - The score in `marrow/assets/mus/` is played by [FluidSynth](https://www.fluidsynth.org) with the MuseScore General sound bank (MIT).
 - Type: Instrument Serif and Pathway Extreme (SIL Open Font License 1.1).
 

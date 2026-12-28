@@ -47,10 +47,12 @@ class Man:
             for S in 'LR': a, e = s.P[b + S], s.P[c + S]; s.t[b + S] = ((s.SB - a) @ (e - a)) / ((e - a) @ (e - a))
     def dom(s, *b): return np.isin(s.D, [B_.index(q) for q in b])
     def region(s, m): k = [i for i, q in enumerate(s.F) if m[q].all()]; s.uv = [UVB[i] for i in k]; return [list(s.F[i]) for i in k]
-    def weights(s, v, rigid=None):
+    def weights(s, v, rigid=None, coat=0):
         if rigid: w = np.zeros((len(v), len(B_))); w[:, B_.index(rigid)] = 1; return w
-        r = np.zeros((len(v), len(B_)))
-        for i, p in enumerate(v): n = s.kd.find_n(p, 5); k = np.array([1 / (d + 1e-3) for _, _, d in n]); r[i] = (s.W[[j for _, j, _ in n]] * (k / k.sum())[:, None]).sum(0)
+        r = np.zeros((len(v), len(B_))); kd = s.kd
+        if coat:   # a coat's tail follows the hips and legs, never the hand that happens to hang beside it
+            u = np.where(~s.dom(*[b + S for b in ('ua', 'fa', 'hd') for S in 'LR']) & (s.W[:, [B_.index(b + S) for b in ('ua', 'fa', 'hd') for S in 'LR']].sum(1) < .02))[0]; kd = KDTree(len(u)); [kd.insert(s.SB[i], int(i)) for i in u]; kd.balance()
+        for i, p in enumerate(v): n = kd.find_n(p, 5); k = np.array([1 / (d + 1e-3) for _, _, d in n]); r[i] = (s.W[[j for _, j, _ in n]] * (k / k.sum())[:, None]).sum(0)
         return r
     def shell(s, m, off, smooth=2, sub=0):
         f = s.region(m); u = np.unique(np.concatenate(f)); ix = -np.ones(NB, int); ix[u] = range(len(u)); v = s.SB[u].copy(); f = [[int(ix[e]) for e in q] for q in f]; v = lap(v, f, smooth, .5) if smooth else v; n = normals(v, f); o = off(s.SB[u]) if callable(off) else off; v = v + n * (np.asarray(o) if np.ndim(o) else np.full(len(v), o))[:, None]
@@ -73,7 +75,7 @@ class Man:
     def add(s, v, f, mat, n=None, bind=None, dens=1., uv=None, **k):   # keep the fine mesh for the normal map, and a thinner one for the game
         v = np.asarray(v, float); hv, hf = v, f; T = len(tris(f))
         if n and T > n: r = mod(v, f, ('TRIANGULATE', {}), ('DECIMATE', dict(ratio=n / T)), uv=uv); v, f = r[:2]; uv = r[2] if uv is not None else None
-        s.parts.append(dict(v=v, f=f, hv=hv, hf=hf, mat=mat, bind=bind, dens=dens, uv=uv, k=k, w=s.weights(v, bind if isinstance(bind, str) else None))); return s.parts[-1]
+        s.parts.append(dict(v=v, f=f, hv=hv, hf=hf, mat=mat, bind=bind, dens=dens, uv=uv, k=k, w=s.weights(v, bind if isinstance(bind, str) else None, k.get('coat', 0)))); return s.parts[-1]
     # ---- clothes
     def hemmed(s, v, f, t=.004):   # give every open edge a turned-in lip so cloth has a thickness
         n = normals(v, f); r = rim(f); m = len(v); e = sorted({a for q in r for a in q}); ix = {a: m + i for i, a in enumerate(e)}; e = np.array(e); c = np.array(v); o = {}

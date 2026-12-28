@@ -79,7 +79,8 @@ function stoneMat() {
 }
 const ROOMW = [];
 // ---- set dressing: each room's still things are welded into one mesh
-const FIXED = {}, THINGS = []; const fix = (rk, geo, x, y, z, ry = 0, s = 1, o = {}) => (FIXED[rk] ||= []).push([geo, x, y, z, ry, s, o]);
+const HOUSE = { h_sofa: [[.34, .13, .10], [.42, .34, .22]], h_chair: [[.30, .15, .10], [.30, .25, .18]], h_table: [[.30, .24, .16], [.55, .50, .42]], h_desk: [[.12, .20, .15], [.30, .10, .08]] }; function homely(g) { return HOUSE[g] ? dyed(g, ...HOUSE[g]) : g; }   // the shared furniture comes in marker colours: this is the cloth and wood it gets here
+const FIXED = {}, THINGS = []; const fix = (rk, geo, x, y, z, ry = 0, s = 1, o = {}) => (FIXED[rk] ||= []).push([homely(geo), x, y, z, ry, s, o]);
 function weld(L) {
   let n = 0, t = 0; for (const [g] of L) { n += GEO[g].attributes.position.count; t += GEO[g].index.count; } const p = new Float32Array(n * 3), q = new Float32Array(n * 3), c = new Float32Array(n * 3), a = new Float32Array(n * 4), I = new Uint32Array(t); let o = 0, k = 0; const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(0, 0, 0, 'YXZ'), S = V3(), v = V3();
   for (const [g, x, y, z, ry, s, op] of L) { const G1 = GEO[g], A = G1.attributes, m = A.position.count; E.set(op.rx || 0, ry, op.rz || 0); Q.setFromEuler(E); Array.isArray(s) ? S.set(...s) : S.setScalar(s); M.compose(V3(x, y, z), Q, S); for (let i = 0; i < m; i++) { v.fromBufferAttribute(A.position, i).applyMatrix4(M).toArray(p, (o + i) * 3); v.fromBufferAttribute(A.normal, i).divide(S).applyQuaternion(Q).normalize().toArray(q, (o + i) * 3); for (let j = 0; j < 3; j++) c[(o + i) * 3 + j] = A.color.getComponent(i, j); for (let j = 0; j < 4; j++) a[(o + i) * 4 + j] = A.aM.getComponent(i, j); if (op.dark) a[(o + i) * 4 + 2] *= op.dark; } const J = G1.index.array; for (let i = 0; i < J.length; i++) I[k + i] = J[i] + o; k += J.length; o += m; }
