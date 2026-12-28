@@ -8,13 +8,6 @@ const PPL = {
   maud: { n: 'Maud Fenn', role: 'Keeps the yard', body: 'h_maud', x: -14.8, z: -441, ry: PI / 2, home: 1, shop: 'maud', hi: 'ma_hi', lore: ['Nobody voted for her. Nobody else had a list.'] },
   quill: { n: 'Quill', role: 'Gunsmith', body: 'h_quill', x: 14.8, z: -441, ry: -PI / 2, home: 1, shop: 'quill', hi: 'qu_hi', lore: ['Has every thumb he started with, which in his trade is a reference.'] },
 };
-Object.assign(NOTES, {
-  sump: ['Sump log', 'Level is up again. It is not water, or not only.\n\nThe big one has hung a line across the turbine hall. It does not eat what it catches. It keeps it.\n\nThe wheel for the hall door is in the valve room. Do not turn it.'],
-  shift: ['Night shift rota', 'Pell. Marsh. Okoro (off sick). Dunn.\n\nUnderneath, in pencil: we can hear Dunn in the wall. He is still on shift.'],
-  vault: ['Notice to depositors', 'Saltmere Savings regrets that boxes cannot be opened until further notice.\n\nPersons calling themselves the new management are not the management.\n\nThe strongroom key has been put somewhere sensible, which is to say in the ledgers, under L.'],
-  kennel: ['Keeper\'s book', 'The Bishop would not settle. No eyes, so the dark is nothing to it. It learned our boots.\n\nMoved it to the ring. Changed my boots. It learned those.\n\nCollar is in Surgery if you are fool enough.'],
-});
-Object.assign(LOCKS, { valve: ['The valve has no wheel on it', 'There should be one in the valve room.'], ledger: ['The strongroom takes a small flat key', 'Ledgers might be the place to look.'], collar: ['A tag reader, blinking', 'A keeper\'s collar would open it.'], bossS: ['Something is holding it shut', ''], bossV: ['Locked down', ''], bossK: ['Locked down', ''] }); Object.assign(KEYFOR, { valve: 'valve', ledger: 'ledger', collar: 'collar' });
 // ---- what you find
 let LOOTQ = [], DROPS = []; const cnt = (k, n = 1) => SAV.cnt[k] = (SAV.cnt[k] || 0) + n;
 function loot(n, r = 0, sub = '') { LOOTN++; const e = document.createElement('li'); e.style.setProperty('--c', RARE[r][1]); e.innerHTML = `<b>${esc(n)}</b>${sub ? `<span>${esc(sub)}</span>` : ''}`; $('#loot').prepend(e); LOOTQ.push({ e, t: r > 1 ? 6 : 3.6 }); while ($('#loot').children.length > 5) $('#loot').lastChild.remove(); if (r > 1) { SFX.take(); tone(660, .5, .05, { to: 990, rev: 1 }); } } let LOOTN = 0;

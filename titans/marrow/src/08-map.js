@@ -30,7 +30,7 @@ const PLACES = {
 };
 const BLD = []; { const R = seeded(77); BCOL.forEach(([x0, x1], c) => BROW.forEach(([z0, z1], r) => {
   if (c === 1 && r === 2) return;   // the market square
-  if (c === 2 && r === 3) { BLD.push({ id: 'church', x0: 16, x1: 32, z0: -250, z1: -222, t: 'church', n: 'St Brannock\'s', open: 1, fh: 9, fl: 1, sk: 'ashlar', dz: -1 }); return; }
+  if (c === 2 && r === 3) { BLD.push({ id: 'church', x0: 16, x1: 32, z0: -250, z1: -222, t: 'church', n: 'St Brannock\'s', open: 1, fh: 9, fl: 1, sk: 'ashlar', dz: -1, dx: 1, ruin: 0, seed: 3 }); return; }
   const half = r === 0, a = 2.6, X = [[x0 + a, (x0 + x1) / 2 - 1.3], [(x0 + x1) / 2 + 1.3, x1 - a]], Z = half ? [[z0 + a, z1 - a]] : [[z0 + a, (z0 + z1) / 2 - 1.5], [(z0 + z1) / 2 + 1.5, z1 - a]];
   Z.forEach(([c0, c1], j) => X.forEach(([a0, a1], i) => { const id = [c, r, half ? 2 + i : j * 2 + i].join(), P = PLACES[id], cut = P ? 0 : R() * 3; const b = { id, x0: a0 + (i ? 0 : cut), x1: a1 - (i ? cut : 0), z0: c0, z1: c1, dz: half ? 1 : j ? 1 : -1, dx: i ? 1 : -1, fl: P ? 2 + floor(R() * 2) : 2 + floor(R() * 5), sk: SKINS[floor(R() * SKINS.length)], ruin: R(), seed: floor(R() * 1e6), fh: 3.5 }; if (P) Object.assign(b, P, { open: 1, fl: P.t === 'cinema' ? 3 : b.fl, ruin: P.t === 'flats' ? 1 : .1 }); else if (R() < .1) b.fl = 1; BLD.push(b); }));
 })); }

@@ -3,7 +3,7 @@
 import sys, os, json, gzip, struct, io, pickle, time; sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); sys.dont_write_bytecode = True
 import numpy as np, colorsys; from PIL import Image; from cast import CAST; from cloth import *; import fits
 NAME, PEOPLE, HAIR, HUM, OUT = sys.argv[1:6]; CACHE = sys.argv[6] if len(sys.argv) > 6 else None; C_ = CAST[NAME]; Z = np.load(PEOPLE); T0 = time.time(); say = lambda *a: print(NAME, '%.1fs' % (time.time() - T0), *a, flush=True); R0 = np.random.default_rng(sum(map(ord, NAME)))
-TALL = dict(warden=1.80, bastian=1.93, ines=1.71, dot=1.63, corin=1.84, hettie=1.69, maud=1.63, quill=1.75, raid1=1.83, raid2=1.74)[NAME]; SIZE = int(os.environ.get('HUMSZ', 2048))
+TALL = dict(warden=1.80, bastian=1.93, ines=1.71, dot=1.63, corin=1.84, hettie=1.69, maud=1.63, quill=1.75, raid1=1.83, raid2=1.74, lost1=1.78, lost2=1.68, lost3=1.79)[NAME]; SIZE = int(os.environ.get('HUMSZ', 2048))
 srgb = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055); lin = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4); hexl = lambda h: lin(np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)]) / 255.)
 m = Man(Z['p_' + NAME].astype(float), TALL); BV_ = PE['BV'] * .1; F_, UVS = Z['faces'], Z['uvs']; _k = {tuple(sorted(f)): (f.tolist(), u) for f, u in zip(F_, UVS) if f.max() < NB}; UVB.update({i: np.array([_k[tuple(sorted(q))][1][_k[tuple(sorted(q))][0].index(e)] for e in q]) for i, q in enumerate(PE['BODY'])}); G = {k[2:]: Z[k] for k in Z.files if k.startswith('g_')}
 cf = f'{CACHE}/{NAME}.fit' if CACHE else None
