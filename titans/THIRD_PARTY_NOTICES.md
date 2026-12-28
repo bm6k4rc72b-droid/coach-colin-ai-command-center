@@ -99,6 +99,7 @@ Shapes in `assets/*-idols.bin` were reconstructed with [TripoSR](https://github.
 - Spoken lines in `marrow/assets/vox/` were made with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache-2.0) and its own stock voices.
 - People (`assets/human/`, made by `tools/humans/`): shapes from [MPFB2](https://github.com/makehumancommunity/mpfb2), whose output is CC0. Haircuts, irises and skin pores use code adapted from [Humanoit](https://github.com/azakhary/humanoit) (MIT, (c) its authors) and its micro-normal picture (Apache-2.0). No MetaHuman mesh or texture is used.
 - Furniture and street kit (`assets/marrow-bob.bin`) is original, built with [Bob](https://github.com/Bndrwe/bob) (MIT); Bob itself is not included.
+- Faultborn's Cinderquay: buildings, ships and hilts (`assets/fault-quay.bin`) are original, built with Bob; its six people are made the same way as Marrowfen's. The blade sounds come from the light-blade set Rimebrand uses, and only from the part cleared for a public page: `fx-*` (our own, designed with [sfx-skill](https://github.com/owoevan-dev/sfx-skill), MIT) and `lu-*` (rendered with [Lumina SFX](https://github.com/LuminaBench/lumina-sfx), Lumina Open Game Audio License 1.0). The hum, the lighting and the putting out are synthesised in the page.
 - The score in `marrow/assets/mus/` is played by [FluidSynth](https://www.fluidsynth.org) with the MuseScore General sound bank (MIT).
 - Type: Instrument Serif and Pathway Extreme (SIL Open Font License 1.1).
 
