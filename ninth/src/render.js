@@ -1,7 +1,7 @@
 // The camera's last word: ambient shade, glow, long horizontal flares, a warm film grade, grain, and a picture that stays smooth.
 import { THREE, clamp, lerp, min, max, floor, TIER, SET, G, TEST, exp, Q_, AIR } from './core.js'; import { scene, camera } from './kit.js'; import { Sky, City } from './city.js';
 import { EffectComposer, RenderPass, EffectPass, BloomEffect, SMAAEffect, Effect, EffectAttribute, BlendFunction, ToneMappingEffect, ToneMappingMode } from 'postprocessing'; import { N8AOPostPass } from 'n8ao';
-export let R, comp, grade; export const LOOK = { hurt: 0, sat: 1, dark: 0, slow: 0, bars: 0 };
+export let R, comp, grade, sharp; export const LOOK = { hurt: 0, sat: 1, dark: 0, slow: 0, bars: 0 };
 // How much detail the machine can carry. 1 is everything; a struggling machine thins the grass
 // and pulls the street furniture in before anything else is given up.
 export const LOAD = { ease: 1 };
@@ -27,11 +27,33 @@ void mainImage(const in vec4 c, const in vec2 uv, out vec4 o){ vec2 q = uv - .5;
  float l = dot(x, vec3(.2126, .7152, .0722)); vec3 sh = vec3(.93, 1.0, 1.08), hi = vec3(1.05, 1.0, .93); sh = mix(sh, vec3(.90, .99, 1.10), uGold); hi = mix(hi, vec3(1.10, 1.0, .85), uGold); x *= mix(sh, hi, smoothstep(.12, .7, l)); x = mix(vec3(l), x, 1.12 * uSat); x = mix(x, x * x * (3. - 2. * x), .22); x *= 1. - .32 * smoothstep(.3, 1.3, r * 1.3); x = mix(x, vec3(l * .9, l * .85, l * .75), uSlow * .3); x = mix(x, vec3(.55, .03, .02) * (.35 + l), uHurt * smoothstep(.10, .75, r)); x *= 1. - uDark; x *= 1. + (hh(uv * vec2(uAsp, 1.) * 900. + fract(uTm) * 17.) - .5) * .07; o = vec4(max(x, 0.), c.a); }`, { uniforms: new Map([['uHurt', new THREE.Uniform(0)], ['uSat', new THREE.Uniform(1)], ['uDark', new THREE.Uniform(0)], ['uSlow', new THREE.Uniform(0)], ['uTm', new THREE.Uniform(0)], ['uAsp', new THREE.Uniform(1.7)], ['uGold', new THREE.Uniform(0)]]) }); }
   update(r, i, dt) { const u = this.uniforms; u.get('uHurt').value = LOOK.hurt; u.get('uSat').value = LOOK.sat; u.get('uDark').value = LOOK.dark; u.get('uSlow').value = LOOK.slow; u.get('uTm').value += .017; u.get('uGold').value = Sky.gold || 0; u.get('uAsp').value = innerWidth / innerHeight; }
 }
+// Contrast-adaptive sharpening, after AMD's FidelityFX idea (github.com/GPUOpen-Effects/FidelityFX-FSR2, MIT): when dynamic
+// resolution has dropped and the picture is being stretched back up, the lost edges are put back by weighting each pixel
+// against the four around it, with the weight falling where the neighbourhood is already high in contrast, so flat sky and
+// bright edges are left alone and nothing rings. Its strength follows how far the resolution fell, so at full resolution it
+// costs one pass that does nothing and at .55 it does the most work.
+class Sharp extends Effect {
+  constructor() {
+    super('Sharp', `uniform float uK; uniform vec2 uD;
+void mainImage(const in vec4 c, const in vec2 uv, out vec4 o){
+  if (uK < .004) { o = c; return; }
+  vec3 n = texture2D(inputBuffer, uv - vec2(0., uD.y)).rgb, s = texture2D(inputBuffer, uv + vec2(0., uD.y)).rgb;
+  vec3 w = texture2D(inputBuffer, uv - vec2(uD.x, 0.)).rgb, e = texture2D(inputBuffer, uv + vec2(uD.x, 0.)).rgb;
+  vec3 mn = min(min(min(n, s), min(w, e)), c.rgb), mx = max(max(max(n, s), max(w, e)), c.rgb);
+  // how much room is left before a pixel clips, over how much contrast is already here: the adaptive part
+  vec3 room = min(mn, 1. - mx) / max(mx, vec3(1e-4));
+  vec3 k = clamp(room, 0., 1.) * uK;                       // never past .2, so the divisor below stays well clear of zero
+  vec3 r = (c.rgb - (n + s + w + e) * k) / (1. - 4. * k);   // the sharpening filter itself: the middle against its four sides
+  o = vec4(clamp(mix(c.rgb, r, .85), mn, mx), c.a);
+}`, { uniforms: new Map([['uK', new THREE.Uniform(0)], ['uD', new THREE.Uniform(new THREE.Vector2())]]) });
+  }
+  update() { const u = this.uniforms, px = R.getPixelRatio(); u.get('uK').value = clamp((1 - scale) * .42, 0, .2); u.get('uD').value.set(1 / max(2, innerWidth * px), 1 / max(2, innerHeight * px)); }
+}
 let scale = 1, ema = 16, hold = 3; const base = () => min(devicePixelRatio, [1, 1.35, 2][TIER]);
 export function setup() {
   R = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', stencil: false, preserveDrawingBuffer: false }); R.outputColorSpace = THREE.SRGBColorSpace; R.toneMapping = THREE.NoToneMapping; R.toneMappingExposure = 1.75; R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.info.autoReset = false; document.body.prepend(R.domElement); R.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); setTimeout(() => location.reload(), 600); });
   comp = new EffectComposer(R, { frameBufferType: THREE.HalfFloatType, multisampling: 0 }); comp.addPass(new RenderPass(scene, camera)); if (TIER) { const n = new N8AOPostPass(scene, camera, 100, 100); Object.assign(n.configuration, { aoRadius: 1.3, distanceFalloff: .8, intensity: 1.5, halfRes: TIER < 2, gammaCorrection: false, color: new THREE.Color(0, 0, 0) }); n.setQualityMode(TIER > 1 ? 'Medium' : 'Performance'); comp.addPass(n); }
-  grade = new Grade(); const fx = [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.0, luminanceSmoothing: .6, intensity: .85, radius: .72 })]; if (TIER) fx.unshift(new Shafts(), new Streak()); comp.addPass(new EffectPass(camera, ...fx, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }))); comp.addPass(new EffectPass(camera, grade)); if (TIER) comp.addPass(new EffectPass(camera, new SMAAEffect())); addEventListener('resize', size); size();
+  grade = new Grade(); sharp = new Sharp(); const fx = [new BloomEffect({ mipmapBlur: true, luminanceThreshold: 1.0, luminanceSmoothing: .6, intensity: .85, radius: .72 })]; if (TIER) fx.unshift(new Shafts(), new Streak()); comp.addPass(new EffectPass(camera, ...fx, new ToneMappingEffect({ mode: ToneMappingMode.ACES_FILMIC }))); comp.addPass(new EffectPass(camera, grade, sharp)); if (TIER) comp.addPass(new EffectPass(camera, new SMAAEffect())); addEventListener('resize', size); size();
 }
 export function size() { const w = innerWidth, h = innerHeight; R.setPixelRatio(base() * scale); R.setSize(w, h); comp.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); document.body.classList.toggle('tall', h > w); }
 // if the machine is struggling, draw fewer pixels; if it is coasting, draw more. Checked slowly, so it never flickers
