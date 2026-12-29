@@ -15,6 +15,7 @@ import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { STEP, buildRoom } from './room.js';
@@ -23,6 +24,7 @@ import { AGONISTS, PLATES, READINGS, SITES, STATIONS, sppsYield } from './sectio
 import { buildCards, el } from './cards.js';
 import { buildWingCards } from './cards2.js';
 import { buildCourtCards } from './cards3.js';
+import { buildTheatreCard } from './cards4.js';
 import './screens2.js';
 import './screens3.js';
 import './screens4.js';
@@ -35,6 +37,7 @@ import './screens5.js';
 import { FaceScanner } from './scan.js';
 import { DermalLab } from './dermlab.js';
 import './screens6.js';
+import './screens7.js';
 import { HollywoodRoom, buildHollywoodCard } from './hollywood.js';
 import { Ears, Voice, answer, arrivalLine, getLang, line, setLang, speakable, understand } from './colin.js';
 import { LANGS } from './i18n.js';
@@ -83,6 +86,7 @@ const state = {
   vault: { phase: 'locked', signature: null, print: false, granted: false, codename: null },
   lab: { open: false, panel: 0, focus: null, lookX: 0, lookY: 0, decay: null },
   derm: { open: false, scanning: false, entered: false, via: null, confidence: null },
+  mol: { id: 'semaglutide', mode: 'sticks', scheme: 'element', pick: null, spin: true },
   holly: { open: false, print: false, pain: null, painText: '', entered: false, doing: [], plan: null },
 };
 
@@ -169,6 +173,12 @@ function buildStations() {
     say: (text) => say(text, CUSTODIAN), go, index: indexOf, now: () => clock.elapsedTime, reduced,
     openLab: () => blackLab.open(),
   });
+  built.cards.theatre = () => buildTheatreCard(state, {
+    ...hooks,
+    api,
+    stage: () => room?.stations[indexOf('theatre')]?.holo.stage || null,
+    closer: () => setCloser(true),
+  });
   built.cards.hollywood = () => buildHollywoodCard(state, { say, reduced, openRoom: () => openHollywood() });
   built.cards.dermal = () => [el('div', { class: 'derm-entry' }, [
     el('button', { class: 'btn-derm', type: 'button', text: '◉ Face scan to enter', onclick: () => openDermScan() }),
@@ -203,6 +213,7 @@ function judgeCam() {
 
 let renderer;
 let composer;
+let film;
 let camera;
 let room;
 const canvases = [];
@@ -246,6 +257,28 @@ function initStage() {
   composer.addPass(new RenderPass(scene, camera));
   composer.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth / 2, innerHeight / 2), 0.5, 0.32, 0.92));
   composer.addPass(new OutputPass());
+  // A last, quiet film pass: a little grain, a warm vignette and a breath of
+  // colour separation at the corners, so the room reads as photographed
+  // rather than rendered.
+  composer.addPass(new ShaderPass({
+    uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uAmount: { value: reduced ? 0.4 : 1 }, uRes: { value: new THREE.Vector2(1, 1) } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      varying vec2 vUv; uniform sampler2D tDiffuse; uniform float uTime, uAmount; uniform vec2 uRes;
+      float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main(){
+        vec2 d = vUv - 0.5;
+        float r2 = dot(d, d);
+        // Colour separation grows towards the corners, as a wide lens does.
+        vec2 off = d * r2 * 0.012 * uAmount;
+        vec3 c = vec3(texture2D(tDiffuse, vUv - off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv + off).b);
+        float grain = (hash(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5) * 0.035 * uAmount;
+        c += grain * (0.4 + 0.6 * (1.0 - dot(c, vec3(0.33))));
+        c *= 1.0 - smoothstep(0.18, 0.78, r2) * 0.42 * uAmount;   // vignette
+        gl_FragColor = vec4(c, 1.0);
+      }`,
+  }));
+  film = composer.passes[composer.passes.length - 1];
 
   resize();
   addEventListener('resize', resize);
@@ -262,7 +295,7 @@ function resize() {
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
   camera.aspect = w / h;
-  camera.fov = h > w ? 66 : 52;
+  camera.fov = (h > w ? 66 : 52) - closer.k * 9;
   // Keep the hologram clear of the reading card: push the scene right on a
   // wide screen (the card is on the left) and up on a phone (it is below).
   if (w > 820) camera.setViewOffset(w, h, -Math.min(230, w * 0.13), 0, w, h);
@@ -335,6 +368,8 @@ const styleFor = (i) => (STATIONS[i]?.id === 'classified' ? CUSTODIAN : undefine
 
 function markActive() {
   managePlates();
+  // Tell the station it has a visitor, so its hologram builds itself.
+  if (room) room.stations[current].arriveAt = clock.elapsedTime;
   // The judge's clips load only at or beside the courtroom.
   judge.setActive(ringDistance(indexOf('arena'), current) <= 1);
   courtroom.setActive(current === indexOf('arena'));
@@ -668,6 +703,77 @@ function setupDesk() {
   $('desk-ar').addEventListener('click', () => openAR());
 }
 
+/* ------------------------------------------------------ looking closer */
+
+// How far the visitor has stepped towards the pedestal: 0 at the reading
+// distance, 1 with the hologram filling the view and the card out of the way.
+const closer = { want: 0, k: 0 };
+
+function setCloser(on) {
+  closer.want = on ? 1 : 0;
+  document.body.classList.toggle('closer', Boolean(on));
+  $('btn-closer').setAttribute('aria-pressed', String(Boolean(on)));
+  $('btn-closer').textContent = on ? '⤡ Step back' : '⤢ Look closer';
+}
+
+/* --------------------------------------------------------- the chamber map */
+
+function setupMap() {
+  const sheet = $('map-grid');
+  const search = $('map-search');
+  const buttons = STATIONS.map((station, i) => el('button', {
+    class: 'map-cell', type: 'button',
+    onclick: () => { openMap(false); go(i); },
+  }, [
+    el('span', { class: 'map-no', text: String(i).padStart(2, '0') }),
+    el('span', { class: 'map-kicker', text: station.kicker }),
+    el('span', { class: 'map-title', text: station.title }),
+  ]));
+  sheet.append(...buttons);
+  const filter = () => {
+    const q = search.value.trim().toLowerCase();
+    let first = -1;
+    STATIONS.forEach((station, i) => {
+      const hay = `${station.kicker} ${station.title} ${station.body}`.toLowerCase();
+      const hit = !q || hay.includes(q);
+      buttons[i].hidden = !hit;
+      if (hit && first < 0) first = i;
+    });
+    sheet.dataset.first = String(first);
+  };
+  search.addEventListener('input', filter);
+  search.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter') return;
+    const first = Number(sheet.dataset.first ?? -1);
+    if (first >= 0) { openMap(false); go(first); }
+  });
+  $('map-close').addEventListener('click', () => openMap(false));
+  $('btn-map').addEventListener('click', () => openMap());
+  $('btn-closer').addEventListener('click', () => setCloser(!closer.want));
+  $('chamber-map').addEventListener('click', (e) => { if (e.target === $('chamber-map')) openMap(false); });
+  mapFilter = filter;
+}
+
+let mapFilter = () => {};
+let mapOpen = false;
+
+function openMap(open = !mapOpen) {
+  mapOpen = open;
+  $('chamber-map').classList.toggle('open', open);
+  $('btn-map').setAttribute('aria-pressed', String(open));
+  if (open) {
+    stopTalking();
+    $('map-search').value = '';
+    mapFilter();
+    setTimeout(() => $('map-search').focus({ preventScroll: true }), 60);
+    document.querySelectorAll('.map-cell').forEach((cell, i) => cell.classList.toggle('on', i === current));
+  } else {
+    // Hand the keyboard back to the room, so F and the arrows work again.
+    $('map-search').blur();
+    track().focus({ preventScroll: true });
+  }
+}
+
 /* ------------------------------------------------------------------ loop */
 
 let frame = 0;
@@ -703,15 +809,23 @@ function tick() {
     // The camera walks a small inner circle towards the station it faces, so
     // the station fills the view, and slides along its right vector for
     // parallax.
-    const orbit = 4.6;
-    camera.rotation.y = -(yaw + lx * 0.13);
+    const was = closer.k;
+    closer.k += (closer.want - closer.k) * (reduced ? 1 : 1 - Math.exp(-dt * 3.4));
+    if (Math.abs(closer.k - was) > 0.0005) {
+      // Stepping in also tightens the lens, which is what a long look is.
+      camera.fov = (innerHeight > innerWidth ? 66 : 52) - closer.k * 9;
+      camera.updateProjectionMatrix();
+    }
+    const orbit = 4.6 + closer.k * 2.1;
+    camera.rotation.y = -(yaw + lx * 0.13 * (1 - closer.k * 0.5));
     camera.rotation.x = -0.02 - state.lookY * 0.08;
     camera.position.set(
       Math.sin(yaw) * orbit + Math.cos(yaw) * lx * 0.45,
-      2.2 - state.lookY * 0.18,
+      2.2 - state.lookY * 0.18 + closer.k * 0.1,
       -Math.cos(yaw) * orbit + Math.sin(yaw) * lx * 0.45,
     );
     room.update(t, state);
+    if (film) film.uniforms.uTime.value = t;
     state.receptorPhase = room.stations[indexOf('receptor')].holo.phase || 0;
     if (frame % 2 === 0) {
       for (let i = 0; i < STATIONS.length; i += 1) if (Math.abs(i - progress) < 1.6) drawScreen(i, t);
@@ -741,8 +855,11 @@ function boot() {
   addEventListener('touchmove', (e) => { const touch = e.touches[0]; if (touch) onPointer(touch.clientX, touch.clientY); }, { passive: true });
   addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea, select')) return;
-    if (e.key === 'ArrowRight') go(target + 1);
-    if (e.key === 'ArrowLeft') go(target - 1);
+    if (e.key === 'ArrowRight') { setCloser(false); go(target + 1); }
+    if (e.key === 'ArrowLeft') { setCloser(false); go(target - 1); }
+    if (e.key === 'f' || e.key === 'F') setCloser(!closer.want);
+    if (e.key === 'm' || e.key === 'M' || e.key === '/') { e.preventDefault(); openMap(); }
+    if (e.key === 'Escape') { if (mapOpen) openMap(false); else setCloser(false); }
   });
   t.addEventListener('click', (e) => {
     if (e.target.closest('.card, button, a, input, select, textarea')) return;
@@ -751,6 +868,15 @@ function boot() {
     // Tap-to-pick: a hologram that exposes pickables (the holo-scan's organ
     // zones) gets a raycast from the tap.
     const holo = room.stations[current].holo;
+    if (holo.stage?.atoms) {
+      const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+      const ray = new THREE.Raycaster();
+      ray.setFromCamera(ndc, camera);
+      const hit = ray.intersectObject(holo.stage.atoms, false)[0];
+      const residue = hit ? holo.stage.pick(holo.stage.atoms, hit.instanceId) : null;
+      state.mol.pick = residue === state.mol.pick ? null : residue;
+      api.theatreSync?.();
+    }
     if (holo.pickables) {
       const ndc = new THREE.Vector2((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
       const ray = new THREE.Raycaster();
@@ -760,6 +886,7 @@ function boot() {
     }
     if (current === 0) openDesk(true);
   });
+  setupMap();
   $('btn-ar').addEventListener('click', () => openAR());
   $('prev').addEventListener('click', () => go(target - 1));
   $('next').addEventListener('click', () => go(target + 1));

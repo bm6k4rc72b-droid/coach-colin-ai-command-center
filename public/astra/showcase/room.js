@@ -20,6 +20,7 @@ import { COURT_HOLOGRAMS } from './holograms3.js';
 import { VAULT_HOLOGRAMS } from './holograms4.js';
 import { DERM_HOLOGRAMS } from './holograms5.js';
 import { HOLLY_HOLOGRAMS } from './holograms6.js';
+import { THEATRE_HOLOGRAMS } from './molecules.js';
 
 export const STATION_COUNT = STATIONS.length;
 export const STEP = (Math.PI * 2) / STATION_COUNT;
@@ -589,14 +590,22 @@ function buildStation(scene, index, id, { envMap, screenCanvas, consoleTex, logo
   const rand = mulberry32(100 + index);
   const moteSeeds = Array.from({ length: moteCount }, () => [rand() * Math.PI * 2, Math.sqrt(rand()) * 0.9, rand()]);
 
-  const holo = (HOLLY_HOLOGRAMS[id] || DERM_HOLOGRAMS[id] || VAULT_HOLOGRAMS[id] || COURT_HOLOGRAMS[id] || WING_HOLOGRAMS[id] || EXTRA_HOLOGRAMS[id] || HOLOGRAMS[id])(envMap);
+  const holo = (THEATRE_HOLOGRAMS[id] || HOLLY_HOLOGRAMS[id] || DERM_HOLOGRAMS[id] || VAULT_HOLOGRAMS[id] || COURT_HOLOGRAMS[id] || WING_HOLOGRAMS[id] || EXTRA_HOLOGRAMS[id] || HOLOGRAMS[id])(envMap);
   holo.group.position.y += 1.95;
   pedestal.add(holo.group);
 
   return {
     id, index, group, pedestal, holo, screenTexture, screenCanvas, scan,
     pulse: 0,
+    // When the visitor arrives, the hologram builds itself: set by the room.
+    arriveAt: -99,
     update(t, state) {
+      // The arrival swell: the pedestal's beam flares, the hologram rises
+      // into it and settles.
+      const u = Math.min(1, Math.max(0, (t - this.arriveAt) / 0.85));
+      const swell = u >= 1 ? 1 : 0.62 + 0.38 * (1 - (1 - u) ** 3) + 0.05 * Math.sin(u * Math.PI);
+      scan.material.opacity = 0.25 + (1 - u) * 0.55;
+      scan.scale.set(1, u >= 1 ? 1 : 0.4 + 0.6 * u, 1);
       const array = motes.geometry.attributes.position.array;
       moteSeeds.forEach(([a, r, d], i) => {
         const life = (t * 0.18 + d) % 1;
@@ -608,7 +617,7 @@ function buildStation(scene, index, id, { envMap, screenCanvas, consoleTex, logo
       holo.update(t, state);
       // Tap pulse: a quick swell that decays.
       this.pulse *= 0.93;
-      holo.group.scale.setScalar(1 + this.pulse * 0.18);
+      holo.group.scale.setScalar((1 + this.pulse * 0.18) * swell);
       lip.material.color.copy(hot(ICE, 1.6 + this.pulse * 4));
     },
   };

@@ -226,7 +226,7 @@ export const STATIONS = [
     plate: 'reception',
     kicker: 'Reception',
     title: 'COLIN Biomedical Technologies',
-    body: `A circular laboratory of twenty-two stations, with a holographic receptionist on the centre pedestal. Swipe or scroll sideways to walk the room; tilt your phone, or move a finger, to look around. Every number here is read from ASTRA’s graded corpus (${SIZE.peptides} compounds, ${SIZE.studies} studies, ${SIZE.claims} graded claims) or computed in front of you.`,
+    body: `A circular laboratory of twenty-five stations, with a holographic receptionist on the centre pedestal. Swipe or scroll sideways to walk the room; tilt your phone, or move a finger, to look around. Every number here is read from ASTRA’s graded corpus (${SIZE.peptides} compounds, ${SIZE.studies} studies, ${SIZE.claims} graded claims) or computed in front of you.`,
     facts: [
       'Tap “Ask Colin” to talk to him: type, or hold the mic',
       'Say “give me the tour” and he walks you round',
@@ -408,6 +408,20 @@ export const STATIONS = [
     facts: [],
     cite: 'Merrifield, J Am Chem Soc 1963 (Nobel Prize in Chemistry, 1984).',
     colin: 'Molecular synthesis. Build a peptide one residue at a time. Small losses compound, rather like my holiday plans.',
+  },
+  {
+    id: 'theatre',
+    plate: 'core',
+    kicker: 'Molecule theatre',
+    title: 'The compound itself, atom by atom',
+    body: 'Twelve compounds, built residue by residue from their published sequences — real bonds, real side chains, the fatty-acid tails that make the weekly ones weekly, and the copper ion GHK carries. Pick one and it assembles on the pedestal: draw it as sticks, as its true atomic volume, as the chain alone, or as the skin a water molecule would meet. Tap any residue to take it out of the chain.',
+    facts: [
+      'Every model is checked against its published formula and mass before it is drawn',
+      'Shapes are low-energy models, not measured structures: a picture of the chemistry, not of a crystal',
+      'The helical stretch is drawn where these hormones are helical in their receptor',
+    ],
+    cite: 'Built offline by scripts/astra-molecules/build.py with RDKit and PeptideBuilder; sequences from each compound’s dossier.',
+    colin: 'The molecule theatre. Twelve compounds, built in front of you one residue at a time. Do pick them up — they are holograms, so you cannot drop them.',
   },
   {
     id: 'telemetry',
