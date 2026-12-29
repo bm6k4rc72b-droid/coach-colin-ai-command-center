@@ -709,4 +709,16 @@ renders them. Install: clone it and run `sh tools/install.sh`; that puts `bob` i
 
 - `bob spec` prints the language. `bob eval kit.pipe` checks, `--out x.glb` exports, `--render x.png` draws.
 - `titans/tools/bob/kit.py out.bin kit.pipe` turns a script into a model pack for the games; `sheet.py` draws every model of a kit in one picture.
+- More kits: `patchwork.pipe` (Stitchfall's four towns), `keep.pipe` (Rimebrand's halls), `sidewalk.pipe` (Ninth & Nowhere's shop fronts; `ninth.py` turns that pack into Ninth's format).
+
+## Recast Navigation
+
+[recastnavigation](https://github.com/recastnavigation/recastnavigation) (zlib licence, C++, commit `9f4ce64`) works out where people can walk and steers crowds
+round walls and each other. The games use its browser build, [recast-navigation-js](https://github.com/isaac-mason/recast-navigation-js) (MIT, npm `@recast-navigation/core`
+and `/generators` 0.44.0, installed by `npm ci` in `titans/`).
+
+- `titans/crowd/38-nav.js`: `NAV` cuts the ground into 28.8 m tiles near the player (about 5 ms each) and cuts them again when a building falls.
+- `titans/crowd/39-throng.js`: `THRONG` records each kind of body's movements once and lets the graphics card pose everybody.
+- `titans/stitch/src/52-crowd.js`: what the people do, and how the player hides among them.
+- `detailSampleDist` must not be 0: this build then reads outside its memory and takes the browser tab down.
 - Kits: `saltmere.pipe` (Marrowfen's shops and streets), `cinderquay.pipe` (Faultborn's space port: buildings, hangar, four starfighters, hilts).

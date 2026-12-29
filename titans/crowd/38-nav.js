@@ -1,0 +1,25 @@
+// Where people can walk, and how a crowd gets there without treading on itself. Recast cuts the walkable ground out of the world one tile at a time
+// round the player, Detour finds the way and steers everybody past everybody else. Knock a house down and its tiles are cut again.
+const NAV = (() => {
+  const N = { on: 0, made: 0, ms: 0, T: new Map(), D: new Set(), free: 0 }, CS = .3, TC_ = 96, TW = CS * TC_, B = 2.4; let W, cfg, mesh, bc;
+  // w: { x0, z0, size, y0, y1, ground(x, z) or NaN where nobody walks, solids(x, z, r) -> [{ x, z, c, s, hw, hd, y }], max }
+  async function start(w) { await RC.init(); W = w; const g = RC.buildTiledNavMeshRcConfig({ recastConfig: { ...RC.tiledNavMeshGeneratorConfigDefaults, cs: CS, ch: .15, tileSize: TC_, walkableSlopeAngle: 38, walkableHeight: 12, walkableClimb: 3, walkableRadius: 2, maxEdgeLen: 40, maxSimplificationError: 1.2, minRegionArea: 10, mergeRegionArea: 20, maxVertsPerPoly: 6, detailSampleDist: 6, detailSampleMaxError: 1 }, navMeshBounds: [[w.x0, w.y0, w.z0], [w.x0 + w.size, w.y1, w.z0 + w.size]] });
+    cfg = g.config; N.n = g.tileWidth; mesh = N.mesh = new RC.NavMesh(); if (!mesh.initTiled(RC.NavMeshParams.create({ orig: g.orig, tileWidth: TW, tileHeight: TW, maxTiles: g.maxTiles, maxPolys: g.maxPolysPerTile }))) throw Error('nav'); bc = new RC.RecastBuildContext(false); N.crowd = new RC.Crowd(mesh, { maxAgents: w.max, maxAgentRadius: .8 }); N.q = new RC.NavMeshQuery(mesh); N.q.defaultQueryHalfExtents = { x: 2.5, y: 6, z: 2.5 }; N.on = 1; }
+  function cut(i, j) {   // one tile: a sheet of ground, and over every solid thing a low ceiling, so nobody fits under it
+    const t0 = performance.now(), x0 = W.x0 + i * TW - B, z0 = W.z0 + j * TW - B, n = 28, st = (TW + B * 2) / n, P = [], I = [], ok = []; for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) { const x = x0 + a * st, z = z0 + b * st, y = W.ground(x, z); ok.push(y === y); P.push(x, y === y ? y : 0, z); }
+    for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const q = b * (n + 1) + a, r = q + n + 1; if (ok[q] && ok[q + 1] && ok[r] && ok[r + 1]) I.push(q, r, q + 1, q + 1, r, r + 1); }
+    for (const e of W.solids(x0 + TW / 2 + B, z0 + TW / 2 + B, TW * .72 + B)) { const k = P.length / 3, m = max(1, ceil(e.hw / 2)), l = max(1, ceil(e.hd / 2)); for (let b = 0; b <= l; b++) for (let a = 0; a <= m; a++) { const u = (a / m * 2 - 1) * e.hw, v = (b / l * 2 - 1) * e.hd, x = e.x + u * e.c + v * e.s, z = e.z - u * e.s + v * e.c, y = W.ground(x, z); P.push(x, (y === y ? y : e.y) + .9, z); } for (let b = 0; b < l; b++) for (let a = 0; a < m; a++) { const q = k + b * (m + 1) + a, r = q + m + 1; I.push(q, q + 1, r, q + 1, r + 1, r); } }
+    const id = i * 4096 + j; const old = mesh.getTileRefAt(i, j, 0); let got = 0; if (I.length) { const V = new RC.VerticesArray(), T = new RC.TrianglesArray(), C = new RC.RecastChunkyTriMesh(); V.copy(P); T.copy(I); C.init(V, T, I.length / 3, 256); const bmin = [W.x0 + i * TW, W.y0, W.z0 + j * TW], bmax = [bmin[0] + TW, W.y1, bmin[2] + TW], R = RC.generateTileNavMeshData(V, T, cfg, C, { x: i, y: j, bmin, bmax }, { buildBvTree: true }, false, bc); if (old) mesh.removeTile(old); if (R.success && R.data) { mesh.addTile(R.data, RC.Detour.DT_TILE_FREE_DATA, 0); got = 1; } V.destroy(); T.destroy(); C.destroy(); } else if (old) mesh.removeTile(old);
+    N.T.set(id, got); N.D.delete(id); N.made++; N.ms += performance.now() - t0;
+  }
+  const at = (x, z) => [floor((x - W.x0) / TW), floor((z - W.z0) / TW)], ceil = Math.ceil;
+  const has = (x, z) => { const [i, j] = at(x, z); return N.T.get(i * 4096 + j) === 1; };
+  function dirty(x, z, r = 1) { if (!N.on) return; const [a, b] = at(x - r - B, z - r - B), [c, d] = at(x + r + B, z + r + B); for (let i = a; i <= c; i++) for (let j = b; j <= d; j++) if (N.T.has(i * 4096 + j)) N.D.add(i * 4096 + j); }
+  function near(x, z, R, n = 1) {   // cut what is missing, closest first, at most n tiles a call, then whatever has changed; let go of what is far behind
+    const [ci, cj] = at(x, z), k = ceil(R / TW), L = []; for (let i = max(0, ci - k); i <= min(N.n - 1, ci + k); i++) for (let j = max(0, cj - k); j <= min(N.n - 1, cj + k); j++) { const id = i * 4096 + j, d = hypot(W.x0 + (i + .5) * TW - x, W.z0 + (j + .5) * TW - z); if (d < R + TW * .7 && (!N.T.has(id) || N.D.has(id))) L.push([d + (N.T.has(id) ? 60 : 0), i, j]); }
+    L.sort((a, b) => a[0] - b[0]); for (const q of L.slice(0, n)) cut(q[1], q[2]); if ((N.free = (N.free + 1) % 240) === 0) for (const id of [...N.T.keys()]) { const i = id >> 12, j = id & 4095; if (hypot(i - ci, j - cj) * TW > R * 2.4 + 60) { const r = mesh.getTileRefAt(i, j, 0); r && mesh.removeTile(r); N.T.delete(id); N.D.delete(id); } } return L.length;
+  }
+  const snap = (x, y, z) => { const r = N.q.findNearestPoly({ x, y, z }); return r.nearestRef ? r.nearestPoint : null; };
+  const way = (a, b) => { const r = N.q.computePath(a, b); return r.success ? r.path : null; };
+  return Object.assign(N, { start, near, has, dirty, snap, way, TW });
+})();

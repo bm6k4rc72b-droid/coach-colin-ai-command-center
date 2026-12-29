@@ -1,4 +1,4 @@
-# Last Assize, Faultborn, Rimebrand, Ombra Protocol and Marrowfen
+# Last Assize, Faultborn, Rimebrand, Ombra Protocol, Marrowfen and Stitchfall
 
 Four original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
@@ -157,3 +157,17 @@ An original open-world survival horror game (`marrow/`), live at `/marrowfen/`. 
 - **Animals** (`30-beast.js`), **the Sewn** (`32-sewn.js`) and **raiders** (`44-hand.js`); **frights** and the abbey story in `50-dread.js`.
 - **Sound**: `marrow/tools/sounds.py` synthesises every animal; `score.py` writes the cues; `voices.py` records the lines. Gun, stone, steel and door recordings are shared with Ombra and Rimebrand.
 - Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | loot | crew | dungeons | world | beasts | frights | route | walk | save | sound. The built page is not kept in git; Pages builds it.
+
+## Stitchfall
+
+Open-world stealth on a world sewn together from seven others, built from `stitch/src`, `shared` and `crowd`. `node build.mjs stitch`, `node tests/stitch.mjs [section]`.
+
+**Crowds.** Up to 136 people (26 on a phone) fill the streets round the player: stallholders and customers, people talking, people on benches, a performer with an audience,
+parties walking across town, and, once the first tower is done, a marching watch.
+
+- Walk slowly among three or more people and you are one of them: nobody sees you, no crouching needed. Running gives you away.
+- **E** beside a walking party falls in with it and it takes you along; **E** at a bench sits you down. Moving leaves either.
+- **N** scatters coins: people crowd round and guards come to look.
+- An explosion empties the street, and it fills again. The watch leaves you alone unless you strike or shove somebody near it.
+
+Paths come from Recast, steering from Detour (`crowd/38-nav.js`); bodies are drawn by the graphics card from recorded poses (`crowd/39-throng.js`).
