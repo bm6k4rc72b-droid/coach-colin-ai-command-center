@@ -42,20 +42,69 @@ class Actor {
     const e = HEAD[model]; this.model = model; this.s = s; this.pos = V3(); this.ry = 0; this.vy = 0; this.g = new THREE.Group(); this.inner = new THREE.Group(); this.inner.rotation.order = 'YXZ'; this.g.add(this.inner); this.mat = mat || paint({ rim, fine: true }); this.gmat = mat ? paint({ rim, fine: true }) : this.mat; this.b = {}; this.names = Object.keys(e.rig); const bones = this.names.map(k => { const b = this.b[k] = new THREE.Bone(), [x, y, z, p] = e.rig[k], q = p ? e.rig[p] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); if (p) this.b[p].add(b); return b; });
     this.mesh = new THREE.SkinnedMesh(GEO[model], this.mat); this.mesh.add(this.b.hips); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.inner.add(this.mesh); this.g.scale.setScalar(s); scene.add(this.g); this.hipY = e.rig.hips[1];
     this.gear = {}; for (const w of gear) { const [bn, p, r, geo] = GRIP[w], m = new THREE.Mesh(GEO[geo || w], this.gmat); m.position.set(...p); m.rotation.set(...r); m.castShadow = true; m.frustumCulled = false; this.b[bn].add(m); this.gear[w] = m; if (TIPS[w]) this.wep = m, this.tips = TIPS[w]; }
-    this.hold = HOLD[hold]; this.stance = stance; if (this.b.cp1 && this.mat.u && this.mat.u.cp) this.mat.u.cp.value.set(...['cp1', 'cp2', 'cp3'].map(k => this.names.indexOf(k))); this.T = {}; this.names.forEach(k => this.T[k] = [0, 0, 0]); this.K = {}; this.O = {}; SCAL.forEach(k => this.K[k] = this.O[k] = 0); this.ph = rnd(0, 6); this.mv = 0; this.dir = 0; this.guard = 0; this.act = null; this.air = 0; this.idle = rnd(0, 9); this.trail = trail && new Trail(trail); this.flash = 0; this.sp = { lx: 0, vx: 0, lz: 0, vz: 0, c: 0, vc: 0, jx: 0, jxv: 0, jz: 0, jzv: 0, cx: .06, cxv: 0, cz: 0, czv: 0, c2: 0, c2v: 0, c3: 0, c3v: 0, ry: 0, px: 0, pz: 0, py: 0, fv: 0, sv: 0, n: 0, hd: 0, fl: 0, fr: 0 }; this.poses = [];
+    this.hold = HOLD[hold]; this.stance = stance; if (this.b.cp1 && this.mat.u && this.mat.u.cp) this.mat.u.cp.value.set(...['cp1', 'cp2', 'cp3'].map(k => this.names.indexOf(k))); this.T = {}; this.names.forEach(k => this.T[k] = [0, 0, 0]); this.K = {}; this.O = {}; SCAL.forEach(k => this.K[k] = this.O[k] = 0); this.ph = rnd(0, 6); this.M = Motion.state(); this.mv = 0; this.dir = 0; this.guard = 0; this.act = null; this.air = 0; this.idle = rnd(0, 9); this.trail = trail && new Trail(trail); this.flash = 0; this.sp = { lx: 0, vx: 0, lz: 0, vz: 0, c: 0, vc: 0, jx: 0, jxv: 0, jz: 0, jzv: 0, cx: .06, cxv: 0, cz: 0, czv: 0, c2: 0, c2v: 0, c3: 0, c3v: 0, ry: 0, px: 0, pz: 0, py: 0, fv: 0, sv: 0, n: 0, hd: 0, fl: 0, fr: 0 }; this.poses = [];
   }
   jolt(x, z, k) { const c = cos(this.ry), s = sin(this.ry), l = hypot(x, z) || 1; this.sp.jxv += (x * s + z * c) / l * k; this.sp.jzv -= (x * c - z * s) / l * k; }
   sway(dt) {   // springs driven by what the body really did since the last frame
-    const S = this.sp, d = min(dt, .034); if (d <= 0) return; let dx = this.pos.x - S.px, dz = this.pos.z - S.pz, dy = this.pos.y - S.py; const dr = S.n ? wrap(this.ry - S.ry) / dt : 0; S.ry = this.ry; S.px = this.pos.x; S.pz = this.pos.z; S.py = this.pos.y; if (!S.n || hypot(dx, dz) > 6) { dx = dz = dy = 0; S.n = 1; } const c = cos(this.ry), s = sin(this.ry), fv = (dx * s + dz * c) / dt / this.s, sv = (dx * c - dz * s) / dt / this.s, uv = dy / dt / this.s, af = clamp((fv - S.fv) / dt, -40, 40), k = 1 - exp(-dt * 10); S.fv = lerp(S.fv, fv, k); S.sv = lerp(S.sv, sv, k); const w = clamp(dr, -9, 9);
+    const S = this.sp, d = min(dt, .034); if (d <= 0) return; let dx = this.pos.x - S.px, dz = this.pos.z - S.pz, dy = this.pos.y - S.py; const dr = S.n ? wrap(this.ry - S.ry) / dt : 0; S.ry = this.ry; S.px = this.pos.x; S.pz = this.pos.z; S.py = this.pos.y; if (!S.n || hypot(dx, dz) > 6) { dx = dz = dy = 0; S.n = 1; } const c = cos(this.ry), s = sin(this.ry), fv = (dx * s + dz * c) / dt / this.s, sv = (dx * c - dz * s) / dt / this.s, uv = dy / dt / this.s, af = clamp((fv - S.fv) / dt, -40, 40), k = 1 - exp(-dt * 10); S.fv = lerp(S.fv, fv, k); S.sv = lerp(S.sv, sv, k); const w = S.turn = clamp(dr, -9, 9);
     const spr = (p, v, to, K, D) => { S[v] += ((to - S[p]) * K - S[v] * D) * d; S[p] += S[v] * d; }; spr('lz', 'vz', clamp(-w * S.fv * .011, -.24, .24), 90, 15); spr('lx', 'vx', clamp(af * .006, -.16, .16), 70, 13); spr('c', 'vc', 0, 190, 17); spr('jx', 'jxv', 0, 130, 13); spr('jz', 'jzv', 0, 130, 13); S.c = clamp(S.c, -.05, .34); S.jx = clamp(S.jx, -.7, .7); S.jz = clamp(S.jz, -.6, .6);
     if (this.air > 0) { S.fall = this.vy; S.up = 1; } else if (S.up) { S.up = 0; S.vc += clamp(-(S.fall || 0) * .24, .4, 3.4); }
     const g = G.t + this.idle, gust = sin(g * 1.1) * .5 + sin(g * 2.7 + 1) * .3 + sin(g * 4.9) * .2, f1 = clamp(S.fv, -9, 14), up = clamp(-uv * .07, -.3, .9), sp = min(12, hypot(S.fv, S.sv)); if (WIND.use) { windCloth(this, d); return; } spr('cx', 'cxv', clamp((.06 + f1 * .06) + abs(w) * .05 + up + gust * (.025 + sp * .006), .02, 1.0), 46, 6.5); spr('cz', 'czv', clamp(S.sv * .05 + w * .07, -.5, .5), 40, 5.5); spr('c2', 'c2v', clamp(S.cxv * -.10 + f1 * .02 + up * .4 + sin(g * 5.2 - 1) * (.03 + sp * .013), -.35, .8), 60, 6); spr('c3', 'c3v', clamp(S.c2v * -.12 - f1 * .02 + sin(g * 6.4 - 2.4) * (.05 + sp * .022), -.7, .7), 70, 5.5);
+  }
+  crouch() { Motion.crouch(this.M); }                       // one frame of dip before a jump goes off
+  hurt(dir, power) { Motion.hit(this.M, dir, power); }      // knock the body about; it keeps trying to hold itself
+  limbs() {   // how long this body's bones are, in world metres. Measured once from the rig it was built with.
+    if (this.LB) return this.LB; const b = this.b, L = (a, c) => (b[a] && b[c] ? b[c].position.length() : .4) * this.s;
+    return this.LB = { thigh: L('thL', 'shL'), shin: L('shL', 'ftL'), arm: L('uaL', 'faL'), fore: L('faL', 'hdL') || .27 * this.s, hip: this.hipY * this.s };
+  }
+  // ---- the fifteen, laid over whatever pose the body is already holding. On the ground and not mid-move, the legs are
+  // driven by real steps that stay where they land; everything else is added on top and is always on.
+  motion15(dt, w, run, sp) {
+    const M = this.M, T = this.T, K = this.K, s = this.s;
+    // not every body on screen is a person: a ship's wheel, a bird and a crawling thing all come through here too, and they
+    // only get the parts of this that their rig can answer for.
+    if (M.rig === undefined) M.rig = ['thL', 'shL', 'ftL', 'thR', 'shR', 'ftR'].every(n => T[n]) ? 1 : 0;
+    if (M.body === undefined) M.body = ['hips', 'spine', 'chest', 'head'].every(n => T[n]) ? 1 : 0;
+    if (!M.body || !Motion.ON.on) return; const LB = this.limbs();
+    const acc = ((this.sp.fv || 0) - (M.pv || 0)) / max(.004, dt); M.pv = this.sp.fv || 0;   // what the body really did, not what it was asked to do
+    const free = this.air > 0 || this.down || this.far || this.fly ? 0 : 1, act = this.act && !this.act.soft ? .25 : 1;
+    const mw = free * act * w * (this.lockFeet === 0 || !M.rig || !Motion.ON.legs ? 0 : 1);
+    if (mw > .01) {
+      const g = Motion.gait(M, dt, sp, run, s), A = { x: this.pos.x, z: this.pos.z, y: this.pos.y, ry: this.ry, hip: LB.hip, thigh: LB.thigh, shin: LB.shin, arm: LB.arm, fore: LB.fore, ank: .09 * s };
+      const H = this.floor || H_plain, keep = {}; for (const n of ['thL', 'shL', 'ftL', 'thR', 'shR', 'ftR']) keep[n] = [T[n][0], T[n][1], T[n][2]];
+      for (const side of [0, 1]) Motion.leg(M, T, side, Motion.step(M, side, sp, run, g.stride, LB.hip), A, H, 1);
+      for (const n in keep) { const k = keep[n], t = T[n]; for (let i = 0; i < 3; i++) t[i] = lerp(k[i], t[i], mw); }
+      Motion.counter(T, M, run, mw);
+      const slope = (H(this.pos.x + sin(this.ry) * .6, this.pos.z + cos(this.ry) * .6) - H(this.pos.x, this.pos.z)) / .6;
+      Motion.lean(M, T, K, dt, acc, this.sp.turn || 0, sp, clamp(slope, -1, 1));
+    } else Motion.lean(M, T, K, dt, acc, this.sp.turn || 0, sp, 0);
+    if (Motion.ON.overlap) Motion.overlap(T, M, dt, 1);
+    if (M.rig && Motion.ON.jump) Motion.jump(M, T, K, dt, this.air > 0 && !this.fly ? 1 : 0, this.vy, s);
+    // 12. hand IK: a hard landing puts a hand down on the floor, exactly on the floor, whatever the body's height or scale.
+    if (M.land > .45 && M.rig && this.air <= 0) Motion.hand(T, 0, { x: .22 * s, y: -LB.hip * .92, z: .34 * s }, { arm: LB.arm, fore: LB.fore }, min(1, (M.land - .45) * 2.2));
+    Motion.ragdoll(M, T, dt, this.down ? .35 : 1);
+    if (Motion.ON.inertia) Motion.settle(M, T, dt); else M.off = null;
+  }
+  // one key of one bone, at one moment. A bone a key does not mention is left where it is, exactly as before.
+  mix1(n, p, w) { const v = p[n]; if (v === undefined) return; const t = this.T[n]; if (!t) { this.K[n] = lerp(this.K[n], v, w); return; } for (let i = 0; i < 3; i++) t[i] = lerp(t[i], v[i], w); }
+  // ---- 14. kinetic chain. Every joint in a move used to arrive on the same frame, which is why a punch read as a push. Now
+  // the hips go first and each link above starts a little later and so has to travel faster to land on the beat.
+  clipTick(a, dt) {
+    const c = a.c, dur = a.d; a.t += dt; const u = a.t / dur; if (u >= 1 && !a.stay) { this.act = null; return; }
+    const keys = a.keys ||= [...new Set(c.flatMap(([, p]) => Object.keys(p)))];
+    for (const n of keys) {
+      const uu = min(a.chain === 0 || !Motion.ON.chain ? u : Motion.chainAt(u, dur, n), .999);
+      let i = 0; while (i < c.length - 2 && uu > c[i + 1][0]) i++;
+      const q = clamp((uu - c[i][0]) / (c[i + 1][0] - c[i][0])), snap = i === 1 ? q * q : q * q * (3 - 2 * q);
+      const P = c[i][1], Q = c[i + 1][1], first = i === 0, last = i === c.length - 2 && !a.stay;
+      if (first) this.mix1(n, Q, snap); else if (last) this.mix1(n, P, 1 - snap); else { this.mix1(n, P, 1); this.mix1(n, Q, snap); }
+    }
   }
   plant(T, w) {   // bend each leg so both feet meet the ground they stand on
     const S = this.sp, k = this.s, on = this.air > 0 || this.down || this.far ? 0 : 1, c = cos(this.ry), s = sin(this.ry), leg = .88; let l = 0, r = 0; if (on) { const y = this.pos.y, H = this.floor || H_plain, st = sin(this.ph) * .42 * w; l = clamp((H(this.pos.x + (c * .12 + s * st) * k, this.pos.z + (-s * .12 + c * st) * k) - y) / k, -.3, .3); r = clamp((H(this.pos.x + (-c * .12 - s * st) * k, this.pos.z + (s * .12 - c * st) * k) - y) / k, -.3, .3); } S.fl = lerp(S.fl, l, .35); S.fr = lerp(S.fr, r, .35); S.hd = lerp(S.hd, min(S.fl, S.fr, 0), .3); const c0 = max(0, S.c) + (this.lower || 0); this.K.y += S.hd - c0;
     for (const [n, h] of [['L', S.fl], ['R', S.fr]]) { const up = clamp(h - S.hd + c0, 0, .5); if (up < .004) continue; const q = 2 * Math.acos(clamp(1 - up / leg, .3, 1)); T['th' + n][0] -= q * .5; T['sh' + n][0] += q; T['ft' + n][0] -= q * .5; }
   }
-  play(clip, dur, o = {}) { this.act = { c: CL[clip], t: 0, d: dur, n: clip, ...o }; }
+  play(clip, dur, o = {}) { Motion.cut(this.M, this.T, min(.2, dur * .45)); this.act = { c: CL[clip], t: 0, d: dur, n: clip, ...o }; }
   mix(p, w) { for (const k in p) { const t = this.T[k]; if (!t) { this.K[k] = lerp(this.K[k], p[k], w); continue; } for (let i = 0; i < 3; i++) t[i] = lerp(t[i], p[k][i], w); } }
   tick(dt) {
     const T = this.T, K = this.K, t = G.t + this.idle; for (const k in T) T[k][0] = T[k][1] = T[k][2] = 0; SCAL.forEach(k => K[k] = 0); const sp = this.mv, big = 1 / sqrt(this.s), run = sm(2.2, 6, sp * big), w = this.air > 0 ? 0 : sm(0, 1.1, sp * big); this.ph += dt * (w > .01 ? min(15, PI / 2 * sp / (sin((.52 + .42 * run) * max(w, .35)) * .86 * this.s * (1 + .34 * run))) : 0); this.sway(dt); const ph = this.ph, S = sin(ph), C = cos(ph), Z = this.sp;
@@ -65,9 +114,10 @@ class Actor {
     if (this.look) { T.head[1] += clamp(this.look, -.9, .9) * .7; T.neck[1] += clamp(this.look, -.9, .9) * .2; }
     if (this.air > 0 && !this.fly) this.mix({ thL: [-.8, 0, 0], shL: [1.2, 0, 0], thR: [-.15, 0, 0], shR: [.9, 0, 0], y: 0 }, min(1, this.air * 7)); if (this.guard > .01) this.mix({ hips: [0, -.3, 0], spine: [.2, 0, 0], chest: [.15, 0, 0], head: [.25, .2, 0], uaL: [-1.5, -.45, 0], faL: [-1.9, 0, 0], uaR: [-1.45, .45, 0], faR: [-1.9, 0, 0], y: -.1 }, this.guard); if (this.duck > .01) this.mix({ y: -.42, thL: [-1.55, 0, .1], shL: [1.9, 0, 0], ftL: [-.3, 0, 0], thR: [-.7, 0, -.1], shR: [1.8, 0, 0], ftR: [.2, 0, 0], spine: [.35, 0, 0] }, this.duck);
     for (const [p, k] of this.poses) if (k > .005) this.mix(p, k); this.poses.length = 0;
-    if (this.act) { const a = this.act; a.t += dt; const u = a.t / a.d; if (u >= 1 && !a.stay) this.act = null; else { const c = a.c; let i = 0; const uu = min(u, .999); while (i < c.length - 2 && uu > c[i + 1][0]) i++; const q = clamp((uu - c[i][0]) / (c[i + 1][0] - c[i][0])), snap = i === 1 ? q * q : q * q * (3 - 2 * q), P = c[i][1], Q = c[i + 1][1], first = i === 0, last = i === c.length - 2 && !a.stay; if (first) this.mix(Q, snap); else if (last) this.mix(P, 1 - snap); else { this.mix(P, 1); this.mix(Q, snap); } } }
+    if (this.act) this.clipTick(this.act, dt);
     if (T.cp1) { const kick = max(T.thL[0], T.thR[0], 0); T.cp1[0] = max(Z.cx, kick * .5 - .05) + max(0, T.spine[0]) * .6 - K.rx * .5 * (K.rx > 0 ? 1 : 0); T.cp1[2] = Z.cz; T.cp2[0] = Z.c2; T.cp2[2] = Z.cz * .4; T.cp3[0] = Z.c3; T.cp3[2] = Z.cz * .3; if (WIND.use) { T.cp1[2] = Z.wl * .72; T.cp1[1] = -Z.wl * .30; T.cp2[2] = Z.w2; T.cp3[2] = Z.w3; T.spine[0] += Z.gx; T.spine[2] += Z.gz; } }
-    this.plant(T, w); const q = Z.jx, z = Z.jz; T.spine[0] += q * .45 + Z.lx * .4; T.chest[0] += q * .55; T.head[0] -= q * .35 + Z.lx * .3; T.spine[2] += z * .5; T.chest[2] += z * .5; T.head[2] -= z * .3 + Z.lz * .5; T.uaL[2] += abs(q) * .3; T.uaR[2] -= abs(q) * .3;
+    const fl = this.flash || 0; if (fl > (this.M.pf || 0) + .04 && !this.down) this.hurt({ x: -sin(this.ry), y: 0, z: -cos(this.ry) }, min(1, fl * .8)); this.M.pf = fl;
+    this.motion15(dt, w, run, sp); this.plant(T, w); const q = Z.jx, z = Z.jz; T.spine[0] += q * .45 + Z.lx * .4; T.chest[0] += q * .55; T.head[0] -= q * .35 + Z.lx * .3; T.spine[2] += z * .5; T.chest[2] += z * .5; T.head[2] -= z * .3 + Z.lz * .5; T.uaL[2] += abs(q) * .3; T.uaR[2] -= abs(q) * .3;
     const k = 1 - exp(-dt * (this.act ? 34 : 13)); for (const n of this.names) { const v = T[n]; EUL.set(v[0], v[1], v[2]); QT.setFromEuler(EUL); this.b[n].quaternion.slerp(QT, k); } const O = this.O; SCAL.forEach(n => O[n] = lerp(O[n], K[n], this.act ? k : 1 - exp(-dt * 11))); this.b.hips.position.y = this.hipY + O.y;
     this.inner.rotation.set(O.rx + Z.lx * (this.fly ? 0 : 1), O.ry, O.rz + Z.lz); TA.set(0, this.hipY, 0).applyQuaternion(TQ.setFromEuler(this.inner.rotation)); this.inner.position.set(-TA.x, this.hipY - TA.y + O.dy, O.dz - TA.z);
     faceRun(this, dt); wkSee(this); if (this.over) this.over(dt);

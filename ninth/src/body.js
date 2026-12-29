@@ -1,7 +1,7 @@
 // People: loads the sculpted cast and plays recordings of real movement on them.
 import { Stride } from './stride.js'; import { wkSee } from './wicked.js';
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, damp, wrap, file, airy, SAFE, stack, TIER } from './core.js';
-import { scene, camera, GEO, HEAD, models } from './kit.js'; import { Levels } from './levels.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js'; import { Rag, RN } from './ragdoll.js';
+import { scene, camera, GEO, HEAD, models } from './kit.js'; import { Levels } from './levels.js'; import { Motion } from './motion.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js'; import { Rag, RN } from './ragdoll.js';
 // the library stands with its feet wide apart, ready for a fight: bring the legs and arms in, and straighten up
 const HIP = 8190; function ease(c) { if (!c) return; for (let f = c.s; f < c.s + c.l; f++) { const o = f * MW; for (const [b, k] of [[3, .68], [4, .6], [5, .6], [6, .68], [7, .6], [8, .6], [9, .3], [11, .3]]) { if (b > 8 && c === CLIP.talk) continue; const i = o + b * 4, sg = MI[i + 3] < 0 ? -1 : 1; let x = MI[i] * (1 - k), y = MI[i + 1] * (1 - k), z = MI[i + 2] * (1 - k), w = MI[i + 3] + (sg * 32767 - MI[i + 3]) * k; const l = 32767 / Math.hypot(x, y, z, w); MI[i] = x * l; MI[i + 1] = y * l; MI[i + 2] = z * l; MI[i + 3] = w * l; } MI[o + 53] = MI[o + 53] + (HIP - MI[o + 53]) * .8; } }
 export const CLIP = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
@@ -99,6 +99,21 @@ export class Body {
     // knocks travel through the spine like a spring
     const J = this.jolt, W = this.jv; for (const k of ['x', 'y', 'z']) { W[k] += (-J[k] * 170 - W[k] * 13) * dt; J[k] += W[k] * dt; } const add = (n, x, y, z) => { eu.set(x, y, z); this.b[n].quaternion.multiply(qa.setFromEuler(eu)); }; add('spine', J.x * .5 + this.lean.x * .4, J.y * .4, J.z * .5 + this.lean.z * .5); add('chest', J.x * .6 + this.lean.x * .3, J.y * .5, J.z * .5);
     if (this.b.neck) { let hx = -.05, hyw = 0; if (this.look) { hyw = clamp(wrap(atan2(this.look.x - this.pos.x, this.look.z - this.pos.z) - this.ry), -1.1, 1.1); hx = clamp(-atan2(this.look.y - this.pos.y - 1.6, max(.5, hypot(this.look.x - this.pos.x, this.look.z - this.pos.z))), -.6, .6); } const q = 1 - exp(-7 * dt); this.lk = lerp(this.lk, hyw, q); this.lp = lerp(this.lp || 0, hx, q); eu.set(this.lp * .4 - J.x * .5, this.lk * .4, 0); this.b.neck.quaternion.setFromEuler(eu); eu.set(this.lp * .5 - J.x * .6, this.lk * .5, 0); this.b.head.quaternion.setFromEuler(eu); }
+    // ---- what motion matching does not give us. The recordings carry the gait, the counter-rotation and the arm swing;
+    // these are the parts that depend on what the body is doing right now: the chest and head trailing the hips, the lean
+    // into acceleration and into a turn, and the dip, stretch and fold of a jump.
+    {
+      const M = this.M ||= Motion.state(), MT = this.MT ||= Object.fromEntries(['hips', 'spine', 'chest', 'head', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR'].map(n => [n, [0, 0, 0]])), MK = this.MK ||= { y: 0, rx: 0, rz: 0 };
+      for (const n in MT) { const v = MT[n]; v[0] = v[1] = v[2] = 0; } MK.y = MK.rx = MK.rz = 0;
+      const sp = this.sp, acc = (sp - (M.pv || 0)) / max(.004, dt), vy = (this.pos.y - (M.py ?? this.pos.y)) / max(.004, dt), turn = wrap(this.ry - (M.pry ?? this.ry)) / max(.004, dt);
+      M.pv = sp; M.py = this.pos.y; M.pry = this.ry;
+      if (Motion.ON.overlap) Motion.overlap(MT, M, dt, 1);
+      if (Motion.ON.lean) Motion.lean(M, MT, MK, dt, acc, clamp(turn, -9, 9), sp, 0);
+      if (Motion.ON.jump && !this.rag) Motion.jump(M, MT, MK, dt, this.ground > 0 ? 0 : 1, clamp(vy, -22, 22), this.s);
+      for (const n in MT) { const v = MT[n]; if (v[0] || v[1] || v[2]) add(n, v[0], v[1], v[2]); }
+      if (MK.y) this.b.hips.position.y += MK.y * .7;
+      this.inner.rotation.z = MK.rz * .5;
+    }
     this.g.rotation.y = this.ry; this.inner.rotation.x = this.lean.y; this.post?.(dt); this.g.updateMatrixWorld(true);
     if (this.ground > 0) { const f = min(va.setFromMatrixPosition(this.b.ftL.matrixWorld).y, vb.setFromMatrixPosition(this.b.ftR.matrixWorld).y) - this.pos.y - this.fy * this.s; const lying = P[53] < .5; if (!lying) { this.fo = lerp(this.fo || 0, clamp(f, -.25, .25), 1 - exp(-22 * dt)); h.position.y -= this.fo / this.s * this.ground; this.g.updateMatrixWorld(true); } }
     this.plant(dt); this.touch?.(dt); wkSee(this); this.mesh.skeleton.update(); this.light(dt);

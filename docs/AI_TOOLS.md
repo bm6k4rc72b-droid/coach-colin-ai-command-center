@@ -755,3 +755,41 @@ things break, fall and collide, in Blender 4.5+ or plain Python. Install: `uv to
 - Works without a graphics card: rigid bodies, fracture, debris, export to glTF (`physika export shot.vsim --gltf shot.glb`).
 - Needs a graphics card: cloth, soft bodies and hair (NVIDIA GTX 16 / RTX 20 or newer, or an Apple chip); smoke, fire, dust and liquid (Metal or Vulkan).
 - Exports are heavy: 80 concrete pieces over 2 seconds came to 92 MB, so pieces need simplifying before they go in a game.
+
+## The fifteen steps of movement (`titans/shared/37-motion.js`)
+
+One shared module, written here from first principles, with the fifteen things that separate a body that slides about from
+one that moves like it has weight. No library: it takes no THREE, holds no globals, and works on plain arrays of angles, so
+every game can use it whatever its rig. `Motion.ON` switches each part off on its own, which is how it was measured.
+
+| | Step | Where it lives | What it does |
+|---|---|---|---|
+| 1 | gait | `gait` | ground time shrinks with speed (a duty factor of .62 walking, .34 sprinting) instead of one sine wave for everything |
+| 2 | foot locking | `leg` | a planted foot keeps the exact world point it landed on. Measured slide while planted: 0.0000 m at 1.4, 3.0 and 6.5 m/s |
+| 3 | counter-rotation | `counter` | the hips turn one way, the chest the other, the head stays pointing where the person looks |
+| 4 | overlapping action | `overlap` | the chest reads the hips of ~60 ms ago, the head ~110 ms ago, from a ring of past angles |
+| 5 | additive lean | `lean` | springs that lean into acceleration, into a turn and into a slope, laid over whatever pose is playing |
+| 6 | stride warping | `strideLen` | the step is stretched to the speed, so cadence stays human: 1.75 footfalls/s at a walk, 3.55 at a sprint, scaled by size |
+| 7 | anticipation | `crouch` | a dip before a jump goes off, not after |
+| 8 | hang time | `jump` | the body stretches as the rise slows and the fall starts |
+| 9 | landing recovery | `jump` | knees fold and a hand comes down, in proportion to the drop |
+| 10 | motion warping | `warpTo`, `warp` | the root is pushed a little each frame so a move lands on an exact mark |
+| 11 | surface normal | `leg` | the foot takes the tilt of the ground it landed on, read with a ±0.14 m finite difference |
+| 12 | hand IK | `hand`, `ik2` | a hand goes to a point in the world, two bones solved by the law of cosines |
+| 13 | inertialization | `cut`, `settle` | pose changes keep the difference at the moment of the change and let it fall away on a quintic, instead of cross-fading |
+| 14 | kinetic chain | `chainAt`, `CHAIN` | each link of a strike starts later and so moves faster: hips, spine, chest, shoulder, elbow, hand |
+| 15 | active ragdoll | `hit`, `ragdoll` | a struck body is shaken about and pulls itself back together, with stiffness falling as it goes limp |
+
+Who uses it:
+
+- **Faultborn, Marrowfen, Rimebrand, Last Assize, Ombra, Stitchfall** — through `Actor.motion15`, which runs the whole pass
+  every frame on the coded-pose rig, plus `Actor.crouch()` before a jump and a hit hook that fires the active ragdoll off the
+  mark the games already set when something lands.
+- **Ninth & Nowhere, Gutterlight** — through `src/motion.js`, copied by `titans/tools/wickedkit.mjs`. Motion matching already
+  carries their gait, foot locking and arm swing, so there they add only what a recording cannot know: overlapping action,
+  the additive lean, and the anticipation, hang and landing of a jump, applied on top of the matched pose.
+- Rimebrand's leaping foes use the motion warping to land on their mark; a hard landing in any Actor game puts a hand on the
+  floor with the hand IK.
+
+Cost, measured in Ninth & Nowhere by switching `Motion.ON.on` while the game ran: a body's tick took 0.017–0.025 ms either
+way, so the pass is below the noise of the measurement.
