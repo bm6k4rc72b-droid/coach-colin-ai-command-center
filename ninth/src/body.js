@@ -1,7 +1,7 @@
 // People: loads the sculpted cast and plays recordings of real movement on them.
 import { Stride } from './stride.js'; import { wkSee } from './wicked.js';
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, damp, wrap, file, airy, SAFE, stack, TIER } from './core.js';
-import { scene, GEO, HEAD, models } from './kit.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js'; import { Rag, RN } from './ragdoll.js';
+import { scene, camera, GEO, HEAD, models } from './kit.js'; import { Levels } from './levels.js'; export { GEO, HEAD }; import { faceU, faceShader, faceGo } from './facekit.js'; import { Rag, RN } from './ragdoll.js';
 // the library stands with its feet wide apart, ready for a fight: bring the legs and arms in, and straighten up
 const HIP = 8190; function ease(c) { if (!c) return; for (let f = c.s; f < c.s + c.l; f++) { const o = f * MW; for (const [b, k] of [[3, .68], [4, .6], [5, .6], [6, .68], [7, .6], [8, .6], [9, .3], [11, .3]]) { if (b > 8 && c === CLIP.talk) continue; const i = o + b * 4, sg = MI[i + 3] < 0 ? -1 : 1; let x = MI[i] * (1 - k), y = MI[i + 1] * (1 - k), z = MI[i + 2] * (1 - k), w = MI[i + 3] + (sg * 32767 - MI[i + 3]) * k; const l = 32767 / Math.hypot(x, y, z, w); MI[i] = x * l; MI[i + 1] = y * l; MI[i + 2] = z * l; MI[i + 3] = w * l; } MI[o + 53] = MI[o + 53] + (HIP - MI[o + 53]) * .8; } }
 export const CLIP = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
@@ -37,7 +37,7 @@ export const bodies = new Set(); const LIMB = { ...LEGB, RHand: ['uaR', 'faR', '
 export class Body {
   constructor(model, o = {}) {
     const e = HEAD[model]; this.g = new THREE.Group(); this.inner = new THREE.Group(); this.g.add(this.inner); this.model = model; this.mat = paint(o); this.wm = this.mat; this.b = {}; const bones = Object.keys(e.rig).map(k => { const b = this.b[k] = new THREE.Bone(), [x, y, z, p] = e.rig[k], q = p ? e.rig[p] : [0, 0, 0]; b.position.set(x - q[0], y - q[1], z - q[2]); if (p) this.b[p].add(b); return b; });
-    this.mesh = new THREE.SkinnedMesh(GEO[model], this.mat); this.mesh.add(this.b.hips); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(bones)); this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.inner.add(this.mesh); scene.add(this.g); this.s = o.s || 1; this.g.scale.setScalar(this.s); this.th = e.rig.thL[1]; this.hy = e.rig.hips[1]; this.fy = e.rig.ftL[1];
+    this.mesh = new THREE.SkinnedMesh(GEO[model], this.mat); this.mesh.add(this.b.hips); this.mesh.updateMatrixWorld(true); this.mesh.bind(new THREE.Skeleton(bones)); this.mesh.frustumCulled = false; this.lod = 0; this.mesh.castShadow = this.mesh.receiveShadow = true; this.inner.add(this.mesh); scene.add(this.g); this.s = o.s || 1; this.g.scale.setScalar(this.s); this.th = e.rig.thL[1]; this.hy = e.rig.hips[1]; this.fy = e.rig.ftL[1];
     this.pos = this.g.position; this.ry = 0; this.sp = 0; this.dir = 0; this.ph = random(); this.set = { idle: 'idle', walk: 'walk', jog: 'jog', run: 'sprint', ...(o.set || {}) }; this.P = new Float32Array(55); this.F = new Float32Array(55); this.fw = 0; this.ft = 1; this.act = null; this.over = null; this.lean = V3(); this.jolt = V3(); this.jv = V3(); this.ground = 1; this.look = null; this.lk = 0; this.key = ''; this.hung = []; sample(CLIP.idle, random(), this.P); bodies.add(this);
   }
   snap(t = .14) { this.F.set(this.P); this.fw = 1; this.ft = t; }
@@ -76,7 +76,18 @@ export class Body {
     const S = this.set, m = this.mm ||= Stride.make(), dr = wrap(this.dir); this.still = sp > .12 ? 0 : (this.still || 0) + dt; const on = Stride.ready && !this.act && this.ground > 0 && S.walk === 'walk' && S.jog === 'jog' && S.run === 'sprint' && abs(dr) < .85 && this.still < (m.live ? .4 : .01);
     if (!on) { if (m.live) { m.live = 0; m.ry = null; if (!this.act) this.snap(.26); } return false; } if (!m.live) { P.set(this.P); this.fw = 0; } return Stride.tick(m, dt, sp * .955 / this.th, dr, this.ry, P, m.live ? 0 : this.P[53]);
   }
+  // The further off a person stands, the fewer triangles they are worth. The lighter copies
+  // share the first one's points, skin and weights, so the skeleton keeps working.
+  far(d) {
+    const want = d < 20 ? 0 : d < 46 ? 1 : 2;
+    if (want === this.lod) return;
+    const g = Levels.of(GEO[this.model], want);
+    if (!g) return;
+    this.lod = want; this.mesh.geometry = g;
+  }
+
   tick(dt) {
+    this.far(hypot(camera.position.x - this.pos.x, camera.position.z - this.pos.z));
     if (this.rag) return this.flop(dt); const S = this.set, sp = this.sp / this.s; let a, b, w, len; if (sp < 1.6) { a = S.idle; b = S.walk; w = sm(.05, 1.3, sp); } else if (sp < 4.4) { a = S.walk; b = S.jog; w = sm(1.6, 3.6, sp); } else { a = S.jog; b = S.run; w = sm(4.6, 7.4, sp); }
     const V = { [S.walk]: 1.45, [S.jog]: 3.7, [S.run]: 7.3 }, L = lerp(a === S.idle ? CLIP[b].T : CLIP[a].T, CLIP[b].T, w), v = lerp(a === S.idle ? V[b] : V[a], V[b], w); const bk = abs(wrap(this.dir)) > 1.9; this.ph += dt / L * clamp(sp / v, .55, 1.5) * (bk ? -1 : 1) * (sp > .05 ? 1 : 0); this.it = (this.it || 0) + dt; const ph = this.ph - floor(this.ph);
     const P = T1, go = this.go(dt, sp, P); if (!go) { sample(CLIP[a], a === S.idle ? this.it : ph * CLIP[a].T, P); mix(P, sample(CLIP[b], ph * CLIP[b].T, T2), w); } P[52] = P[54] = 0;

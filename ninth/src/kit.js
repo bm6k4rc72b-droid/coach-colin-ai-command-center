@@ -1,5 +1,5 @@
 // Loads the baked shapes, and the one paint that covers street furniture, roofs, trees, cars and the crowd.
-import { Levels } from './levels.js'; import { THREE, file, unzip, AIR, airy, SAFE, TIER, max } from './core.js';
+import { Eye, sees } from './view.js'; import { Levels } from './levels.js'; import { THREE, file, unzip, AIR, airy, SAFE, TIER, max } from './core.js';
 export const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(62, 1.7, .12, 2600), GEO = {}, HEAD = {}; scene.fog = new THREE.Fog(0, 1, 2); scene.add(camera); camera.rotation.order = 'YXZ';
 export const flat = new Set();   // things the wet road's mirror should leave out
 const al = n => n + (-n & 3);
@@ -57,8 +57,19 @@ export class Herd {
   add(M, a = 0, b = 0, c = 0, d = 0) { if (this.n >= this.cap) return -1; const i = this.n++; M.toArray(this.mesh.instanceMatrix.array, i * 16); const A = this.I.array, o = i * 4; A[o] = a; A[o + 1] = b; A[o + 2] = c; A[o + 3] = d; return i; }
   end() { const m = this.mesh; m.count = this.n; m.visible = this.n > 0; if (!this.n) return; for (const [a, k] of [[m.instanceMatrix, 16], [this.I, 4], [this.D, 4], [this.W, 4], [this.X, 4], [this.T, 4], [m.instanceColor, 3]]) if (a) { a.clearUpdateRanges(); a.addUpdateRange(0, this.n * k); a.needsUpdate = true; } }
 }
+
+// The city cut into patches: one mesh per square of street, each with its own bounds, so the
+// graphics card is never handed a tower that stands behind you. What the camera cannot see
+// costs nothing but the test.
+export function patchwork(items, make, o = {}) {
+  const cell = o.cell || 110, at = o.at || (t => [t.x, t.z]), B = new Map();
+  for (const t of items) { const [x, z] = at(t); const key = Math.floor(x / cell) + ',' + Math.floor(z / cell); if (!B.has(key)) B.set(key, []); B.get(key).push(t); }
+  const meshes = [];
+  for (const list of B.values()) { const m = make(list); if (!m) continue; m.frustumCulled = true; if (m.isInstancedMesh) m.computeBoundingSphere(); else m.geometry.computeBoundingSphere(); meshes.push(m); scene.add(m); }
+  return meshes;
+}
 // things that never move: only the ones near you are handed to the graphics card
 export class Field {
-  constructor(list, geoOf, mat, R, o = {}) { this.R = R; this.B = new Map(); this.o = o; const N = {}; for (const p of list) { const k = Math.floor(p.x / 48) * 1000 + Math.floor(p.z / 48); if (!this.B.has(k)) this.B.set(k, []); this.B.get(k).push(p); N[p.k] = (N[p.k] || 0) + 1; p.M = new THREE.Matrix4().makeRotationY(p.ry || 0).scale(p.S ? new THREE.Vector3(...p.S) : new THREE.Vector3().setScalar(p.s || 1)).setPosition(p.x, p.y || 0, p.z); } this.H = {}; for (const k in N) { const g = geoOf(k); if (g) this.H[k] = [0, 1, 2].map(l => { const q = k === 'signal' ? g : Levels.of(g, l); return l && q === (l > 1 ? Levels.of(g, l - 1) : g) || l && k === 'signal' ? null : new Herd(q, mat, Math.min(o.cap || 1e9, N[k] + 4), { ...o, ...(l > 1 ? { shadow: 0 } : {}) }); }); } this.at = new THREE.Vector3(1e9, 0, 0); }
-  tick(eye, force) { if (!force && Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 9) return; this.at.copy(eye); const all = f => { for (const k in this.H) for (const h of this.H[k]) if (h) f(h); }; all(h => h.start()); const R = this.R, a = Math.floor(eye.x / 48), b = Math.floor(eye.z / 48), q = Math.ceil(R / 48); for (let i = a - q; i <= a + q; i++) for (let j = b - q; j <= b + q; j++) for (const p of this.B.get(i * 1000 + j) || []) { if (p.gone || !this.H[p.k]) continue; const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d > R || p.r2 && d > p.r2) continue; const L = this.H[p.k], l = Levels.ON.on ? d > 95 ? 2 : d > 38 ? 1 : 0 : 0; p.slot = (L[l] || (l > 1 && L[1]) || L[0]).add(p.M, p.a || 0, p.b || 0, p.c || 0, 0); } all(h => h.end()); }
+  constructor(list, geoOf, mat, R, o = {}) { this.fx = 0; this.fz = 0; this.R = R; this.B = new Map(); this.o = o; const N = {}; for (const p of list) { const k = Math.floor(p.x / 48) * 1000 + Math.floor(p.z / 48); if (!this.B.has(k)) this.B.set(k, []); this.B.get(k).push(p); N[p.k] = (N[p.k] || 0) + 1; p.M = new THREE.Matrix4().makeRotationY(p.ry || 0).scale(p.S ? new THREE.Vector3(...p.S) : new THREE.Vector3().setScalar(p.s || 1)).setPosition(p.x, p.y || 0, p.z); } this.H = {}; for (const k in N) { const g = geoOf(k); if (g) this.H[k] = [0, 1, 2].map(l => { const q = k === 'signal' ? g : Levels.of(g, l); return l && q === (l > 1 ? Levels.of(g, l - 1) : g) || l && k === 'signal' ? null : new Herd(q, mat, Math.min(o.cap || 1e9, N[k] + 4), { ...o, ...(l > 1 ? { shadow: 0 } : {}) }); }); } this.at = new THREE.Vector3(1e9, 0, 0); }
+  tick(eye, force) { const turned = this.fx * Eye.fx + this.fz * Eye.fz; if (!force && Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 9 && turned > .985) return; this.at.copy(eye); this.fx = Eye.fx; this.fz = Eye.fz; const all = f => { for (const k in this.H) for (const h of this.H[k]) if (h) f(h); }; all(h => h.start()); const R = this.R, a = Math.floor(eye.x / 48), b = Math.floor(eye.z / 48), q = Math.ceil(R / 48); for (let i = a - q; i <= a + q; i++) for (let j = b - q; j <= b + q; j++) for (const p of this.B.get(i * 1000 + j) || []) { if (p.gone || !this.H[p.k]) continue; const d = Math.hypot(p.x - eye.x, p.z - eye.z); if (d > R || p.r2 && d > p.r2) continue; if (!sees(p.x, p.z, (p.r || .5) + 1.5, (p.y || 0) + (p.tall || 3))) continue; const L = this.H[p.k], l = Levels.ON.on ? d > 95 ? 2 : d > 38 ? 1 : 0 : 0; p.slot = (L[l] || (l > 1 && L[1]) || L[0]).add(p.M, p.a || 0, p.b || 0, p.c || 0, 0); } all(h => h.end()); }
 }
