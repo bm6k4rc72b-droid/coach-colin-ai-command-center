@@ -234,6 +234,13 @@ jobs:
           cp ninth/index.html ninth/style.css ninth/game.js dist/ninth/
           cp -r ninth/assets dist/ninth/assets
 
+      # Redline Mile, the street racer: same shape as Ninth and Nowhere.
+      - name: Copy Redline Mile
+        run: |
+          rm -rf dist/redline
+          mkdir -p dist/redline
+          cp redline/index.html redline/style.css redline/game.js dist/redline/
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |

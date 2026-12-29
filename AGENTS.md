@@ -12,6 +12,7 @@ The rules in `CLAUDE.md` apply here too. This file adds what an agent needs to w
 | `titans/ombra` | Ombra Protocol | `cd titans && node build.mjs ombra` | `node tests/ombra.mjs [part]` |
 | `gutterlight` | Gutterlight | `cd gutterlight && node build.mjs` | `node tests/play.mjs [part]` |
 | `ninth` | Ninth & Nowhere | `cd ninth && node build.mjs` | `node tests/play.mjs [part]`, `jobs`, `crowd`, `drive`, `levels`, `search`, `map` |
+| `redline` | Redline Mile | `cd redline && node build.mjs` | `node tests/play.mjs` |
 
 - First time: `npm install` in `titans`, `ninth` and `gutterlight`. Tests need Playwright with Chromium (`npm install playwright && npx playwright install chromium` in the repository root, without committing it).
 - `titans` games are plain scripts joined in file-name order into one scope: `shared/*.js`, then the game's `src`. No two files may use the same top-level name.
