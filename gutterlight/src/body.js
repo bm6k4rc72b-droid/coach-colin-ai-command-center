@@ -1,5 +1,5 @@
 // People: loads the sculpted cast, lights each one from whatever burns nearest, and plays recordings of real movement on them.
-import { Stride } from './stride.js'; import { wkSee } from './wicked.js';
+import { Stride } from './stride.js'; import { Motion } from './motion.js'; import { wkSee } from './wicked.js';
 import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, rnd, damp, wrap, file, unzip, AIR, airy, stack, TIER } from './core.js';
 import { scene, emitters, City , SAFE } from './city.js';
 export const GEO = {}, HEAD = {}, CLIP = {}, SKIN = {}; let MI = null, MW = 55; const BN = ['hips', 'spine', 'chest', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR']; let clothC, clothN;
@@ -101,6 +101,19 @@ export class Body {
     // knocks travel through the spine like a spring
     const J = this.jolt, W = this.jv; for (const k of ['x', 'y', 'z']) { W[k] += (-J[k] * 170 - W[k] * 13) * dt; J[k] += W[k] * dt; } const add = (n, x, y, z) => { eu.set(x, y, z); this.b[n].quaternion.multiply(qa.setFromEuler(eu)); }; add('spine', J.x * .5 + this.lean.x * .4, J.y * .4, J.z * .5 + this.lean.z * .5); add('chest', J.x * .6 + this.lean.x * .3, J.y * .5, J.z * .5);
     if (this.b.neck) { let hx = -.05, hyw = 0; if (this.look) { hyw = clamp(wrap(atan2(this.look.x - this.pos.x, this.look.z - this.pos.z) - this.ry), -1.1, 1.1); hx = clamp(-atan2(this.look.y - this.pos.y - 1.6, max(.5, hypot(this.look.x - this.pos.x, this.look.z - this.pos.z))), -.6, .6); } const q = 1 - exp(-7 * dt); this.lk = lerp(this.lk, hyw, q); this.lp = lerp(this.lp || 0, hx, q); eu.set(this.lp * .4 - J.x * .5, this.lk * .4, 0); this.b.neck.quaternion.setFromEuler(eu); eu.set(this.lp * .5 - J.x * .6, this.lk * .5, 0); this.b.head.quaternion.setFromEuler(eu); }
+    // the fifteen: the chest and head trailing the hips, the lean into acceleration and into a turn, and the dip,
+    // stretch and fold of a jump, all on top of what the recordings give us.
+    {
+      const M = this.M ||= Motion.state(), MT = this.MT ||= Object.fromEntries(['hips', 'spine', 'chest', 'head', 'thL', 'shL', 'ftL', 'thR', 'shR', 'ftR', 'uaL', 'faL', 'uaR', 'faR'].map(n => [n, [0, 0, 0]])), MK = this.MK ||= { y: 0, rx: 0, rz: 0 };
+      for (const n in MT) { const v = MT[n]; v[0] = v[1] = v[2] = 0; } MK.y = MK.rx = MK.rz = 0;
+      const sp = this.sp, acc = (sp - (M.pv || 0)) / max(.004, dt), vy = (this.pos.y - (M.py ?? this.pos.y)) / max(.004, dt), turn = wrap(this.ry - (M.pry ?? this.ry)) / max(.004, dt);
+      M.pv = sp; M.py = this.pos.y; M.pry = this.ry;
+      if (Motion.ON.overlap) Motion.overlap(MT, M, dt, 1);
+      if (Motion.ON.lean) Motion.lean(M, MT, MK, dt, acc, clamp(turn, -9, 9), sp, 0);
+      if (Motion.ON.jump && !this.rag) Motion.jump(M, MT, MK, dt, this.ground > 0 ? 0 : 1, clamp(vy, -22, 22), this.s);
+      for (const n in MT) { const v = MT[n]; if (v[0] || v[1] || v[2]) add(n, v[0], v[1], v[2]); }
+      if (MK.y) this.b.hips.position.y += MK.y * .7;
+    }
     this.g.rotation.y = this.ry; this.inner.rotation.x = this.lean.y; this.post?.(dt); this.g.updateMatrixWorld(true);
     if (this.ground > 0) { const f = min(va.setFromMatrixPosition(this.b.ftL.matrixWorld).y, vb.setFromMatrixPosition(this.b.ftR.matrixWorld).y) - this.pos.y - this.fy * this.s; const lying = P[53] < .5; if (!lying) { this.fo = lerp(this.fo || 0, clamp(f, -.25, .25), 1 - exp(-22 * dt)); h.position.y -= this.fo / this.s * this.ground; this.g.updateMatrixWorld(true); } }
     this.plant(dt); wkSee(this); this.mesh.skeleton.update(); this.light(dt);

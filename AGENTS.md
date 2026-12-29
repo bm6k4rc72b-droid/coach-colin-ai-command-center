@@ -16,7 +16,7 @@ The rules in `CLAUDE.md` apply here too. This file adds what an agent needs to w
 
 - First time: `npm install` in `titans`, `ninth` and `gutterlight`. Tests need Playwright with Chromium (`npm install playwright && npx playwright install chromium` in the repository root, without committing it).
 - `titans` games are plain scripts joined in file-name order into one scope: `shared/*.js`, then the game's `src`. No two files may use the same top-level name.
-- `ninth` and `gutterlight` are ES modules. Their `src/wicked.js`, `stride.js` and `levels.js` are made by `node titans/tools/wickedkit.mjs`; edit the originals in `titans/shared`.
+- `ninth` and `gutterlight` are ES modules. Their `src/wicked.js`, `stride.js`, `levels.js` and `motion.js` are made by `node titans/tools/wickedkit.mjs`; edit the originals in `titans/shared`.
 - Built files (`game.js` and the game pages) are committed, except Ombra's. Build before you commit. Pushing to `main` publishes the site.
 
 ## House rules
