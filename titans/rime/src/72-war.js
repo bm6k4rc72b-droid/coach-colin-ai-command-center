@@ -65,7 +65,7 @@ const ALLIES = []; class Ally {
   drop() { this.A.drop(); const i = ALLIES.indexOf(this); i >= 0 && ALLIES.splice(i, 1); }
 }
 const VOL = ['thorvald', 'hild', 'eirik', 'ulfhild', 'ranger', 'sigrid', 'bjorn', 'grani'];   // volunteers who walked in and picked up a lance
-const levyOf = (n, x, z) => { const O = [[-3.5, 3], [3.8, 2], [-6.5, -1], [6.8, -2], [-2.2, -4], [2.8, -5], [9, 1], [-9.4, 2]]; for (let i = 0; i < n; i++) new Ally(i ? 'r_levy' : 'r_serge', i ? 'Levy' : 'Ona Brack', x + O[i][0], z + O[i][1], { off: O[i], hp: i ? 90 : 170, body: i % 2 ? VOL[(i >> 1) + W.id * 2 & 7] : null }); };
+const levyOf = (n, x, z) => { const O = [[-3.5, 3], [3.8, 2], [-6.5, -1], [6.8, -2], [-2.2, -4], [2.8, -5], [9, 1], [-9.4, 2]]; for (let i = 0; i < n; i++) new Ally(i ? 'r_levy' : 'r_serge', i ? 'Levy' : 'Ona Brack', x + O[i][0], z + O[i][1], { off: O[i], hp: i ? 90 : 170, body: i % 2 ? VOL[(i >> 1) + W.id * 2 & 7] : i % 4 === 2 ? ['h_corin', 'h_maud', 'h_bastian', 'h_hettie'][(i >> 2) + W.id & 3] : null }); };
 // ---- who says what
 let barkT = 0; function speak(id, v = 1.15) { const L = WARLINES[id]; if (!L) return; const e = $('#say'); e.innerHTML = `<b>${esc(L[0])}</b> ${esc(L[3])}`; e.classList.add('on'); sayT = 2 + L[3].length * .062; snd('v-' + id + 'x', { v, r: 1 }); if (musicG && AC) { musicG.gain.setTargetAtTime(vol.m * .45, AC.currentTime, .15); after(sayT - .6, () => setVol()); } barkT = sayT + 2; }
 function bark(id) { if (barkT > 0 || !W) return; barkT = 6; const a = ALLIES.find(q => q.up && q.n === 'Levy'); if (a) snd('v-' + id + 'x', { v: .9, r: rnd(.94, 1.06), p: a.pos, far: 12 }); }
