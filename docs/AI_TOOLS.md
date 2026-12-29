@@ -722,3 +722,14 @@ and `/generators` 0.44.0, installed by `npm ci` in `titans/`).
 - `titans/stitch/src/52-crowd.js`: what the people do, and how the player hides among them.
 - `detailSampleDist` must not be 0: this build then reads outside its memory and takes the browser tab down.
 - Kits: `saltmere.pipe` (Marrowfen's shops and streets), `cinderquay.pipe` (Faultborn's space port: buildings, hangar, four starfighters, hilts).
+
+## Physika
+
+[voyager-so/physika](https://github.com/voyager-so/physika) 0.4.2 (engine and command line MIT or Apache 2.0, Blender add-on GPL-3.0; commit `8afe868`): works out how
+things break, fall and collide, in Blender 4.5+ or plain Python. Install: `uv tool install physika`, then `physika install-blender`. Its agent skill goes in `~/.claude/skills`.
+
+- The cloud machine has Blender 5 only as the Python module `bpy`. `titans/tools/physika/blender5.py` makes that answer like the Blender program:
+  `physika install-blender --blender ~/.local/bin/blender5`, `physika doctor --blender … --json`.
+- Works without a graphics card: rigid bodies, fracture, debris, export to glTF (`physika export shot.vsim --gltf shot.glb`).
+- Needs a graphics card: cloth, soft bodies and hair (NVIDIA GTX 16 / RTX 20 or newer, or an Apple chip); smoke, fire, dust and liquid (Metal or Vulkan).
+- Exports are heavy: 80 concrete pieces over 2 seconds came to 92 MB, so pieces need simplifying before they go in a game.
