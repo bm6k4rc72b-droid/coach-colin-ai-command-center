@@ -793,3 +793,35 @@ Who uses it:
 
 Cost, measured in Ninth & Nowhere by switching `Motion.ON.on` while the game ran: a body's tick took 0.017–0.025 ms either
 way, so the pass is below the noise of the measurement.
+
+## A cloud graphics card, streamed to the laptop
+
+Installed for this: Epic's [PixelStreamingInfrastructure](https://github.com/EpicGamesExt/PixelStreamingInfrastructure) (MIT,
+`ab1e7d6`, at `/home/user/epicgamesext/PixelStreamingInfrastructure`), [Sunshine](https://github.com/LizardByte/Sunshine)
+(GPLv3, `2db60ea`, at `/home/user/lizardbyte/Sunshine`) and [Selkies](https://github.com/selkies-project/selkies) (MPL 2.0,
+`670f2a0`, at `/home/user/selkies-project/selkies`).
+
+The Pixel Streaming signalling server (Wilbur 3.0.0, for UE 5.8) and its browser front end are built and were started here to
+check them: streamer connections on 8888, player page HTTP 200. The SFU is left out, because it builds mediasoup from source
+and needs hosts this network blocks; it is only wanted for many viewers at once. Sunshine and Selkies are source only — both
+need a graphics card and a display session, and this container has neither.
+
+**`docs/CLOUD_GPU.md`** has the whole picture: which piece does what, which to pick for an Unreal game of your own versus a
+game you bought, what an hour of a rented card costs, and the part that catches people out (the cheap GPU marketplaces rent
+containers for training models, with no desktop to capture).
+
+## Holding the frame rate on a laptop
+
+- **Faultborn** now walks a quality ladder in both directions (`paceAsk` in `titans/shared/20-fx.js`, `quality(lv)` in
+  `titans/fault/src/70-main.js`). Each rung describes the whole picture rather
+  than a change to the rung above, so the game can hand settings back when the machine is coasting instead of only ever
+  giving them up. It reads a running average of frame time rather than a flat average over 2.5 seconds, gives up a rung after
+  1.6 s of slow frames and takes one back after 5 s of fast ones. Rung 0 is everything on; rung 6 is antialiasing off,
+  shadows at 1024, no screen-space shade or rays, and 58% resolution. Covered by `node tests/fault.mjs pace`.
+- **Ninth & Nowhere** already scaled its resolution with the frame rate; what it was missing was the other half. A
+  contrast-adaptive sharpen now runs after the upscale, following the RCAS idea from AMD's FidelityFX
+  ([GPUOpen-Effects/FidelityFX-FSR2](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), MIT): each pixel is weighted
+  against the four around it, with the weight falling where there is already contrast, so flat sky and bright edges are left
+  alone and nothing rings. Its strength follows how far the resolution fell, and it returns at once at full resolution.
+  Measured at full strength: 3,052 pixels changed on an 800×450 frame with no errors and the edge energy up, and the
+  sharpening is bounded by the local neighbourhood so it cannot clip.

@@ -176,4 +176,17 @@ if (!want || want === 'wind') { const { b, p, errs } = await open('fault/faultbo
   o.still = mean(0, A.ry); o.face = mean(4, A.ry + Math.PI); o.left = mean(4, A.ry + Math.PI / 2); o.right = mean(4, A.ry - Math.PI / 2); o.back = mean(4, A.ry); const w = WI.windAt(0, 0), near = WI.windAt(1, 1); o.d = [w.length(), near.distanceTo(w)]; let lo = 99, hi = 0; for (let i = 0; i < 400; i++) { const q = WI.windAt(i * 7, i * 3).length(); lo = Math.min(lo, q); hi = Math.max(hi, q); } o.gust = [lo, hi];
   set(0, 0); run(30); const q0 = WI.windAt(505, 500).length(); FB.crater(500, 500, 6); run(4); let q1 = 0; for (let i = 0; i < 12; i++) { run(1); q1 = Math.max(q1, WI.windAt(505, 500).length()); } o.blast = [q0, q1]; run(120); o.gone = W.B.length; FB.setWeather(-1); const seen = new Set(); for (let i = 0; i < 9000; i++) { WI.windTickW(1 / 10); seen.add(W.mood); } o.moods = seen.size; o.nan = !isFinite(A.sp.cx + A.sp.wl + W.S); FB.enterPatch(); set(4, 1); FB.WTHR.said = 1e9; run(200); o.rain = FB.WTHR.rain; o.flags = FB.WTHR.flags.map(f => f.children[0].count); FB.renderAll(); return o; });
   T.ok('a cape hangs in still air', r.still.c < .2 && Math.abs(r.still.l) < .1, JSON.stringify(r.still)); T.ok('a storm in the face throws it out behind', r.face.c > .7, r.face.c.toFixed(2)); T.ok('wind from either side carries it to the other', r.left.l * r.right.l < 0 && Math.abs(r.left.l) > .4 && Math.abs(r.right.l) > .4, r.left.l.toFixed(2) + ' ' + r.right.l.toFixed(2)); T.ok('and from behind it is pressed to the back', r.back.c < .3, r.back.c.toFixed(2)); T.ok('the hem never stops moving in a storm', r.face.w > .15, r.face.w.toFixed(2)); T.ok('gusts differ from place to place but not from step to step', r.gust[1] > r.gust[0] * 1.8 && r.d[1] < r.d[0] * .15, r.gust.map(x => x.toFixed(1)).join()); T.ok('a hammer blow pushes the air, then it settles', r.blast[1] > r.blast[0] + 3 && r.gone === 0, r.blast.map(x => x.toFixed(1)).join()); T.ok('the weather changes by itself', r.moods >= 3 && !r.nan, r.moods); T.ok('a storm brings rain to the drowned city, and banners stand in both worlds', r.rain > .5 && r.flags.length === 2 && r.flags.every(n => n > 10), r.flags.join()); T.ok('wind clean', !errs.length, errs[0] || ''); await b.close(); }
+if (!want || want === 'pace') { const { b, p, errs } = await open('fault/faultborn.html', '&hold'); const r = await p.evaluate(() => {
+  const rung = [], Q = FB1.Q3; for (let lv = 0; lv <= 6; lv++) { FB1.quality(lv); rung.push([Q.aa, Q.shade, Q.rays, FB1.res(), FB1.VQ.steps]); }
+  FB1.quality(0); const P = FB1.PACE; P.on = 1; P.lv = 0; P.hold = 0; P.ms = 16.7;
+  let down = 0; for (let i = 0; i < 400 && P.lv < 6; i++) if (FB1.paceAsk(.040) > 0) down++;   // 25 fps: it should give rungs up
+  const low = P.lv; P.hold = 0; P.ms = 16.7;
+  let up = 0; for (let i = 0; i < 6000 && P.lv > 0; i++) if (FB1.paceAsk(.008) < 0) up++;      // 125 fps: it should hand them back
+  FB1.quality(0); return { rung, low, down, up, lv: P.lv };
+}); await b.close();
+  T.ok('the quality ladder reads the same at every rung', r.rung.length === 7 && r.rung[0][0] === 4 && r.rung[6][0] === 0 && r.rung[6][3] < .6 && r.rung[0][3] === 1, JSON.stringify(r.rung[0]) + ' -> ' + JSON.stringify(r.rung[6]));
+  T.ok('slow frames give the rungs up, one at a time', r.low === 6 && r.down === 6, [r.low, r.down].join());
+  T.ok('and a machine with room to spare gets them back', r.up === 6 && r.lv === 0, [r.up, r.lv].join());
+  T.ok('pace: no errors', !errs.length, errs.join());
+}
 T.end();

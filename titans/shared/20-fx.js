@@ -56,6 +56,20 @@ const pOut = pass({ ao: { value: null }, ry: { value: null }, aoK: { value: 0 },
 function lensAt(q, k = pOut.uniforms.bc.value) { if (k <= 0) return q; const h = H0 / W0; let x = q.x / 2, y = q.y / 2, a = x, b = y; for (let i = 0; i < 4; i++) { const f = 1 + k * ((a * a + b * b * h * h) * .70 - .175); a = x / f; b = y / f; } q.x = a * 2; q.y = b * 2; return q; }
 // bright things in view that the glass smears: call flare() for each, every frame, then they are cleared
 const FLP = new THREE.Vector3(); function flare(p, c, k, slack = .5) { const U = pOut.uniforms; if (U.fn.value >= FLN || k < .02) return; FLP.copy(p).applyMatrix4(camera.matrixWorldInverse); const w = -FLP.z; if (w < .1) return; FLP.applyMatrix4(camera.projectionMatrix); if (abs(FLP.x) > 1.02 || abs(FLP.y) > 1.02) return; const i = U.fn.value++; FLV[i].set((FLP.x + 1) / 2, (FLP.y + 1) / 2, k, min(w - slack, camera.far * .97)); FLC[i].set(c[0], c[1], c[2]); }
+// ---- holding the frame rate. A laptop is not one machine: it is fast on a wide street at noon and slow in a fight in the
+// rain, and it throttles when it gets hot. So instead of one fixed setting, the picture is drawn at whatever size and with
+// whatever effects the machine can keep up with right now. This keeps a running average of how long a frame is taking and
+// says, once it has settled, whether the game should step its quality down a rung or hand one back. A rung is given up
+// quickly (1.6 s) and handed back slowly (5 s), which is what stops it flickering between two settings.
+const PACE = { ms: 16.7, lv: 0, hold: 3, on: !TEST };   // off under test, where frame times mean nothing
+function paceAsk(raw, top) {
+  if (!PACE.on) return 0;
+  const ms = min(max(raw * 1000, 1), 120); PACE.ms += (ms - PACE.ms) * .06;    // one bad frame is not a slow machine
+  PACE.hold -= raw; if (PACE.hold > 0) return 0;
+  if (PACE.ms > 22.5 && PACE.lv < top) { PACE.lv++; PACE.hold = 1.6; PACE.ms = 17; return 1; }
+  if (PACE.ms < 13.2 && PACE.lv > 0) { PACE.lv--; PACE.hold = 5; PACE.ms = 17; return -1; }
+  PACE.hold = .7; return 0;
+}
 let rtX, rtY, expT = 0;
 function resize() { const w = innerWidth, h = innerHeight, pr = min(devicePixelRatio || 1, TEST ? 1 : LITE ? 1 : 1.75, sqrt((LITE ? 1.3e6 : 3.7e6) / max(1, w * h))) * res; renderer.setPixelRatio(1); W0 = max(2, round(w * pr)); H0 = max(2, round(h * pr)); renderer.setSize(W0, H0, false); camera.aspect = w / h; camera.updateProjectionMatrix(); [rtA, rtB, rtC, rtS, rtT, rtR].forEach(r => { if (r) { r.depthTexture && r.depthTexture.dispose(); r.dispose(); } }); const o = { type: THREE.HalfFloatType }; rtA = new THREE.WebGLRenderTarget(W0, H0, { ...o, samples: LITE ? 0 : Q3.aa }); rtA.depthTexture = new THREE.DepthTexture(W0, H0, THREE.UnsignedIntType); { const hw = W0 >> 1 || 1, hh = H0 >> 1 || 1; rtS = new THREE.WebGLRenderTarget(hw, hh, { ...o, depthBuffer: false }); rtT = rtS.clone(); rtR = new THREE.WebGLRenderTarget(W0 >> 2 || 1, H0 >> 2 || 1, { ...o, depthBuffer: false }); } const bw = W0 >> 2 || 1, bh = H0 >> 2 || 1; rtB = new THREE.WebGLRenderTarget(bw, bh, { ...o, depthBuffer: false }); rtC = rtB.clone(); points && (points.material.uniforms.px.value = H0 / (2 * Math.tan(camera.fov * PI / 360))); }
 const SV = new THREE.Vector3(), SW = new THREE.Vector3();
