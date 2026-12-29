@@ -548,6 +548,28 @@ An original open city on an island like Manhattan: eight jobs, two leads, traffi
   sand, mud and grass. Each wheel carries its own mud, which rain or water washes off and dry road wears away.
 - Weather can be set from the in-game phone: clear, rain, storm, snow, blizzard, fog and dust.
 
+## Redline Mile (`redline/`)
+
+An original open-world street racer. The whole point is the science under the bonnet: the engine, the air over the body, the
+fuel and the rubber are all modelled, and every part you bolt on changes those numbers rather than a hidden stat.
+
+| Part of it | What is actually modelled |
+| --- | --- |
+| `src/engine.js` | Air density from pressure, temperature and humidity; a volumetric-efficiency curve from cam timing, runner length and head flow; turbo spool from exhaust mass flow against housing size, or a blower geared to the crank; charge heating and intercooler effectiveness; Otto-cycle efficiency against compression; knock margin from octane and ethanol; mixture gain against lambda; friction (FMEP) against piston speed; injector flow capped, so an over-boosted engine leans out |
+| `src/aero.js` | Frontal area from the body you built, drag and lift coefficients from splitter, wing, diffuser and ride height, drafting behind another car, and the top speed where drag eats the power |
+| `src/drive.js` | Rolling radius, gear ladders, shift times, clutch slip off the line and an adjustable front/rear torque split |
+| `src/tyres.js` | Slip curves per compound, load sensitivity, temperature and pressure windows and a friction circle, so braking takes grip away from cornering |
+| `src/car.js` | Puts those together with weight transfer, a thermostat-governed cooling system and an engine-sized radiator; `strip()` runs a standing quarter mile in code |
+| `src/parts.js` | 36 categories of parts, every one with the real numbers it changes |
+
+- The city is procedural: `src/world.js` builds 33 roads, 156 blocks, 4,089 street lamps and 2,259 props from one seed number.
+  The twelve savings from the two street-racing reels are all in it: frustum and occlusion culling (`src/view.js`), batching
+  into patches and instanced herds (`src/kit.js`), level of detail and billboard impostors, light baked into vertex colours
+  (`src/city.js`), pooled traffic (`src/drivers.js`), quantized meshes, one procedural trim sheet for every surface, tree
+  shaking in the esbuild step, and an engine note synthesised from the firing frequency rather than sampled (`src/audio.js`).
+- Nothing is borrowed: the cars, the brands, the rival drivers and the city are invented, and the sound is generated at runtime.
+- Test: `node redline/tests/play.mjs` plays it in Chromium and checks the city, the simulation, a race, the garage and the frame rate.
+
 ## Film skills from the "3D film studio" post
 
 | Skill | What it does | Notes |
