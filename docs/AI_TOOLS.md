@@ -828,3 +828,18 @@ containers for training models, with no desktop to capture).
   Measured at full strength: 3,052 pixels changed on an 800×450 frame with no errors and the edge energy up, and the
   sharpening is bounded by the local neighbourhood so it cannot clip. It is a pass of its own after the
   grade and the antialiasing, and only runs while the resolution is lowered. Covered by `node ninth/tests/sharp.mjs low|medium|high`.
+
+## Ninth & Nowhere: wide cars and a ten-cylinder engine
+
+Asked for from a reel of a real drift and track car. The reel's caption could be read; its pictures and sound could not be downloaded, so nothing
+was copied from it. The bodies, names, numbers and paint are original, and the engine sound is calculated.
+
+- **Cars** — `ninth/tools/widebody.py` draws five kinds in Blender (`formula` in two looks, `apex`, `works`, `pocket`, `estate`): bolted-on
+  arches, front splitter with fences and dive planes, floor with fins, hanging rear wing, deep wheels. Rebuild with
+  `blender -b --factory-startup --python tools/kit.py -- wide assets/wide.bin`. About 65% of street cars are now this kind or a sports car.
+- **Engine** — `ninth/src/engine.js` works out each note from the engine's build: ten cylinders, even firing, 11,000 rpm red line, so it fires
+  917 times a second flat out. Six notes with the foot down and six with it off are blended by engine speed. Every other kind of car is the same
+  engine with small changes to red line, pipe length, silencing, roughness and gear whine: 26 voices. No recording is used.
+- **In the game** — `ninth/src/audio.js`: gearchange crack, pops when you lift off, and the three nearest cars heard from where they are.
+- **Checks** — `node ninth/tests/engine.mjs [out.wav] [kinds] [seconds]` (no browser; with a name it also writes a listening sample) and
+  `node ninth/tests/wide.mjs`.

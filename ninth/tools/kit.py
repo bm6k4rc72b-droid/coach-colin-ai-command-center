@@ -98,6 +98,6 @@ def trees():   # street trees: trunk, forks, and leaves as small bent cards
 put('bark', (.10, .075, .055), .9); put('leaf', (.5, .5, .5), .75, 0, 0, 20)
 def garage(): exec(compile(open(os.path.join(HERE, 'garage.py')).read(), 'garage.py', 'exec'), globals())
 def front(): exec(compile(open(os.path.join(HERE, 'facade.py')).read(), 'facade.py', 'exec'), globals())
-{'front': front, 'garage': garage, 'cars': cars, 'props': props, 'roof': roof, 'crowd': crowd, 'trees': trees}[WHAT]()
+{'front': front, 'garage': garage, 'wide': garage, 'cars': cars, 'props': props, 'roof': roof, 'crowd': crowd, 'trees': trees}[WHAT]()
 if MISS: print('NO LOOK FOR', MISS)
 h = json.dumps(HD).encode(); h += b' ' * (-len(h) % 4); open(OUT, 'wb').write(gzip.compress(len(h).to_bytes(4, 'little') + h + bytes(BLOB), 9)); print('wrote', OUT, os.path.getsize(OUT))
