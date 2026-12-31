@@ -1,0 +1,1 @@
+{"name":"gridiron","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node tests/play.mjs"},"devDependencies":{"esbuild":"^0.24.0","postprocessing":"6.39.6","three":"0.188.0"}}

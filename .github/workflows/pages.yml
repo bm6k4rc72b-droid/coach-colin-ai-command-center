@@ -241,6 +241,14 @@ jobs:
           mkdir -p dist/redline
           cp redline/index.html redline/style.css redline/game.js dist/redline/
 
+      # Sunday 1990, the football game opened from Faultborn's title screen: same shape again.
+      - name: Copy Sunday 1990
+        run: |
+          rm -rf dist/gridiron
+          mkdir -p dist/gridiron
+          cp gridiron/index.html gridiron/style.css gridiron/game.js dist/gridiron/
+          cp -r gridiron/assets dist/gridiron/assets
+
       # Raven's Creed (browser version) is a single self-contained HTML file; publish it under /ravens-creed/.
       - name: Copy Raven's Creed
         run: |

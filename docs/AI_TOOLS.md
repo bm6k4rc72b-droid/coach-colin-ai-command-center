@@ -843,3 +843,17 @@ was copied from it. The bodies, names, numbers and paint are original, and the e
 - **In the game** — `ninth/src/audio.js`: gearchange crack, pops when you lift off, and the three nearest cars heard from where they are.
 - **Checks** — `node ninth/tests/engine.mjs [out.wav] [kinds] [seconds]` (no browser; with a name it also writes a listening sample) and
   `node ninth/tests/wide.mjs`.
+
+## Sunday 1990 (`gridiron/`)
+
+An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Opens from Faultborn's title screen (Football 1990) and at `/gridiron/`.
+
+- `src/sim.js`: the rules of 1990 and every man's job each step: protection, pulling guards, routes, zone and man coverage, pursuit, handoffs, kicks, fumbles.
+- `src/jolt.js`: [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) (MIT) takes over any player who is hit, and the ball once nobody has it.
+- `src/body.js` and `src/poses.js`: players drawn as instanced skinned bodies with planted feet; one pose per job (three-point stance, kick-slide, five-step drop, backpedal, stiff arm and so on). `tools/player.py` builds the three physiques in Blender with MPFB2 (CC0 output).
+- `src/teams.js`: rosters, numbers, positions, heights and weights are historical fact. The speed, power, hands and awareness ratings are guesses made for this game.
+- `src/field.js`: both stadiums, a crowd of about forty thousand on the high setting, turf, rain and snow.
+- `tools/sound.py`: commentary by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) stock voices (Apache-2.0, nobody real is imitated); the crowd, pads and whistle are synthesised.
+- Helmet marks are original. No league or team logo is used, and no real player's face is recreated.
+- Build: `cd gridiron && node build.mjs`. `node_modules` is a link to `../ninth/node_modules`.
+- Tests: `node gridiron/tests/play.mjs [hands|rules|phone]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
