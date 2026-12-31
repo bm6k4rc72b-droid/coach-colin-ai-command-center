@@ -514,6 +514,14 @@ One browser game runs on one engine, so not everything here can be inside the sa
 | Colyseus | Not used: it is a server for online matches and needs a host that is always on |
 | Godot | Not used here. It is the right choice for the separate native Vegas game |
 
+### Rimebrand: The Long Canticle (`titans/rime/src/79-canticle.js`)
+
+- A seventh battle with original characters, story, look and lines: Dame Ottoline Vray (amber hammer), Pell Harrow (teal sickles), three
+  hymn guns, the walking belfry Old Contralto and the Precentor. Everything is built in code from the game's own breakable stone.
+- The knights fight with the Kimodo sword moves already in the game; voices are [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M)
+  (Apache-2.0) stock voices, recorded by `titans/rime/tools/voices.py`.
+- Checks: `node tests/rime.mjs canticle [road|fight|belfry|choir]`.
+
 ## Gutterlight (`gutterlight/`)
 
 | Tool | What it does there |

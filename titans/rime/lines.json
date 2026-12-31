@@ -256,5 +256,119 @@
   "bf_emma",
   0.98,
   "Count that."
+ ],
+ "f1": [
+  "Verrin Sallow",
+  "bf_isabella",
+  0.92,
+  "I carried that lamp for thirty winters. Do you know what it lit? The same dead, every year, in the same snow."
+ ],
+ "f2": [
+  "Verrin Sallow",
+  "bf_isabella",
+  0.92,
+  "The Reckoners do not grieve. They count. I found that restful."
+ ],
+ "f3": [
+  "Verrin Sallow",
+  "bf_isabella",
+  0.95,
+  "Good. You have learned to stand. Now learn to fall."
+ ],
+ "f4": [
+  "Verrin Sallow",
+  "bf_isabella",
+  0.95,
+  "Then let the whole sky come down and we shall see who is under it!"
+ ],
+ "f5": [
+  "Verrin Sallow",
+  "bf_isabella",
+  0.85,
+  "Warm. I had forgotten that it was warm."
+ ],
+ "f6": [
+  "Ona Brack",
+  "bf_emma",
+  0.95,
+  "They have stopped, Warden. All of them, the whole field. They are just standing there with the snow on them."
+ ],
+ "c1": [
+  "Pell Harrow",
+  "bm_daniel",
+  1.08,
+  "Somebody with a lamp! There is somebody with a lamp! Ottoline, we are not going to die at teatime!"
+ ],
+ "c2": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  0.98,
+  "Dame Ottoline Vray. I make bells. That is Pell, he makes a fuss. Stand between us and hit whatever is not singing."
+ ],
+ "c3": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  1.0,
+  "Turn their blows, Warden. You catch it, one of us will answer it."
+ ],
+ "c4": [
+  "Pell Harrow",
+  "bm_daniel",
+  1.08,
+  "Hymn guns! Those are our own organ pipes. They stole our pipes and they are shooting them at us, which is just rude."
+ ],
+ "c5": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  0.98,
+  "That is all three. Hush a moment. Pell. Do you hear feet?"
+ ],
+ "c6": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  1.02,
+  "That is my belfry. I hung that bell myself. Take its legs, and mind the ring when she tolls!"
+ ],
+ "c7": [
+  "Pell Harrow",
+  "bm_daniel",
+  1.0,
+  "I hit it. Did you see? I had my eyes shut, but I definitely hit it."
+ ],
+ "c8": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  0.96,
+  "A thousand years that door has been open to everybody. Break it down. I will hang a better one."
+ ],
+ "c9": [
+  "The Precentor",
+  "am_onyx",
+  0.82,
+  "Your song has no last bar. That is an error. I have come to supply one."
+ ],
+ "c10": [
+  "The Precentor",
+  "am_onyx",
+  0.85,
+  "You are ahead of the beat."
+ ],
+ "c11": [
+  "The Precentor",
+  "am_onyx",
+  0.88,
+  "Then bring the roof in. On my count."
+ ],
+ "c12": [
+  "Pell Harrow",
+  "bm_daniel",
+  1.0,
+  "It stopped. It stopped, and we did not. Is anybody else going to be sick?"
+ ],
+ "c13": [
+  "Dame Ottoline Vray",
+  "bf_alice",
+  0.95,
+  "Listen. A little flat in the tenors. That will be the hole in the roof. Well sung, Warden."
  ]
 }
