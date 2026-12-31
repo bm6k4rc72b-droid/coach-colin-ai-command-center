@@ -6,6 +6,7 @@
 #include "Squad/CWCloneCharacter.h"
 #include "Kismet/GameplayStatics.h"
 #include "NavigationSystem.h"
+#include "Navigation/PathFollowingComponent.h"
 
 ACWDroidAIController::ACWDroidAIController()
 {

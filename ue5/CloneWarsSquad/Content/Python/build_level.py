@@ -64,7 +64,8 @@ def spawn_mesh(mesh_path, loc, rot, scale, material, label, tag):
     actor.set_actor_label(label)
     actor.tags = [tag, "CWBuilt"]
     smc = actor.static_mesh_component
-    smc.set_mobility(unreal.ComponentMobility.STATIC)
+    # Static meshes with unbuilt static lighting render black; keep everything dynamic.
+    smc.set_mobility(unreal.ComponentMobility.MOVABLE)
     if mesh:
         smc.set_static_mesh(mesh)
     actor.set_actor_scale3d(scale)
@@ -90,18 +91,29 @@ def spawn_class(script_path, loc, rot, label):
 
 def spawn_light_and_fog():
     sun = actor_sub().spawn_actor_from_class(
-        unreal.DirectionalLight, unreal.Vector(0, 0, 800), unreal.Rotator(-42, 35, 0)
+        unreal.DirectionalLight, unreal.Vector(0, 0, 800), unreal.Rotator(roll=0.0, pitch=-42.0, yaw=35.0)
     )
     if sun:
         sun.set_actor_label("GeonosisSun")
         comp = sun.get_component_by_class(unreal.DirectionalLightComponent)
         if comp:
+            # Movable: fully dynamic, so the level never needs a lighting build.
+            comp.set_mobility(unreal.ComponentMobility.MOVABLE)
             comp.set_intensity(9.0)
             comp.set_light_color(unreal.LinearColor(1.0, 0.78, 0.52, 1.0))
+            comp.set_editor_property("atmosphere_sun_light", True)
+            comp.set_cast_shadows(True)
 
     sky = actor_sub().spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 400), unreal.Rotator())
     if sky:
         sky.set_actor_label("GeonosisSky")
+        comp = sky.get_component_by_class(unreal.SkyLightComponent)
+        if comp:
+            # Real-time capture of the sky atmosphere gives ambient light without a build.
+            comp.set_mobility(unreal.ComponentMobility.MOVABLE)
+            comp.set_editor_property("real_time_capture", True)
+            comp.set_intensity(1.1)
+            comp.set_editor_property("lower_hemisphere_is_black", False)
 
     atm = actor_sub().spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator())
     if atm:
@@ -142,7 +154,15 @@ def spawn_light_and_fog():
 def build():
     log("Creating " + MAP_PATH)
     ensure_dir("/Game/Maps")
-    level_sub().new_level(MAP_PATH)
+    # new_level refuses to overwrite an existing map, which left re-runs building into an
+    # unsaved untitled level. Rebuild inside the existing map instead.
+    if unreal.EditorAssetLibrary.does_asset_exist(MAP_PATH):
+        level_sub().load_level(MAP_PATH)
+        for actor in actor_sub().get_all_level_actors():
+            actor_sub().destroy_actor(actor)
+        level_sub().save_current_level()
+    elif not level_sub().new_level(MAP_PATH):
+        raise RuntimeError("Could not create " + MAP_PATH)
 
     sand = make_tint("MI_GeonosisSand", (0.62, 0.32, 0.14))
     rock = make_tint("MI_GeonosisRock", (0.40, 0.21, 0.11))
@@ -177,7 +197,7 @@ def build():
         spawn_mesh(
             CUBE if i % 2 == 0 else SPH,
             unreal.Vector(x, y, 50),
-            unreal.Rotator(0, i * 17, 0),
+            unreal.Rotator(roll=0.0, pitch=0.0, yaw=i * 17.0),
             unreal.Vector(1.4 + (i % 3) * 0.5, 1.2 + (i % 2) * 0.6, 1.0 + (i % 4) * 0.3),
             rock,
             "Cover_%d" % i,
@@ -190,13 +210,13 @@ def build():
     foundry = unreal.Vector(4600, -2800, 40)
     spawn_mesh(CUBE, foundry, unreal.Rotator(), unreal.Vector(28, 22, 0.4), iron, "FoundryFloor", "CWFoundry")
     spawn_mesh(CUBE, unreal.Vector(4600, -2800, 260), unreal.Rotator(), unreal.Vector(18, 2.2, 0.18), iron, "CatwalkAlpha", "CWCatwalk")
-    spawn_mesh(CUBE, unreal.Vector(5000, -2200, 260), unreal.Rotator(0, 90, 0), unreal.Vector(12, 2.0, 0.18), iron, "CatwalkBeta", "CWCatwalk")
+    spawn_mesh(CUBE, unreal.Vector(5000, -2200, 260), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0), unreal.Vector(12, 2.0, 0.18), iron, "CatwalkBeta", "CWCatwalk")
     spawn_mesh(CUBE, unreal.Vector(4400, -2800, 80), unreal.Rotator(), unreal.Vector(6, 4, 0.2), molten, "MoltenPool", "CWMolten")
     spawn_mesh(CYL, unreal.Vector(3900, -3200, 300), unreal.Rotator(), unreal.Vector(2.4, 2.4, 5.2), iron, "FoundryStackA", "CWFoundry")
     spawn_mesh(CYL, unreal.Vector(5400, -2600, 340), unreal.Rotator(), unreal.Vector(1.8, 1.8, 6.0), iron, "FoundryStackB", "CWFoundry")
 
     spawn_class("/Script/CloneWarsSquad.CWDroidTower", unreal.Vector(2800, 200, 900), unreal.Rotator(), "DroidTower")
-    spawn_class("/Script/CloneWarsSquad.CWHackTerminal", unreal.Vector(4200, -2600, 80), unreal.Rotator(0, 40, 0), "AssemblyTerminal")
+    spawn_class("/Script/CloneWarsSquad.CWHackTerminal", unreal.Vector(4200, -2600, 80), unreal.Rotator(roll=0.0, pitch=0.0, yaw=40.0), "AssemblyTerminal")
     spawn_class("/Script/CloneWarsSquad.CWTurret", unreal.Vector(2100, 700, 80), unreal.Rotator(), "TowerTurret")
     spawn_class("/Script/CloneWarsSquad.CWGunship", unreal.Vector(-1000, 2400, 1600), unreal.Rotator(), "LAATHunter")
 
@@ -208,7 +228,9 @@ def build():
         nav.set_actor_scale3d(unreal.Vector(90, 90, 20))
 
     spawn_light_and_fog()
-    level_sub().save_current_level()
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP_PATH):
+        raise RuntimeError("Failed to save " + MAP_PATH)
     log("Saved " + MAP_PATH)
     log("If C++ classes were missing, compile CloneWarsSquadEditor and run this script again.")
 
