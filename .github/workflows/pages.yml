@@ -214,6 +214,9 @@ jobs:
           rm -rf dist/stitchfall && mkdir -p dist/stitchfall
           (cd titans && node build.mjs stitch)
           cp titans/stitch/stitchfall.html dist/stitchfall/index.html
+          rm -rf dist/gridiron90 && mkdir -p dist/gridiron90
+          (cd titans && node build.mjs gridiron90)
+          cp titans/gridiron90/gridiron90.html dist/gridiron90/index.html
           cp -r titans/ombra/vision dist/ombra/vision
           mkdir -p dist/ombra/pad
           cp titans/ombra/pad/index.html dist/ombra/pad/index.html

@@ -1,4 +1,4 @@
-# Last Assize, Faultborn, Rimebrand, Ombra Protocol, Marrowfen and Stitchfall
+# Last Assize, Faultborn, Rimebrand, Ombra Protocol, Marrowfen, Stitchfall and Gridiron '90
 
 Four original browser games that share one engine. Each builds to a single HTML file with everything inside it.
 
@@ -18,7 +18,7 @@ The names, characters, worlds, stories, music and sounds are original.
 ## Build and test
 
     npm install
-    node build.mjs            # all five, or: node build.mjs assize | fault | rime | ombra | marrow
+    node build.mjs            # all, or: node build.mjs assize | fault | rime | ombra | marrow | stitch | gridiron90
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | classes | town | story | sides | screens
     node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | jet 1-3 | ship 1-3 | parade | house | chase 1-3 …
@@ -175,3 +175,7 @@ parties walking across town, and, once the first tower is done, a marching watch
 - An explosion empties the street, and it fills again. The watch leaves you alone unless you strike or shove somebody near it.
 
 Paths come from Recast, steering from Detour (`crowd/38-nav.js`); bodies are drawn by the graphics card from recorded poses (`crowd/39-throng.js`).
+
+## Gridiron '90
+
+A personal 1990 exhibition (`gridiron90/`): San Francisco and Denver, Madden-style downs, and Jolt ragdoll hits. `node build.mjs gridiron90`, `node tests/gridiron90.mjs`. Roster sources and what is still stubbed are in `gridiron90/README.md`. The page is built on Pages at `/gridiron90/`.
