@@ -58,43 +58,43 @@ void UG90HudWidget::BuildTree()
 	WidgetTree->RootWidget = RootCanvas;
 
 	ScoreText = MakeText(TEXT("Score"), TEXT("SF 0   DEN 0    Q1 5:00"), 22, FLinearColor(0.98f, 0.94f, 0.82f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ScoreText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(ScoreText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 16.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 16.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	DownText = MakeText(TEXT("Down"), TEXT("1st & 10"), 16, FLinearColor(0.85f, 0.9f, 1.f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(DownText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(DownText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 46.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 46.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	WhoText = MakeText(TEXT("Who"), TEXT(""), 15, FLinearColor(0.9f, 0.82f, 0.55f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(WhoText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(WhoText))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
-		Slot->SetAlignment(FVector2D(0.f, 1.f));
-		Slot->SetPosition(FVector2D(24.f, -28.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(24.f, -28.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	BannerText = MakeText(TEXT("Banner"), TEXT(""), 28, FLinearColor(1.f, 0.86f, 0.35f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(BannerText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(BannerText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.38f, 0.5f, 0.38f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.5f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.38f, 0.5f, 0.38f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		PanelSlot->SetAutoSize(true);
 	}
 	HelpText = MakeText(TEXT("Help"), TEXT("WASD move  1-5 pass  Tab switch  Space snap  F8 quality"), 13, FLinearColor(0.75f, 0.78f, 0.8f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HelpText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(HelpText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
-		Slot->SetAlignment(FVector2D(1.f, 1.f));
-		Slot->SetPosition(FVector2D(-24.f, -24.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(-24.f, -24.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	TitleBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("TitleBorder"));
@@ -106,11 +106,11 @@ void UG90HudWidget::BuildTree()
 	StartBtn->OnClicked.AddDynamic(this, &UG90HudWidget::OnStart);
 	TitleBox->AddChildToVerticalBox(StartBtn);
 	TitleBorder->AddChild(TitleBox);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(TitleBorder))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(TitleBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.5f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	SelectBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("SelectBorder"));
@@ -125,11 +125,11 @@ void UG90HudWidget::BuildTree()
 	SelectBox->AddChildToVerticalBox(DENBtn);
 	SelectBorder->AddChild(SelectBox);
 	SelectBorder->SetVisibility(ESlateVisibility::Collapsed);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(SelectBorder))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(SelectBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.5f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	CallBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("CallBorder"));
@@ -159,12 +159,12 @@ void UG90HudWidget::BuildTree()
 	PlayButtons[7]->OnClicked.AddDynamic(this, &UG90HudWidget::OnPlay7);
 	CallBorder->AddChild(CallRoot);
 	CallBorder->SetVisibility(ESlateVisibility::Collapsed);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(CallBorder))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(CallBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 0.5f, 0.f, 0.5f));
-		Slot->SetAlignment(FVector2D(0.f, 0.5f));
-		Slot->SetPosition(FVector2D(24.f, 0.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.f, 0.5f, 0.f, 0.5f));
+		PanelSlot->SetAlignment(FVector2D(0.f, 0.5f));
+		PanelSlot->SetPosition(FVector2D(24.f, 0.f));
+		PanelSlot->SetAutoSize(true);
 	}
 }
 

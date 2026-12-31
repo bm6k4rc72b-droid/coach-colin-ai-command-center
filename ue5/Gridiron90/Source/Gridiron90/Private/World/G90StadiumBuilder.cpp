@@ -1,4 +1,5 @@
 #include "World/G90StadiumBuilder.h"
+#include "Gridiron90.h"
 #include "World/G90Crowd.h"
 #include "Core/G90Visuals.h"
 #include "Core/G90Roster.h"
@@ -6,6 +7,7 @@
 #include "Engine/World.h"
 #include "Engine/DirectionalLight.h"
 #include "Engine/SkyLight.h"
+#include "Components/SkyAtmosphereComponent.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Engine/PostProcessVolume.h"
 #include "Components/DirectionalLightComponent.h"
@@ -39,10 +41,17 @@ void AG90StadiumBuilder::ClearBuilt()
 	UGameplayStatics::GetAllActorsWithTag(GetWorld(), TEXT("G90Built"), Found);
 	for (AActor* A : Found)
 	{
-		if (A && A != Crowd)
+		if (!A || A == Crowd)
 		{
-			A->Destroy();
+			continue;
 		}
+		// Keep the sky, sun, fog and post process. Destroying the SkyAtmosphere made the
+		// real-time sky light capture (and the whole scene) go black after picking a team.
+		if (A->IsA<ASkyAtmosphere>() || A->IsA<ADirectionalLight>() || A->IsA<ASkyLight>() || A->IsA<AExponentialHeightFog>() || A->IsA<APostProcessVolume>())
+		{
+			continue;
+		}
+		A->Destroy();
 	}
 }
 
@@ -101,13 +110,27 @@ void AG90StadiumBuilder::EnsureLighting(EG90TeamId Stadium)
 {
 	const bool bMile = Stadium == EG90TeamId::DEN;
 	bool bHasSun = false;
+	// The sun must shine DOWN on the field (negative pitch). Repair maps saved with it pointing up.
+	const FRotator SunRotation(-48.f, 35.f, 0.f);
 	for (TActorIterator<ADirectionalLight> It(GetWorld()); It; ++It)
 	{
 		bHasSun = true;
 		if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(It->GetLightComponent()))
 		{
+			// Movable lights are fully dynamic, so no lighting build is needed.
+			if (C->Mobility != EComponentMobility::Movable)
+			{
+				C->SetMobility(EComponentMobility::Movable);
+			}
+			if (It->GetActorForwardVector().Z > -0.05f)
+			{
+				It->SetActorRotation(SunRotation);
+				UE_LOG(LogGridiron90, Warning, TEXT("Sun was pointing up or at the horizon; aimed it down at the field."));
+			}
 			C->SetIntensity(bMile ? 11.f : 8.5f);
 			C->SetLightColor(bMile ? FLinearColor(1.f, 0.96f, 0.88f) : FLinearColor(0.92f, 0.94f, 1.f));
+			C->SetAtmosphereSunLight(true);
+			C->SetCastShadows(true);
 		}
 	}
 	if (!bHasSun)
@@ -119,10 +142,43 @@ void AG90StadiumBuilder::EnsureLighting(EG90TeamId Stadium)
 			Sun->Tags.Add(TEXT("G90Built"));
 			if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
 			{
+				C->SetMobility(EComponentMobility::Movable);
 				C->SetIntensity(bMile ? 11.f : 8.5f);
+				C->SetAtmosphereSunLight(true);
 			}
 		}
+	}
+
+	// Make sure a sky light exists and captures the sky in real time, so ambient light needs no build.
+	bool bHasSky = false;
+	for (TActorIterator<ASkyLight> It(GetWorld()); It; ++It)
+	{
+		bHasSky = true;
+	}
+	if (!bHasSky)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		GetWorld()->SpawnActor<ASkyLight>(FVector(0, 0, 400), FRotator::ZeroRotator, Params);
+	}
+	for (TActorIterator<ASkyLight> It(GetWorld()); It; ++It)
+	{
+		if (USkyLightComponent* C = It->GetLightComponent())
+		{
+			if (C->Mobility != EComponentMobility::Movable)
+			{
+				C->SetMobility(EComponentMobility::Movable);
+			}
+			C->bRealTimeCapture = true;
+			C->bLowerHemisphereIsBlack = false;
+			C->MarkRenderStateDirty();
+			C->SetCaptureIsDirty();
+		}
+	}
+	if (!bHasSun)
+	{
+		FActorSpawnParameters Params;
+		Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 		if (AExponentialHeightFog* Fog = GetWorld()->SpawnActor<AExponentialHeightFog>(FVector::ZeroVector, FRotator::ZeroRotator, Params))
 		{
 			Fog->Tags.Add(TEXT("G90Built"));
@@ -195,13 +251,29 @@ void AG90StadiumBuilder::BuildStands(EG90TeamId Stadium)
 	const FLinearColor SeatA = bMile ? FLinearColor(0.89f, 0.42f, 0.10f) : FLinearColor(0.56f, 0.11f, 0.11f);
 	const FLinearColor SeatB = bMile ? FLinearColor(0.12f, 0.31f, 0.55f) : FLinearColor(0.77f, 0.71f, 0.54f);
 	const FLinearColor Wall = bMile ? FLinearColor(0.81f, 0.78f, 0.72f) : FLinearColor(0.72f, 0.69f, 0.65f);
+	// Rings of blocks around the field. Solid cylinders centred on the field buried it.
+	const int32 Segments = 48;
 	for (int32 Ring = 0; Ring < 3; ++Ring)
 	{
 		const float R = 6400.f + Ring * 700.f;
 		const float H = 220.f + Ring * 520.f;
-		UG90Visuals::SpawnProp(GetWorld(), UG90Visuals::Cylinder(), FVector(0, 0, H), FRotator::ZeroRotator, FVector(R / 50.f, R * 0.72f / 50.f, 5.2f), Ring % 2 ? SeatA : SeatB, TEXT("G90Stand"), false);
+		const float Rx = R + 350.f;
+		const float Ry = R * 0.72f + 350.f;
+		const float SegLen = (2.f * PI * FMath::Max(Rx, Ry) / Segments) * 1.15f;
+		for (int32 S = 0; S < Segments; ++S)
+		{
+			const float Ang = (2.f * PI * S) / Segments;
+			UG90Visuals::SpawnProp(GetWorld(), UG90Visuals::Cube(), FVector(FMath::Cos(Ang) * Rx, FMath::Sin(Ang) * Ry, H), FRotator(0.f, FMath::RadiansToDegrees(Ang), 0.f), FVector(7.f, SegLen / 100.f, 5.2f), Ring % 2 ? SeatB : SeatA, TEXT("G90Stand"), false);
+		}
 	}
-	UG90Visuals::SpawnProp(GetWorld(), UG90Visuals::Cylinder(), FVector(0, 0, 900), FRotator::ZeroRotator, FVector(88.f, 64.f, 16.f), Wall, TEXT("G90Wall"), false);
+	const float WallRx = 6400.f + 2 * 700.f + 800.f;
+	const float WallRy = (6400.f + 2 * 700.f) * 0.72f + 800.f;
+	const float WallLen = (2.f * PI * WallRx / Segments) * 1.15f;
+	for (int32 S = 0; S < Segments; ++S)
+	{
+		const float Ang = (2.f * PI * S) / Segments;
+		UG90Visuals::SpawnProp(GetWorld(), UG90Visuals::Cube(), FVector(FMath::Cos(Ang) * WallRx, FMath::Sin(Ang) * WallRy, 900.f), FRotator(0.f, FMath::RadiansToDegrees(Ang), 0.f), FVector(2.f, WallLen / 100.f, 16.f), Wall, TEXT("G90Wall"), false);
+	}
 }
 
 void AG90StadiumBuilder::BuildSurroundings(EG90TeamId Stadium)

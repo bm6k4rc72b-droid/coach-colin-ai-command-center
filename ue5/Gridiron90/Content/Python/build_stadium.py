@@ -67,7 +67,8 @@ def spawn_mesh(mesh_path, loc, rot, scale, material, label, tag):
     actor.set_actor_label(label)
     actor.tags = [tag, "G90Built"]
     smc = actor.static_mesh_component
-    smc.set_mobility(unreal.ComponentMobility.STATIC)
+    # Static meshes lit by unbuilt stationary lights render black; keep everything dynamic.
+    smc.set_mobility(unreal.ComponentMobility.MOVABLE)
     if mesh:
         smc.set_static_mesh(mesh)
     actor.set_actor_scale3d(scale)
@@ -117,7 +118,7 @@ def spawn_crowd(seat_mat, skin_mat):
             spawn_mesh(
                 CYL,
                 unreal.Vector(x, y, height),
-                unreal.Rotator(0, math.degrees(ang) + 180.0, 0),
+                unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(ang) + 180.0),
                 unreal.Vector(0.28, 0.22, 0.55),
                 seat_mat,
                 "Fan_%d" % count,
@@ -138,20 +139,31 @@ def spawn_crowd(seat_mat, skin_mat):
 
 def spawn_light_and_fog():
     sun = actor_sub().spawn_actor_from_class(
-        unreal.DirectionalLight, unreal.Vector(0, 0, 800), unreal.Rotator(-48, 35, 0)
+        unreal.DirectionalLight, unreal.Vector(0, 0, 800), unreal.Rotator(roll=0.0, pitch=-48.0, yaw=35.0)
     )
     if sun:
         sun.set_actor_label("CandlestickSun")
         sun.tags = ["G90Built"]
         comp = sun.get_component_by_class(unreal.DirectionalLightComponent)
         if comp:
+            # Movable: fully dynamic, so the level never needs a lighting build.
+            comp.set_mobility(unreal.ComponentMobility.MOVABLE)
             comp.set_intensity(8.5)
             comp.set_light_color(unreal.LinearColor(0.92, 0.94, 1.0, 1.0))
+            comp.set_editor_property("atmosphere_sun_light", True)
+            comp.set_cast_shadows(True)
 
     sky = actor_sub().spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 400), unreal.Rotator())
     if sky:
         sky.set_actor_label("CandlestickSky")
         sky.tags = ["G90Built"]
+        comp = sky.get_component_by_class(unreal.SkyLightComponent)
+        if comp:
+            # Real-time capture of the sky gives ambient light without a lighting build.
+            comp.set_mobility(unreal.ComponentMobility.MOVABLE)
+            comp.set_editor_property("real_time_capture", True)
+            comp.set_intensity(1.1)
+            comp.set_editor_property("lower_hemisphere_is_black", False)
 
     atm = actor_sub().spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator())
     if atm:
@@ -182,14 +194,14 @@ def spawn_light_and_fog():
         pp.set_editor_property("settings", settings)
 
     start = actor_sub().spawn_actor_from_class(
-        unreal.PlayerStart, unreal.Vector(-1800, 0, 1450), unreal.Rotator(-28, 0, 0)
+        unreal.PlayerStart, unreal.Vector(-1800, 0, 1450), unreal.Rotator(roll=0.0, pitch=-28.0, yaw=0.0)
     )
     if start:
         start.set_actor_label("BroadcastStart")
         start.tags = ["G90Built"]
 
     cam = actor_sub().spawn_actor_from_class(
-        unreal.CameraActor, unreal.Vector(-1800, 0, 1450), unreal.Rotator(-28, 0, 0)
+        unreal.CameraActor, unreal.Vector(-1800, 0, 1450), unreal.Rotator(roll=0.0, pitch=-28.0, yaw=0.0)
     )
     if cam:
         cam.set_actor_label("BroadcastCamera")
@@ -200,7 +212,15 @@ def build():
     log("Creating " + MAP_PATH)
     ensure_dir("/Game/Maps")
     ensure_dir("/Game/Art")
-    level_sub().new_level(MAP_PATH)
+    # new_level refuses to overwrite an existing map, which left re-runs building into an
+    # unsaved untitled level. Rebuild inside the existing map instead.
+    if unreal.EditorAssetLibrary.does_asset_exist(MAP_PATH):
+        level_sub().load_level(MAP_PATH)
+        for actor in actor_sub().get_all_level_actors():
+            actor_sub().destroy_actor(actor)
+        level_sub().save_current_level()
+    elif not level_sub().new_level(MAP_PATH):
+        raise RuntimeError("Could not create " + MAP_PATH)
 
     turf = make_tint("MI_Turf", (0.13, 0.36, 0.14))
     paint = make_tint("MI_Paint", (0.95, 0.94, 0.90))
@@ -232,11 +252,40 @@ def build():
     spawn_mesh(CUBE, unreal.Vector(-50 * YD, 0, 180), unreal.Rotator(), unreal.Vector(0.12, 0.12, 3.6), paint, "PostL", "G90Post")
     spawn_mesh(CUBE, unreal.Vector(50 * YD, 0, 180), unreal.Rotator(), unreal.Vector(0.12, 0.12, 3.6), paint, "PostR", "G90Post")
 
+    # The stands and bowl wall used to be solid cylinders centred on the field, which buried the
+    # field and put the broadcast camera inside them. Build them as rings of blocks instead.
+    segments = 48
     for ring in range(3):
         radius = 6400.0 + ring * 700.0
         height = 220.0 + ring * 520.0
-        spawn_mesh(CYL, unreal.Vector(0, 0, height), unreal.Rotator(), unreal.Vector(radius / 50.0, radius * 0.72 / 50.0, 5.2), seat_a if ring % 2 == 0 else seat_b, "Stand_%d" % ring, "G90Stand")
-    spawn_mesh(CYL, unreal.Vector(0, 0, 900), unreal.Rotator(), unreal.Vector(88.0, 64.0, 16.0), wall, "BowlWall", "G90Wall")
+        rx = radius + 350.0
+        ry = radius * 0.72 + 350.0
+        seg_len = (2.0 * math.pi * max(rx, ry) / segments) * 1.15
+        for s in range(segments):
+            ang = (2.0 * math.pi * s) / segments
+            spawn_mesh(
+                CUBE,
+                unreal.Vector(math.cos(ang) * rx, math.sin(ang) * ry, height),
+                unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(ang)),
+                unreal.Vector(7.0, seg_len / 100.0, 5.2),
+                seat_a if ring % 2 == 0 else seat_b,
+                "Stand_%d_%d" % (ring, s),
+                "G90Stand",
+            )
+    wall_rx = 6400.0 + 2 * 700.0 + 800.0
+    wall_ry = (6400.0 + 2 * 700.0) * 0.72 + 800.0
+    wall_len = (2.0 * math.pi * wall_rx / segments) * 1.15
+    for s in range(segments):
+        ang = (2.0 * math.pi * s) / segments
+        spawn_mesh(
+            CUBE,
+            unreal.Vector(math.cos(ang) * wall_rx, math.sin(ang) * wall_ry, 900.0),
+            unreal.Rotator(roll=0.0, pitch=0.0, yaw=math.degrees(ang)),
+            unreal.Vector(2.0, wall_len / 100.0, 16.0),
+            wall,
+            "BowlWall_%d" % s,
+            "G90Wall",
+        )
     spawn_mesh(CYL, unreal.Vector(0, -16000, -80), unreal.Rotator(), unreal.Vector(220.0, 80.0, 0.4), water, "Bay", "G90Bay")
 
     towers = [(-6400, -4400), (6400, -4400), (-6400, 4400), (6400, 4400)]
@@ -257,7 +306,9 @@ def build():
         nav.set_actor_scale3d(unreal.Vector(140, 90, 20))
 
     spawn_light_and_fog()
-    level_sub().save_current_level()
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP_PATH):
+        raise RuntimeError("Failed to save " + MAP_PATH)
     log("Saved " + MAP_PATH)
     log("If C++ classes were missing, compile Gridiron90Editor and run this script again.")
     log("Drop logo PNGs into Content/Art using the names in Content/Art/README.md.")

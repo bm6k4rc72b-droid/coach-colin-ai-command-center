@@ -11,7 +11,7 @@ AG90CameraPawn::AG90CameraPawn()
 	Boom->bDoCollisionTest = false;
 	Camera = CreateDefaultSubobject<UCameraComponent>(TEXT("Camera"));
 	Camera->SetupAttachment(Boom);
-	Camera->SetFieldOfView(52.f);
+	Camera->SetFieldOfView(80.f);
 	bUseControllerRotationPitch = false;
 	bUseControllerRotationYaw = false;
 }
@@ -35,7 +35,7 @@ void AG90CameraPawn::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	Shake = FMath::Max(0.f, Shake - DeltaSeconds * 1.6f);
-	const FVector Offset = bHitCam ? FVector(-420.f, 180.f, 220.f) : FVector(-1800.f, 0.f, 1450.f);
+	const FVector Offset = bHitCam ? FVector(-420.f, 180.f, 220.f) : FVector(-6200.f, 0.f, 4200.f);
 	FVector Desired = Focus + Offset;
 	if (Shake > 0.f)
 	{

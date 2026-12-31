@@ -34,7 +34,7 @@ public:
 	FVector GetPlanarVelocity() const;
 
 	UPROPERTY(BlueprintReadOnly) EG90TeamId Team = EG90TeamId::SF;
-	UPROPERTY(BlueprintReadOnly) EG90Role Role = EG90Role::QB;
+	UPROPERTY(BlueprintReadOnly) EG90Role PositionRole = EG90Role::QB;
 	UPROPERTY(BlueprintReadOnly) FG90PlayerRec Rec;
 	UPROPERTY(BlueprintReadOnly) EG90Route Route = EG90Route::None;
 	UPROPERTY(BlueprintReadOnly) float RouteTime = 0.f;
