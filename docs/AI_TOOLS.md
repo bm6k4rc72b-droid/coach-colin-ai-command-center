@@ -857,3 +857,24 @@ An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Op
 - Helmet marks are original. No league or team logo is used, and no real player's face is recreated.
 - Build: `cd gridiron && node build.mjs`. `node_modules` is a link to `../ninth/node_modules`.
 - Tests: `node gridiron/tests/play.mjs [hands|rules|phone]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
+
+## Last Assize: twelve picture and impact upgrades (`titans/assize/src/46-court.js`)
+
+No new repos; all of it is code in the game. `node tests/assize.mjs look` checks each one.
+
+| Asked for | What it is in the game |
+| --- | --- |
+| Procedural noise | Floor rust, dirt in the seams and fine grain, from layered value noise |
+| Roughness map | Rust and dirt are rough, puddles near-mirror; boots are wet at the ankle |
+| Ambient occlusion | Screen-space shade plus a soft dark under each foot and body that lifts as the foot does |
+| Directional shadows | One shadow light from the upper left; the contact shade now leans the same way |
+| High-poly mesh | Scanned bodies split four ways along their curve with relief from the texture (20,000 to 80,000 triangles) |
+| Cloth simulation | A 16 by 8 net a fighter: gravity, stretch limits, legs and floor push it. Bram has none (leather and iron) |
+| Rim light | Drawn where a body's outline meets the far hall, on the back light's side |
+| Planar reflection | Was there; now blurred less in puddles and killed by rust |
+| Volumetric fog | A beam walked 26 steps a pixel at quarter size, asking the shadow map at each step |
+| Hit stop | Jab .085 s, heavy .15, special or counter .19, last blow .30; the one hit shakes, the picture stays sharp |
+| Motion blur | Each point's own movement since the last picture; only what moved fast smears |
+| Sound effects | Seven kinds of blow in five takes each, computed at start; heavy hits duck the music |
+
+On a slow machine the beam is dropped first, then the smear, then the shade. Phones keep the lighter bodies.
