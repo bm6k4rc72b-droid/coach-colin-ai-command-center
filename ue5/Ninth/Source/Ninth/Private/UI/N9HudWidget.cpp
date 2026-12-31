@@ -44,84 +44,84 @@ void UN9HudWidget::BuildTree()
 	WidgetTree->RootWidget = RootCanvas;
 
 	ObjectiveText = MakeText(TEXT("Objective"), TEXT("Ninth & Nowhere"), 18, FLinearColor(1.f, 0.86f, 0.4f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ObjectiveText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(ObjectiveText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 24.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 24.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	HintText = MakeText(TEXT("Hint"), TEXT(""), 14, FLinearColor(0.85f, 0.9f, 1.f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HintText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(HintText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 50.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 50.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	CashText = MakeText(TEXT("Cash"), TEXT("$120"), 20, FLinearColor(0.7f, 1.f, 0.7f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(CashText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(CashText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
-		Slot->SetAlignment(FVector2D(1.f, 0.f));
-		Slot->SetPosition(FVector2D(-28.f, 24.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 0.f));
+		PanelSlot->SetPosition(FVector2D(-28.f, 24.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	ClockText = MakeText(TEXT("Clock"), TEXT("4:35 pm"), 16, FLinearColor::White);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ClockText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(ClockText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
-		Slot->SetAlignment(FVector2D(1.f, 0.f));
-		Slot->SetPosition(FVector2D(-28.f, 50.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 0.f));
+		PanelSlot->SetPosition(FVector2D(-28.f, 50.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	HeatText = MakeText(TEXT("Heat"), TEXT(""), 18, FLinearColor(1.f, 0.85f, 0.2f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HeatText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(HeatText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
-		Slot->SetAlignment(FVector2D(1.f, 0.f));
-		Slot->SetPosition(FVector2D(-28.f, 74.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 0.f, 1.f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 0.f));
+		PanelSlot->SetPosition(FVector2D(-28.f, 74.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	WeaponText = MakeText(TEXT("Weapon"), TEXT("Hands"), 16, FLinearColor(0.9f, 0.9f, 0.95f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(WeaponText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(WeaponText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
-		Slot->SetAlignment(FVector2D(1.f, 1.f));
-		Slot->SetPosition(FVector2D(-28.f, -28.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(-28.f, -28.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	PlaceText = MakeText(TEXT("Place"), TEXT("Tannery"), 14, FLinearColor(0.8f, 0.85f, 0.9f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(PlaceText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(PlaceText))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
-		Slot->SetAlignment(FVector2D(0.f, 1.f));
-		Slot->SetPosition(FVector2D(28.f, -200.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(28.f, -200.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	RadioText = MakeText(TEXT("Radio"), TEXT("99.1 Low Tide"), 13, FLinearColor(0.7f, 0.8f, 1.f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(RadioText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(RadioText))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 0.f));
-		Slot->SetPosition(FVector2D(28.f, 24.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.f, 0.f, 0.f, 0.f));
+		PanelSlot->SetPosition(FVector2D(28.f, 24.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	SpeedText = MakeText(TEXT("Speed"), TEXT(""), 22, FLinearColor::White);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(SpeedText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(SpeedText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
-		Slot->SetAlignment(FVector2D(0.5f, 1.f));
-		Slot->SetPosition(FVector2D(0.f, -36.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 1.f));
+		PanelSlot->SetPosition(FVector2D(0.f, -36.f));
+		PanelSlot->SetAutoSize(true);
 	}
 	MapPanel = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("MapPanel"));
 	MapPanel->SetBrushColor(FLinearColor(0.04f, 0.07f, 0.1f, 0.72f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(MapPanel))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(MapPanel))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
-		Slot->SetAlignment(FVector2D(0.f, 1.f));
-		Slot->SetPosition(FVector2D(24.f, -24.f));
-		Slot->SetSize(FVector2D(180.f, 160.f));
+		PanelSlot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(24.f, -24.f));
+		PanelSlot->SetSize(FVector2D(180.f, 160.f));
 	}
 }
 

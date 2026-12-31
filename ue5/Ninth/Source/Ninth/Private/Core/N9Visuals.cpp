@@ -92,7 +92,7 @@ AActor* UN9Visuals::SpawnProp(
 	Actor->Tags.Add(Tag);
 	Actor->Tags.Add(FName(TEXT("N9Built")));
 	UStaticMeshComponent* SMC = Actor->GetStaticMeshComponent();
-	SMC->SetMobility(EComponentMobility::Static);
+	SMC->SetMobility(EComponentMobility::Movable);
 	SMC->SetStaticMesh(Mesh);
 	Actor->SetActorScale3D(Scale);
 	SMC->SetCollisionEnabled(bCollision ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
