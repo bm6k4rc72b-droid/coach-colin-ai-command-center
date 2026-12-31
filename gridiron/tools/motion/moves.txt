@@ -1,0 +1,10 @@
+throw_q|75|A right-handed American football quarterback stands sideways holding the ball at his chest with both hands, takes a short step forward with his left foot and throws the football overhand with his right arm in a quick smooth motion, following through across his body.
+throw_d|90|A right-handed American football quarterback bounces on his toes, rocks his weight onto his back right foot, strides forward with his left foot, rotates his hips and shoulders, and throws a long deep pass overhand with his right arm with a full follow-through down to his left hip.
+throw_r|90|A right-handed American football quarterback runs to his right holding the ball at his chest, and throws the football overhand with his right arm while still running, then takes a few steps to slow down.
+drop_q|90|A quarterback takes five quick steps backward from the line, turned sideways, holding a football in both hands at his chest, plants his back foot and bounces up onto his toes.
+catch_c|75|A person jogging forward raises both hands in front of the chest, catches a football with both hands, then tucks it under the right arm and keeps running.
+catch_o|80|A football receiver sprints forward, looks back over his left shoulder, reaches both arms up and out in front and catches a ball over the shoulder, then tucks it under his arm and keeps running.
+catch_h|75|A football receiver jumps straight up with both arms stretched high overhead, catches a ball with both hands at the highest point, and lands bringing the ball down to his chest.
+catch_l|75|A football receiver running forward bends down low and scoops a low ball with both hands near his knees, then rises up tucking the ball into his stomach.
+catch_t|75|A football receiver stops, turns around to face back, shows both hands at chest height, catches a ball with both hands and pulls it into his chest.
+point_q|75|A man celebrates by raising his right arm straight up and pointing one finger to the sky, then pumps his fist.

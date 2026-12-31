@@ -1,5 +1,6 @@
 // The two 1990 squads: jersey number, name, position, height in inches, weight in pounds, and who started. Facts from the public record (Pro-Football-Reference, Wikipedia).
 // The last four figures are this game's own guesses at speed, power, hands and nerve, out of 99. No faces, team marks or league marks are used.
+import { CARD } from './looks.js';   // speed, power and hands for the men on the team sheets
 const P = s => s.trim().split('\n').map(l => { const [n, name, pos, ht, wt, sp, pw, hd, iq] = l.split(',').map(x => x.trim()), [f, i] = ht.split('-'); return { n: +n, name, last: name.split(' ').slice(1).join(' '), pos, ht: +f * 12 + +i, wt: +wt, sp: +sp, pw: +pw, hd: +hd, iq: +iq }; });
 export const TEAMS = { sf: { key: 'sf', city: 'San Francisco', yr: '1990', rec: '14-2', ab: 'SF', col: '#a81c24', col2: '#b99a5b', home: 'The Point', coach: 'George Seifert', qb: 98, squad: P(`
 16,Joe Montana,QB,6-2,200,74,58,60,99
@@ -69,7 +70,7 @@ den: { key: 'den', city: 'Denver', yr: '1990', rec: '5-11', ab: 'DEN', col: '#e8
 25,Kip Corrington,DB,6-0,175,85,66,74,78
 9,David Treadwell,K,6-1,180,60,38,40,86
 2,Mike Horan,P,5-11,192,60,38,40,90`) } };
-for (const t of Object.values(TEAMS)) for (const p of t.squad) { p.team = t.key; p.build = p.wt >= 256 ? 'line' : p.wt >= 212 ? 'power' : 'skill'; p.vmax = lerpv(6.4, 10.1, (p.sp - 50) / 49); p.acc = lerpv(5.6, 9.4, (p.sp - 50) / 49); }   // yards a second: linemen near 15 mph, the quickest a little over 20
+for (const t of Object.values(TEAMS)) for (const p of t.squad) { p.team = t.key; const c = CARD[t.key][p.n]; if (c) { p.sp = c[0]; p.pw = c[1]; if (/WR|TE|RB|FB/.test(p.pos)) p.hd = c[3]; } p.build = p.wt >= 256 ? 'line' : p.wt >= 212 ? 'power' : 'skill'; p.vmax = lerpv(6.4, 10.1, (p.sp - 50) / 49); p.acc = lerpv(5.6, 9.4, (p.sp - 50) / 49); }   // yards a second: linemen near 15 mph, the quickest a little over 20
 function lerpv(a, b, t) { return a + (b - a) * Math.min(1, Math.max(0, t)); }
 // What each side wears, light or dark. Colours and stripes as worn in 1990. The helmet marks are this game's own: a cracked fault line, and three peaks.
 //          jersey    number    trim      sleeveA   sleeveB   pants     legA      legB      helmet    ridgeA    ridgeB    cage      sock      sockband  mark
