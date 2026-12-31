@@ -34,21 +34,23 @@ export const ACT = {
   spin(T, b, t) { T.h = .86; T.pitch = .24; T.wide = .15; T.sr = .08; b.tuck(T); T.aL = [-.16, -.22, .22]; T.snap = 18; },
   stiff(T, b, t) { b.tuck(T); T.aL = [.18, .02, .52]; if (b.foe) { W.copy(b.foe.P[2]); W.y += .12; T.wL = W; } T.sr = .12; T.sy = -.3; T.fast = 1; },
   truck(T, b, t) { b.tuck(T); T.h = .76; T.pitch = .72; T.sp = .2; T.hp = -.2; T.aL = [-.12, -.30, .20]; T.snap = 18; },
-  hurdle(T, b, t) { b.tuck(T); T.pitch = .35; T.air = 1; T.legs = [[0, -.34, .46], [0, -.42, -.42]]; T.aL = [.34, .10, .12]; T.eL = 1; },
+  hurdle(T, b, t) { b.tuck(T); const u = clamp((3.4 - (b.vy || 0)) / 6.8); T.pitch = key(u, [0, [.12]], [.5, [.42]], [1, [.10]])[0]; T.air = 1; T.legs = [key(u, [0, [0, -.52, .30]], [.35, [0, -.32, .50]], [.7, [0, -.50, .52]], [1, [0, -.86, .30]]), key(u, [0, [0, -.90, -.34]], [.35, [0, -.46, -.46]], [.7, [.06, -.34, -.10]], [1, [0, -.52, .06]])]; T.aL = key(u, [0, [.12, .06, .34]], [.5, [.38, .12, .06]], [1, [.34, -.05, .16]]); T.eL = 1; T.hp = -.25; T.snap = 18; },   // drive the knee, tuck and clear, reach for the grass
   slide(T, b, t) { T.h = lerp(.6, .24, clamp(t * 4)); T.pitch = -.75; T.air = 1; T.legs = [[0, .02, .82], [0, -.05, .45]]; T.aL = [.3, .1, -.1]; T.aR = [-.05, -.2, .2]; T.hp = .6; T.snap = 20; },
-  dive(T, b, t) { T.h = .8; T.pitch = 1.28; T.air = 1; T.legs = [[.02, -.5, -.62], [-.02, -.62, -.5]]; T.hp = -.9; T.aL = [.05, .48, .16]; T.aR = b.ball ? [.0, .52, .22] : [.05, .48, .16]; T.snap = 18; T.fast = 1; },
+  dive(T, b, t) { T.h = .8; T.pitch = lerp(.55, 1.30, ease(clamp(t / .2))); T.air = 1; T.legs = [[.02, -.5, -.62], [-.02, -.62, -.5]]; T.hp = -.9; T.aL = [.05, .48, .16]; T.aR = b.ball ? [.0, .52, .22] : [.05, .48, .16]; T.snap = 18; T.fast = 1; },
   // a form tackle: hips sink, head up and across, then shoot the arms and wrap
   gather(T, b, t) { set(T, .80, .44, .26, .06, [.22, -.22, .28], [.22, -.22, .28], { hp: -.34, heel: 1 }); },
   hit(T, b, t) { set(T, .72, .92, .18, .5, [.20, .02, .46], [.20, .02, .46], { hp: -.7, fast: 1, snap: 24 }); T.eL = T.eR = 1; if (b.foe) { for (const [n, k] of [['wL', 1], ['wR', -1]]) { const w = n === 'wL' ? W : W2; w.copy(b.foe.P[1]); w.x += cos(b.ry) * .17 * k + sin(b.ry) * .12; w.z += -sin(b.ry) * .17 * k + cos(b.ry) * .12; if (t > .06) T[n] = w; } } },
   wrap(T, b, t) { ACT.hit(T, b, 1); T.h = .74 + sin(G.t * 12) * .01; T.pitch = .7; },
   reach(T, b, t) { T.fast = 1; const q = b.want; if (q) { W.copy(q); W2.copy(q); W.x += cos(b.ry) * .09; W.z -= sin(b.ry) * .09; W2.x -= cos(b.ry) * .09; W2.z += sin(b.ry) * .09; const d = q.distanceTo(b.P[2]); if (d < 1.5) { T.wL = W; T.wR = W2; } else T.aL = T.aR = [.02, -.05, .36]; if (q.y < 1) { T.h = min(T.h, .72); T.pitch = max(T.pitch, .6); } } T.eL = T.eR = .9; },
-  leap(T, b, t) { ACT.reach(T, b, t); T.air = 1; T.pitch = -.05; T.sp = -.12; T.legs = [[0, -.72, -.14], [0, -.60, .16]]; T.aL = T.aL || [.04, .54, .16]; T.aR = T.aR || [.04, .54, .16]; },
+  leap(T, b, t) { ACT.reach(T, b, t); T.air = 1; const u = clamp((2.9 - (b.vy || 0)) / 5.8); T.pitch = lerp(-.02, .06, u); T.sp = lerp(-.16, .04, u); T.legs = [key(u, [0, [0, -.92, -.10]], [.5, [0, -.66, -.26]], [1, [0, -.88, .02]]), key(u, [0, [0, -.62, .22]], [.5, [0, -.54, .10]], [1, [0, -.84, .14]])]; T.aL = T.aL || [.04, .54, .16]; T.aR = T.aR || [.04, .54, .16]; },
   swat(T, b, t) { T.fast = 1; T.aR = [.05, .54, .22]; T.aL = [.2, .1, .1]; if (b.want && b.want.distanceTo(b.P[2]) < 1.4) T.wR = b.want; },
   tee(T, b, t) { set(T, .97, .05, .14, .1, [.12, -.42, .06], [.12, -.42, .06]); },
   kick(T, b, t) { const u = clamp(t / .7); T.fast = 1; T.snap = 22; T.h = .97; T.pitch = key(u, [0, [.2]], [.35, [.1]], [.5, [-.12]], [.75, [-.22]], [1, [.05]])[0]; T.yaw = key(u, [0, [-.4]], [.45, [0]], [1, [.25]])[0]; T.aL = key(u, [0, [.3, 0, .2]], [.5, [.42, .1, -.1]], [1, [.1, -.2, .4]]); T.aR = key(u, [0, [.2, -.2, .1]], [.5, [.3, -.2, -.3]], [1, [.2, -.3, 0]]); T.kleg = key(u, [0, [-.34, .30]], [.3, [-.52, .30]], [.47, [.22, .02]], [.68, [.66, .74]], [1, [.2, 0]]); },
   punt(T, b, t) { ACT.kick(T, b, t); if (t < .3) T.aR = [-.02, -.3, .42]; if (t > .4) { T.kleg[1] *= 1.25; } },
   hold(T, b, t) { set(T, .42, .62, .2, .5, null, null, { hp: -.2, snap: 9 }); b.gnd(T, 'L', .5, -.1, .24); b.gnd(T, 'R', .42, .1, .12); },
   rise(T, b, t) { const u = clamp(t / 1.05); T.h = lerp(.36, .96, ease(u)); T.pitch = lerp(1.15, .08, ease(clamp(u * 1.15))); T.wide = .24; T.stag = .4 * (1 - u); T.hp = -T.pitch * .7; T.snap = 11; if (u < .55) { b.gnd(T, 'L', .3, .12); b.gnd(T, 'R', .3, -.12); } },
+  // off his back: roll up over the hands, get a foot under him, stand
+  situp(T, b, t) { const u = clamp(t / 1.05); T.h = key(u, [0, [.22]], [.38, [.34]], [.62, [.58]], [1, [.96]])[0]; T.pitch = key(u, [0, [-1.15]], [.36, [.18]], [.6, [.72]], [1, [.08]])[0]; T.sp = key(u, [0, [.25]], [.4, [.45]], [1, [.05]])[0]; T.wide = .22; T.stag = key(u, [0, [.1]], [.5, [.55]], [1, [0]])[0]; T.hp = -T.pitch * .4; T.snap = 12; if (u < .45) { b.gnd(T, 'L', -.30, .16); if (!b.ball) b.gnd(T, 'R', -.30, -.16); } else T.aL = [.06, -.34, .30]; },
   kneel(T, b, t) { set(T, .46, .2, .14, .55, [-.1, -.3, .25], [-.1, -.3, .25]); },
   spike(T, b, t) { const u = clamp(t / .6); T.fast = 1; T.aR = key(u, [0, [.1, .5, 0]], [.4, [.05, .55, .1]], [.62, [0, -.45, .38]], [1, [.1, -.4, .1]]); T.aL = [.35, .1, .2]; T.sp = key(u, [0, [-.15]], [.4, [-.2]], [.65, [.35]], [1, [0]])[0]; },
   cheer(T, b, t) { const w = abs(sin(t * 5 + b.row)); set(T, .9 + w * .07, -.05, .2, .1, [.2, .46 + w * .08, .06], [.2, .46 + w * .08, .06], { fast: 1 }); T.eL = T.eR = 1.2; T.hp = -.25; },
@@ -64,15 +66,14 @@ Object.assign(Body.prototype, {
   grab(T, f, t) { const c = f.P[2]; if (c.distanceTo(this.P[2]) > 1.5) return; const p = sin(G.t * 9 + this.row) * .03; for (const [n, k] of [['wL', 1], ['wR', -1]]) { const w = this['g' + n] ||= V3(); w.set(c.x + cos(this.ry) * .13 * k - sin(this.ry) * (.14 - p * k), c.y - .06 + p, c.z - sin(this.ry) * .13 * k - cos(this.ry) * (.14 - p * k)); T[n] = w; } },
   pose(T, dt, v, fw, sd, af, as, run) {
     const S = cos(this.ph * 2 * PI), Z = sin(this.ph * 2 * PI), t = this.at, a = ACT[this.act]; this.snap = 0;
-    if (v > .35) {
-      if (fw > -.4 * v || abs(sd) < .3 && fw > 0) {   // running: lean into the push, pump the arms against the legs
-        const r = clamp((v - 1.5) / 6), k = clamp(v / 8.6); T.h = lerp(.97, .925, r) - clamp(abs(as) / 14) * .05; T.pitch = lerp(.04, .20, r) + clamp(af * .028, -.22, .34); T.roll = clamp(-as * .034, -.38, .38) * -1; T.sp = .05 + r * .05; T.wide = lerp(.13, .055, r); T.yaw = S * .11 * r; T.sy = -S * .30 * (r + .15); T.hp = -T.pitch * .6; T.bob = abs(Z) * .035 * r;
-        const arm = (q, o) => { const f = clamp(q * .5 + .5), a = lerp(.10, 1, r); return [o + lerp(.05, -.04, f) * r, lerp(-.44, lerp(-.36, -.10, f), a), lerp(.03 + q * .08, lerp(-.24, .34, f), a)]; }; T.aL = arm(-S, .07); T.aR = arm(S, .07); T.fast = 1; if (abs(sd) > .5 * v) { T.wide = .22; T.h -= .05; }
-      } else {   // backpedal: chin over toes, low, short quick steps
-        const k = clamp(v / 6); T.h = lerp(.93, .82, k); T.pitch = lerp(.15, .52, k); T.wide = .15; T.hp = -T.pitch * .8; T.aL = [.07, -.30 - S * .06, .14 - S * .16]; T.aR = [.07, -.30 + S * .06, .14 + S * .16]; T.fast = 1;
-      }
+    if (v > .35) {   // everything here is read off the map in motion.js, then given its rhythm: lowest as the weight comes on, highest as he passes over the foot, or in the air once he is running
+      const L = this.L, r = clamp((v - 1.5) / 6), run_ = clamp((.62 - L.duty) / .25), low = lerp(.05, L.duty / 2, run_), mid = sin(2 * PI * (this.ph - L.duty / 2 + .25)), up = fw >= 0 ? 1 : .3;
+      T.h = L.h - clamp(abs(as) / 14) * .05; T.pitch = L.pitch + clamp(af * .028, -.22, .34) * up; T.roll = clamp(as * .034, -.38, .38) + L.drop * mid; T.wide = L.wide; T.bob = -cos(4 * PI * (this.ph - low)) * L.bob; T.sway = L.sway * mid;
+      T.yaw = S * L.yaw + L.turn; T.sy = -S * L.sy - L.turn * .55; T.sr = -L.drop * mid * 1.15; T.sp = .05 + r * .05 + cos(4 * PI * (this.ph - low - .06)) * .025 * run_; T.hy = -L.turn * .4; T.hp = -T.pitch * (fw < -.4 ? .8 : .6);
+      const A = L.arm, g = L.guard, arm = (q, o) => { const f = clamp(q * .5 + .5), a = min(1, A); return [lerp(o + lerp(.05, -.04, f) * r, .06, g), lerp(lerp(-.44, lerp(-.36, -.10, f), a), -.26 - q * .03, g), lerp(lerp(.03 + q * .08, lerp(-.24, .34, f), a) * max(1, A), .27 + q * .05, g)]; }; T.aL = arm(-S, .07); T.aR = arm(S, .07); T.fast = 1;
     }
-    if (a && !(v > 1.2 && STILL.has(this.act))) a(T, this, t, v); if (this.ball && !NOTUCK.has(this.act)) this.tuck(T); if (this.ball && this.cover) { T.aL = [-.17, -.18, .24]; T.eL = 1.3; T.sp += .15; }
+    if (this.load) { T.h = .80; T.pitch = .34; T.sp = .14; T.aL = [.14, -.34, -.30]; T.aR = [.14, -.34, -.30]; T.snap = 26; T.fast = 1; T.hp = -.3; }
+    if (a && !this.load && !(v > 1.2 && STILL.has(this.act))) a(T, this, t, v); if (this.ball && !NOTUCK.has(this.act)) this.tuck(T); if (this.ball && this.cover) { T.aL = [-.17, -.18, .24]; T.eL = 1.3; T.sp += .15; }
     if (T.kleg) { const f = this.f[1], s = this.s; f.p.set(this.x + sin(this.ry) * T.kleg[0] * s - cos(this.ry) * .07, max(0, T.kleg[1]) * s, this.z + cos(this.ry) * T.kleg[0] * s + sin(this.ry) * .07); f.pt = .9; f.st = 1; f.a.copy(f.p); this.kicking = 1; } else if (this.kicking) { this.kicking = 0; this.f[1].st = 0; this.f[1].t = 0; }
     if (T.snap) this.snap = T.snap;
   },

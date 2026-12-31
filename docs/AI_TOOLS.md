@@ -848,6 +848,13 @@ was copied from it. The bodies, names, numbers and paint are original, and the e
 
 An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Opens from Faultborn's title screen (Football 1990) and at `/gridiron/`.
 
+- **Movement** — ten ideas from the caption of reel Dhm-w4TJrd8, all in our own code. `src/motion.js` is a map of ten ways of moving (stand, walk,
+  jog, sprint, step back, backpedal, shuffles, crossovers); each man is a smooth mix of the nearest ones. Feet push only while on the grass, a hard
+  cut plants the outside foot (`plant` in `src/body.js`), hips drop so legs reach. Hurdles, leaps and swats sink, fly and land. Tacklers, receivers
+  and cover men are steered a little to meet the ball or the man (`warp` in `src/sim.js`). Falling men put their hands out (`brace` in
+  `src/jolt.js`) and get up by how they lie. One slow look a play for a hurdle or a diving catch. The home side runs out of a dark tunnel and the
+  lens adjusts to the daylight (Space skips it). Check: `node gridiron/tests/play.mjs moves`.
+
 - `src/sim.js`: the rules of 1990 and every man's job each step: protection, pulling guards, routes, zone and man coverage, pursuit, handoffs, kicks, fumbles.
 - `src/jolt.js`: [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) (MIT) takes over any player who is hit, and the ball once nobody has it.
 - `src/body.js` and `src/poses.js`: players drawn as instanced skinned bodies with planted feet; one pose per job (three-point stance, kick-slide, five-step drop, backpedal, stiff arm and so on). `tools/player.py` builds the three physiques in Blender with MPFB2 (CC0 output).
