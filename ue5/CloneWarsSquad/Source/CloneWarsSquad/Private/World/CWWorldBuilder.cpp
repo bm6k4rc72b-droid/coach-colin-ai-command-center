@@ -13,7 +13,6 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/ExponentialHeightFogComponent.h"
 #include "Components/SkyAtmosphereComponent.h"
-#include "Engine/SkyAtmosphere.h"
 #include "NavMesh/NavMeshBoundsVolume.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
@@ -68,21 +67,45 @@ void ACWWorldBuilder::BuildIfNeeded()
 void ACWWorldBuilder::EnsureLighting()
 {
 	UWorld* World = GetWorld();
+
+	// The sun must point DOWN at the desert (negative pitch). A level saved with the sun
+	// pointing up leaves the sky and ground black, so repair existing lights too.
+	const FRotator SunRotation(-42.f, 35.f, 0.f);
 	TArray<AActor*> Suns;
 	UGameplayStatics::GetAllActorsOfClass(World, ADirectionalLight::StaticClass(), Suns);
 	if (Suns.Num() == 0)
 	{
-		ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector(0, 0, 800), FRotator(-42.f, 35.f, 0.f));
-		if (Sun)
+		if (ADirectionalLight* Spawned = World->SpawnActor<ADirectionalLight>(FVector(0, 0, 800), SunRotation))
 		{
-			Sun->Tags.Add(TEXT("CWBuilt"));
-			if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
+			Spawned->Tags.Add(TEXT("CWBuilt"));
+			Suns.Add(Spawned);
+		}
+	}
+	for (AActor* SunActor : Suns)
+	{
+		ADirectionalLight* Sun = Cast<ADirectionalLight>(SunActor);
+		if (!Sun)
+		{
+			continue;
+		}
+		if (UDirectionalLightComponent* C = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
+		{
+			// Movable lights are fully dynamic, so no lighting build is needed.
+			if (C->Mobility != EComponentMobility::Movable)
 			{
-				C->SetIntensity(8.5f);
-				C->SetLightColor(FLinearColor(1.f, 0.78f, 0.52f));
-				C->SetCastShadows(true);
-				C->DynamicShadowDistanceMovableLight = 8000.f;
+				C->SetMobility(EComponentMobility::Movable);
 			}
+			if (Sun->GetActorForwardVector().Z > -0.05f)
+			{
+				Sun->SetActorRotation(SunRotation);
+				UE_LOG(LogCloneWars, Warning, TEXT("Sun was pointing up or at the horizon; aimed it down at the desert."));
+			}
+			C->SetIntensity(9.0f);
+			C->SetLightColor(FLinearColor(1.f, 0.78f, 0.52f));
+			C->SetCastShadows(true);
+			C->SetAtmosphereSunLight(true);
+			C->DynamicShadowDistanceMovableLight = 8000.f;
+			C->SetVisibility(true);
 		}
 	}
 
@@ -90,15 +113,33 @@ void ACWWorldBuilder::EnsureLighting()
 	UGameplayStatics::GetAllActorsOfClass(World, ASkyLight::StaticClass(), Skies);
 	if (Skies.Num() == 0)
 	{
-		if (ASkyLight* Sky = World->SpawnActor<ASkyLight>())
+		if (ASkyLight* Spawned = World->SpawnActor<ASkyLight>())
 		{
-			Sky->Tags.Add(TEXT("CWBuilt"));
-			if (USkyLightComponent* C = Sky->GetLightComponent())
+			Spawned->Tags.Add(TEXT("CWBuilt"));
+			Skies.Add(Spawned);
+		}
+	}
+	for (AActor* SkyActor : Skies)
+	{
+		ASkyLight* Sky = Cast<ASkyLight>(SkyActor);
+		if (!Sky)
+		{
+			continue;
+		}
+		if (USkyLightComponent* C = Sky->GetLightComponent())
+		{
+			if (C->Mobility != EComponentMobility::Movable)
 			{
-				C->SetIntensity(1.1f);
-				C->bRealTimeCapture = false;
-				C->SetLightColor(FLinearColor(0.85f, 0.55f, 0.35f));
+				C->SetMobility(EComponentMobility::Movable);
 			}
+			C->SetIntensity(1.1f);
+			C->SetLightColor(FLinearColor(0.85f, 0.55f, 0.35f));
+			C->bLowerHemisphereIsBlack = false;
+			// Capture the sky atmosphere every frame so ambient light exists without a build.
+			C->bRealTimeCapture = true;
+			C->SetVisibility(true);
+			C->MarkRenderStateDirty();
+			C->SetCaptureIsDirty();
 		}
 	}
 

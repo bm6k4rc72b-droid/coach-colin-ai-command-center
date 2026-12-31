@@ -50,57 +50,57 @@ void UCWHudWidget::BuildTree()
 	WidgetTree->RootWidget = RootCanvas;
 
 	SquadBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("SquadBox"));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(SquadBox))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(SquadBox))
 	{
-		Slot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
-		Slot->SetAlignment(FVector2D(0.f, 1.f));
-		Slot->SetPosition(FVector2D(28.f, -28.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.f, 1.f, 0.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(28.f, -28.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	CompassText = MakeText(TEXT("Compass"), TEXT("N"), 18, FLinearColor(0.95f, 0.86f, 0.62f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(CompassText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(CompassText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 18.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 18.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	ObjectiveText = MakeText(TEXT("Objective"), TEXT("Pick your kit"), 16, FLinearColor(0.85f, 0.9f, 1.f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(ObjectiveText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(ObjectiveText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.f));
-		Slot->SetPosition(FVector2D(0.f, 48.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.f, 0.5f, 0.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.f));
+		PanelSlot->SetPosition(FVector2D(0.f, 48.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	AmmoText = MakeText(TEXT("Ammo"), TEXT("SABER"), 20, FLinearColor(0.4f, 0.7f, 1.f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(AmmoText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(AmmoText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
-		Slot->SetAlignment(FVector2D(1.f, 1.f));
-		Slot->SetPosition(FVector2D(-32.f, -32.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(-32.f, -32.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	HealthText = MakeText(TEXT("Health"), TEXT("HP 140"), 16, FLinearColor(0.7f, 1.f, 0.7f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(HealthText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(HealthText))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
-		Slot->SetAlignment(FVector2D(1.f, 1.f));
-		Slot->SetPosition(FVector2D(-32.f, -64.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(-32.f, -64.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	CaptionText = MakeText(TEXT("Caption"), TEXT(""), 18, FLinearColor(1.f, 0.92f, 0.7f));
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(CaptionText))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(CaptionText))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
-		Slot->SetAlignment(FVector2D(0.5f, 1.f));
-		Slot->SetPosition(FVector2D(0.f, -90.f));
-		Slot->SetAutoSize(true);
+		PanelSlot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 1.f));
+		PanelSlot->SetPosition(FVector2D(0.f, -90.f));
+		PanelSlot->SetAutoSize(true);
 	}
 
 	WheelBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("WheelBorder"));
@@ -108,24 +108,24 @@ void UCWHudWidget::BuildTree()
 	WheelBorder->SetVisibility(ESlateVisibility::Collapsed);
 	WheelText = MakeText(TEXT("WheelText"), TEXT("FOCUS FIRE\nSUPPRESS     FLANK\n     HOLD"), 18, FLinearColor::White);
 	WheelBorder->AddChild(WheelText);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(WheelBorder))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(WheelBorder))
 	{
-		Slot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
-		Slot->SetAlignment(FVector2D(1.f, 1.f));
-		Slot->SetPosition(FVector2D(-40.f, -120.f));
-		Slot->SetSize(FVector2D(280.f, 180.f));
+		PanelSlot->SetAnchors(FAnchors(1.f, 1.f, 1.f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(1.f, 1.f));
+		PanelSlot->SetPosition(FVector2D(-40.f, -120.f));
+		PanelSlot->SetSize(FVector2D(280.f, 180.f));
 	}
 
 	CommandBox = WidgetTree->ConstructWidget<UEditableTextBox>(UEditableTextBox::StaticClass(), TEXT("CommandBox"));
 	CommandBox->SetHintText(FText::FromString(TEXT("Order: Rex, breach tower  |  Echo, hack the console")));
 	CommandBox->SetVisibility(ESlateVisibility::Collapsed);
 	CommandBox->OnTextCommitted.AddDynamic(this, &UCWHudWidget::OnCommandCommitted);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(CommandBox))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(CommandBox))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
-		Slot->SetAlignment(FVector2D(0.5f, 1.f));
-		Slot->SetPosition(FVector2D(0.f, -140.f));
-		Slot->SetSize(FVector2D(640.f, 40.f));
+		PanelSlot->SetAnchors(FAnchors(0.5f, 1.f, 0.5f, 1.f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 1.f));
+		PanelSlot->SetPosition(FVector2D(0.f, -140.f));
+		PanelSlot->SetSize(FVector2D(640.f, 40.f));
 	}
 
 	LoadoutBorder = WidgetTree->ConstructWidget<UBorder>(UBorder::StaticClass(), TEXT("Loadout"));
@@ -145,11 +145,11 @@ void UCWHudWidget::BuildTree()
 	LoadCol->AddChildToVerticalBox(CloneBtn);
 
 	LoadoutBorder->AddChild(LoadCol);
-	if (UCanvasPanelSlot* Slot = RootCanvas->AddChildToCanvas(LoadoutBorder))
+	if (UCanvasPanelSlot* PanelSlot = RootCanvas->AddChildToCanvas(LoadoutBorder))
 	{
-		Slot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
-		Slot->SetAlignment(FVector2D(0.5f, 0.5f));
-		Slot->SetSize(FVector2D(560.f, 260.f));
+		PanelSlot->SetAnchors(FAnchors(0.5f, 0.5f, 0.5f, 0.5f));
+		PanelSlot->SetAlignment(FVector2D(0.5f, 0.5f));
+		PanelSlot->SetSize(FVector2D(560.f, 260.f));
 	}
 }
 
