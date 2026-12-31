@@ -150,13 +150,17 @@ The High Moorings' fliers, ship, bells and chain are modelled in `tools/sky.py`:
 An original open-world survival horror game (`marrow/`), live at `/marrowfen/`. A Warden from the Office of Closures comes to sign that a drowned town is empty. Guns only: the old blade code stays in the file, switched off by `GO` in `40-warden.js`.
 
 - **World** (`08-map.js`, `18-reach.js`, `20-town.js`): Lantern Yard, the ruined town of Saltmere (over twenty buildings to go into and search), cottages, a raiders' yard, the causeway and the abbey reserve, streamed in chunks. The generator, bells, jukebox, projector, radio mast and lamps all work; lamps are save points and fast travel.
+- **The Folio** (`48-folio.js`): a stack of stone leaves over the Reserve that turns every seven minutes. Six leaves (rain, fog, snow, gale, dead of night, silver day), each with its own light, sky, rules and variants of what walks; snow lies on roofs and freezes the ponds into new routes. Each turn makes one district harder and tears a page loose there: beat its guardian, hold the ground, carry the quires home to Maud, who unlocks better parts and gear with them.
+- **The bench** (`43-parts.js`): nine kinds of part by three makers change how a gun works and looks, about 1.8 million builds before paint. Cold, fire and current react with each other.
+- **Builds** (`47-build.js`): a three-branch skill tree, six powers for the thimble (X, T, and N for a third) and five families of gear.
+- **Your own eyes** (`41-eye.js`): first person by default, Y for over the shoulder; hold Shift on a scope to steady your breath.
 - **Loot and levels** (`42-arms.js`, `46-folk.js`): fifteen kinds of gun rolled in five rarities with their own effects and names, outfits, perks, two shops and a bench. Every hit shows its number.
 - **People**: five who can join you, two at a time, with their own jobs; two traders. Bodies come from `tools/humans` (MPFB2 shapes, clothes draped in Blender, Humanoit's haircut, iris and pore code) and are lit by `shared/36-human.js`.
 - **Down below**: the Sump, the Counting House and the Kennels, each with a key, a locked hall, a keeper and a strong case.
 - **Furniture**: `tools/bob/saltmere.pipe` is a [Bob](https://github.com/Bndrwe/bob) script; `tools/bob/kit.py` builds it, bakes the shade and writes `assets/marrow-bob.bin`; `tools/bob/sheet.py` draws a picture of a whole kit.
 - **Animals** (`30-beast.js`), **the Sewn** (`32-sewn.js`) and **raiders** (`44-hand.js`); **frights** and the abbey story in `50-dread.js`.
 - **Sound**: `marrow/tools/sounds.py` synthesises every animal; `score.py` writes the cues; `voices.py` records the lines. Gun, stone, steel and door recordings are shared with Ombra and Rimebrand.
-- Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | loot | crew | dungeons | world | beasts | frights | route | walk | save | sound. The built page is not kept in git; Pages builds it.
+- Test: `node tests/marrow.mjs`, or one of start | blade | guard | guns | loot | crew | dungeons | world | beasts | frights | bench | powers | folio | eyes | pace | route | walk | save | sound | screen. The built page is not kept in git; Pages builds it.
 
 ## Stitchfall
 

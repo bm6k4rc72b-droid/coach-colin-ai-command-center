@@ -816,12 +816,15 @@ containers for training models, with no desktop to capture).
   `titans/fault/src/70-main.js`). Each rung describes the whole picture rather
   than a change to the rung above, so the game can hand settings back when the machine is coasting instead of only ever
   giving them up. It reads a running average of frame time rather than a flat average over 2.5 seconds, gives up a rung after
-  1.6 s of slow frames and takes one back after 5 s of fast ones. Rung 0 is everything on; rung 6 is antialiasing off,
+  1.6 s of slow frames and takes one back after 5 s of fast ones. A 60 Hz screen never reports faster than 16.7 ms, so after
+  18 s of steady frames it also tries one rung up, and waits twice as long before the next try if that was wrong. Marrowfen
+  uses the same ladder. Rung 0 is everything on; rung 6 is antialiasing off,
   shadows at 1024, no screen-space shade or rays, and 58% resolution. Covered by `node tests/fault.mjs pace`.
 - **Ninth & Nowhere** already scaled its resolution with the frame rate; what it was missing was the other half. A
-  contrast-adaptive sharpen now runs after the upscale, following the RCAS idea from AMD's FidelityFX
+  contrast-adaptive sharpen now runs at the lowered resolution, just before the browser stretches the picture, following the RCAS idea from AMD's FidelityFX
   ([GPUOpen-Effects/FidelityFX-FSR2](https://github.com/GPUOpen-Effects/FidelityFX-FSR2), MIT): each pixel is weighted
   against the four around it, with the weight falling where there is already contrast, so flat sky and bright edges are left
   alone and nothing rings. Its strength follows how far the resolution fell, and it returns at once at full resolution.
   Measured at full strength: 3,052 pixels changed on an 800×450 frame with no errors and the edge energy up, and the
-  sharpening is bounded by the local neighbourhood so it cannot clip.
+  sharpening is bounded by the local neighbourhood so it cannot clip. It is a pass of its own after the
+  grade and the antialiasing, and only runs while the resolution is lowered. Covered by `node ninth/tests/sharp.mjs low|medium|high`.

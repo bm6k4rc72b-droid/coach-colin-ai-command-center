@@ -182,11 +182,14 @@ if (!want || want === 'pace') { const { b, p, errs } = await open('fault/faultbo
   let down = 0; for (let i = 0; i < 400 && P.lv < 6; i++) if (FB1.paceAsk(.040) > 0) down++;   // 25 fps: it should give rungs up
   const low = P.lv; P.hold = 0; P.ms = 16.7;
   let up = 0; for (let i = 0; i < 6000 && P.lv > 0; i++) if (FB1.paceAsk(.008) < 0) up++;      // 125 fps: it should hand them back
-  FB1.quality(0); return { rung, low, down, up, lv: P.lv };
+  P.lv = 3; P.hold = 0; P.ms = 16.7; P.wait = 18; P.calm = 0; P.tried = 99; let sixty = 0; for (let i = 0; i < 60 * 80 && P.lv > 0; i++) if (FB1.paceAsk(1 / 60) < 0) sixty++;
+  P.lv = 3; P.wait = 18; P.calm = 0; P.tried = 99; P.hold = 0; let tries = 0; for (let i = 0; i < 60 * 200; i++) { const a = FB1.paceAsk(P.lv < 3 ? .030 : 1 / 60); if (a < 0) tries++; }   // one rung up is always too much here
+  FB1.quality(0); return { rung, low, down, up, lv: 0, sixty, tries, wait: P.wait };
 }); await b.close();
   T.ok('the quality ladder reads the same at every rung', r.rung.length === 7 && r.rung[0][0] === 4 && r.rung[6][0] === 0 && r.rung[6][3] < .6 && r.rung[0][3] === 1, JSON.stringify(r.rung[0]) + ' -> ' + JSON.stringify(r.rung[6]));
   T.ok('slow frames give the rungs up, one at a time', r.low === 6 && r.down === 6, [r.low, r.down].join());
   T.ok('and a machine with room to spare gets them back', r.up === 6 && r.lv === 0, [r.up, r.lv].join());
+  T.ok('a screen that stops at sixty gets them back too', r.sixty === 3, r.sixty); T.ok('and it asks less and less often when the answer is no', r.tries >= 2 && r.tries <= 4 && r.wait >= 72, [r.tries, r.wait].join());
   T.ok('pace: no errors', !errs.length, errs.join());
 }
 T.end();

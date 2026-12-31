@@ -61,13 +61,17 @@ const FLP = new THREE.Vector3(); function flare(p, c, k, slack = .5) { const U =
 // whatever effects the machine can keep up with right now. This keeps a running average of how long a frame is taking and
 // says, once it has settled, whether the game should step its quality down a rung or hand one back. A rung is given up
 // quickly (1.6 s) and handed back slowly (5 s), which is what stops it flickering between two settings.
-const PACE = { ms: 16.7, lv: 0, hold: 3, on: !TEST };   // off under test, where frame times mean nothing
+// A screen that shows sixty frames a second never reports a frame quicker than 16.7 ms however fast the machine is, so
+// quick frames alone cannot be the sign that there is room to spare. After a long steady spell one rung is handed back to
+// see; if that was wrong and it has to be given up again soon after, the next try waits twice as long.
+const PACE = { ms: 16.7, lv: 0, hold: 3, calm: 0, wait: 18, tried: 99, on: !TEST };   // off under test, where frame times mean nothing
 function paceAsk(raw, top) {
   if (!PACE.on) return 0;
-  const ms = min(max(raw * 1000, 1), 120); PACE.ms += (ms - PACE.ms) * .06;    // one bad frame is not a slow machine
+  const ms = min(max(raw * 1000, 1), 120); PACE.ms += (ms - PACE.ms) * .06; PACE.tried += raw; PACE.calm = PACE.ms < 18.4 && PACE.lv > 0 ? PACE.calm + raw : 0;    // one bad frame is not a slow machine
   PACE.hold -= raw; if (PACE.hold > 0) return 0;
-  if (PACE.ms > 22.5 && PACE.lv < top) { PACE.lv++; PACE.hold = 1.6; PACE.ms = 17; return 1; }
+  if (PACE.ms > 22.5 && PACE.lv < top) { if (PACE.tried < 14) PACE.wait = min(300, PACE.wait * 2); PACE.tried = 99; PACE.calm = 0; PACE.lv++; PACE.hold = 1.6; PACE.ms = 17; return 1; }
   if (PACE.ms < 13.2 && PACE.lv > 0) { PACE.lv--; PACE.hold = 5; PACE.ms = 17; return -1; }
+  if (PACE.calm > PACE.wait) { PACE.lv--; PACE.hold = 3; PACE.calm = 0; PACE.tried = 0; PACE.ms = 17; return -1; }
   PACE.hold = .7; return 0;
 }
 let rtX, rtY, expT = 0;

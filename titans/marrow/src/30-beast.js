@@ -36,7 +36,7 @@ class Beast {
   wake(why) { if (this.st !== 'idle' && this.st !== 'roam' && this.st !== 'watch') return; this.st = 'hunt'; this.t = 0; this.say(this.K.boss ? 'roar' : 'call', 1); DREAD.alarm(this); for (const f of FOES) if (f && f !== this && f.up && f.k === 'lathe' && this.k === 'lathe' && dist(f.pos, this.pos) < 9 && (f.st === 'idle' || f.st === 'roam')) { f.st = 'hunt'; f.t = 0; f.cd = rnd(.8, 2); } }
   blow(n) { const B = BLOW[n]; this.act = { n, B, t: 0, done: 0, ry: this.ry }; this.st = 'act'; this.v = 0; this.say(n === 'cry' ? 'roar' : 'wind', .9); }
   sense(dt) {   // eyes for most; the Knell has none and goes by what it hears
-    const K = this.K, d = dist(this.pos, this.tg.pos); if (!this.tg.up) return 0; const loud = this.tg.noise * (K.see ? 1 : 1.5), hear = loud > d * .9 && (clear(this.pos, this.tg.pos) || loud > d * 1.6); if (hear) return 1; if (!K.see || d > K.see * (this.tg.sneak ? .55 : 1) * (this.tg.torch ? 1 : .75)) return 0; const a = abs(wrap(bear(this.pos, this.tg.pos) - this.ry)); return a < 1.25 && clear(this.pos, this.tg.pos) ? 1 : 0;
+    const K = this.K, d = dist(this.pos, this.tg.pos); if (!this.tg.up) return 0; const loud = this.tg.noise * hearK() * (K.see ? 1 : 1.5), hear = loud > d * .9 && (clear(this.pos, this.tg.pos) || loud > d * 1.6); if (hear) return 1; if (!K.see || d > K.see * seeK() * (this.tg.sneak ? .55 : 1) * (this.tg.torch ? 1 : .75)) return 0; const a = abs(wrap(bear(this.pos, this.tg.pos) - this.ry)); return a < 1.25 && clear(this.pos, this.tg.pos) ? 1 : 0;
   }
   think(dt) {
     const K = this.K, d = dist(this.pos, this.tg.pos), to = bear(this.pos, this.tg.pos); this.t += dt; this.cd -= dt; let want = 0, face = null, goal = null;
