@@ -11,6 +11,7 @@ The rules in `CLAUDE.md` apply here too. This file adds what an agent needs to w
 | `titans/rime` | Rimebrand | `cd titans && node build.mjs rime` | `node tests/rime.mjs [part]` |
 | `titans/ombra` | Ombra Protocol | `cd titans && node build.mjs ombra` | `node tests/ombra.mjs [part]` |
 | `titans/gridiron90` | Gridiron '90 | `cd titans && node build.mjs gridiron90` | `node tests/gridiron90.mjs` |
+| `titans/clonewars` | Clone Wars: Geonosis | `cd titans && node build.mjs clonewars` | `node tests/clonewars.mjs` |
 | `gutterlight` | Gutterlight | `cd gutterlight && node build.mjs` | `node tests/play.mjs [part]` |
 | `ninth` | Ninth & Nowhere | `cd ninth && node build.mjs` | `node tests/play.mjs [part]`, `jobs`, `crowd`, `drive`, `levels`, `search`, `map` |
 | `redline` | Redline Mile | `cd redline && node build.mjs` | `node tests/play.mjs` |
