@@ -147,6 +147,7 @@ def roadster():   # two seats, no roof, a long bonnet
     return D, q
 def tidy(me):   # faces look outwards
     return me
+if WHAT == 'wide': exec(compile(open(os.path.join(HERE, 'widebody.py')).read(), 'widebody.py', 'exec'), globals())
 ONLY = os.environ.get('ONLY', '').split() or list(CARS); SHOW = os.environ.get('SHOW')
 def scene_shot(name, me, w, q):   # half gold wire, half finished: how it began and how it ended
     sc = bpy.context.scene; [bpy.data.objects.remove(o) for o in list(bpy.data.objects)]; mats = {}
@@ -163,10 +164,10 @@ def scene_shot(name, me, w, q):   # half gold wire, half finished: how it began 
     for loc, size, e in (((0, 0, 6), 5, 420), ((5, 5, 3), 3, 260), ((-5, 4, 3), 3, 200), ((4, -5, 2), 3, 90)): l = bpy.data.lights.new('l', 'AREA'); l.energy = e; l.size = size; o = link(bpy.data.objects.new('l', l)); o.location = loc; o.rotation_euler = (Vector((0, 0, .5)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler()
     W_ = sc.world or bpy.data.worlds.new('w'); sc.world = W_; W_.use_nodes = True; W_.node_tree.nodes['Background'].inputs[0].default_value = (.10, .11, .13, 1); sc.render.engine = 'CYCLES'; sc.cycles.samples = int(os.environ.get("SPP", 40)); sc.cycles.use_denoising = False; sc.render.threads_mode = "FIXED"; sc.render.threads = 1; sc.render.resolution_x, sc.render.resolution_y = 640, 400; cam = link(bpy.data.objects.new('c', bpy.data.cameras.new('c'))); sc.camera = cam; cam.data.lens = 52
     for i, loc in enumerate(((5.6, 4.4, 1.7), (-5.6, 4.4, 2.2))): cam.location = loc; cam.rotation_euler = (Vector((0, 0, .60)) - Vector(loc)).to_track_quat('-Z', 'Y').to_euler(); sc.render.filepath = f'{SHOW}/{name}{i}.png'; bpy.ops.render.render(write_still=True)
-SHOWC = dict(drift=(.03, .035, .045), supercar=(.55, .10, .01), muscle=(.32, .015, .02), rally=(.02, .12, .42), trail=(.20, .23, .13), limo=(.012, .014, .02), volt=(.45, .48, .50), cruiser=(.10, .42, .42), micro=(.62, .22, .20), roadster=(.05, .16, .10)); seen = set()
+SHOWC = dict(drift=(.03, .035, .045), supercar=(.55, .10, .01), muscle=(.32, .015, .02), rally=(.02, .12, .42), trail=(.20, .23, .13), limo=(.012, .014, .02), volt=(.45, .48, .50), cruiser=(.10, .42, .42), micro=(.62, .22, .20), roadster=(.05, .16, .10)); seen = set(); SHOWC.update(globals().get('SHOW_WIDE', {}))
 for name in ONLY:
     D, q = CARS[name](); me = D.mesh(name); q['show'] = SHOWC[name]; wn = f"wh_{q['wheel']}_{q['r']}_{q['rw']}"; w = wheel(q['wheel'], q['r'], q['rw'])
     print(name, 'made', sum(len(p.vertices) - 2 for p in me.polygons), 'tris')
     if SHOW: scene_shot(name, me, w, q)
-    add(name + '0', me, CAR, 11500, L=q['L'], W=q['W'], F=q['F'], R=q['R'], T=q['T'], r=q['r'], w=wn); add(name + '0_', me, CAR, 1700)
+    nm = name if name[-1].isdigit() else name + '0'; add(nm, me, CAR, 13500 if WHAT == 'wide' else 11500, L=q['L'], W=q['W'], F=q['F'], R=q['R'], T=q['T'], r=q['r'], w=wn); add(nm + '_', me, CAR, 1700)
     if wn not in seen: seen.add(wn); add(wn, w, CAR, 1500)
