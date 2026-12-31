@@ -144,9 +144,9 @@ void AG90MatchDirector::ClearPlayers()
 	ThrownTarget.Reset();
 }
 
-AG90FootballPlayer* AG90MatchDirector::SpawnPlayer(EG90TeamId Team, EG90Role Role, bool bOffense)
+AG90FootballPlayer* AG90MatchDirector::SpawnPlayer(EG90TeamId Team, EG90Role RoleId, bool bOffense)
 {
-	const int32 Num = UG90Roster::StarterNum(Team, Role);
+	const int32 Num = UG90Roster::StarterNum(Team, RoleId);
 	const FG90PlayerRec* Rec = UG90Roster::Find(Team, Num);
 	if (!Rec)
 	{
@@ -159,16 +159,16 @@ AG90FootballPlayer* AG90MatchDirector::SpawnPlayer(EG90TeamId Team, EG90Role Rol
 	{
 		return nullptr;
 	}
-	P->SetupPlayer(Team, Role, *Rec, Team == HomeTeam);
+	P->SetupPlayer(Team, RoleId, *Rec, Team == HomeTeam);
 	Players.Add(P);
 	return P;
 }
 
-AG90FootballPlayer* AG90MatchDirector::FindRole(EG90TeamId Team, EG90Role Role) const
+AG90FootballPlayer* AG90MatchDirector::FindRole(EG90TeamId Team, EG90Role RoleId) const
 {
 	for (AG90FootballPlayer* P : Players)
 	{
-		if (P && P->Team == Team && P->Role == Role)
+		if (P && P->Team == Team && P->PositionRole == RoleId)
 		{
 			return P;
 		}
@@ -183,22 +183,22 @@ void AG90MatchDirector::Lineup(bool bKickoff)
 	const EG90TeamId DefTeam = G90Other(Possession);
 	const EG90Role OffRoles[] = { EG90Role::QB, EG90Role::RB, EG90Role::FB, EG90Role::WR1, EG90Role::WR2, EG90Role::TE, EG90Role::OL0, EG90Role::OL1, EG90Role::OL2, EG90Role::OL3, EG90Role::OL4 };
 	const EG90Role DefRoles[] = { EG90Role::DL0, EG90Role::DL1, EG90Role::DL2, EG90Role::LB0, EG90Role::LB1, EG90Role::LB2, EG90Role::LB3, EG90Role::DB0, EG90Role::DB1, EG90Role::DB2, EG90Role::DB3 };
-	for (EG90Role Role : OffRoles)
+	for (EG90Role RoleId : OffRoles)
 	{
-		SpawnPlayer(OffTeam, Role, true);
+		SpawnPlayer(OffTeam, RoleId, true);
 	}
-	for (EG90Role Role : DefRoles)
+	for (EG90Role RoleId : DefRoles)
 	{
-		SpawnPlayer(DefTeam, Role, false);
+		SpawnPlayer(DefTeam, RoleId, false);
 	}
 
 	const float Los = LosX();
 	const float Dir = static_cast<float>(DriveDir);
 	const float YawOff = DriveDir > 0 ? 0.f : 180.f;
 	const float YawDef = DriveDir > 0 ? 180.f : 0.f;
-	auto Put = [&](EG90TeamId Team, EG90Role Role, float YardsX, float YardsY)
+	auto Put = [&](EG90TeamId Team, EG90Role RoleId, float YardsX, float YardsY)
 	{
-		if (AG90FootballPlayer* P = FindRole(Team, Role))
+		if (AG90FootballPlayer* P = FindRole(Team, RoleId))
 		{
 			P->ResetForPlay(FVector(Los + Dir * YardsX * G90YardCm, YardsY * G90YardCm, 90.f), Team == OffTeam ? YawOff : YawDef);
 		}
@@ -258,12 +258,12 @@ void AG90MatchDirector::Lineup(bool bKickoff)
 		}
 		if (AG90FootballPlayer* QB = FindRole(DefTeam, EG90Role::QB))
 		{
-			QB->Role = EG90Role::K;
+			QB->PositionRole = EG90Role::K;
 			QB->ResetForPlay(FVector(Los - Dir * 8.f * G90YardCm, 0.f, 90.f), YawDef);
 		}
 		if (AG90FootballPlayer* Ret = FindRole(OffTeam, EG90Role::RB))
 		{
-			Ret->Role = EG90Role::KR;
+			Ret->PositionRole = EG90Role::KR;
 			Ret->ResetForPlay(FVector(Los + Dir * 42.f * G90YardCm, 0.f, 90.f), YawOff);
 		}
 	}
@@ -297,8 +297,8 @@ void AG90MatchDirector::AssignRoutes()
 	for (AG90FootballPlayer* P : Players)
 	{
 		if (!P) continue;
-		if (P->Team != Possession && P->Role >= EG90Role::DB0 && P->Role <= EG90Role::DB3) DBs.Add(P);
-		if (P->Team == Possession && G90IsSkillRole(P->Role) && P->Role != EG90Role::FB) Targets.Add(P);
+		if (P->Team != Possession && P->PositionRole >= EG90Role::DB0 && P->PositionRole <= EG90Role::DB3) DBs.Add(P);
+		if (P->Team == Possession && G90IsSkillRole(P->PositionRole) && P->PositionRole != EG90Role::FB) Targets.Add(P);
 	}
 	for (int32 i = 0; i < DBs.Num(); ++i)
 	{
@@ -444,16 +444,16 @@ void AG90MatchDirector::SnapOrKick()
 void AG90MatchDirector::ThrowToSlot(int32 Slot)
 {
 	AG90FootballPlayer* QB = BallCarrier.Get();
-	if (!QB || QB->Role != EG90Role::QB || ThrownTarget.IsValid() || bKickThrown)
+	if (!QB || QB->PositionRole != EG90Role::QB || ThrownTarget.IsValid() || bKickThrown)
 	{
 		return;
 	}
-	EG90Role Role = EG90Role::WR1;
-	if (Slot == 2) Role = EG90Role::WR2;
-	else if (Slot == 3) Role = EG90Role::TE;
-	else if (Slot == 4) Role = EG90Role::RB;
-	else if (Slot == 5) Role = EG90Role::FB;
-	AG90FootballPlayer* Rec = FindRole(Possession, Role);
+	EG90Role RoleId = EG90Role::WR1;
+	if (Slot == 2) RoleId = EG90Role::WR2;
+	else if (Slot == 3) RoleId = EG90Role::TE;
+	else if (Slot == 4) RoleId = EG90Role::RB;
+	else if (Slot == 5) RoleId = EG90Role::FB;
+	AG90FootballPlayer* Rec = FindRole(Possession, RoleId);
 	if (!Rec || !Ball)
 	{
 		return;
@@ -562,7 +562,7 @@ void AG90MatchDirector::TickBall(float DeltaSeconds)
 	if (BallCarrier.IsValid())
 	{
 		Ball->AttachToCarrier(BallCarrier.Get());
-		if (OffPlay.Kind == EG90PlayKind::Run && BallCarrier->Role == EG90Role::QB)
+		if (OffPlay.Kind == EG90PlayKind::Run && BallCarrier->PositionRole == EG90Role::QB)
 		{
 			AG90FootballPlayer* Back = FindRole(Possession, OffPlay.Id == TEXT("counter") ? EG90Role::FB : EG90Role::RB);
 			if (Back && FVector::Dist2D(Back->GetActorLocation(), BallCarrier->GetActorLocation()) < 130.f)

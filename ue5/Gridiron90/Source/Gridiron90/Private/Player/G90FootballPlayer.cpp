@@ -41,7 +41,7 @@ void AG90FootballPlayer::BeginPlay()
 void AG90FootballPlayer::SetupPlayer(EG90TeamId InTeam, EG90Role InRole, const FG90PlayerRec& InRec, bool bHomeJersey)
 {
 	Team = InTeam;
-	Role = InRole;
+	PositionRole = InRole;
 	Rec = InRec;
 	BodyParts.Reset();
 	UG90Visuals::BuildFootballBody(this, GetCapsuleComponent(), UG90Roster::Team(Team), Rec, bHomeJersey, BodyParts, NumberPlate);

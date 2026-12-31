@@ -73,7 +73,7 @@ void UG90PlayAI::TickOffense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 	AG90FootballPlayer* Car = Match->Carrier();
 	const float Z = Player->GetActorLocation().Z;
 
-	if (Player->Role == EG90Role::QB)
+	if (Player->PositionRole == EG90Role::QB)
 	{
 		if (Play.Kind == EG90PlayKind::Pass && Car == Player)
 		{
@@ -84,7 +84,7 @@ void UG90PlayAI::TickOffense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 			{
 				if (AG90FootballPlayer* Rec = BestOpenReceiver(Match))
 				{
-					const int32 Slot = Rec->Role == EG90Role::WR1 ? 1 : Rec->Role == EG90Role::WR2 ? 2 : Rec->Role == EG90Role::TE ? 3 : Rec->Role == EG90Role::RB ? 4 : 5;
+					const int32 Slot = Rec->PositionRole == EG90Role::WR1 ? 1 : Rec->PositionRole == EG90Role::WR2 ? 2 : Rec->PositionRole == EG90Role::TE ? 3 : Rec->PositionRole == EG90Role::RB ? 4 : 5;
 					Match->ThrowToSlot(Slot);
 				}
 			}
@@ -99,7 +99,7 @@ void UG90PlayAI::TickOffense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 		return;
 	}
 
-	if (Player->Role == EG90Role::RB || Player->Role == EG90Role::FB || Player->Role == EG90Role::KR)
+	if (Player->PositionRole == EG90Role::RB || Player->PositionRole == EG90Role::FB || Player->PositionRole == EG90Role::KR)
 	{
 		if (Car == Player)
 		{
@@ -117,14 +117,14 @@ void UG90PlayAI::TickOffense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 		return;
 	}
 
-	if (Player->Role == EG90Role::WR1 || Player->Role == EG90Role::WR2 || Player->Role == EG90Role::TE)
+	if (Player->PositionRole == EG90Role::WR1 || Player->PositionRole == EG90Role::WR2 || Player->PositionRole == EG90Role::TE)
 	{
 		Player->RouteTime += DeltaSeconds;
 		Player->DriveToward(RouteTarget(Player, Los, Dir), 620.f, DeltaSeconds);
 		return;
 	}
 
-	if (Player->Role >= EG90Role::OL0 && Player->Role <= EG90Role::OL4)
+	if (Player->PositionRole >= EG90Role::OL0 && Player->PositionRole <= EG90Role::OL4)
 	{
 		AG90FootballPlayer* Best = nullptr;
 		float BestD = 1.e9f;
@@ -168,7 +168,7 @@ void UG90PlayAI::TickDefense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 	const float Z = Player->GetActorLocation().Z;
 	const FVector Target = Car ? Car->GetActorLocation() : (Ball && Ball->bLive ? Ball->GetActorLocation() : FVector(Los, 0, Z));
 
-	if (Player->Role >= EG90Role::DL0 && Player->Role <= EG90Role::DL2)
+	if (Player->PositionRole >= EG90Role::DL0 && Player->PositionRole <= EG90Role::DL2)
 	{
 		if (Car || (Ball && Ball->bLive))
 		{
@@ -181,7 +181,7 @@ void UG90PlayAI::TickDefense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 		return;
 	}
 
-	if (Player->Role >= EG90Role::LB0 && Player->Role <= EG90Role::LB3)
+	if (Player->PositionRole >= EG90Role::LB0 && Player->PositionRole <= EG90Role::LB3)
 	{
 		if (Play.bBlitz && (Car || (Ball && Ball->bLive)))
 		{
@@ -190,8 +190,8 @@ void UG90PlayAI::TickDefense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 		else if (Car)
 		{
 			const bool bPassPlay = Match->GetOffPlay().Kind == EG90PlayKind::Pass;
-			const bool bFill = !bPassPlay || FVector::Dist2D(Car->GetActorLocation(), FVector(Los, 0, Z)) < 8.f * G90YardCm || Car->Role != EG90Role::QB;
-			if (bFill || (Car->bHasBall && Car->Role != EG90Role::QB))
+			const bool bFill = !bPassPlay || FVector::Dist2D(Car->GetActorLocation(), FVector(Los, 0, Z)) < 8.f * G90YardCm || Car->PositionRole != EG90Role::QB;
+			if (bFill || (Car->bHasBall && Car->PositionRole != EG90Role::QB))
 			{
 				Player->DriveToward(PursuitPoint(Player, Car, 0.5f), 560.f, DeltaSeconds);
 			}
@@ -207,9 +207,9 @@ void UG90PlayAI::TickDefense(AG90FootballPlayer* Player, AG90MatchDirector* Matc
 		return;
 	}
 
-	if (Player->Role >= EG90Role::DB0 && Player->Role <= EG90Role::DB3)
+	if (Player->PositionRole >= EG90Role::DB0 && Player->PositionRole <= EG90Role::DB3)
 	{
-		if (Car && FVector::Dist2D(Car->GetActorLocation(), Player->GetActorLocation()) < 8.f * G90YardCm && Car->Role != EG90Role::QB)
+		if (Car && FVector::Dist2D(Car->GetActorLocation(), Player->GetActorLocation()) < 8.f * G90YardCm && Car->PositionRole != EG90Role::QB)
 		{
 			Player->DriveToward(PursuitPoint(Player, Car, 0.4f), 640.f, DeltaSeconds);
 			return;
@@ -248,7 +248,7 @@ AG90FootballPlayer* UG90PlayAI::BestOpenReceiver(AG90MatchDirector* Match)
 	float Score = -1.f;
 	for (AG90FootballPlayer* Rec : Match->GetPlayers())
 	{
-		if (!Rec || Rec->Team != Match->Possession || !G90IsSkillRole(Rec->Role))
+		if (!Rec || Rec->Team != Match->Possession || !G90IsSkillRole(Rec->PositionRole))
 		{
 			continue;
 		}
