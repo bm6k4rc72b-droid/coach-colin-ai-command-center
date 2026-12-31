@@ -856,7 +856,8 @@ An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Op
 - `tools/sound.py`: commentary by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) stock voices (Apache-2.0, nobody real is imitated); the crowd, pads and whistle are synthesised.
 - Helmet marks are original. No league or team logo is used, and no real player's face is recreated.
 - Build: `cd gridiron && node build.mjs`. `node_modules` is a link to `../ninth/node_modules`.
-- Tests: `node gridiron/tests/play.mjs [hands|rules|phone]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
+- Speed: picture level is chosen from the graphics chip (`chipTier` in `src/core.js`) or by the Picture buttons on the title screen; total pixels are capped per level (`DOTS` in `src/main.js`), resolution follows the measured frame time (`pace`), and long frames are played as several short steps (`advance`) so a slow picture never slows the game. `?tier=0|1|2` forces a level.
+- Tests: `node gridiron/tests/play.mjs [hands|rules|phone|speed]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
 
 ## Last Assize: twelve picture and impact upgrades (`titans/assize/src/46-court.js`)
 
