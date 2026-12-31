@@ -855,16 +855,27 @@ An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Op
   `src/jolt.js`) and get up by how they lie. One slow look a play for a hurdle or a diving catch. The home side runs out of a dark tunnel and the
   lens adjusts to the daylight (Space skips it). Check: `node gridiron/tests/play.mjs moves`.
 
+- **Throwing** — the motion comes from [Kimodo](https://github.com/nv-tlabs/kimodo) run on the processor with [kimodo.cpp](https://github.com/localai-org/kimodo.cpp)
+  (already here for Rimebrand), from our own written descriptions in `tools/motion/moves.txt`. `tools/motion/clips.py` cuts the takes listed in `cuts.json` into
+  `assets/moves.bin`; `src/clips.js` plays them and `src/body.js` lays them over the planted feet. The quarterback loads by the ear, strides with the
+  front foot, turns hips before shoulders, lets go above the helmet and follows through across the body. On the run only the upper body throws.
+  After a touchdown pass he points to the sky.
+- **Catching** — `grip` in `src/sim.js` chooses how: at the chest, over the shoulder, high, low, one hand or diving. Hands go to where the ball will be
+  (`reach` in `src/poses.js`), the eyes follow it, and `secure` brings it from the fingers to the chest and into the arm. Covered deep receivers get a high ball.
+- **Players and team sheets** — `src/looks.js` holds each man's skin, hair, face hair, sleeves, tape, gloves and towel, and the ratings, after five
+  character sheets supplied by the owner; where a sheet's shirt number or colours differ from 1990, the real ones are kept. `src/cards.js` is "Meet the teams" on
+  the title screen: six men at a time, live, each doing his job. Those speed, power and catch ratings are the ones the game plays with.
+  Checks: `node gridiron/tests/play.mjs throw`.
 - `src/sim.js`: the rules of 1990 and every man's job each step: protection, pulling guards, routes, zone and man coverage, pursuit, handoffs, kicks, fumbles.
 - `src/jolt.js`: [Jolt Physics](https://github.com/jrouwe/JoltPhysics.js) (MIT) takes over any player who is hit, and the ball once nobody has it.
 - `src/body.js` and `src/poses.js`: players drawn as instanced skinned bodies with planted feet; one pose per job (three-point stance, kick-slide, five-step drop, backpedal, stiff arm and so on). `tools/player.py` builds the three physiques in Blender with MPFB2 (CC0 output).
-- `src/teams.js`: rosters, numbers, positions, heights and weights are historical fact. The speed, power, hands and awareness ratings are guesses made for this game.
+- `src/teams.js`: rosters, numbers, positions, heights and weights are historical fact. Ratings are guesses made for this game, or come from the owner's sheets (`src/looks.js`).
 - `src/field.js`: both stadiums, a crowd of about forty thousand on the high setting, turf, rain and snow.
 - `tools/sound.py`: commentary by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) stock voices (Apache-2.0, nobody real is imitated); the crowd, pads and whistle are synthesised.
 - Helmet marks are original. No league or team logo is used, and no real player's face is recreated.
 - Build: `cd gridiron && node build.mjs`. `node_modules` is a link to `../ninth/node_modules`.
 - Speed: picture level is chosen from the graphics chip (`chipTier` in `src/core.js`) or by the Picture buttons on the title screen; total pixels are capped per level (`DOTS` in `src/main.js`), resolution follows the measured frame time (`pace`), and long frames are played as several short steps (`advance`) so a slow picture never slows the game. `?tier=0|1|2` forces a level.
-- Tests: `node gridiron/tests/play.mjs [hands|rules|phone|speed]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
+- Tests: `node gridiron/tests/play.mjs [hands|rules|phone|speed|moves|throw]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
 
 ## Last Assize: twelve picture and impact upgrades (`titans/assize/src/46-court.js`)
 

@@ -1,0 +1,19 @@
+// What each man looks like, taken from the character sheets: skin, hair, whiskers, sleeves, tape, gloves, towel, boots. The faces are this game's own.
+//   tone 0 dark .. 1 light | hair crop mullet locks bald | colour black dark brown blond red | face m moustache, g goatee, b beard, s stubble, e eye black
+//   gear: L R wrist tape, f forearm tape, e elbow pads, w wristbands, k black boots, t towel | sleeve 0 bare, 1 white, 2 team | glove 0 none, 1 white, 2 dark
+const HAIR = { crop: 0, mullet: 1, locks: 2, bald: 3 }, COL = { black: 0, dark: 1, brown: 2, blond: 3, red: 4 };
+const T = {
+  sf: { 16: [.80, 'crop', 'brown', '', 'wkt', 1, 0], 8: [.78, 'crop', 'dark', '', 'wt', 0, 0], 33: [.76, 'crop', 'dark', 's', 'LR', 0, 1], 44: [.78, 'crop', 'dark', 's', 'LRf', 0, 1], 80: [.14, 'crop', 'black', 'm', 'LRt', 0, 1], 82: [.22, 'crop', 'black', 'm', 'LR', 0, 1], 84: [.80, 'crop', 'brown', '', 'LRf', 0, 1], 85: [.20, 'crop', 'black', '', 'LR', 0, 1],
+    78: [.76, 'crop', 'dark', 'b', 'LRf', 0, 0], 95: [.24, 'crop', 'black', 'g', 'LRf', 0, 1], 75: [.86, 'mullet', 'red', 'm', 'LRe', 0, 2], 94: [.16, 'locks', 'black', 'g', 'LRf', 0, 1], 54: [.78, 'mullet', 'dark', 'm', 'LRf', 0, 0], 53: [.80, 'mullet', 'brown', 'm', 'LR', 0, 0], 29: [.22, 'crop', 'black', 'm', 'LR', 0, 2], 31: [.20, 'crop', 'black', 'g', 'LR', 0, 2], 42: [.24, 'mullet', 'black', 'g', 'LRe', 0, 1] },
+  den: { 7: [.84, 'mullet', 'blond', 's', 'Rwt', 0, 0], 26: [.20, 'crop', 'black', 'm', 'LRt', 0, 1], 82: [.22, 'crop', 'black', 'm', 'LR', 0, 2], 80: [.16, 'crop', 'black', '', 'LR', 0, 1], 84: [.78, 'crop', 'brown', '', 'L', 0, 1], 88: [.82, 'crop', 'brown', '', 'LRf', 0, 2],
+    91: [.18, 'crop', 'black', 'm', 'LRf', 0, 1], 71: [.80, 'crop', 'dark', 'b', 'LRf', 0, 0], 90: [.18, 'crop', 'black', '', 'LRf', 0, 1], 77: [.84, 'mullet', 'blond', 's', 'LRf', 0, 0], 73: [.18, 'crop', 'black', 'm', 'LR', 0, 0], 56: [.22, 'crop', 'black', 'g', 'LRe', 0, 1], 48: [.24, 'crop', 'black', '', 'LR', 0, 1], 24: [.20, 'crop', 'black', '', 'LR', 0, 1], 49: [.20, 'crop', 'black', 'm', 'LRe', 0, 2], 27: [.18, 'crop', 'black', '', 'LRe', 0, 2] } };
+// the sheets' own ratings, for the cards: speed power throw/tackle catch/hit
+export const CARD = {
+  sf: { 16: [72, 68, 94, 78], 33: [92, 88, 55, 78], 44: [74, 96, 48, 71], 80: [98, 76, 40, 99], 82: [96, 72, 42, 93], 84: [82, 90, 35, 88], 78: [78, 89, 89, 88], 95: [68, 90, 92, 98], 75: [74, 84, 85, 84], 94: [82, 92, 96, 92], 54: [76, 91, 91, 89], 53: [78, 91, 92, 95], 29: [92, 78, 78, 78], 31: [88, 88, 88, 88], 42: [86, 94, 94, 95] },
+  den: { 7: [68, 62, 96, 55], 26: [92, 84, 38, 72], 82: [90, 64, 35, 88], 80: [94, 66, 32, 86], 84: [84, 76, 40, 90], 88: [74, 88, 30, 82], 91: [78, 78, 84, 86], 71: [68, 92, 94, 92], 90: [82, 82, 86, 88], 77: [86, 95, 94, 95], 73: [84, 84, 88, 90], 56: [80, 85, 89, 80], 48: [92, 78, 82, 82], 24: [90, 76, 80, 90], 49: [83, 93, 95, 93], 27: [85, 92, 95, 95] } };
+const FACE = { m: 1, g: 2, b: 4, s: 8, e: 16 }, GEAR = { L: 1, R: 2, f: 4, e: 8, w: 16, k: 32, t: 64 }, bits = (s, M) => [...s].reduce((a, c) => a + (M[c] || 0), 0), h = n => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+export function look(p) {
+  const t = T[p.team]?.[p.n], pos = p.pos || '', a = (p.n || 3) * 7 + (p.team === 'den' ? 400 : 0), line = /^(LT|LG|C|RG|RT|OT|OG|G|T|DE|NT|DT)$/.test(pos), back = /WR|CB|DB|FS|SS|S$|TE|RB|HB|FB/.test(pos);
+  const L = t || [.12 + .72 * h(a), 'crop', ['black', 'dark', 'brown'][Math.floor(h(a + 1) * 3)], h(a + 2) > .7 ? 'm' : h(a + 2) > .55 ? 'g' : '', (line ? 'LRf' : back ? 'LR' : 'L') + (h(a + 3) > .75 ? 'e' : ''), h(a + 4) > .86 ? 1 : 0, back ? 1 + (h(a + 5) > .6) : line && h(a + 5) > .5 ? 1 : 0];
+  return { tone: L[0], hair: HAIR[L[1]] + 4 * COL[L[2]], style: L[1], face: bits(L[3] + (h(a + 6) > .72 ? 'e' : ''), FACE), gear: bits(L[4], GEAR), sleeve: L[5], glove: L[6] };
+}
