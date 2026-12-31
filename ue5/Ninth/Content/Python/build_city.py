@@ -71,7 +71,7 @@ def spawn_mesh(mesh_path, loc, rot, scale, material, label, tag):
     actor.set_actor_label(label)
     actor.tags = [tag, "N9Built"]
     smc = actor.static_mesh_component
-    smc.set_mobility(unreal.ComponentMobility.STATIC)
+    smc.set_mobility(unreal.ComponentMobility.MOVABLE)
     if mesh:
         smc.set_static_mesh(mesh)
     actor.set_actor_scale3d(scale)
@@ -97,20 +97,31 @@ def spawn_class(script_path, loc, rot, label):
 
 def spawn_light_and_fog():
     sun = actor_sub().spawn_actor_from_class(
-        unreal.DirectionalLight, unreal.Vector(0, 0, 8000), unreal.Rotator(-42, 35, 0)
+        unreal.DirectionalLight, unreal.Vector(0, 0, 8000), unreal.Rotator(roll=0.0, pitch=-42.0, yaw=35.0)
     )
     if sun:
         sun.set_actor_label("NinthSun")
-        sun.set_mobility(unreal.ComponentMobility.MOVABLE)
         comp = sun.get_component_by_class(unreal.DirectionalLightComponent)
+        if comp:
+            comp.set_mobility(unreal.ComponentMobility.MOVABLE)
         if comp:
             comp.set_intensity(8.0)
             comp.set_light_color(unreal.LinearColor(1.0, 0.92, 0.78, 1.0))
+            comp.set_editor_property("atmosphere_sun_light", True)
+            comp.set_editor_property("cast_shadows", True)
 
     sky = actor_sub().spawn_actor_from_class(unreal.SkyLight, unreal.Vector(0, 0, 4000), unreal.Rotator())
     if sky:
         sky.set_actor_label("NinthSky")
-        sky.set_mobility(unreal.ComponentMobility.MOVABLE)
+        sky_comp_m = sky.get_component_by_class(unreal.SkyLightComponent)
+        if sky_comp_m:
+            sky_comp_m.set_mobility(unreal.ComponentMobility.MOVABLE)
+        sky_comp = sky.get_component_by_class(unreal.SkyLightComponent)
+        if sky_comp:
+            # Real-time capture lights the city without a lighting build.
+            sky_comp.set_editor_property("real_time_capture", True)
+            sky_comp.set_editor_property("lower_hemisphere_is_black", False)
+            sky_comp.set_intensity(1.1)
 
     atm = actor_sub().spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator())
     if atm:
@@ -141,7 +152,15 @@ def spawn_light_and_fog():
 def build():
     log("Creating " + MAP_PATH)
     ensure_dir("/Game/Maps")
-    level_sub().new_level(MAP_PATH)
+    # new_level refuses to overwrite an existing map, which left re-runs building into an
+    # unsaved untitled level. Rebuild inside the existing map instead.
+    if unreal.EditorAssetLibrary.does_asset_exist(MAP_PATH):
+        level_sub().load_level(MAP_PATH)
+        for actor in actor_sub().get_all_level_actors():
+            actor_sub().destroy_actor(actor)
+        level_sub().save_current_level()
+    elif not level_sub().new_level(MAP_PATH):
+        raise RuntimeError("Could not create " + MAP_PATH)
 
     with open(LAYOUT, "r", encoding="utf-8") as f:
         data = json.load(f)
@@ -217,7 +236,7 @@ def build():
             n += 1
 
     home = data["places"]["nellHome"]
-    start = actor_sub().spawn_actor_from_class(unreal.PlayerStart, ue(home["x"], home["z"], 1.2), unreal.Rotator(0, 90, 0))
+    start = actor_sub().spawn_actor_from_class(unreal.PlayerStart, ue(home["x"], home["z"], 1.2), unreal.Rotator(roll=0.0, pitch=0.0, yaw=90.0))
     if start:
         start.set_actor_label("AbaraYardStart")
 
@@ -231,7 +250,9 @@ def build():
         nav.set_actor_scale3d(unreal.Vector(400, 450, 40))
 
     spawn_light_and_fog()
-    level_sub().save_current_level()
+    world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
+    if not unreal.EditorLoadingAndSavingUtils.save_map(world, MAP_PATH):
+        raise RuntimeError("Could not save " + MAP_PATH)
     log("Saved " + MAP_PATH + " buildings=" + str(len(data["buildings"])))
     log("If C++ classes were missing, compile NinthEditor and run this script again.")
 
