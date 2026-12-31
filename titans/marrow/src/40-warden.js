@@ -78,4 +78,4 @@ function camera_(dt, I) {
   camera.position.copy(o); camera.up.set(sin(t9 * .4) * .004 + (random() - .5) * sk * .05, 1, 0); const aim = o.clone().addScaledVector(dir, 6); aim.addScaledVector(rt, wob.x * 3 + (random() - .5) * sk * .32); aim.y += wob.y * 3 + (random() - .5) * sk * .32; camera.lookAt(aim); if (abs(camera.fov - cam.fov) > .02) { camera.fov = cam.fov; camera.updateProjectionMatrix(); } me.a.mesh.visible = cam.dd > .42; const foc = me.aim > .4 ? min(14, rayWallC(o, dir)) : cam.lock ? cam.lock.chest.distanceTo(o) : lerp(cam.dd + 1.4, 6, me.run || 0); cam.foc = lerp(cam.foc, foc, 1 - exp(-dt * 6));
 }
 const rayWallC = (o, d) => { let b = rayWall(o, d); for (const f of FOES) if (f && f.up && !f.hidden) { const h = rayFoe(o, d, f); if (h) b = min(b, h.t); } return b; };
-const WEAK = { toll: ['nk2', [0, -.15, .06], .16], espalier: ['chest', [0, -.09, .165], .12], harrow: ['chest', [0, -.11, .19], .13] };   // where the large ones glow
+const WEAK = { toll: ['nk2', [0, -.21, .07], .17], espalier: ['chest', [0, -.09, .165], .12], harrow: ['chest', [0, -.11, .19], .13] };   // where the large ones glow
