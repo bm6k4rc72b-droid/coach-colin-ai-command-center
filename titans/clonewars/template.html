@@ -1,0 +1,52 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clone Wars: Geonosis</title><meta name="description" content="A personal Clone Wars squad shooter on Geonosis. Command Rex, Cody, Echo and Fives by voice, typing or the order wheel.">
+<style>/*__FONTS__*/
+:root{--ink:#1a100c;--bone:#f4e6d0;--dim:#cbb79a;--sand:#e8a15a;--red:#ff5a3c;--blue:#6ec8ff;--c:"Saira Condensed",sans-serif;--t:Saira,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#1a100c;color:var(--bone);font:500 16px/1.4 var(--t);user-select:none}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block}
+button,input{font:inherit;color:inherit}button{background:none;border:0;cursor:pointer;text-align:left}
+.scr{position:fixed;inset:0;display:none;z-index:5}.scr.on{display:flex}
+#title,#kit,#armory,#done{flex-direction:column;justify-content:flex-end;padding:6vh 6vw;background:linear-gradient(90deg,rgba(22,12,8,.86),rgba(22,12,8,.25) 58%,transparent)}
+h1{font:700 clamp(52px,10vw,140px)/.82 var(--c);letter-spacing:-.03em}h1 small{display:block;font-size:.28em;color:var(--sand);letter-spacing:.12em}
+#title p,#kit p{max-width:36em;margin:14px 0 20px;color:var(--dim)}
+.menu button,.row button{display:inline-block;font:700 26px/1.25 var(--c);padding:8px 14px;margin:0 8px 8px 0;background:rgba(244,230,208,.1)}
+.menu button:hover,.row button:hover,.menu button.main{background:rgba(232,161,90,.38)}
+.menu button.main{color:#1a100c;background:var(--sand)}
+#hud{display:none;pointer-events:none}body.playing #hud{display:block}
+#cmp{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(420px,46vw)}
+#obj{position:absolute;left:18px;top:18px;max-width:min(340px,34vw);text-shadow:0 1px 4px #000}
+#obj b{display:block;font:700 26px/1 var(--c);color:var(--sand)}
+#squad{position:absolute;left:18px;bottom:18px;display:grid;gap:7px;width:210px}
+#squad div{display:grid;grid-template-columns:36px 1fr auto;gap:8px;align-items:center;background:rgba(18,10,8,.55);padding:5px 8px}
+#squad i{width:36px;height:36px;border-radius:50%;background:#d9d3c8;box-shadow:inset 0 -8px 0 var(--h)}
+#squad b{font:700 18px/1 var(--c);color:var(--h)}#squad span{font-size:13px;color:var(--dim)}
+#squad em{font-style:normal;font:700 16px/1 var(--c)}
+#squad u{grid-column:2/4;height:4px;background:linear-gradient(90deg,var(--h) calc(var(--p)*100%),rgba(0,0,0,.45) 0);text-decoration:none}
+#gunb{position:absolute;right:18px;bottom:18px;text-align:right;text-shadow:0 1px 4px #000}
+#ammo b{font:700 48px/.9 var(--c)}#gun{font:700 18px/1.2 var(--c);color:var(--sand)}
+#voice{position:absolute;left:18px;top:92px;max-width:min(420px,42vw);background:rgba(18,10,8,.62);padding:8px 12px;font:700 16px/1.2 var(--c)}
+#compass{position:absolute;left:50%;top:10px;transform:translateX(-50%);font:700 18px/1 var(--c);letter-spacing:.2em;text-shadow:0 1px 4px #000}
+#wheel{position:fixed;right:28px;bottom:108px;width:260px;height:260px;display:none;z-index:6;pointer-events:auto;border-radius:50%;background:radial-gradient(circle,rgba(18,10,8,.2),rgba(18,10,8,.72));box-shadow:inset 0 0 0 1px rgba(232,161,90,.45)}
+#wheel.on{display:block}#wheel button{position:absolute;width:84px;height:34px;margin:-17px 0 0 -42px;background:rgba(18,10,8,.88);font:700 13px/1 var(--c);text-align:center;border:1px solid rgba(232,161,90,.55)}
+#wheel b{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font:700 14px/1 var(--c);color:var(--sand);pointer-events:none}
+#wheel button:hover{background:rgba(232,161,90,.45)}
+#talk{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);width:min(640px,92vw);display:none;gap:6px;z-index:6}
+#talk.on{display:flex}#say{flex:1;padding:12px 14px;background:rgba(18,10,8,.92);border:0;box-shadow:inset 0 0 0 2px var(--sand);user-select:text}
+#cap{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);width:min(720px,70vw);text-align:center}
+#cap p{display:inline-block;margin-top:4px;padding:4px 10px;background:rgba(18,10,8,.62)}
+#load{position:fixed;inset:0;display:grid;place-content:center;background:#1a100c;z-index:9;text-align:center}#load.off{display:none}
+#load b{font:700 64px/.9 var(--c)}#load span{color:var(--dim)}
+#cross{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border:1px solid rgba(244,230,208,.8);border-radius:50%}
+#roles{position:absolute;right:18px;top:18px;text-align:right;font:700 15px/1.35 var(--c);text-shadow:0 1px 4px #000}
+</style></head><body>
+<canvas id="view"></canvas>
+<div id="load"><b>Clone Wars</b><span>Geonosis</span></div>
+<div id="title" class="scr"><h1>Clone Wars<small>GEONOSIS ASSAULT</small></h1><p>A personal squad shooter. You lead Rex, Cody, Echo and Fives against the droid tower. Talk, type, or use the order wheel. Two ways through: breach the tower, or hack the bunker and slip past.</p><div class="menu"><button class="main" data-go="kit">Deploy</button><button data-go="armory">Clone armory</button></div></div>
+<div id="kit" class="scr"><h1>Kit up<small>ARMOUR AND WEAPONS FIRST</small></h1><p>The canyon is quiet until you move. Pick who you are, then go.</p><div class="row" id="kits"></div><div class="menu"><button class="main" id="goDesert">Start the desert assault</button><button data-go="title">Back</button></div></div>
+<div id="armory" class="scr"><h1>Clone armory<small>STUB FOR THIS PASS</small></h1><p>DC-15A rifle, DC-15S carbine, rocket launcher, thermal detonators, and a Jedi lightsaber. Full part-by-part building comes in a later pass. The desert kit already carries these.</p><div class="menu"><button data-go="title">Back</button></div></div>
+<div id="done" class="scr"><h1>Tower down<small id="doneWhy">GEONOSIS</small></h1><p id="doneText"></p><div class="menu"><button class="main" data-go="title">Back to the start</button></div></div>
+<div id="hud"><div id="compass">W · N · E</div><canvas id="cmp" width="720" height="52" hidden></canvas><div id="obj"></div><div id="roles"></div><div id="squad"></div><div id="voice">REX: BREACH TOWER</div><div id="gunb"><div id="ammo"><b>28</b> 180</div><div id="gun">DC-15A BLASTER RIFLE</div></div><div id="cap"></div><div id="cross"></div></div>
+<div id="wheel"></div>
+<div id="talk"><input id="say" type="text" autocomplete="off" spellcheck="false" placeholder="Talk to the squad"><button class="main" id="send">Send</button></div>
+<!--__MODELS__-->
+<script type="module">/*__GAME__*/</script>
+</body></html>

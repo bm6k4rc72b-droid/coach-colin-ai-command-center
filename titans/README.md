@@ -18,7 +18,7 @@ The names, characters, worlds, stories, music and sounds are original.
 ## Build and test
 
     npm install
-    node build.mjs            # all, or: node build.mjs assize | fault | rime | ombra | marrow | stitch | gridiron90
+    node build.mjs            # all, or: node build.mjs assize | fault | rime | ombra | marrow | stitch | gridiron90 | clonewars
     node tests/assize.mjs     # moves | cases | screens | kit | hall 0-3
     node tests/fault.mjs      # moves | classes | town | story | sides | screens
     node tests/ombra.mjs      # words | open | air | care | fight | moves | climb | act2 | act3 | act4 | act5 | score | vigil | gear | jet 1-3 | ship 1-3 | parade | house | chase 1-3 …
@@ -179,3 +179,7 @@ Paths come from Recast, steering from Detour (`crowd/38-nav.js`); bodies are dra
 ## Gridiron '90
 
 A personal 1990 exhibition (`gridiron90/`): San Francisco and Denver, Madden-style downs, and Jolt ragdoll hits. `node build.mjs gridiron90`, `node tests/gridiron90.mjs`. Roster sources and what is still stubbed are in `gridiron90/README.md`. The page is built on Pages at `/gridiron90/`.
+
+## Clone Wars: Geonosis
+
+A personal Clone Wars squad shooter (`clonewars/`). It reuses Ombra's ideas (voice and typed orders, squad trust, hacking, alarm, Rapier debris) without changing Ombra. `node build.mjs clonewars`, `node tests/clonewars.mjs`. What works and what is still stubbed is in `clonewars/README.md`. The page is built on Pages at `/clonewars/`.
