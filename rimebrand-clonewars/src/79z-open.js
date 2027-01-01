@@ -146,6 +146,7 @@ function cwOpenTick(dt) {
   }
 }
 async function cwOpenBoot() {
+  if (typeof cwM2MLoad === 'function') cwM2MLoad();
   if (typeof cwHeroLoad === 'function') await cwHeroLoad();
   if (typeof cwDressLook === 'function') cwDressLook();
   cwForms();
