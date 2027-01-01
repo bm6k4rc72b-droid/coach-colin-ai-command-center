@@ -222,6 +222,7 @@ jobs:
           cp titans/clonewars/clonewars.html dist/clonewars/index.html
           rm -rf dist/rimebrand-clonewars && mkdir -p dist/rimebrand-clonewars
           cp rimebrand-clonewars/index.html dist/rimebrand-clonewars/index.html
+          cp -r rimebrand-clonewars/assets/audio dist/rimebrand-clonewars/audio
           cp -r titans/ombra/vision dist/ombra/vision
           mkdir -p dist/ombra/pad
           cp titans/ombra/pad/index.html dist/ombra/pad/index.html
