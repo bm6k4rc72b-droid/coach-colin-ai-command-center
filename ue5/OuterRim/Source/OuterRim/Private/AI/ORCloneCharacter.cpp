@@ -7,6 +7,8 @@
 #include "Components/CapsuleComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 
 AORCloneCharacter::AORCloneCharacter()
 {
@@ -54,6 +56,14 @@ void AORCloneCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInsti
 	{
 		Health = 0.f;
 		GetCharacterMovement()->DisableMovement();
+		if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, TEXT("/Game/Anims/M2M/Clone/AM_Clone_Death.AM_Clone_Death")))
+		{
+			PlayAnimMontage(M, 1.f);
+		}
+	}
+	else if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, TEXT("/Game/Anims/M2M/Clone/AM_Clone_HitReact.AM_Clone_HitReact")))
+	{
+		PlayAnimMontage(M, 1.f);
 	}
 }
 
@@ -83,6 +93,13 @@ void AORCloneCharacter::FireBolt()
 	if (AORBlasterBolt* Bolt = GetWorld()->SpawnActor<AORBlasterBolt>(Start, Dir.Rotation(), Params))
 	{
 		Bolt->InitBolt(Dir, EORTeam::Republic, this, 11.f, 4000.f, FLinearColor(0.2f, 0.5f, 1.f));
+		if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, TEXT("/Game/Anims/M2M/Clone/AM_Clone_Shoot.AM_Clone_Shoot")))
+		{
+			if (UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
+			{
+				if (!Anim->IsAnyMontagePlaying()) { PlayAnimMontage(M, 1.15f); }
+			}
+		}
 	}
 }
 

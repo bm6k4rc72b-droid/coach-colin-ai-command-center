@@ -20,6 +20,10 @@ Vendored sources and per-effect licenses live in `ThirdParty/gamedev-ai/`. The r
 
 C++ and the Python builder recreate the looks in Unreal materials and Niagara fallbacks. They are not a line-for-line Three.js runtime.
 
+## Mesh2Motion
+
+Character locomotion and combat clips are retargeted from [Mesh2Motion](https://mesh2motion.org/) ([mesh2motion-app](https://github.com/mesh2motion/mesh2motion-app), [mesh2motion-assets](https://github.com/Mesh2Motion/mesh2motion-assets)). Mesh2Motion code is MIT licensed. The animations, including human clips from Quaternius, are CC0. Retargeted Unreal sequences, blendspaces, and montages live under `Content/Anims/M2M/`.
+
 ## Engine
 
 Unreal Engine 5.8, Epic Games. Third-person mannequin content is copied from the engine's Third Person template when that template is installed.

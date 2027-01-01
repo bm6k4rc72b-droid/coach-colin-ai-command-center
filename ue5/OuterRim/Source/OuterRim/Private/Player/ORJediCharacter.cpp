@@ -403,15 +403,17 @@ void AORJediCharacter::AttackReleased()
 	if (!bGuarding)
 	{
 		static const TCHAR* ComboPaths[3] = {
-			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo1.AM_Anakin_Combo1"),
-			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo2.AM_Anakin_Combo2"),
-			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo3.AM_Anakin_Combo3")
+			TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Combo1.AM_Anakin_Combo1"),
+			TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Combo2.AM_Anakin_Combo2"),
+			TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Combo3.AM_Anakin_Combo3")
 		};
 		const int32 Step = bHeavy ? 0 : (ComboTimer > 0.f ? (ComboIndex % 3) : 0);
-		PlayHeroMontage(bHeavy ? TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Heavy.AM_Anakin_Heavy") : ComboPaths[Step]);
-		PendingHitDelay = bHeavy ? 0.62f : 0.32f;
+		static const float LightDelays[3] = { 0.20f, 0.24f, 0.45f };
+		static const float LightLocks[3]  = { 0.38f, 0.46f, 0.85f };
+		PlayHeroMontage(bHeavy ? TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Heavy.AM_Anakin_Heavy") : ComboPaths[Step]);
+		PendingHitDelay = bHeavy ? 0.72f : LightDelays[Step];
 		bPendingHeavy = bHeavy;
-		AttackLock = bHeavy ? 1.1f : 0.55f;
+		AttackLock = bHeavy ? 1.25f : LightLocks[Step];
 		return;
 	}
 	if (bGuarding)
@@ -499,7 +501,7 @@ void AORJediCharacter::GuardPressed()
 	bGuarding = true;
 	GuardAge = 0.f;
 	bGuardPoseHeld = false;
-	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Guard.AM_Anakin_Guard"), 1.f, true);
+	PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Guard.AM_Anakin_Guard"), 1.f, true);
 }
 
 void AORJediCharacter::GuardReleased()
@@ -528,6 +530,7 @@ void AORJediCharacter::TryDeflectBolt(AORBlasterBolt* Bolt)
 		Dir = (Target->GetActorLocation() - Bolt->GetActorLocation()).GetSafeNormal();
 	}
 	Bolt->Deflect(this, Dir, bPerfect);
+	PlayHeroMontage(bPerfect ? TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Parry.AM_Anakin_Parry") : TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_GuardHit.AM_Anakin_GuardHit"), bPerfect ? 1.2f : 1.1f);
 	if (bPerfect)
 	{
 		HitStop(0.07f);
@@ -554,6 +557,7 @@ void AORJediCharacter::Dodge()
 	}
 	DodgeDir = Dir.GetSafeNormal();
 	LaunchCharacter(DodgeDir * 1400.f, true, false);
+	PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Dodge.AM_Anakin_Dodge"), 1.35f);
 }
 
 void AORJediCharacter::LockOn()
@@ -611,13 +615,13 @@ void AORJediCharacter::ForcePush()
 	const FVector Dir = GetActorForwardVector();
 	ApplyForceImpulse(Origin, Dir, 1300.f, 1800.f, false);
 	UORVFX::ForcePushWave(GetWorld(), Origin, Dir);
-	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.35f);
+	PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Force.AM_Anakin_Force"), 1.35f);
 	ShakeCam();
 }
 
 void AORJediCharacter::PullPressed()
 {
-	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.2f);
+	PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Force.AM_Anakin_Force"), 1.2f);
 	if (HeldActor.IsValid())
 	{
 		return;
@@ -758,7 +762,7 @@ void AORJediCharacter::ApplyForceImpulse(const FVector& Origin, const FVector& D
 	}
 }
 
-void AORJediCharacter::LightningPressed() { bLightning = true; PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.2f); }
+void AORJediCharacter::LightningPressed() { bLightning = true; PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Force.AM_Anakin_Force"), 1.2f); }
 void AORJediCharacter::LightningReleased() { bLightning = false; }
 
 void AORJediCharacter::ThrowSaber()
@@ -922,6 +926,7 @@ void AORJediCharacter::Rend()
 			}
 		}
 	}
+	PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_ForceTwoHand.AM_Anakin_ForceTwoHand"), 1.0f);
 	ApplyForceImpulse(Center, Dir, 700.f, 1400.f, false);
 	HitStop(0.1f);
 	ShakeCam();
@@ -981,6 +986,7 @@ void AORJediCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInstig
 		const float Window = Form == EORSaberForm::Soresu ? 0.32f : 0.20f;
 		if (GuardAge <= Window)
 		{
+			PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Parry.AM_Anakin_Parry"), 1.2f);
 			HitStop(0.07f);
 			ShakeCam();
 			FuryMeter = FMath::Min(100.f, FuryMeter + 8.f);
@@ -989,6 +995,7 @@ void AORJediCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInstig
 		Stamina -= Hit.bBolt ? 3.f : 8.f;
 		if (Stamina > 0.f)
 		{
+			PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_GuardHit.AM_Anakin_GuardHit"), 1.1f);
 			return;
 		}
 		bGuarding = false;
@@ -1004,11 +1011,11 @@ void AORJediCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInstig
 	{
 		Health = 0.f;
 		bGuarding = false;
-		PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Death.AM_Anakin_Death"));
+		PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_Death.AM_Anakin_Death"));
 	}
 	else
 	{
-		PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_HitReact.AM_Anakin_HitReact"));
+		PlayHeroMontage(TEXT("/Game/Anims/M2M/Anakin/AM_Anakin_HitReact.AM_Anakin_HitReact"));
 	}
 }
 
@@ -1120,14 +1127,13 @@ void AORJediCharacter::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	ResolvePendingSaberHit();
 	UpdateSaberVisibility();
-	if (bGuarding && !bGuardPoseHeld && GuardMontage)
+	if (bGuarding && GuardMontage)
 	{
 		if (UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
 		{
-			if (Anim->Montage_IsPlaying(GuardMontage) && Anim->Montage_GetPosition(GuardMontage) >= 0.38f)
+			if (!Anim->IsAnyMontagePlaying())
 			{
-				Anim->Montage_Pause(GuardMontage);
-				bGuardPoseHeld = true;
+				PlayAnimMontage(GuardMontage, 1.f);
 			}
 		}
 	}

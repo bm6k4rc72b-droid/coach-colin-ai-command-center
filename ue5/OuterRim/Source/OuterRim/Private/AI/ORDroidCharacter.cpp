@@ -9,6 +9,8 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Kismet/GameplayStatics.h"
 #include "Engine/World.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
 
 AORDroidCharacter::AORDroidCharacter()
 {
@@ -111,6 +113,16 @@ void AORDroidCharacter::FireBolt()
 		const float Dmg = Kind == EORDroidKind::B2 ? 18.f : (Kind == EORDroidKind::Droideka ? 16.f : 12.f);
 		const FLinearColor Color = Team == EORTeam::Republic ? FLinearColor(0.2f, 0.5f, 1.f) : FLinearColor(1.f, 0.18f, 0.08f);
 		Bolt->InitBolt(Dir, Team, this, Dmg, Kind == EORDroidKind::B1Marksman ? 4600.f : 3600.f, Color);
+		const TCHAR* ShootPath = (Kind == EORDroidKind::B2)
+			? TEXT("/Game/Anims/M2M/B2/AM_B2_Shoot.AM_B2_Shoot")
+			: TEXT("/Game/Anims/M2M/B1/AM_B1_Shoot.AM_B1_Shoot");
+		if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, ShootPath))
+		{
+			if (UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
+			{
+				if (!Anim->IsAnyMontagePlaying()) { PlayAnimMontage(M, 1.1f); }
+			}
+		}
 	}
 }
 
@@ -144,6 +156,16 @@ void AORDroidCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInsti
 	if (Health <= 0.f)
 	{
 		Die(Hit);
+	}
+	else
+	{
+		const TCHAR* HitPath = (Kind == EORDroidKind::B2)
+			? TEXT("/Game/Anims/M2M/B2/AM_B2_HitReact.AM_B2_HitReact")
+			: TEXT("/Game/Anims/M2M/B1/AM_B1_HitReact.AM_B1_HitReact");
+		if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, HitPath))
+		{
+			PlayAnimMontage(M, 1.f);
+		}
 	}
 }
 
@@ -185,8 +207,18 @@ void AORDroidCharacter::Die(const FORHitInfo& Hit)
 	}
 	else
 	{
-		GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
-		GetMesh()->SetSimulatePhysics(true);
+		const TCHAR* DeathPath = (Kind == EORDroidKind::B2)
+			? TEXT("/Game/Anims/M2M/B2/AM_B2_Death.AM_B2_Death")
+			: TEXT("/Game/Anims/M2M/B1/AM_B1_Death.AM_B1_Death");
+		if (UAnimMontage* M = LoadObject<UAnimMontage>(nullptr, DeathPath))
+		{
+			PlayAnimMontage(M, 1.f);
+		}
+		else
+		{
+			GetMesh()->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+			GetMesh()->SetSimulatePhysics(true);
+		}
 	}
 	SetLifeSpan(7.f);
 }
