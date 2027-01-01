@@ -1,0 +1,13 @@
+// Packs the effects we use from csdjk/gamedev-ai (MIT) into one small module for the games.   node tools/gamedev-ai/build.mjs [path to the cloned repo]
+import { createRequire } from 'node:module'; import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'; import { execFileSync } from 'node:child_process';
+const here = new URL('.', import.meta.url).pathname, root = here + '../../', src = (process.argv[2] || '/home/user/csdjk/gamedev-ai').replace(/\/$/, ''), { build } = createRequire(root + 'titans/')('esbuild');
+const FX = (process.env.FX || 'astral-seal rift-strike meteor-fall vfx-dark-lightning mirror-fracture').split(' ');
+const entry = FX.map((n, i) => `import { createDemo as f${i} } from '${src}/skills/${n}/src/index.ts'; import e${i} from '${src}/skills/${n}/entry.json';`).join('\n') + `\nconst kit = (make, e) => ({ make, def: Object.fromEntries(e.controls.map(c => [c.key, c.default])) });\nexport default { ${FX.map((n, i) => `'${n}': kit(f${i}, e${i})`).join(', ')} };`;
+const plug = { name: 'gda', setup(b) {
+  b.onResolve({ filter: /^three$/ }, () => ({ path: 'three', external: true }));
+  b.onResolve({ filter: /quinn-(npr|style)$/ }, a => ({ path: a.path, namespace: 'none' }));   // the demo's own mannequin is not used
+  b.onLoad({ filter: /.*/, namespace: 'none' }, () => ({ contents: 'const no = () => {}; export const bindQuinnUniforms = no, followQuinnOutline = no, outlineNormals = no, quinnOutlineMaterial = no, trackQuinnMaterial = no, quinnMapGLSL = "", quinnLighting = "", outlineProjection = "", quinnPreset = { brightness: 1 };' }));
+  b.onLoad({ filter: /rendering\/elemental\.ts$/ }, a => { const s = readFileSync(a.path, 'utf8'), k = '"pos+=vec3(q*radius,0.)*mat3(modelViewMatrix);"'; if (!s.includes(k)) throw Error('elemental.ts has changed'); return { loader: 'ts', contents: s.replace(k, '"pos+=vec3(q*radius,0.)*mat3(modelViewMatrix)/dot(modelViewMatrix[0].xyz,modelViewMatrix[0].xyz);"') }; });   // sparks keep their size when the whole effect is scaled
+} };
+const rev = execFileSync('git', ['-C', src, 'rev-parse', '--short', 'HEAD']).toString().trim(), out = await build({ stdin: { contents: entry, resolveDir: root, loader: 'js' }, bundle: true, minify: true, format: 'esm', target: 'es2022', write: false, plugins: [plug], logLevel: 'error' });
+const head = `/* Effects from GameDev-AI, https://github.com/csdjk/gamedev-ai (${rev}): ${FX.join(', ')}\n${readFileSync(src + '/LICENSE', 'utf8').trim()} */\n`, to = process.env.OUT || here + 'fx.js'; writeFileSync(to, head + out.outputFiles[0].text); console.log(to, ((head.length + out.outputFiles[0].text.length) / 1024).toFixed(0) + ' kB');
