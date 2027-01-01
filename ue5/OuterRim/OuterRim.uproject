@@ -1,0 +1,27 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.8",
+	"Category": "",
+	"Description": "Clone Wars: The Outer Rim. Personal UE5 Jedi action slice. Not for publication.",
+	"Modules": [
+		{
+			"Name": "OuterRim",
+			"Type": "Runtime",
+			"LoadingPhase": "Default",
+			"AdditionalDependencies": [
+				"Engine",
+				"CoreUObject"
+			]
+		}
+	],
+	"Plugins": [
+		{ "Name": "EnhancedInput", "Enabled": true },
+		{ "Name": "Niagara", "Enabled": true },
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "GeometryCollectionPlugin", "Enabled": true },
+		{ "Name": "ChaosSolverPlugin", "Enabled": true },
+		{ "Name": "EngineCameras", "Enabled": true },
+		{ "Name": "IKRig", "Enabled": true }
+	]
+}
