@@ -6,6 +6,7 @@ import unreal
 
 SLOT_DIR = "/Game/Data/Slots"
 SEARCH_ROOTS = [
+    "/Game/Imported",
     "/Game/Fab",
     "/Game/MetaHumans",
     "/Game/Characters",
@@ -86,6 +87,8 @@ def find_mesh(needles, assets):
 def find_anim_class(assets):
     for path in assets:
         lower = path.lower()
+        if "anakin" in lower:
+            continue
         if "abp_" in lower or "animblueprint" in lower or lower.endswith("_c"):
             asset = unreal.EditorAssetLibrary.load_asset(path)
             if asset:
@@ -137,8 +140,10 @@ def write_slot(slot_id, mesh, anim, materials, quinn):
     if mesh:
         slot.set_editor_property("body_mesh", mesh)
         log("%s mesh -> %s" % (slot_id, mesh.get_path_name()))
-    else:
-        slot.set_editor_property("body_mesh", None)
+    if slot_id == "Anakin":
+        anakin_abp = "/Game/Imported/Anakin/Anims/ABP_Unarmed_Anakin"
+        if unreal.EditorAssetLibrary.does_asset_exist(anakin_abp):
+            anim = unreal.EditorAssetLibrary.load_asset(anakin_abp)
     if anim:
         try:
             slot.set_editor_property("anim_class", anim)

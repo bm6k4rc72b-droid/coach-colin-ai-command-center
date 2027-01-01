@@ -12,6 +12,7 @@ class UStaticMeshComponent;
 class USkeletalMeshComponent;
 class UPointLightComponent;
 class UInputAction;
+class UAnimMontage;
 class UInputMappingContext;
 class AORBlasterBolt;
 class AORSaberThrow;
@@ -212,4 +213,13 @@ protected:
 	bool bPushHeld = false;
 	bool bSaberThrown = false;
 	FVector DodgeDir = FVector::ForwardVector;
+	void PlayHeroMontage(const TCHAR* Path, float PlayRate = 1.f, bool bHoldPose = false);
+	void StopHeroMontage();
+	void ResolvePendingSaberHit();
+	void UpdateSaberVisibility();
+
+	UPROPERTY() TObjectPtr<UAnimMontage> GuardMontage;
+	float PendingHitDelay = -1.f;
+	bool bPendingHeavy = false;
+	bool bGuardPoseHeld = false;
 };

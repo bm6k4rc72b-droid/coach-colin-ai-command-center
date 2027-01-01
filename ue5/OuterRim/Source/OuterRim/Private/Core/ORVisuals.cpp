@@ -204,6 +204,25 @@ bool UORVisuals::TryApplySlot(USkeletalMeshComponent* MeshComp, UORCharacterSlot
 			return true;
 		}
 	}
+	// The imported Anakin skeleton has a root bone and no mannequin pelvis.
+	// Use the retargeted anim blueprint when the slot does not name one.
+	// Never apply the mannequin ABP_Unarmed to this skeleton.
+	const bool bImportedHero = Mesh->GetRefSkeleton().FindBoneIndex(TEXT("pelvis")) == INDEX_NONE
+		&& Mesh->GetRefSkeleton().FindBoneIndex(TEXT("root")) != INDEX_NONE;
+	if (bImportedHero)
+	{
+		if (UClass* Retargeted = LoadClass<UAnimInstance>(nullptr, TEXT("/Game/Imported/Anakin/Anims/ABP_Unarmed_Anakin.ABP_Unarmed_Anakin_C")))
+		{
+			MeshComp->SetAnimationMode(EAnimationMode::AnimationBlueprint);
+			MeshComp->SetAnimInstanceClass(Retargeted);
+		}
+		else
+		{
+			MeshComp->SetAnimInstanceClass(nullptr);
+			MeshComp->SetAnimationMode(EAnimationMode::AnimationSingleNode);
+		}
+		return true;
+	}
 	if (UClass* Anim = LoadUnarmedAnim())
 	{
 		MeshComp->SetAnimInstanceClass(Anim);

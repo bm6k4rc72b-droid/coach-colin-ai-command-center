@@ -13,6 +13,8 @@
 #include "Components/CapsuleComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
+#include "Animation/AnimMontage.h"
+#include "Animation/AnimInstance.h"
 #include "Components/PointLightComponent.h"
 #include "EnhancedInputComponent.h"
 #include "EnhancedInputSubsystems.h"
@@ -113,15 +115,38 @@ void AORJediCharacter::RebuildLook()
 	UORVisuals::BuildSaber(this, AttachParent, SaberColor, SaberHilt, SaberBlade, SaberGlow);
 	if (bSkel && SaberHilt)
 	{
-		SaberHilt->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
+		FName HandSocket = TEXT("hand_r");
+		if (GetMesh()->DoesSocketExist(TEXT("saber_socket")))
+		{
+			HandSocket = TEXT("saber_socket");
+		}
+		else if (!GetMesh()->DoesSocketExist(HandSocket) && GetMesh()->DoesSocketExist(TEXT("RightHand")))
+		{
+			HandSocket = TEXT("RightHand");
+		}
+		SaberHilt->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
+		SaberHilt->SetRelativeRotation(FRotator(-39.76f, 7.17f, 19.67f));
+		// saber_socket inherits the imported root scale of 100, which would make the saber enormous.
+		const float SocketScale = GetMesh()->GetSocketTransform(HandSocket).GetScale3D().GetAbsMax();
+		if (SocketScale > 1000.f)
+		{
+			const float Fix = 1.f / SocketScale;
+			SaberHilt->SetRelativeScale3D(SaberHilt->GetRelativeScale3D() * Fix);
+			if (SaberBlade) { SaberBlade->SetRelativeScale3D(SaberBlade->GetRelativeScale3D() * Fix); }
+			if (SaberGlow) { SaberGlow->SetRelativeScale3D(SaberGlow->GetRelativeScale3D() * Fix); }
+			if (SaberBlade) { SaberBlade->SetRelativeLocation(SaberBlade->GetRelativeLocation() * Fix); }
+			if (SaberGlow) { SaberGlow->SetRelativeLocation(SaberGlow->GetRelativeLocation() * Fix); }
+		}
 		// Attach to the hand beside the hilt so the blade does not inherit the hilt's small scale.
+		const float BladeSocketScale = GetMesh()->GetSocketTransform(HandSocket).GetScale3D().GetAbsMax();
+		const float BladeAlong = (BladeSocketScale > 10.f) ? (62.f / BladeSocketScale) : 62.f;
 		for (UStaticMeshComponent* Part : { SaberBlade.Get(), SaberGlow.Get() })
 		{
 			if (Part)
 			{
-				Part->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
-				Part->SetRelativeLocation(FVector(0, 0, 62));
-				Part->SetRelativeRotation(FRotator::ZeroRotator);
+				Part->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
+				Part->SetRelativeLocation(FVector(0, 0, BladeAlong));
+				Part->SetRelativeRotation(FRotator(-39.76f, 7.17f, 19.67f));
 			}
 		}
 	}
@@ -139,10 +164,10 @@ void AORJediCharacter::RebuildLook()
 			}
 		}
 	}
-	const bool bShow = bSaberOn && !bSaberThrown;
+		const bool bShow = bSaberOn && !bSaberThrown;
 	if (SaberBlade) { SaberBlade->SetHiddenInGame(!bShow); }
 	if (SaberGlow) { SaberGlow->SetHiddenInGame(!bShow); }
-	SaberLight->SetLightColor(SaberColor);
+	SaberLight->SetIntensity(bShow ? 500.f : 0.f);
 }
 
 void AORJediCharacter::BuildRuntimeInput()
@@ -369,6 +394,20 @@ void AORJediCharacter::AttackReleased()
 		return;
 	}
 	const bool bHeavy = AttackHold > 0.32f;
+	if (!bGuarding)
+	{
+		static const TCHAR* ComboPaths[3] = {
+			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo1.AM_Anakin_Combo1"),
+			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo2.AM_Anakin_Combo2"),
+			TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Combo3.AM_Anakin_Combo3")
+		};
+		const int32 Step = bHeavy ? 0 : (ComboTimer > 0.f ? (ComboIndex % 3) : 0);
+		PlayHeroMontage(bHeavy ? TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Heavy.AM_Anakin_Heavy") : ComboPaths[Step]);
+		PendingHitDelay = bHeavy ? 0.62f : 0.32f;
+		bPendingHeavy = bHeavy;
+		AttackLock = bHeavy ? 1.1f : 0.55f;
+		return;
+	}
 	if (bGuarding)
 	{
 		PerformSaberHit(false);
@@ -431,10 +470,7 @@ void AORJediCharacter::PerformSaberHit(bool bHeavy)
 		ShakeCam();
 		FuryMeter = FMath::Min(100.f, FuryMeter + 4.f);
 	}
-	if (SaberBlade)
-	{
-		SaberBlade->SetRelativeRotation(FRotator(0.f, 0.f, bHeavy ? 70.f : 25.f * (Chain + 1)));
-	}
+	// Keep the socket-aligned saber rotation; do not twist the blade off the grip.
 }
 
 void AORJediCharacter::GuardPressed()
@@ -445,11 +481,15 @@ void AORJediCharacter::GuardPressed()
 	}
 	bGuarding = true;
 	GuardAge = 0.f;
+	bGuardPoseHeld = false;
+	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Guard.AM_Anakin_Guard"), 1.f, true);
 }
 
 void AORJediCharacter::GuardReleased()
 {
 	bGuarding = false;
+	bGuardPoseHeld = false;
+	StopHeroMontage();
 }
 
 void AORJediCharacter::TryDeflectBolt(AORBlasterBolt* Bolt)
@@ -554,11 +594,13 @@ void AORJediCharacter::ForcePush()
 	const FVector Dir = GetActorForwardVector();
 	ApplyForceImpulse(Origin, Dir, 1300.f, 1800.f, false);
 	UORVFX::ForcePushWave(GetWorld(), Origin, Dir);
+	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.35f);
 	ShakeCam();
 }
 
 void AORJediCharacter::PullPressed()
 {
+	PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.2f);
 	if (HeldActor.IsValid())
 	{
 		return;
@@ -699,7 +741,7 @@ void AORJediCharacter::ApplyForceImpulse(const FVector& Origin, const FVector& D
 	}
 }
 
-void AORJediCharacter::LightningPressed() { bLightning = true; }
+void AORJediCharacter::LightningPressed() { bLightning = true; PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Force.AM_Anakin_Force"), 1.2f); }
 void AORJediCharacter::LightningReleased() { bLightning = false; }
 
 void AORJediCharacter::ThrowSaber()
@@ -945,6 +987,11 @@ void AORJediCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInstig
 	{
 		Health = 0.f;
 		bGuarding = false;
+		PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_Death.AM_Anakin_Death"));
+	}
+	else
+	{
+		PlayHeroMontage(TEXT("/Game/Imported/Anakin/Anims/AM_Anakin_HitReact.AM_Anakin_HitReact"));
 	}
 }
 
@@ -1054,7 +1101,21 @@ void AORJediCharacter::TickForce(float DeltaSeconds)
 void AORJediCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
-	if (SaberHilt && SaberHilt->GetAttachParent() == GetMesh() && GetMesh()->DoesSocketExist(TEXT("hand_r")))
+	ResolvePendingSaberHit();
+	UpdateSaberVisibility();
+	if (bGuarding && !bGuardPoseHeld && GuardMontage)
+	{
+		if (UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
+		{
+			if (Anim->Montage_IsPlaying(GuardMontage) && Anim->Montage_GetPosition(GuardMontage) >= 0.38f)
+			{
+				Anim->Montage_Pause(GuardMontage);
+				bGuardPoseHeld = true;
+			}
+		}
+	}
+	const bool bSaberSocket = GetMesh() && GetMesh()->DoesSocketExist(TEXT("saber_socket"));
+	if (!bSaberSocket && SaberHilt && SaberHilt->GetAttachParent() == GetMesh() && GetMesh()->DoesSocketExist(TEXT("hand_r")))
 	{
 		const FVector Hand = GetMesh()->GetSocketLocation(TEXT("hand_r"));
 		FVector Dir = (GetActorUpVector() * 0.85f + GetActorForwardVector() * 0.30f + GetActorRightVector() * 0.25f).GetSafeNormal();
@@ -1105,4 +1166,49 @@ void AORJediCharacter::Tick(float DeltaSeconds)
 	{
 		SaberLight->SetIntensity(450.f + 50.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 18.f));
 	}
+}
+
+
+void AORJediCharacter::PlayHeroMontage(const TCHAR* Path, float PlayRate, bool bHoldPose)
+{
+	UAnimMontage* Montage = LoadObject<UAnimMontage>(nullptr, Path);
+	if (!Montage)
+	{
+		return;
+	}
+	PlayAnimMontage(Montage, PlayRate);
+	if (bHoldPose)
+	{
+		GuardMontage = Montage;
+	}
+}
+
+void AORJediCharacter::StopHeroMontage()
+{
+	if (UAnimInstance* Anim = GetMesh() ? GetMesh()->GetAnimInstance() : nullptr)
+	{
+		Anim->Montage_Stop(0.15f);
+	}
+	GuardMontage = nullptr;
+}
+
+void AORJediCharacter::ResolvePendingSaberHit()
+{
+	if (PendingHitDelay < 0.f)
+	{
+		return;
+	}
+	PendingHitDelay -= GetWorld()->GetDeltaSeconds();
+	if (PendingHitDelay <= 0.f)
+	{
+		PendingHitDelay = -1.f;
+		PerformSaberHit(bPendingHeavy);
+	}
+}
+
+void AORJediCharacter::UpdateSaberVisibility()
+{
+	const bool bShow = bSaberOn && !bSaberThrown;
+	if (SaberBlade) { SaberBlade->SetHiddenInGame(!bShow); }
+	if (SaberGlow) { SaberGlow->SetHiddenInGame(!bShow); }
 }
