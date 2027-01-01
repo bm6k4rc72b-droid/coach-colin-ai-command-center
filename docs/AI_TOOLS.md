@@ -880,7 +880,8 @@ An eleven-on-eleven football game: San Francisco against Denver, 1990 season. Op
 - `src/teams.js`: rosters, numbers, positions, heights and weights are historical fact. Ratings are guesses made for this game, or come from the owner's sheets (`src/looks.js`).
 - `src/field.js`: both stadiums, a crowd of about forty thousand on the high setting, turf, rain and snow.
 - `tools/sound.py`: commentary by [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) stock voices (Apache-2.0, nobody real is imitated); the crowd, pads and whistle are synthesised.
-- Helmet marks are original. No league or team logo is used, and no real player's face is recreated.
+- Helmet marks are the 1990 49ers oval and the 1990 Broncos D, drawn in the player shader. No real player's face is recreated.
+- Mesh2Motion clips (CC0; code MIT) are baked by `tools/m2m_bake.py` into `assets/m2m.bin` and played by `src/m2m.js`. `?low` forces the fastest picture.
 - Build: `cd gridiron && node build.mjs`. `node_modules` is a link to `../ninth/node_modules`.
 - Speed: picture level is chosen from the graphics chip (`chipTier` in `src/core.js`) or by the Picture buttons on the title screen; total pixels are capped per level (`DOTS` in `src/main.js`), resolution follows the measured frame time (`pace`), and long frames are played as several short steps (`advance`) so a slow picture never slows the game. `?tier=0|1|2` forces a level.
 - Tests: `node gridiron/tests/play.mjs [hands|rules|phone|speed|moves|throw]` presses real keys and checks the rules; `node gridiron/tests/sim.mjs 4 sf` plays four whole games between the two computers and reports the statistics.
