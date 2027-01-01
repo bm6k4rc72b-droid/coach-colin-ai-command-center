@@ -51,9 +51,15 @@ ok('Grievous lands in the court', late.n > 0 && /Grievous/.test(late.name || '')
 await shot('clonewars-grievous');
 
 await ev(() => { RB.warBegin(0); RB.view(true); for (let i = 0; i < 30; i++) RB.step(1 / 30); });
-const war = await ev(() => ({ id: RB.W && RB.W.id, name: RB.W && RB.W.n, allies: RB.ALLIES.map(a => a.n), foes: RB.FOES.filter(f => f.alive()).map(f => f.n).slice(0, 4) }));
+const war = await ev(() => ({ id: RB.W && RB.W.id, name: RB.W && RB.W.n, allies: RB.ALLIES.map(a => a.n), foes: RB.FOES.filter(f => f.alive()).map(f => f.n).slice(0, 4), folk: RB.CWOPEN ? RB.CWOPEN.folk.length : 0, splat: !!(RB.CWOPEN && RB.CWOPEN.splat) }));
 ok('Geonosis battle starts with clones and droids', war.id === 0 && war.name === 'Geonosis' && war.allies.includes('Captain Rex') && war.foes.some(n => /droid/i.test(n)), JSON.stringify(war));
+ok('civilians and a splat backdrop are in the war', war.folk >= 3 && war.splat, JSON.stringify(war));
 await shot('clonewars-geonosis');
+
+await ev(() => { RB.warBegin(1); RB.view(true); RB.me.pos.set(RB.W.ox, RB.H(RB.W.ox, 10) + .1, 10); for (let i = 0; i < 16; i++) RB.step(1 / 30); });
+const fel = await ev(() => ({ id: RB.W && RB.W.id, flora: !!(RB.CWOPEN && RB.CWOPEN.flora && RB.CWOPEN.flora.children.length) }));
+ok('Felucia grows WeedsJS cover', fel.id === 1 && fel.flora, JSON.stringify(fel));
+await shot('clonewars-felucia');
 
 ok('no page errors', !errs.length, errs.slice(0, 4).join(' | '));
 await b.close();

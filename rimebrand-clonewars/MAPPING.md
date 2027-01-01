@@ -105,7 +105,7 @@ Environment stone, wind, and impact sounds stay the project's own generated clip
 
 ## Honest gaps
 
-- Character bodies are the original skinned meshes with procedural overlays (hair, beard, robes, helmets, droid heads). They are readable at a glance, and they are not film models.
-- Grievous keeps the dragon's wings and attacks, because that fight is the story boss.
-- Droidekas, B1s, and clones keep the original combat animations.
+- Jedi and clone bodies are still the game's skinned meshes, not film scans. See `CREDITS.md`.
+- Grievous is the four-armed cyborg body from the previous pass. The fight rules stay the story boss fight.
+- Droidekas, B1s, and clones keep the original combat animations. Jedi swings use retargeted sword clips.
 - No recorded voice acting for the new lines.

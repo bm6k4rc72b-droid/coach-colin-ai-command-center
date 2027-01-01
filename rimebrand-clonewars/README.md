@@ -29,3 +29,5 @@ The published copy is meant to live at `/rimebrand-clonewars/`.
 ```
 node tests/play.mjs
 ```
+
+Open-source pieces used in this pass, and the ones that did not fit, are listed in `CREDITS.md`. Jedi and clone bodies are still the game's skinned meshes, not film scans. Saber swings use retargeted Quaternius sword clips. The distant backdrop is a CC0 shrine scan.
