@@ -92,6 +92,23 @@ await ev(() => { RB.warBegin(5); for (let i = 0; i < 8; i++) RB.step(1 / 30); })
 const cato = await ev(() => ({ walls: RB.CWFRAC.walls.length, crates: RB.CWFRAC.crates.length }));
 ok('Cato Neimoidia has a brick wall and crates', cato.walls === 1 && cato.crates >= 2, JSON.stringify(cato));
 
+await ev(() => { RB.store.coat = 'anakin'; RB.begin(0); RB.view(true); RB.igniteToggle(true); for (let i = 0; i < 16; i++) RB.step(1 / 30); });
+const hero = await ev(() => ({ loaded: !!(RB.CWHERO && RB.CWHERO.root), bones: RB.CWHERO && RB.CWHERO.pairs ? RB.CWHERO.pairs.length : 0, socket: !!(RB.bodyA && RB.bodyA.saberSocket && RB.bodyA.saberSocket.name === 'saber_socket'), obi: false }));
+ok('realistic Anakin is on the Mixamo rig with the saber socket', hero.loaded && hero.bones >= 15 && hero.socket, JSON.stringify(hero));
+await ev(() => { RB.camera.position.set(RB.me.pos.x + 1.3, RB.me.pos.y + 1.35, RB.me.pos.z + 2.1); RB.camera.lookAt(RB.me.pos.x, RB.me.pos.y + 1.05, RB.me.pos.z); RB.camera.updateMatrixWorld(true); RB.renderAll(); });
+await shot('clonewars-anakin-idle');
+await ev(() => { RB.me.v.set(0, 0, 6); RB.key.KeyW = 1; for (let i = 0; i < 18; i++) RB.step(1 / 30); RB.key.KeyW = 0; });
+await ev(() => { RB.camera.position.set(RB.me.pos.x + 1.6, RB.me.pos.y + 1.3, RB.me.pos.z + 1.8); RB.camera.lookAt(RB.me.pos.x, RB.me.pos.y + 1.0, RB.me.pos.z); RB.camera.updateMatrixWorld(true); RB.renderAll(); });
+await shot('clonewars-anakin-run');
+await ev(() => { RB.bodyA.play('swing', .46); for (let i = 0; i < 8; i++) RB.step(1 / 30); });
+await ev(() => { RB.camera.position.set(RB.me.pos.x + 1.5, RB.me.pos.y + 1.35, RB.me.pos.z + 1.7); RB.camera.lookAt(RB.me.pos.x, RB.me.pos.y + 1.05, RB.me.pos.z); RB.camera.updateMatrixWorld(true); RB.renderAll(); });
+await shot('clonewars-anakin-swing');
+const t0 = Date.now(); await ev(() => { for (let i = 0; i < 30; i++) { RB.step(1 / 30); RB.renderAll(); } }); const ms = Date.now() - t0;
+ok('hero frames stay within a loose budget', ms < 20000, ms + ' ms for 30 frames');
+await ev(() => { RB.dress('obiwan'); RB.cwDressLook && RB.cwDressLook(); });
+const obiHero = await ev(() => ({ kind: RB.bodyA.cwKind, hero: !!(RB.CWHERO && RB.CWHERO.root) }));
+ok('Obi-Wan stays on the earlier mesh', obiHero.kind === 'obiwan' && !obiHero.hero, JSON.stringify(obiHero));
+
 ok('no page errors', !errs.length, errs.slice(0, 4).join(' | '));
 await b.close();
 console.log(bad ? bad + ' FAILED' : 'ALL PASS');
