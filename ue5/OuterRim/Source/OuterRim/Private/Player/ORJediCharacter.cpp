@@ -125,7 +125,13 @@ void AORJediCharacter::RebuildLook()
 			HandSocket = TEXT("RightHand");
 		}
 		SaberHilt->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
-		SaberHilt->SetRelativeRotation(FRotator(-39.76f, 7.17f, 19.67f));
+		// Align hilt and blade forward (+X) and up (+Z) out of the hero's fist in actor space.
+		const FQuat SockToActor = GetMesh()->GetSocketTransform(HandSocket, RTS_Actor).GetRotation();
+		const FVector DesiredActorDir = FVector(0.62f, 0.16f, 0.77f).GetSafeNormal();
+		const FVector DesiredLocalDir = SockToActor.UnrotateVector(DesiredActorDir).GetSafeNormal();
+		const FQuat SaberRelQ = FQuat::FindBetweenNormals(FVector::UpVector, DesiredLocalDir);
+		const FRotator SaberRelRot = SaberRelQ.Rotator();
+		SaberHilt->SetRelativeRotation(SaberRelRot);
 		// saber_socket inherits the imported root scale of 100, which would make the saber enormous.
 		const float SocketScale = GetMesh()->GetSocketTransform(HandSocket).GetScale3D().GetAbsMax();
 		if (SocketScale > 1000.f)
@@ -145,8 +151,8 @@ void AORJediCharacter::RebuildLook()
 			if (Part)
 			{
 				Part->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, HandSocket);
-				Part->SetRelativeLocation(FVector(0, 0, BladeAlong));
-				Part->SetRelativeRotation(FRotator(-39.76f, 7.17f, 19.67f));
+				Part->SetRelativeLocation(SaberRelQ.RotateVector(FVector(0.f, 0.f, BladeAlong)));
+				Part->SetRelativeRotation(SaberRelRot);
 			}
 		}
 	}
@@ -423,6 +429,17 @@ void AORJediCharacter::PerformSaberHit(bool bHeavy)
 		return;
 	}
 	Stamina -= bHeavy ? 18.f : 5.f;
+	// Short curved lightsaber swing trail, only for a valid attack.
+	if (UWorld* W = GetWorld())
+	{
+		const FVector Center = GetActorLocation() + GetActorForwardVector() * 70.f + GetActorRightVector() * 10.f + FVector(0.f, 0.f, 15.f);
+		const FVector TrailU = (GetActorRightVector() * 0.45f + GetActorUpVector() * (bHeavy ? 0.95f : 0.8f) + GetActorForwardVector() * 0.25f).GetSafeNormal();
+		const FVector SwingAxis = (GetActorRightVector() * 0.8f - GetActorUpVector() * 0.45f).GetSafeNormal();
+		const float TrailRadius = bHeavy ? 135.f : 115.f;
+		UORVFX::SegmentArc(W, Center, TrailU, SwingAxis, TrailRadius, -105.f, 105.f, 20, 8.f, SaberColor, 0.40f, this);
+		UORVFX::SegmentArc(W, Center, TrailU, SwingAxis, TrailRadius - 8.f, -95.f, 105.f, 20, 8.f, SaberColor, 0.34f, this);
+		UORVFX::SegmentArc(W, Center, TrailU, SwingAxis, TrailRadius - 16.f, -80.f, 105.f, 18, 5.f, FLinearColor(0.15f, 0.45f, 1.f), 0.26f, this);
+	}
 	const int32 Chain = bHeavy ? 0 : (ComboTimer > 0.f ? (ComboIndex % 5) : 0);
 	ComboIndex = bHeavy ? 0 : Chain + 1;
 	ComboTimer = 0.85f;
@@ -1115,11 +1132,18 @@ void AORJediCharacter::Tick(float DeltaSeconds)
 		}
 	}
 	const bool bSaberSocket = GetMesh() && GetMesh()->DoesSocketExist(TEXT("saber_socket"));
-	if (!bSaberSocket && SaberHilt && SaberHilt->GetAttachParent() == GetMesh() && GetMesh()->DoesSocketExist(TEXT("hand_r")))
+	// RebuildLook runs before the animated pose is available, so align the saber from the current hand pose every tick.
+	if (SaberHilt && SaberHilt->GetAttachParent() == GetMesh() && GetMesh() && (bSaberSocket || GetMesh()->DoesSocketExist(TEXT("hand_r"))))
 	{
-		const FVector Hand = GetMesh()->GetSocketLocation(TEXT("hand_r"));
-		FVector Dir = (GetActorUpVector() * 0.85f + GetActorForwardVector() * 0.30f + GetActorRightVector() * 0.25f).GetSafeNormal();
-		if (AttackLock > 0.f)
+		const FVector Hand = GetMesh()->GetSocketLocation(bSaberSocket ? FName(TEXT("saber_socket")) : FName(TEXT("hand_r")));
+		FVector Dir = (GetActorUpVector() * 0.75f + GetActorForwardVector() * 0.60f + GetActorRightVector() * 0.22f).GetSafeNormal();
+		if (bSaberSocket && AttackLock > 0.f)
+		{
+			const float Phase = 1.f - FMath::Clamp(AttackLock / 0.72f, 0.f, 1.f);
+			const float Angle = FMath::Lerp(100.f, -110.f, Phase);
+			Dir = FQuat(GetActorUpVector(), FMath::DegreesToRadians(Angle)).RotateVector((GetActorForwardVector() + GetActorUpVector() * 0.45f).GetSafeNormal());
+		}
+		else if (AttackLock > 0.f)
 		{
 			const float Phase = 1.f - FMath::Clamp(AttackLock / 0.72f, 0.f, 1.f);
 			const float Angle = FMath::Lerp(100.f, -110.f, Phase);
