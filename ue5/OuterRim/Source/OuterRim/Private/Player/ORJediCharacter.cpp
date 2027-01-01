@@ -128,7 +128,7 @@ void AORJediCharacter::RebuildLook()
 		SaberHilt->SetRelativeRotation(FRotator(-39.76f, 7.17f, 19.67f));
 		// saber_socket inherits the imported root scale of 100, which would make the saber enormous.
 		const float SocketScale = GetMesh()->GetSocketTransform(HandSocket).GetScale3D().GetAbsMax();
-		if (SocketScale > 10.f)
+		if (SocketScale > 1000.f)
 		{
 			const float Fix = 1.f / SocketScale;
 			SaberHilt->SetRelativeScale3D(SaberHilt->GetRelativeScale3D() * Fix);
