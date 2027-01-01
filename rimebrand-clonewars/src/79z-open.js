@@ -146,6 +146,8 @@ function cwOpenTick(dt) {
   }
 }
 async function cwOpenBoot() {
+  if (typeof cwHeroLoad === 'function') await cwHeroLoad();
+  if (typeof cwDressLook === 'function') cwDressLook();
   cwForms();
   await MeshoptDecoder.ready;
   CWOPEN.geos = cwFloraLoad();
