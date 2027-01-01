@@ -13,6 +13,7 @@ Clone Wars: The Outer Rim is a personal reskin. These open-source projects and a
 | [Quaternius Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) | CC0 | `Sword_Attack` and `Sword_Idle` retargeted onto the game rig. Anakin plays the forward Djem So bias of that clip. Obi-Wan plays the tighter Soresu bias. |
 | [Rapier](https://rapier.rs) | Apache-2.0 | Already in the game. Sliced droids now throw pieces cut from the droid mesh, not only boxes. |
 | [Three.js](https://threejs.org) | MIT | Renderer, GLTFLoader, Meshopt decoder, SkeletonUtils. |
+| Revan Saber Lab recordings, supplied by Colin | Personal project audio | 43 WAV clips in `assets/audio/saber`. Source recording: `Recording 2026-09-25 091554.mp4`. Credit line from `audio/source.json`: Lost & Found / Saberwave, identification visible in the recording. Processing noted there: trimmed excerpts, DC filtering, normalized levels, boundary fades, and a hum overlap crossfade. Banks: Lost & Found, Brightsaber, Red Knight, Generator, Duskwarden, Afterglow, Tierfon, plus the aggressive swing set, clash, retract, ignite, hum and training blaster. |
 
 ## Tried, and not shipped
 
