@@ -148,6 +148,7 @@ function cwRagdoll(f) {
   if (!f || !f.A || f.A.cwRag) return;
   const kind = f.A.cwKind; if (!kind || kind === 'ventress' || kind === 'dooku') return;
   f.A.cwRag = 1; if (f.A.cwRoot) f.A.cwRoot.visible = false;
+  if (typeof cwCutMesh === 'function' && cwCutMesh(f)) { if (Math.random() < .7) sparks(f.mid(), 16); return; }
   const bits = kind === 'b2' ? [[0, 1.2, 0, .28, .22, .18], [-.3, 1.1, 0, .08, .28, .08], [.3, 1.1, 0, .08, .28, .08], [-.12, .45, 0, .08, .32, .08], [.12, .45, 0, .08, .32, .08], [0, 1.65, 0, .14, .1, .12]]
     : [[0, 1.25, 0, .1, .2, .07], [-.16, 1.15, 0, .04, .26, .04], [.16, 1.15, 0, .04, .26, .04], [-.08, .45, 0, .04, .32, .04], [.08, .45, 0, .04, .32, .04], [0, 1.7, .02, .06, .16, .06]];
   f.cwBits = [];
@@ -179,8 +180,6 @@ function forceRend() {
 {
   const t0 = Actor.prototype.tick;
   Actor.prototype.tick = function (dt) {
-    if (this === bodyA && this.cwKind === 'anakin' && !this.act) this.poses.push([{ chest: [.08, -.12, 0], uaR: [-.15, .2, 0] }, .35]);
-    if (this === bodyA && this.cwKind === 'obiwan' && !this.act) this.poses.push([{ hips: [0, -.2, 0], uaR: [-1.05, .35, 0], faR: [-1.15, 0, 0], uaL: [-.7, -.2, 0] }, .55]);
     t0.call(this, dt); cwSync(this);
   };
   const d0 = Actor.prototype.drop;
