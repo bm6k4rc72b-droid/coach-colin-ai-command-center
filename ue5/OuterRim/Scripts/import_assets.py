@@ -60,6 +60,8 @@ def score_mesh(path, needles):
     for needle in needles:
         if needle in lower:
             hit += 2
+    if hit == 0:
+        return 0
     if "skm_" in lower or "/sk_" in lower or lower.endswith("_mesh"):
         hit += 1
     if "mannequin" in lower or "manny" in lower or "quinn" in lower:
@@ -131,10 +133,12 @@ def write_slot(slot_id, mesh, anim, materials, quinn):
         return
     slot.set_editor_property("character_id", slot_id)
     slot.set_editor_property("display_name", slot_id)
-    slot.set_editor_property("b_use_quinn", quinn)
+    slot.set_editor_property("use_quinn", quinn)
     if mesh:
         slot.set_editor_property("body_mesh", mesh)
         log("%s mesh -> %s" % (slot_id, mesh.get_path_name()))
+    else:
+        slot.set_editor_property("body_mesh", None)
     if anim:
         try:
             slot.set_editor_property("anim_class", anim)

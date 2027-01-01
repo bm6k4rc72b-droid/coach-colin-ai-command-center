@@ -45,7 +45,13 @@ def make_tint(name, color):
     ensure_dir(MAT_DIR)
     asset_path = MAT_DIR + "/" + name
     if unreal.EditorAssetLibrary.does_asset_exist(asset_path):
-        return unreal.EditorAssetLibrary.load_asset(asset_path)
+        existing = unreal.EditorAssetLibrary.load_asset(asset_path)
+        if existing:
+            unreal.MaterialEditingLibrary.set_material_instance_vector_parameter_value(
+                existing, "Color", unreal.LinearColor(color[0], color[1], color[2], 1.0)
+            )
+            unreal.EditorAssetLibrary.save_asset(asset_path)
+        return existing
     factory = unreal.MaterialInstanceConstantFactoryNew()
     tools = unreal.AssetToolsHelpers.get_asset_tools()
     mic = tools.create_asset(name, MAT_DIR, unreal.MaterialInstanceConstant, factory)
@@ -279,8 +285,8 @@ def spawn_light_and_fog(lut):
         comp = sun.get_component_by_class(unreal.DirectionalLightComponent)
         if comp:
             comp.set_mobility(unreal.ComponentMobility.MOVABLE)
-            comp.set_intensity(8.5)
-            comp.set_light_color(unreal.LinearColor(0.72, 0.82, 1.0, 1.0))
+            comp.set_intensity(5.0)
+            comp.set_light_color(unreal.LinearColor(1.0, 0.96, 0.88, 1.0))
             comp.set_editor_property("atmosphere_sun_light", True)
             comp.set_cast_shadows(True)
 
@@ -292,7 +298,7 @@ def spawn_light_and_fog(lut):
         if comp:
             comp.set_mobility(unreal.ComponentMobility.MOVABLE)
             comp.set_editor_property("real_time_capture", True)
-            comp.set_intensity(1.05)
+            comp.set_intensity(0.8)
 
     atm = actor_sub().spawn_actor_from_class(unreal.SkyAtmosphere, unreal.Vector(0, 0, 0), unreal.Rotator())
     if atm:
@@ -305,7 +311,7 @@ def spawn_light_and_fog(lut):
         fog.tags = ["ORBuilt"]
         comp = fog.get_component_by_class(unreal.ExponentialHeightFogComponent)
         if comp:
-            comp.set_editor_property("fog_density", 0.035)
+            comp.set_editor_property("fog_density", 0.006)
             comp.set_editor_property("fog_height_falloff", 0.12)
 
     pp = actor_sub().spawn_actor_from_class(unreal.PostProcessVolume, unreal.Vector(0, 0, 0), unreal.Rotator())
@@ -316,7 +322,7 @@ def spawn_light_and_fog(lut):
         settings = pp.get_editor_property("settings")
         settings.set_editor_property("bloom_intensity", 0.95)
         settings.set_editor_property("override_bloom_intensity", True)
-        settings.set_editor_property("vignette_intensity", 0.42)
+        settings.set_editor_property("vignette_intensity", 0.22)
         settings.set_editor_property("override_vignette_intensity", True)
         settings.set_editor_property("motion_blur_amount", 0.0)
         settings.set_editor_property("override_motion_blur_amount", True)
@@ -324,7 +330,7 @@ def spawn_light_and_fog(lut):
             try:
                 settings.set_editor_property("color_grading_lut", lut)
                 settings.set_editor_property("override_color_grading_lut", True)
-                settings.set_editor_property("color_grading_intensity", 0.85)
+                settings.set_editor_property("color_grading_intensity", 0.12)
                 settings.set_editor_property("override_color_grading_intensity", True)
             except Exception as exc:
                 log("LUT property skipped: %s" % exc)
@@ -359,9 +365,9 @@ def open_or_create(path):
 def build_christophsis():
     log("Creating " + MAP_PATH)
     open_or_create(MAP_PATH)
-    crystal = make_tint("MI_Crystal", (0.42, 0.55, 0.68))
-    pale = make_tint("MI_PaleGround", (0.62, 0.68, 0.74))
-    navy = make_tint("MI_Navy", (0.06, 0.08, 0.12))
+    crystal = make_tint("MI_Crystal", (0.38, 0.52, 0.48))
+    pale = make_tint("MI_PaleGround", (0.52, 0.45, 0.35))
+    navy = make_tint("MI_Navy", (0.22, 0.20, 0.17))
     steel = make_tint("MI_Steel", (0.22, 0.24, 0.28))
     gold = make_tint("MI_MutedGold", (0.42, 0.34, 0.16))
     leather = make_tint("MI_Leather", (0.12, 0.08, 0.05))
@@ -375,11 +381,13 @@ def build_christophsis():
     for i in range(16):
         x = -3500.0 + i * 480.0
         spawn_mesh(CUBE if i % 2 else CYL, unreal.Vector(x, 420 if i % 2 else -420, 50), unreal.Rotator(), unreal.Vector(1.4, 1.2, 1.1), steel, "Cover_%d" % i, "ORCover")
-    spawn_mesh(CUBE, unreal.Vector(-5200, 0, 80), unreal.Rotator(), unreal.Vector(8, 10, 2.4), navy, "CrystalTunnel", "ORTunnel")
-    spawn_mesh(CUBE, unreal.Vector(-4800, 0, 40), unreal.Rotator(), unreal.Vector(3, 6, 1.6), steel, "CaveIn", "ORCaveIn")
+    # Open passageway so the spawn looks straight down the level.
+    spawn_mesh(CUBE, unreal.Vector(-5200, -750, 200), unreal.Rotator(), unreal.Vector(8, 1, 4), navy, "CrystalTunnel", "ORTunnel")
+    spawn_mesh(CUBE, unreal.Vector(-5200, 750, 200), unreal.Rotator(), unreal.Vector(8, 1, 4), navy, "CrystalTunnelRight", "ORTunnel")
+    spawn_mesh(CUBE, unreal.Vector(-4800, 560, 40), unreal.Rotator(), unreal.Vector(3, 2.6, 1.6), steel, "CaveIn", "ORCaveIn")
     spawn_mesh(CUBE, unreal.Vector(6200, 0, 120), unreal.Rotator(), unreal.Vector(10, 12, 3.2), steel, "CommandPost", "ORCommand")
     spawn_mesh(CYL, unreal.Vector(6800, -400, 420), unreal.Rotator(), unreal.Vector(1.4, 1.4, 8), gold, "NorthTower", "ORTower")
-    spawn_mesh(CUBE, unreal.Vector(-5400, 200, 30), unreal.Rotator(), unreal.Vector(2.2, 1.4, 0.6), leather, "LoadoutCrate", "ORCover")
+    spawn_mesh(CUBE, unreal.Vector(-5900, 350, 30), unreal.Rotator(), unreal.Vector(2.2, 1.4, 0.6), leather, "LoadoutCrate", "ORCover")
 
     spawn_class("/Script/OuterRim.ORMissionDirector", unreal.Vector(0, 0, 0), unreal.Rotator(), "MissionDirector")
     nav = actor_sub().spawn_actor_from_class(unreal.NavMeshBoundsVolume, unreal.Vector(0, 0, 200), unreal.Rotator())

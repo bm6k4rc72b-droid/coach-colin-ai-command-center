@@ -24,6 +24,7 @@ if (-not (Test-Path $EditorCmd)) { throw "UnrealEditor-Cmd.exe not found at $Edi
 
 Write-Host "Outer Rim: copying UE5 mannequin content if the Third Person template is installed"
 $MannequinSrc = Join-Path $UEPath "Templates\TP_ThirdPerson\Content\Characters"
+if (-not (Test-Path $MannequinSrc)) { $MannequinSrc = Join-Path $UEPath "Templates\TemplateResources\High\Characters\Content" }
 $MannequinDst = Join-Path $ProjectRoot "Content\Characters"
 if ((Test-Path $MannequinSrc) -and -not (Test-Path (Join-Path $MannequinDst "Mannequins"))) {
     New-Item -ItemType Directory -Force -Path $MannequinDst | Out-Null
@@ -36,7 +37,8 @@ $GenLog = Join-Path $LogDir "GenerateProjectFiles.log"
 
 Write-Host "Outer Rim: building OuterRimEditor Win64 Development"
 $BuildLog = Join-Path $LogDir "BuildEditor.log"
-& $BuildBat OuterRimEditor Win64 Development -Project="$UProject" -WaitMutex -FromMsBuild *>&1 | Tee-Object -FilePath $BuildLog
+# -NoUba keeps Unreal Build Accelerator from exhausting RAM on a 31 GB PC that often has only a few GB free.
+& $BuildBat OuterRimEditor Win64 Development -Project="$UProject" -WaitMutex -FromMsBuild -NoUba *>&1 | Tee-Object -FilePath $BuildLog
 if ($LASTEXITCODE -ne 0) { throw "Editor build failed. See $BuildLog" }
 
 $Py = Join-Path $ProjectRoot "Content\Python\build_level.py"

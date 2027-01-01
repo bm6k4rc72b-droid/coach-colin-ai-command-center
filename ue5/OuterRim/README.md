@@ -20,7 +20,7 @@ No paid marketplace assets. Until Fab and MetaHuman files arrive, characters use
 powershell -ExecutionPolicy Bypass -File Scripts\setup_and_build.ps1
 ```
 
-That script compiles `OuterRimEditor`, builds `/Game/Maps/L_Christophsis` and six stub battle maps, runs `Scripts/import_assets.py`, and opens the hub map.
+That script compiles `OuterRimEditor` with `-NoUba` so the build accelerator does not run the PC out of memory, builds `/Game/Maps/L_Christophsis` and six stub battle maps, runs `Scripts/import_assets.py`, and opens the hub map.
 
 If the Python pass ran before C++ compiled, compile, then run `Content/Python/build_level.py` again.
 

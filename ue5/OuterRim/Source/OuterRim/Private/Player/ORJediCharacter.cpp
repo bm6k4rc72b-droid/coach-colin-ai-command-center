@@ -109,20 +109,35 @@ void AORJediCharacter::RebuildLook()
 	if (SaberHilt) { SaberHilt->DestroyComponent(); SaberHilt = nullptr; }
 	if (SaberBlade) { SaberBlade->DestroyComponent(); SaberBlade = nullptr; }
 	if (SaberGlow) { SaberGlow->DestroyComponent(); SaberGlow = nullptr; }
-	USceneComponent* AttachParent = bSkel ? Cast<USceneComponent>(GetMesh()) : RootComponent;
+	USceneComponent* AttachParent = bSkel ? Cast<USceneComponent>(GetMesh()) : RootComponent.Get();
 	UORVisuals::BuildSaber(this, AttachParent, SaberColor, SaberHilt, SaberBlade, SaberGlow);
 	if (bSkel && SaberHilt)
 	{
 		SaberHilt->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
-		if (SaberBlade) { SaberBlade->AttachToComponent(SaberHilt, FAttachmentTransformRules::KeepRelativeTransform); }
-		if (SaberGlow) { SaberGlow->AttachToComponent(SaberHilt, FAttachmentTransformRules::KeepRelativeTransform); }
+		// Attach to the hand beside the hilt so the blade does not inherit the hilt's small scale.
+		for (UStaticMeshComponent* Part : { SaberBlade.Get(), SaberGlow.Get() })
+		{
+			if (Part)
+			{
+				Part->AttachToComponent(GetMesh(), FAttachmentTransformRules::SnapToTargetNotIncludingScale, TEXT("hand_r"));
+				Part->SetRelativeLocation(FVector(0, 0, 62));
+				Part->SetRelativeRotation(FRotator::ZeroRotator);
+			}
+		}
 	}
 	else if (SaberHilt)
 	{
 		SaberHilt->SetRelativeLocation(FVector(18.f, 22.f, 8.f));
 		SaberHilt->SetRelativeRotation(FRotator(0.f, 0.f, 12.f));
-		if (SaberBlade) { SaberBlade->AttachToComponent(SaberHilt, FAttachmentTransformRules::KeepRelativeTransform); SaberBlade->SetRelativeLocation(FVector(0, 0, 62)); }
-		if (SaberGlow) { SaberGlow->AttachToComponent(SaberHilt, FAttachmentTransformRules::KeepRelativeTransform); SaberGlow->SetRelativeLocation(FVector(0, 0, 62)); }
+		for (UStaticMeshComponent* Part : { SaberBlade.Get(), SaberGlow.Get() })
+		{
+			if (Part)
+			{
+				Part->AttachToComponent(RootComponent, FAttachmentTransformRules::KeepRelativeTransform);
+				Part->SetRelativeRotation(SaberHilt->GetRelativeRotation());
+				Part->SetRelativeLocation(SaberHilt->GetRelativeLocation() + SaberHilt->GetRelativeRotation().RotateVector(FVector(0, 0, 62)));
+			}
+		}
 	}
 	const bool bShow = bSaberOn && !bSaberThrown;
 	if (SaberBlade) { SaberBlade->SetHiddenInGame(!bShow); }
@@ -414,7 +429,7 @@ void AORJediCharacter::PerformSaberHit(bool bHeavy)
 	{
 		HitStop(bHeavy ? 0.08f : 0.045f);
 		ShakeCam();
-		Fury = FMath::Min(100.f, Fury + 4.f);
+		FuryMeter = FMath::Min(100.f, FuryMeter + 4.f);
 	}
 	if (SaberBlade)
 	{
@@ -459,7 +474,7 @@ void AORJediCharacter::TryDeflectBolt(AORBlasterBolt* Bolt)
 	if (bPerfect)
 	{
 		HitStop(0.07f);
-		Fury = FMath::Min(100.f, Fury + 8.f);
+		FuryMeter = FMath::Min(100.f, FuryMeter + 8.f);
 	}
 	ShakeCam();
 }
@@ -722,11 +737,11 @@ void AORJediCharacter::BarrierReleased() { bBarrier = false; }
 
 void AORJediCharacter::Fury()
 {
-	if (Fury < 100.f)
+	if (FuryMeter < 100.f)
 	{
 		return;
 	}
-	Fury = 0.f;
+	FuryMeter = 0.f;
 	FuryTime = 11.f;
 	UORVFX::ForcePushWave(GetWorld(), GetActorLocation(), GetActorForwardVector());
 	ApplyForceImpulse(GetActorLocation(), GetActorForwardVector(), 800.f, 1200.f, false);
@@ -752,7 +767,7 @@ void AORJediCharacter::ToggleSaber()
 	const bool bShow = bSaberOn && !bSaberThrown;
 	if (SaberBlade) { SaberBlade->SetHiddenInGame(!bShow); }
 	if (SaberGlow) { SaberGlow->SetHiddenInGame(!bShow); }
-	SaberLight->SetIntensity(bShow ? 4200.f : 0.f);
+	SaberLight->SetIntensity(bShow ? 500.f : 0.f);
 }
 
 void AORJediCharacter::ToggleView()
@@ -909,7 +924,7 @@ void AORJediCharacter::ApplyORDamage(const FORHitInfo& Hit, AActor* DamageInstig
 		{
 			HitStop(0.07f);
 			ShakeCam();
-			Fury = FMath::Min(100.f, Fury + 8.f);
+			FuryMeter = FMath::Min(100.f, FuryMeter + 8.f);
 			return;
 		}
 		Stamina -= Hit.bBolt ? 3.f : 8.f;
@@ -1039,6 +1054,25 @@ void AORJediCharacter::TickForce(float DeltaSeconds)
 void AORJediCharacter::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (SaberHilt && SaberHilt->GetAttachParent() == GetMesh() && GetMesh()->DoesSocketExist(TEXT("hand_r")))
+	{
+		const FVector Hand = GetMesh()->GetSocketLocation(TEXT("hand_r"));
+		FVector Dir = (GetActorUpVector() * 0.85f + GetActorForwardVector() * 0.30f + GetActorRightVector() * 0.25f).GetSafeNormal();
+		if (AttackLock > 0.f)
+		{
+			const float Phase = 1.f - FMath::Clamp(AttackLock / 0.72f, 0.f, 1.f);
+			const float Angle = FMath::Lerp(100.f, -110.f, Phase);
+			Dir = FQuat(GetActorUpVector(), FMath::DegreesToRadians(Angle)).RotateVector((GetActorForwardVector() + GetActorUpVector() * 0.25f).GetSafeNormal());
+		}
+		else if (bGuarding)
+		{
+			Dir = (GetActorRightVector() * -0.8f + GetActorUpVector() * 0.5f + GetActorForwardVector() * 0.2f).GetSafeNormal();
+		}
+		const FQuat Rot = FQuat::FindBetweenNormals(FVector::UpVector, Dir);
+		SaberHilt->SetWorldLocationAndRotation(Hand, Rot);
+		if (SaberBlade) { SaberBlade->SetWorldLocationAndRotation(Hand + Dir * 62.f, Rot); }
+		if (SaberGlow) { SaberGlow->SetWorldLocationAndRotation(Hand + Dir * 62.f, Rot); }
+	}
 	Invuln = FMath::Max(0.f, Invuln - DeltaSeconds);
 	DodgeCooldown = FMath::Max(0.f, DodgeCooldown - DeltaSeconds);
 	RendCooldown = FMath::Max(0.f, RendCooldown - DeltaSeconds);
@@ -1069,6 +1103,6 @@ void AORJediCharacter::Tick(float DeltaSeconds)
 	}
 	if (bSaberOn && SaberLight)
 	{
-		SaberLight->SetIntensity(3800.f + 400.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 18.f));
+		SaberLight->SetIntensity(450.f + 50.f * FMath::Sin(GetWorld()->GetTimeSeconds() * 18.f));
 	}
 }

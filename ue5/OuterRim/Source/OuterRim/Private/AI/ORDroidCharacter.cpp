@@ -52,7 +52,8 @@ void AORDroidCharacter::RebuildBody()
 	else if (Kind == EORDroidKind::Droideka) SlotId = TEXT("Droideka");
 	else if (Kind == EORDroidKind::Commando) SlotId = TEXT("Commando");
 	UORCharacterSlot* SlotAsset = UORVisuals::LoadSlot(SlotId);
-	const bool bSkel = UORVisuals::TryApplySlot(GetMesh(), SlotAsset, false);
+	// Without a dedicated droid mesh, use the procedural droid body instead of the human mannequin.
+	const bool bSkel = SlotAsset && !SlotAsset->BodyMesh.IsNull() && UORVisuals::TryApplySlot(GetMesh(), SlotAsset, false);
 	if (!bSkel)
 	{
 		GetMesh()->SetHiddenInGame(true);
