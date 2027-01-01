@@ -174,7 +174,7 @@ function forceRend() {
   for (let i = 0; i < 48; i++) { const a = rnd(0, 6.3); puff(me.pos.x, me.pos.y + 1.2, me.pos.z, { sp: .6, vx: cos(a) * rnd(4, 10), vy: rnd(1, 4), vz: sin(a) * rnd(4, 10), c: [0.45, 0.85, 1.6], s: rnd(.08, .22), l: .7, g: -1 }); }
   for (let i = 0; i < 10; i++) puff(p.x, p.y, p.z, { sp: .4, vx: d.x * rnd(2, 6), vy: rnd(.4, 2), vz: d.z * rnd(2, 6), c: [.5, 1.1, 2.2], s: rnd(.12, .28), l: .8, g: -1.4 });
   for (const f of FOES) if (f.alive() && f.mid().distanceTo(p) < 5.5) { f.hurt(34 * dmgK(), f.mid(), { me: 1, heavy: 1, pierce: 1, dir: d }); if (f.v) f.v.addScaledVector(d, 6); }
-  for (const L of LOOSE) if (L.m.position.distanceTo(p) < 7) { L.b.wakeUp(); L.b.applyImpulse({ x: d.x * 8, y: 4, z: d.z * 8 }, true); }
+  for (const L of LOOSE) if (L.m.position.distanceTo(p) < 7) { L.b.wakeUp(); L.b.applyImpulse({ x: d.x * 8, y: 4, z: d.z * 8 }, true); } if (typeof cwFracHit === 'function') cwFracHit(p, 2.4, 70, d, { heavy: 1 });
   toastSmall('Force Rend');
 }
 {
