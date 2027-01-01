@@ -905,3 +905,20 @@ No new repos; all of it is code in the game. `node tests/assize.mjs look` checks
 | Sound effects | Seven kinds of blow in five takes each, computed at start; heavy hits duck the music |
 
 On a slow machine the beam is dropped first, then the smear, then the shade. Phones keep the lighter bodies.
+
+## GameDev-AI effects in Rimebrand and Sunday 1990 (`tools/gamedev-ai/`)
+
+[csdjk/gamedev-ai](https://github.com/csdjk/gamedev-ai) (MIT) is a library of interactive shader effects. The clone is kept outside this repository; `node tools/gamedev-ai/build.mjs [clone]` packs five of its effects into `fx.js`, and `stage.js` plays them in a game's scene: at most two of a kind, built before play, hidden when finished.
+
+| Effect | Rimebrand | Sunday 1990 |
+|---|---|---|
+| Astral seal | Hearthlight (amber) and Held Breath (blue) | Under a touchdown scorer, in his team's colour |
+| Meteor fall | The barges' strike, and Hammerfall's landing in the blade's colour | A small burst under the biggest hits (power over 9.6) |
+| Rift strike | The cut in the air above Undertow | |
+| Dark lightning | When a master changes his fighting or falls | |
+| Mirror fracture | When the ward breaks | |
+| Interactive grass | | Blades lie down under boots and stand up again |
+| Rain ripple | | Rings in the puddles near the lens, rain games only |
+| Fresnel rim | | A gold edge on the man you control |
+
+The last three are short rewrites of the idea in the game's own shaders, not copied files. The football title screen has a Bursts switch. Tests: `titans/tests/rime.mjs wonders`, `gridiron/tests/play.mjs bursts`.

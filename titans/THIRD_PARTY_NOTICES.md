@@ -216,3 +216,31 @@ SOFTWARE.
 ```
 
 Player bodies were made with MPFB2 and the MakeHuman base mesh (CC0). Commentary was generated with Kokoro-82M (Apache-2.0). The typefaces are Big Shoulders Display and Barlow Semi Condensed (SIL Open Font License 1.1).
+
+## csdjk/gamedev-ai
+
+Five effects (astral-seal, rift-strike, meteor-fall, vfx-dark-lightning, mirror-fracture) are packed in `tools/gamedev-ai/fx.js` and used in Rimebrand and Sunday 1990; the trodden grass, rain rings and rim light follow its ideas.
+
+```
+MIT License
+
+Copyright (c) 2026 csdjk
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
