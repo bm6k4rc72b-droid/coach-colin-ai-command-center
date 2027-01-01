@@ -912,7 +912,7 @@ On a slow machine the beam is dropped first, then the smear, then the shade. Pho
 
 | Effect | Rimebrand | Sunday 1990 |
 |---|---|---|
-| Astral seal | Hearthlight (amber) and Held Breath (blue) | Under a touchdown scorer, in his team's colour |
+| Astral seal | Hearthlight (amber) and Stillness (blue) | Under a touchdown scorer, in his team's colour |
 | Meteor fall | The barges' strike, and Hammerfall's landing in the blade's colour | A small burst under the biggest hits (power over 9.6) |
 | Rift strike | The cut in the air above Undertow | |
 | Dark lightning | When a master changes his fighting or falls | |
