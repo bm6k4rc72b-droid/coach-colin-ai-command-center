@@ -73,6 +73,25 @@ const menu = await ev(() => ({ hilts: [...document.querySelectorAll('[data-o=hil
 ok('forge lists lab hilts and crystal banks', menu.hilts.includes('Darksaber') && menu.hilts.includes('Qui-Gon') && menu.crystals.includes('Lost and Found') && menu.crystals.includes('Tierfon') && menu.crystals.includes('Jedi blue'), JSON.stringify(menu));
 await shot('clonewars-crystal-menu');
 
+await ev(() => { RB.begin(0); RB.view(true); RB.me.pos.set(2.2, RB.H(2.2, -26) + .1, -26); RB.cam.yaw = 0; for (let i = 0; i < 12; i++) RB.step(1 / 30); });
+const before = await ev(() => ({ walls: RB.CWFRAC.walls.length, alive: RB.CWFRAC.walls[0] ? RB.CWFRAC.walls[0].net.alive : 0, panes: RB.CWFRAC.panes.length }));
+ok('Christophsis has a bonded brick wall and a crystal pane', before.walls === 1 && before.alive > 10 && before.panes === 1, JSON.stringify(before));
+await ev(() => { RB.camera.position.set(2.2, 1.6, -28.2); RB.camera.lookAt(2.6, 1.1, -24); RB.camera.updateMatrixWorld(true); RB.renderAll(); });
+await shot('clonewars-wall-before');
+const broke = await ev(() => { const n = RB.cwFracBreakTest(); for (let i = 0; i < 24; i++) RB.step(1 / 30); return { n, alive: RB.CWFRAC.walls[0].net.alive, bits: RB.CWFRAC.bits.length }; });
+ok('a heavy hit breaks bonds in the brick wall', broke.n > 0 && broke.alive < before.alive, JSON.stringify(broke));
+await ev(() => { RB.camera.position.set(2.2, 1.6, -28.2); RB.camera.lookAt(2.6, 1.1, -24); RB.camera.updateMatrixWorld(true); RB.renderAll(); });
+await shot('clonewars-wall-after');
+await ev(() => { RB.warBegin(2); for (let i = 0; i < 8; i++) RB.step(1 / 30); });
+const kamino = await ev(() => RB.CWFRAC.panes.filter(p => p.kind === 'glass').length);
+ok('Kamino has glass windows', kamino >= 3, String(kamino));
+await ev(() => { RB.warBegin(4); for (let i = 0; i < 8; i++) RB.step(1 / 30); });
+const dock = await ev(() => ({ walls: RB.CWFRAC.walls.length, crates: RB.CWFRAC.crates.length, crystal: RB.CWFRAC.panes.length }));
+ok('Christophsis dock has brick, crystal and crates', dock.walls === 1 && dock.crates >= 2 && dock.crystal === 1, JSON.stringify(dock));
+await ev(() => { RB.warBegin(5); for (let i = 0; i < 8; i++) RB.step(1 / 30); });
+const cato = await ev(() => ({ walls: RB.CWFRAC.walls.length, crates: RB.CWFRAC.crates.length }));
+ok('Cato Neimoidia has a brick wall and crates', cato.walls === 1 && cato.crates >= 2, JSON.stringify(cato));
+
 ok('no page errors', !errs.length, errs.slice(0, 4).join(' | '));
 await b.close();
 console.log(bad ? bad + ' FAILED' : 'ALL PASS');
