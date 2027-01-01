@@ -5,7 +5,6 @@
 #include "Engine/SkyLight.h"
 #include "Engine/ExponentialHeightFog.h"
 #include "Components/LightComponent.h"
-#include "Engine/SkyAtmosphere.h"
 #include "Components/SkyAtmosphereComponent.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -57,8 +56,8 @@ void AORWorldBuilder::BuildLighting()
 		if (UDirectionalLightComponent* Comp = Cast<UDirectionalLightComponent>(Sun->GetLightComponent()))
 		{
 			Comp->SetMobility(EComponentMobility::Movable);
-			Comp->SetIntensity(8.5f);
-			Comp->SetLightColor(FLinearColor(0.72f, 0.82f, 1.f));
+			Comp->SetIntensity(5.0f);
+			Comp->SetLightColor(FLinearColor(1.f, 0.96f, 0.88f));
 			Comp->SetAtmosphereSunLight(true);
 		}
 	}
@@ -69,7 +68,7 @@ void AORWorldBuilder::BuildLighting()
 		{
 			Comp->SetMobility(EComponentMobility::Movable);
 			Comp->bRealTimeCapture = true;
-			Comp->SetIntensity(1.05f);
+			Comp->SetIntensity(0.8f);
 		}
 	}
 	World->SpawnActor<ASkyAtmosphere>(FVector::ZeroVector, FRotator::ZeroRotator, Params);
@@ -78,9 +77,9 @@ void AORWorldBuilder::BuildLighting()
 		Fog->Tags.Add(TEXT("ORBuilt"));
 		if (UExponentialHeightFogComponent* Comp = Fog->GetComponent())
 		{
-			Comp->SetFogDensity(0.035f);
+			Comp->SetFogDensity(0.006f);
 			Comp->SetFogHeightFalloff(0.12f);
-			Comp->SetFogInscatteringColor(FLinearColor(0.18f, 0.28f, 0.42f));
+			Comp->SetFogInscatteringColor(FLinearColor(0.36f, 0.35f, 0.33f));
 		}
 	}
 	if (APostProcessVolume* PP = World->SpawnActor<APostProcessVolume>(FVector::ZeroVector, FRotator::ZeroRotator, Params))
@@ -94,20 +93,20 @@ void AORWorldBuilder::BuildLighting()
 		PP->Settings.bOverride_MotionBlurAmount = true;
 		PP->Settings.MotionBlurAmount = 0.f;
 		PP->Settings.bOverride_ColorSaturation = true;
-		PP->Settings.ColorSaturation = FVector4(0.86f, 0.90f, 1.05f, 1.f);
+		PP->Settings.ColorSaturation = FVector4(1.f, 1.f, 1.f, 1.f);
 		PP->Settings.bOverride_ColorContrast = true;
 		PP->Settings.ColorContrast = FVector4(1.08f, 1.06f, 1.04f, 1.f);
 		PP->Settings.bOverride_ColorGamma = true;
-		PP->Settings.ColorGamma = FVector4(0.96f, 0.97f, 1.02f, 1.f);
+		PP->Settings.ColorGamma = FVector4(1.f, 1.f, 1.f, 1.f);
 	}
 }
 
 void AORWorldBuilder::BuildChristophsis()
 {
 	UWorld* World = GetWorld();
-	const FLinearColor Crystal(0.42f, 0.55f, 0.68f);
-	const FLinearColor Pale(0.62f, 0.68f, 0.74f);
-	const FLinearColor Navy(0.06f, 0.08f, 0.12f);
+	const FLinearColor Crystal(0.38f, 0.52f, 0.48f);
+	const FLinearColor Pale(0.52f, 0.45f, 0.35f);
+	const FLinearColor Navy(0.22f, 0.20f, 0.17f);
 	const FLinearColor Steel(0.22f, 0.24f, 0.28f);
 	const FLinearColor Gold(0.42f, 0.34f, 0.16f);
 
@@ -126,8 +125,10 @@ void AORWorldBuilder::BuildChristophsis()
 		UORVisuals::SpawnProp(World, i % 2 ? UORVisuals::Cube() : UORVisuals::Cylinder(), FVector(X, (i % 2 ? 420.f : -420.f), 50.f), FRotator::ZeroRotator, FVector(1.4f, 1.2f, 1.1f), Steel, TEXT("ORCover"));
 	}
 
-	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(-5200.f, 0.f, 80.f), FRotator::ZeroRotator, FVector(8.f, 10.f, 2.4f), Navy, TEXT("ORTunnel"));
-	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(-4800.f, 0.f, 40.f), FRotator::ZeroRotator, FVector(3.f, 6.f, 1.6f), Steel, TEXT("ORCaveIn"));
+	// Open passageway so the spawn looks straight down the level.
+	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(-5200.f, -750.f, 200.f), FRotator::ZeroRotator, FVector(8.f, 1.f, 4.f), Navy, TEXT("ORTunnel"));
+	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(-5200.f, 750.f, 200.f), FRotator::ZeroRotator, FVector(8.f, 1.f, 4.f), Navy, TEXT("ORTunnel"));
+	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(-4800.f, 560.f, 40.f), FRotator::ZeroRotator, FVector(3.f, 2.6f, 1.6f), Steel, TEXT("ORCaveIn"));
 	UORVisuals::SpawnProp(World, UORVisuals::Cube(), FVector(6200.f, 0.f, 120.f), FRotator::ZeroRotator, FVector(10.f, 12.f, 3.2f), Steel, TEXT("ORCommand"));
 	UORVisuals::SpawnProp(World, UORVisuals::Cylinder(), FVector(6800.f, -400.f, 420.f), FRotator::ZeroRotator, FVector(1.4f, 1.4f, 8.f), Gold, TEXT("ORTower"), true, 0.4f);
 

@@ -55,7 +55,7 @@ void AORMissionDirector::SpawnAllies()
 	const EORCloneId Ids[] = { EORCloneId::Rex, EORCloneId::Cody, EORCloneId::Trooper501, EORCloneId::Trooper212 };
 	for (int32 i = 0; i < 4; ++i)
 	{
-		if (AORCloneCharacter* Clone = GetWorld()->SpawnActor<AORCloneCharacter>(FVector(-5400.f, -180.f + i * 120.f, 120.f), FRotator::ZeroRotator, Params))
+		if (AORCloneCharacter* Clone = GetWorld()->SpawnActor<AORCloneCharacter>(FVector(-5400.f, (i < 2 ? -1.f : 1.f) * (350.f + (i % 2) * 150.f), 120.f), FRotator::ZeroRotator, Params))
 		{
 			Clone->Configure(Ids[i]);
 		}

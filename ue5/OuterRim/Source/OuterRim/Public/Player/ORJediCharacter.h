@@ -54,7 +54,7 @@ public:
 	UFUNCTION(BlueprintPure)
 	float GetStamina() const { return Stamina; }
 	UFUNCTION(BlueprintPure)
-	float GetFury() const { return Fury; }
+	float GetFury() const { return FuryMeter; }
 	UFUNCTION(BlueprintPure)
 	int32 GetBacta() const { return Bacta; }
 	UFUNCTION(BlueprintPure)
@@ -180,7 +180,7 @@ protected:
 	float MaxForce = 100.f;
 	float Stamina = 100.f;
 	float MaxStamina = 100.f;
-	float Fury = 0.f;
+	float FuryMeter = 0.f;
 	float FuryTime = 0.f;
 	int32 Bacta = 2;
 	int32 ComboIndex = 0;

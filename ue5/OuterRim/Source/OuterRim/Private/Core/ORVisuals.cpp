@@ -69,7 +69,7 @@ UStaticMeshComponent* UORVisuals::AttachMesh(
 	{
 		return nullptr;
 	}
-	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, Name);
+	UStaticMeshComponent* Comp = NewObject<UStaticMeshComponent>(Owner, MakeUniqueObjectName(Owner, UStaticMeshComponent::StaticClass(), Name));
 	Comp->SetStaticMesh(Mesh);
 	Comp->SetupAttachment(Parent ? Parent : Owner->GetRootComponent());
 	Comp->SetRelativeLocation(RelLoc);
@@ -316,7 +316,7 @@ void UORVisuals::BuildDroidBody(AActor* Owner, USceneComponent* Parent, EORDroid
 	const bool bB2 = Kind == EORDroidKind::B2;
 	const bool bDeka = Kind == EORDroidKind::Droideka;
 	const bool bCommando = Kind == EORDroidKind::Commando;
-	FLinearColor Body = bB2 ? FLinearColor(0.22f, 0.24f, 0.28f) : FLinearColor(0.55f, 0.50f, 0.38f);
+	FLinearColor Body = bB2 ? FLinearColor(0.12f, 0.14f, 0.18f) : FLinearColor(0.28f, 0.12f, 0.04f);
 	if (bCommando)
 	{
 		Body = FLinearColor(0.12f, 0.12f, 0.13f);
