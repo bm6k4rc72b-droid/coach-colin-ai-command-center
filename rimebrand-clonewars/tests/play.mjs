@@ -61,6 +61,18 @@ const fel = await ev(() => ({ id: RB.W && RB.W.id, flora: !!(RB.CWOPEN && RB.CWO
 ok('Felucia grows WeedsJS cover', fel.id === 1 && fel.flora, JSON.stringify(fel));
 await shot('clonewars-felucia');
 
+await ev(async () => { RB.audioStart(); if (RB.AC && RB.AC.state !== 'running') await RB.AC.resume(); });
+await p.waitForFunction(() => RB.SB && RB.SB.hum && RB.SB['swing-3-aggressive'] && RB.SB['lost-hum'] && RB.SB['training-blaster'], null, { timeout: 20000 });
+const audio = await ev(() => ({ hum: RB.SB.hum.duration, swing: RB.SB['swing-3-aggressive'].duration, lost: RB.SB['lost-ignite'].duration, bolt: RB.SB['training-blaster'].duration, synth: RB.SB.hum.numberOfChannels }));
+ok('recorded saber clips decoded', audio.hum > 1 && audio.swing > .8 && audio.lost > .5 && audio.bolt > .05, JSON.stringify(audio));
+await ev(() => { RB.title(); RB.openForge(); RB.SAB.hilt = 4; RB.SAB.crystal = 'tempest'; RB.SAB.bank = 1; RB.forge.s.make(); RB.forge.s.on = false; RB.forge.s.ign = 0; RB.drawForge(); document.querySelector('#opts').scrollTop = 180; });
+await ev(() => { for (let i = 0; i < 10; i++) RB.step(1 / 30); RB.renderAll(); });
+await shot('clonewars-revan-hilt');
+await ev(() => { RB.SAB.hilt = 7; RB.SAB.crystal = 'red'; RB.SAB.bank = 4; RB.forge.s.make(); RB.forge.s.on = true; RB.forge.s.ign = 1; RB.drawForge(); document.querySelector('#opts').scrollTop = 0; for (let i = 0; i < 8; i++) RB.step(1 / 30); RB.renderAll(); });
+const menu = await ev(() => ({ hilts: [...document.querySelectorAll('[data-o=hilt]')].map(b => b.textContent), crystals: [...document.querySelectorAll('[data-o=crystal]')].map(b => b.getAttribute('aria-label')) }));
+ok('forge lists lab hilts and crystal banks', menu.hilts.includes('Darksaber') && menu.hilts.includes('Qui-Gon') && menu.crystals.includes('Lost and Found') && menu.crystals.includes('Tierfon') && menu.crystals.includes('Jedi blue'), JSON.stringify(menu));
+await shot('clonewars-crystal-menu');
+
 ok('no page errors', !errs.length, errs.slice(0, 4).join(' | '));
 await b.close();
 console.log(bad ? bad + ' FAILED' : 'ALL PASS');
