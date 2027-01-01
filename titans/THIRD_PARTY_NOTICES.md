@@ -189,6 +189,8 @@ THE SOFTWARE.
 
 Throwing and pointing motion in `gridiron/assets/moves.bin` was generated with NVIDIA Kimodo (code Apache 2.0, weights NVIDIA Open Model License) through kimodo.cpp (Apache 2.0). The text part is Built with Meta Llama 3 (Meta Llama 3 Community License). Only the finished movement is included, not the models.
 
+Locomotion and action clips in `gridiron/assets/m2m.bin` are retargeted from Mesh2Motion (https://mesh2motion.org). Mesh2Motion code is MIT. The human animations are CC0. Some of those human clips are from Quaternius, released as CC0 through Mesh2Motion.
+
 Jolt Physics and JoltPhysics.js, compiled to WebAssembly:
 
 ```
