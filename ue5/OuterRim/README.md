@@ -12,7 +12,7 @@ This folder is the native UE5 slice. The browser game is not required to run it.
 
 Defaults: medium scalability, Lumen off, Nanite off, virtual shadows off, TSR at 75% screen percentage, 60 fps cap. **F8** toggles software Lumen at low GI.
 
-No paid marketplace assets. Until Fab and MetaHuman files arrive, characters use the UE5 Manny/Quinn mannequin if the Third Person template was copied in, otherwise procedural armor, robes, sabers and droid bodies.
+No paid marketplace assets. Until Fab and MetaHuman files arrive, characters use the UE5 Manny/Quinn mannequin if the Third Person template was copied in, otherwise procedural armor, robes, sabers and droid bodies. Locomotion and combat clips come from Mesh2Motion (MIT code, CC0 animations); see `CREDITS.md`.
 
 ## First run
 
