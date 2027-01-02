@@ -53,7 +53,7 @@ async function loadClashBodies() {
 }
 function dressClash(f) {
   const g = GLB[f.id]; if (!g) return;
-  if (f.clash && f.clash.root) f.a.g.remove(f.clash.root);
+  if (f.clash && f.clash.root) f.clash.root.parent && f.clash.root.parent.remove(f.clash.root);
   const root = cloneSkinned(g.scene);
   root.traverse(o => {
     o.frustumCulled = false;
@@ -80,7 +80,8 @@ function dressClash(f) {
     if (bones.upperarm_r) bones.upperarm_r.rotation.z = 1.15;
   }
   f.a.mesh.visible = false;
-  f.a.g.add(root);
+  // Sit on the Actor's inner pivot so hit leans and ragdoll tumbles move the mesh with the hips.
+  f.a.inner.add(root);
   root.updateWorldMatrix(true, true);
   f.clash = { root, bones, rest: {}, hero, srcRest: {}, dstRest: {}, hipY: bones.Hips ? bones.Hips.position.y : 0 };
   for (const n in bones) f.clash.rest[n] = bones[n].quaternion.clone();
@@ -92,12 +93,45 @@ function dressClash(f) {
     for (const n of MIX_ORDER) {
       const src = f.a.b[MIX2A[n]], dst = bones[n];
       if (!src || !dst) continue;
-      f.clash.srcRest[n] = relQuat(src, f.a.g, new THREE.Quaternion());
+      f.clash.srcRest[n] = relQuat(src, f.a.inner, new THREE.Quaternion());
       f.clash.dstRest[n] = relQuat(dst, root, new THREE.Quaternion());
       if (saved[n]) src.quaternion.copy(saved[n]);
     }
     f.a.g.updateWorldMatrix(true, true);
   }
+}
+// Hero hit reaction is posed on the Mixamo bones. Retargeting the Actor hit clip folds this rig forward.
+function heroRecoil(f) {
+  const B = f.clash.bones, R = f.clash.rest;
+  const u = clamp(1 - f.t / Math.max(10, (f.T || 18) * 0.8), 0.2, 1);
+  const aim = (n, x, y, z) => {
+    const dst = B[n], rest = R[n];
+    if (!dst || !rest) return;
+    _rq.copy(rest);
+    _rp.setFromEuler(new THREE.Euler(x * u, y * u, z * u, 'XYZ'));
+    _rq.multiply(_rp);
+    dst.quaternion.slerp(_rq, Math.min(1, 0.35 + u));
+    dst.updateWorldMatrix(false, true);
+  };
+  aim('Hips', 0, 0, 0);
+  aim('Spine02', -0.34, 0, 0);
+  aim('Spine01', -0.24, 0, 0);
+  aim('Spine', -0.14, 0, 0);
+  aim('neck', -0.16, 0, 0);
+  aim('Head', -0.42, 0, 0);
+  aim('LeftShoulder', 0, 0, 0);
+  aim('RightShoulder', 0, 0, 0);
+  aim('LeftArm', -0.2, 0, 1.05);
+  aim('RightArm', -0.2, 0, -1.05);
+  aim('LeftForeArm', -0.5, 0, 0);
+  aim('RightForeArm', -0.5, 0, 0);
+  aim('LeftUpLeg', 0.08, 0, 0.04);
+  aim('RightUpLeg', 0.04, 0, -0.04);
+  aim('LeftLeg', 0.18, 0, 0);
+  aim('RightLeg', 0.12, 0, 0);
+  aim('LeftFoot', 0, 0, 0);
+  aim('RightFoot', 0, 0, 0);
+  if (B.Hips) B.Hips.position.y = f.clash.hipY - 0.03 * u;
 }
 function syncClash(f) {
   if (!f.clash) return;
@@ -108,7 +142,7 @@ function syncClash(f) {
     for (const n of MIX_ORDER) {
       const src = a.b[MIX2A[n]], dst = B[n];
       if (!src || !dst || !f.clash.srcRest[n]) continue;
-      relQuat(src, a.g, _rq);
+      relQuat(src, a.inner, _rq);
       _rd.copy(_rq).multiply(_rp.copy(f.clash.srcRest[n]).invert());
       _rd.multiply(f.clash.dstRest[n]);
       f.clash.root.getWorldQuaternion(_rq);
@@ -118,6 +152,7 @@ function syncClash(f) {
       dst.updateWorldMatrix(false, true);
     }
     if (B.Hips) B.Hips.position.y = f.clash.hipY + (a.b.hips.position.y - a.hipY);
+    if (f.st === 'hit' && !(f.rag && f.rag.full) && !(f.phys && f.phys.full)) heroRecoil(f);
   } else {
     for (const ue in UE2A) {
       const src = a.b[UE2A[ue]], dst = B[ue];
@@ -163,11 +198,12 @@ function buildArena(id) {
     arenaMesh(box, 0x1a120c, 0, -3.2, 0, 28, 0.2, 16, 1);
     for (let i = -8; i <= 8; i++) arenaMesh(cone, 0xc8c2b4, i * 1.05, -1.15, (i % 2 ? 1.55 : -1.55), 0.16, 2.3, 0.16, 0.4);
     arenaMesh(sph, 0xdde6ff, -6.5, 4.6, -9, 0.85, 0.85, 0.85, 0.25).material.emissive = new THREE.Color(0xaabbdd);
-    for (const z of [-1.7, 1.7]) for (let i = -5; i <= 5; i++) {
+    // Near rail sits behind the fight camera line so it no longer cuts the fighters in half.
+    for (const z of [-1.7, 3.15]) for (let i = -5; i <= 5; i++) {
       const post = arenaMesh(cyl, 0x3a3028, i * 1.15, 0.55, z, 0.08, 1.1, 0.08, 0.6);
       pitRails.push(post);
     }
-    for (const z of [-1.7, 1.7]) arenaMesh(box, 0x4a3a2c, 0, 1.05, z, 12.2, 0.08, 0.08, 0.55);
+    for (const z of [-1.7, 3.15]) arenaMesh(box, 0x4a3a2c, 0, 1.05, z, 12.2, 0.08, 0.08, 0.55);
     arenaMesh(sph, 0xdde6ff, 8, 9, -14, 1.3, 1.3, 1.3, 0.3).material.emissive = new THREE.Color(0x8899bb);
     arenaMesh(box, 0x0a1020, 0, 6, -18, 40, 16, 0.4, 1);
   } else if (id === 'throne') {

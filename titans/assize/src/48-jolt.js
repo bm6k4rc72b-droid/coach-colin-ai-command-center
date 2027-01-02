@@ -112,6 +112,7 @@ function stepJolt(dt) {
       f.phys.t += dt;
       const k = 1 - f.phys.t / f.phys.life;
       if (k <= 0) f.phys = null;
+      else if (f.clash && f.clash.hero && !f.phys.full) f.a.poses.push([{ spine: [-0.28 * k, 0, 0], chest: [-0.22 * k, 0, 0], head: [-0.38 * k, 0, 0], y: -0.04 * k }, k]);
       else f.a.poses.push([{ rx: f.phys.full ? -0.4 * k : 0, spine: [-0.25 * k, 0, 0], head: [-0.3 * k, 0, 0] }, k]);
     }
     return;
@@ -126,7 +127,10 @@ function stepJolt(dt) {
     f.x = clamp(hp.GetX(), -WALL, WALL);
     if (d.full) f.y = Math.max(0, hp.GetY() - 0.92);
     const fade = d.t > d.life * 0.55 ? 1 - (d.t - d.life * 0.55) / (d.life * 0.45) : 1;
-    f.a.poses.push([{
+    if (f.clash && f.clash.hero && !d.full) {
+      // Partial hits stay a standing recoil: lean back, head snaps, feet stay planted.
+      f.a.poses.push([{ spine: [-0.32 * fade, 0, 0], chest: [-0.24 * fade, 0, 0], head: [-0.42 * fade, 0, 0], y: -0.05 * fade }, Math.max(0.2, fade)]);
+    } else f.a.poses.push([{
       rx: clamp((hq.GetZ() || 0) * 1.4, -1.4, 1.4) * fade,
       rz: clamp((hq.GetX() || 0) * 1.2, -0.8, 0.8) * fade,
       spine: [clamp((tp.GetY() - hp.GetY() - 0.35) * 1.6, -0.8, 0.6) * fade, 0, 0],
