@@ -36,6 +36,9 @@ const UE2A = { pelvis: 'hips', spine_01: 'spine', spine_02: 'chest', spine_03: '
 const MIX2A = { Hips: 'hips', Spine02: 'spine', Spine01: 'chest', Spine: 'chest', neck: 'neck', Head: 'head', LeftArm: 'uaL', LeftForeArm: 'faL', LeftHand: 'hdL', RightArm: 'uaR', RightForeArm: 'faR', RightHand: 'hdR', LeftUpLeg: 'thL', LeftLeg: 'shL', LeftFoot: 'ftL', LeftToeBase: 'ftL', RightUpLeg: 'thR', RightLeg: 'shR', RightFoot: 'ftR', RightToeBase: 'ftR' };
 const MIX_ORDER = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'];
 const _rq = new THREE.Quaternion(), _rp = new THREE.Quaternion(), _rd = new THREE.Quaternion(), _rg = new THREE.Quaternion();
+const _hv1 = new THREE.Vector3(), _hv2 = new THREE.Vector3(), _hv3 = new THREE.Vector3(), _hv4 = new THREE.Vector3(), _hv5 = new THREE.Vector3(), _hv6 = new THREE.Vector3(), _hq = new THREE.Quaternion();
+const _hm = new THREE.Matrix4(), _hm2 = new THREE.Matrix4();
+const MIX_ARM = { LeftShoulder: 1, LeftArm: 1, LeftForeArm: 1, LeftHand: 1, RightShoulder: 1, RightArm: 1, RightForeArm: 1, RightHand: 1 };
 // Rest orientations are stored in each character's own frame, so a later turn of the fighter does not twist the retarget.
 function relQuat(obj, frame, out) {
   obj.getWorldQuaternion(out);
@@ -119,12 +122,6 @@ function heroRecoil(f) {
   aim('Spine', -0.14, 0, 0);
   aim('neck', -0.16, 0, 0);
   aim('Head', -0.42, 0, 0);
-  aim('LeftShoulder', 0, 0, 0);
-  aim('RightShoulder', 0, 0, 0);
-  aim('LeftArm', -0.2, 0, 1.05);
-  aim('RightArm', -0.2, 0, -1.05);
-  aim('LeftForeArm', -0.5, 0, 0);
-  aim('RightForeArm', -0.5, 0, 0);
   aim('LeftUpLeg', 0.08, 0, 0.04);
   aim('RightUpLeg', 0.04, 0, -0.04);
   aim('LeftLeg', 0.18, 0, 0);
@@ -133,6 +130,55 @@ function heroRecoil(f) {
   aim('RightFoot', 0, 0, 0);
   if (B.Hips) B.Hips.position.y = f.clash.hipY - 0.03 * u;
 }
+function heroPos(o, v) {
+  o.updateWorldMatrix(true, false);
+  return v.setFromMatrixPosition(o.matrixWorld);
+}
+// Point a hero bone so its child follows a world direction. Shortest-arc aim keeps the T-pose bind from swinging the limb out of the fight plane.
+function heroAim(dst, child, dir) {
+  if (!dst || !child || !dst.parent) return;
+  heroPos(dst, _hv1); heroPos(child, _hv2);
+  _hv3.copy(_hv2).sub(_hv1);
+  if (_hv3.lengthSq() < 1e-8 || dir.lengthSq() < 1e-8) return;
+  _hv3.normalize();
+  _hv4.copy(dir).normalize();
+  if (_hv3.dot(_hv4) > 0.9995) return;
+  _hq.setFromUnitVectors(_hv3, _hv4);
+  dst.matrixWorld.decompose(_hv5, _rp, _hv6);
+  _rp.premultiply(_hq);
+  // The right-side fighter is mirrored with scale.x = -1. A parent quaternion drops that reflection, so the local rotation is taken from the full parent matrix.
+  _hm.compose(_hv5, _rp, _hv6);
+  _hm2.copy(dst.parent.matrixWorld).invert().multiply(_hm);
+  _hv1.copy(dst.position); _hv2.copy(dst.scale);
+  _hm2.decompose(dst.position, dst.quaternion, dst.scale);
+  dst.position.copy(_hv1); dst.scale.copy(_hv2);
+  dst.updateWorldMatrix(false, true);
+}
+function heroAimSeg(dst, child, from, to) {
+  if (!from || !to) return;
+  heroPos(from, _hv1); heroPos(to, _hv2);
+  heroAim(dst, child, _hv4.copy(_hv2).sub(_hv1));
+}
+function heroAimAxis(dst, child, src) {
+  if (!src) return;
+  src.updateWorldMatrix(true, false);
+  heroAim(dst, child, _hv4.set(0, 1, 0).transformDirection(src.matrixWorld));
+}
+// Hunyuan heroes rest in a T-pose. The fight rig rests with the arms down, so rotation deltas leave the guard out to the sides.
+// Shoulders, arms, forearms and hands are aimed at the fight rig's limb directions instead.
+function heroArms(f) {
+  const a = f.a.b, B = f.clash.bones;
+  f.a.g.updateWorldMatrix(true, true);
+  f.clash.root.updateWorldMatrix(true, true);
+  heroAimSeg(B.LeftShoulder, B.LeftArm, a.chest, a.uaL);
+  heroAimSeg(B.LeftArm, B.LeftForeArm, a.uaL, a.faL);
+  heroAimSeg(B.LeftForeArm, B.LeftHand, a.faL, a.hdL);
+  heroAimAxis(B.LeftHand, B.LeftHand_End, a.hdL);
+  heroAimSeg(B.RightShoulder, B.RightArm, a.chest, a.uaR);
+  heroAimSeg(B.RightArm, B.RightForeArm, a.uaR, a.faR);
+  heroAimSeg(B.RightForeArm, B.RightHand, a.faR, a.hdR);
+  heroAimAxis(B.RightHand, B.RightHand_End, a.hdR);
+}
 function syncClash(f) {
   if (!f.clash) return;
   const a = f.a, B = f.clash.bones, R0 = f.clash.rest;
@@ -140,6 +186,7 @@ function syncClash(f) {
     a.g.updateWorldMatrix(true, true);
     f.clash.root.updateWorldMatrix(true, true);
     for (const n of MIX_ORDER) {
+      if (MIX_ARM[n]) continue;
       const src = a.b[MIX2A[n]], dst = B[n];
       if (!src || !dst || !f.clash.srcRest[n]) continue;
       relQuat(src, a.inner, _rq);
@@ -153,6 +200,7 @@ function syncClash(f) {
     }
     if (B.Hips) B.Hips.position.y = f.clash.hipY + (a.b.hips.position.y - a.hipY);
     if (f.st === 'hit' && !(f.rag && f.rag.full) && !(f.phys && f.phys.full)) heroRecoil(f);
+    heroArms(f);
   } else {
     for (const ue in UE2A) {
       const src = a.b[UE2A[ue]], dst = B[ue];
