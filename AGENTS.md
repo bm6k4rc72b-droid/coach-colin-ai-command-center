@@ -24,5 +24,6 @@ The rules in `CLAUDE.md` apply here too. This file adds what an agent needs to w
 ## House rules
 
 - Original characters, names, art and music only. Notices for everything borrowed: `titans/THIRD_PARTY_NOTICES.md`. Installed tools: `docs/AI_TOOLS.md`.
+- Exception: `last-assize/` (built from `titans/assize`) is a personal fan project. It may use Mortal Kombat and Dragon Ball names, likenesses and move names. That exemption does not cover the other games.
 - Never commit keys or tokens. This repository is public.
 - A mission must not open with the player being shot at: armour and weapons are picked first.

@@ -1,0 +1,18 @@
+{
+  "library": "mk-vs-dbz",
+  "fighters": [
+    "scorpion",
+    "subzero",
+    "raiden",
+    "liukang",
+    "kitana",
+    "shaokahn",
+    "goku",
+    "vegeta",
+    "piccolo",
+    "gohan",
+    "frieza",
+    "cell"
+  ],
+  "swap": "Replace <id>/<id>.glb with a skinned GLB using the same bone names, then rebuild the game. Runtime hook: LA.swapBody(id, arrayBuffer)."
+}
