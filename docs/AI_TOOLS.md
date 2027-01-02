@@ -931,3 +931,9 @@ The last three are short rewrites of the idea in the game's own shaders, not cop
 - **Real Manhattan roofs and sheds** (Ninth & Nowhere): roofs from the city's 3D building model, sidewalk sheds from live permits.
 - **Simulated explosions** (`tools/mantaflow`): a fireball and a dust ring solved as fluids in Blender, in ten games.
 - **Wild plants** (`tools/weeds`): fifteen WeedsJS plants in the meadows of four games.
+
+## Motion studio: the 20 repositories from reel Dhpa0oUy-SU (`tools/motion-studio/`)
+
+3D animation, motion graphics, ads, posters, logos, fonts, icons and explainer tools for Claude. Connected through the project skill
+`.claude/skills/motion-studio`, which picks the right one. `tools/motion-studio/setup.sh` fetches the pinned versions (not committed) and
+`deps.sh` adds the packages they need. Licences, what was tested and what was not: `tools/motion-studio/README.md`.
