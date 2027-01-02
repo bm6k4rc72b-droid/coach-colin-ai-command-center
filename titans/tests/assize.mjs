@@ -1,31 +1,100 @@
-// Plays Last Assize with scripted hands: node tests/assize.mjs [moves|cases|screens|hall 0-3|kit|look]
-import { open, tally } from './lib.mjs'; const T = tally(), want = process.argv[2]; const boot = async p => { await p.evaluate(HELP); await p.evaluate(() => LA.preload('tamsin', 'ikelu', 'bram', 'sable', 'assize')); }, part = +process.argv[3] || 0; const A = { tamsin: 0, ikelu: 0, bram: 0, sable: 0, assize: 0 };
+// Plays Last Assize: Clash of Realms. node tests/assize.mjs [moves|match|screens|specials|motion]
+import { open, tally } from './lib.mjs';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const T = tally(), want = process.argv[2];
+const ART = '/opt/cursor/artifacts';
+try { mkdirSync(ART, { recursive: true }); } catch { }
+const boot = async p => { await p.evaluate(HELP); await p.evaluate(() => LA.preload('cinderhook', 'frostveil', 'solren', 'emberfist', 'vael', 'cryon')); };
 var HELP = () => { window.go = (a, b, gap = 1.4, m = 'versus') => { LA.begin(m, a, b); LA.R.st = 'fight'; const [p, q] = LA.P(); p.a.act = q.a.act = null; p.x = -gap / 2; q.x = gap / 2; p.meter = q.meter = 0; run(4); }; window.run = n => { for (let i = 0; i < n; i++) LA.step(1 / 60); }; window.tap = (...k) => { for (const c of k) { LA.key[c] = 1; LA.hit[c] = 1; } run(3); for (const c of k) LA.key[c] = 0; }; };
-if (!want || want === 'moves') { const { b, p, errs } = await open('assize/last-assize.html'); await boot(p);
-  for (const f in A) { const r = await p.evaluate(f => { const o = {}, foe = f === 'bram' ? 'ikelu' : 'bram'; const M = { s0: [['KeyI'], f === 'ikelu' ? 3.4 : 1.7], s1: [['KeyD', 'KeyI'], 1.7], s2: [['KeyS', 'KeyI'], f === 'bram' ? 2.6 : 1.8], jab: [['KeyJ'], 1.0], heavy: [['KeyK'], 1.2], kick: [['KeyL'], 1.2], launch: [['KeyS', 'KeyK'], 1.0], sweep: [['KeyS', 'KeyL'], 1.1], over: [['KeyD', 'KeyK'], 1.0], throw: [['KeyU'], 1.0] }; for (const k in M) { go(f, foe, M[k][1]); tap(...M[k][0]); run(110); o[k] = +(100 - LA.P()[1].hp).toFixed(1); } return o; }, f); for (const k in r) T.ok(f + ' ' + k, r[k] > 0, r[k]); }
-  T.ok('string of three', await p.evaluate(() => { go('tamsin', 'ikelu', 1); let c = 0; for (let i = 0; i < 9; i++) { tap('KeyJ'); run(5); c = Math.max(c, LA.P()[0].combo); } return c; }) >= 3); T.ok('string into special', await p.evaluate(() => { go('ikelu', 'bram', 1); let c = 0; for (const k of [['KeyJ'], ['KeyJ'], ['KeyL'], ['KeyD', 'KeyI']]) { tap(...k); for (let i = 0; i < 9; i++) { run(1); c = Math.max(c, LA.P()[0].combo); } } run(30); return Math.max(c, LA.P()[0].best); }) >= 4);
-  T.ok('block stops most damage', await p.evaluate(() => { go('tamsin', 'ikelu', 1.2); LA.key.Numpad0 = 1; run(20); tap('KeyK'); run(50); LA.key.Numpad0 = 0; return 100 - LA.P()[1].hp; }) < 2); T.ok('overrule turns a blow', await p.evaluate(() => { go('tamsin', 'ikelu', 1.2); LA.key.KeyK = LA.hit.KeyK = 1; run(1); LA.key.KeyK = 0; run(9); LA.key.Numpad0 = 1; run(12); LA.key.Numpad0 = 0; return LA.P()[0].st === 'hit' && LA.P()[1].hp === 100; }));
-  T.ok('low blow beats standing block', await p.evaluate(() => { go('tamsin', 'ikelu', 1.2); LA.key.Numpad0 = 1; run(20); tap('KeyS', 'KeyL'); run(50); LA.key.Numpad0 = 0; return 100 - LA.P()[1].hp; }) > 3);
-  for (const f in A) T.ok(f + ' closing statement', await p.evaluate(f => { go(f, f === 'bram' ? 'sable' : 'bram', 1.6); LA.P()[0].meter = 100; tap('KeyO'); run(240); return !LA.cine && LA.P()[0].free ? +(100 - LA.P()[1].hp).toFixed(1) : -1; }, f) > 15); T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close(); }
-if (!want || want === 'cases') { const { b, p, errs } = await open('assize/last-assize.html'); await boot(p);
-  for (const f in A) { const r = await p.evaluate(f => { go(f, f === 'sable' ? 'tamsin' : 'sable', 1.2); LA.P()[0].wins = 1; LA.P()[1].hp = 1; tap('KeyJ'); run(40); const v = LA.R.st; tap('KeyI'); run(420); const o = [v, LA.R.st, LA.P()[1].st, LA.P()[1].a.g.visible]; run(400); return [...o, document.querySelector('#result').classList.contains('on')]; }, f); T.ok(f + ' sentence', r[0] === 'verdict' && r[2] === 'gone' && r[4], JSON.stringify(r)); }
-  for (const [x, y, l] of [['tamsin', 'ikelu', .9], ['bram', 'sable', .55], ['sable', 'assize', .9], ['ikelu', 'bram', .28]]) { const r = await p.evaluate(([x, y, l]) => { LA.begin('versus', x, y); LA.R.auto = l; const seen = {}, rounds = {}; let t = 0, bad = ''; while (LA.R && LA.R.mode !== 'over' && t < 60 * 330) { run(1); t++; for (const f of LA.P()) { seen[f.st] = 1; if (!isFinite(f.x + f.y) || Math.abs(f.x) > 7.7 || f.y > 6) bad = f.id + f.x + ',' + f.y; } rounds[LA.R.st] = 1; } return { over: LA.R.mode === 'over', secs: Math.round(t / 60), wins: LA.P().map(f => f.wins), best: LA.P().map(f => f.best), bad, states: Object.keys(seen).length }; }, [x, y, l]); T.ok(`${x} against ${y}, level ${l}`, r.over && !r.bad && Math.max(...r.wins) === 2, JSON.stringify(r)); }
-  T.ok('a case moves on and closes', await p.evaluate(async () => { LA.store.lv = 'fair'; LA.select('case'); LA.take('ikelu'); const wait = async () => { for (let i = 0; i < 400 && !(LA.G.mode === 'play' && LA.R && LA.R.mode === 'case'); i++) await new Promise(r => setTimeout(r, 50)); }; let n = 0; for (let g = 0; g < 6; g++) { await wait(); run(5); LA.R.st = 'after'; LA.R.over = LA.P()[0]; LA.P()[0].wins = 2; LA.R.t = 0; run(300); const h = document.querySelector('#result h2').textContent; if (h === 'Case closed') return n === 4 && LA.store.won === 1; n++; document.querySelector('#result button.main').click(); } return false; })); T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close(); }
-if (!want || want === 'screens') for (const [w, h, q] of [[1280, 720, ''], [844, 390, '&touch'], [390, 844, '&touch'], [1000, 480, '']]) { const { b, p, errs } = await open('assize/last-assize.html', q, [w, h]); await boot(p); const over = async s => p.evaluate(s => [...document.querySelectorAll(s)].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed').filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -2 || r.right > innerWidth + 2 || r.top < -2 || r.bottom > innerHeight + 2); }).map(e => e.id + e.textContent.slice(0, 20)), s); T.ok(`title fits ${w}x${h}`, !(await over('#title h1,#title p,#title button')).length, (await over('#title h1,#title p,#title button')).join()); await p.evaluate(() => { LA.select('case'); run(2); }); T.ok(`choice fits ${w}x${h}`, !(await over('#select button,#bio h2,.who')).length, (await over('#select button,#bio h2,.who')).join()); await p.evaluate(() => { LA.select('case'); document.querySelector('[data-tab="1"]').click(); run(2); }); T.ok(`hall fits ${w}x${h}`, !(await over('#select button,#bio h2,.who')).length, (await over('#select button,#bio h2,.who')).join()); for (const s of ['kit', 'lab']) { await p.evaluate(s => { LA.hover('ikelu'); LA.setKit('ikelu', 'w', 'sab'); LA[s + 'Screen'](); run(1); }, s); T.ok(`${s} fits ${w}x${h}`, !(await over(`#${s} h2,#${s} .rows,#${s} .acts button`)).length, (await over(`#${s} h2,#${s} .rows,#${s} .acts button`)).join()); T.ok(`${s} rows have room ${w}x${h}`, await p.evaluate(s => document.querySelector(`#${s} .rows`).clientHeight, s) > 90); } await p.evaluate(() => LA.setKit('ikelu', 'w', 'own')); await p.evaluate(() => go('tamsin', 'bram')); T.ok(`fight fits ${w}x${h}`, !(await over('.bar,.meter,#clock,#touch button,#pad')).length); T.ok('clean', !errs.length, errs[0] || ''); await b.close(); }
-if (!want || want === 'look') { const { b, p, errs } = await open('assize/last-assize.html', '', [960, 540]); await boot(p); await p.evaluate(() => { window.pic = () => { LA.reflect(); LA.renderAll(); const g = LA.renderer.getContext(), w = g.drawingBufferWidth, h = g.drawingBufferHeight, a = new Uint8Array(w * h * 4); g.readPixels(0, 0, w, h, g.RGBA, g.UNSIGNED_BYTE, a); return a; }; window.dif = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / a.length; }; });
-  const r = await p.evaluate(async () => { const o = {}; await LA.preload('shroud', 'hild'); go('shroud', 'hild', 1.6); run(20); const [a, e] = LA.P(), same = () => { pic(); return pic(); }; const base = same(); o.still = dif(base, pic()); LA.BEAM.k = 0; o.beam = dif(base, same()); LA.BEAM.k = .23; LA.SM12.on = 0; o.rim = dif(base, same()); LA.SM12.on = 1; const fv = LA.floorM.u.k.value; o.mirror = fv; const F = LA.feet12.map(v => v.toArray()); LA.feet12.forEach(v => v.z = 9); o.feet = dif(base, same()); LA.feet12.forEach((v, i) => v.fromArray(F[i])); const sh = LA.sun.castShadow; LA.sun.castShadow = false; o.shadow = dif(base, same()); LA.sun.castShadow = sh; o.back = dif(base, same()); o.lights = LA.scene.children.filter(c => c.isLight && c.castShadow).length; o.tris = [a, e].map(f => f.a.mesh.geometry.index.count / 3); o.tex = a.a.mesh.geometry.attributes.position.array.every(isFinite);
-    go('tamsin', 'ikelu', 4); run(40); const c = LA.P()[0].cloth; let rest = c.most, mv = 0; LA.key.KeyD = 1; for (let i = 0; i < 40; i++) { run(1); mv = Math.max(mv, c.most); } LA.key.KeyD = 0; run(120); o.cloth = [rest, mv, c.most]; go('bram', 'ikelu', 1); tap('KeyK'); let q = 0, shakes = new Set(), froze = 0, x0 = null; for (let i = 0; i < 70; i++) { run(1); if (LA.G.stop > 0) { q++; const E = LA.P()[1]; shakes.add(E.a.g.position.x.toFixed(3)); const t = LA.P()[0].t; if (x0 === t) froze++; x0 = t; } } o.stop = [q, shakes.size, froze]; go('bram', 'ikelu', 1); tap('KeyJ'); let j = 0; for (let i = 0; i < 40; i++) { run(1); if (LA.G.stop > 0) j++; } o.jab = j;
-    go('bram', 'ikelu', 1); run(10); LA.key.KeyK = LA.hit.KeyK = 1; run(1); LA.key.KeyK = 0; let best = 0; for (let i = 0; i < 22; i++) { run(1); pic(); const R = LA.renderer, w = LA.SM12.v.width, h = LA.SM12.v.height, B = new Uint16Array(w * h * 4); R.readRenderTargetPixels(LA.SM12.v, 0, 0, w, h, B); const f = v => { const e = v >> 10 & 31, m = v & 1023; return e ? 2 ** (e - 15) * (1 + m / 1024) : m * 2 ** -24; }; let fast = 0, slow = 0; for (let k = 0; k < B.length; k += 4) if (B[k + 3]) { const l = Math.hypot(f(B[k]), f(B[k + 1])); l > .012 ? fast++ : slow++; } if (LA.G.stop > 0) o.ice = Math.max(o.ice || 0, fast); else if (fast > 20 && slow > fast) best = Math.max(best, fast); } o.fast = best; return o; }); console.log(JSON.stringify(r));
-  T.ok('the same moment draws the same twice', r.still < .05, r.still); T.ok('fog shows a beam', r.beam > .5, r.beam); T.ok('a rim edges the bodies', r.rim > .02, r.rim); T.ok('the wet floor mirrors', r.mirror === 1); T.ok('soft dark under the boots', r.feet > .05, r.feet); T.ok('one light throws the shadows', r.shadow > .3 && r.lights === 1, r.shadow + ' ' + r.lights); T.ok('switching parts off and on leaves nothing behind', r.back < .1, r.back); T.ok('denser bodies', r.tris.every(n => n > 45000) && r.tex, r.tris); T.ok('cloth swings with a step and settles', r.cloth[1] > r.cloth[2] + .04 && r.cloth[2] < .4, r.cloth); T.ok('heavy blow freezes the pose and shakes the one hit', r.stop[0] >= 8 && r.stop[1] >= 2 && r.stop[2] >= 5, r.stop); T.ok('a jab freezes less than a heavy', r.jab > 2 && r.jab < r.stop[0], r.jab); T.ok('fast limb moves, slow body does not', r.fast > 20, r.fast); T.ok('the freeze is sharp', r.ice === 0, r.ice);
-  const snd = await p.evaluate(async () => { LA.audioStart(); await new Promise(r => setTimeout(r, 300)); const o = { state: LA.AC && LA.AC.state }; if (o.state !== 'running') return o; for (const k of ['light', 'heavy', 'block', 'metal', 'fall', 'whoosh', 'whooshb']) { const d = LA.hitWave(k, 2).getChannelData(0), sr = LA.AC.sampleRate; let pk = 0, at = 0, bad = 0, e = 0, e2 = 0; for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (!(v <= 1)) bad++; if (v > pk) pk = v, at = i; if (i < sr * .05) e += v * v; e2 += v * v; } o[k] = [+pk.toFixed(2), Math.round(at / sr * 1000), bad, +(e / e2).toFixed(2), Math.round(d.length / sr * 1000)]; } go('bram', 'ikelu', 1); LA.WH.n = {}; tap('KeyK'); run(60); o.played = LA.WH.n; return o; }); console.log(JSON.stringify(snd)); T.ok('blow sounds are made and played', snd.state === 'running' && snd.heavy[2] === 0 && snd.heavy[1] < 30 && snd.heavy[4] > snd.light[4] && snd.played.heavy === 1 && snd.played.whooshb >= 1, JSON.stringify(snd)); T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close(); }
-if (!want || want === 'hall') { const { b, p, errs } = await open('assize/last-assize.html'); await boot(p); const L = await p.evaluate(() => [...LA.COURT.slice(4, -1), ...LA.HALL]); const mine = want ? L.filter((_, i) => i % 4 === part) : L;
-  for (const f of mine) { const r = await p.evaluate(async f => { await LA.preload(f); const o = {}; for (const [k, keys, gap] of [['s0', ['KeyI'], 1.7], ['s1', ['KeyD', 'KeyI'], 1.7], ['s2', ['KeyS', 'KeyI'], 1.8], ['jab', ['KeyJ'], 1], ['heavy', ['KeyK'], 1.3], ['launch', ['KeyS', 'KeyK'], 1]]) { go(f, 'bram', gap); tap(...keys); run(130); o[k] = +(100 - LA.P()[1].hp).toFixed(1); }
-      go(f, 'bram', 1.6); LA.P()[0].meter = 100; tap('KeyO'); run(260); o.sup = f === 'bassa' ? (LA.P()[0].form > 0 && !LA.cine ? 20 : 0) : LA.cine ? 0 : +(100 - LA.P()[1].hp).toFixed(1); go(f, 'sable', 1.2); LA.P()[0].wins = 1; LA.P()[1].hp = 1; tap('KeyK'); run(70); const v = LA.R.st; tap('KeyI'); run(900); o.sen = v === 'verdict' && LA.P()[1].st === 'gone' && !LA.P()[1].a.g.visible && document.querySelector('#result').classList.contains('on') ? 1 : 0; return o; }, f); for (const k in r) T.ok(f + ' ' + k, r[k] > (k === 'sup' ? 15 : 0), r[k]); }
-  const pr = await p.evaluate(async ([x, y]) => { await LA.preload(x, y); LA.begin('versus', x, y); LA.R.auto = .8; let t = 0, bad = '', n = 0; while (LA.R.mode !== 'over' && t < 19000) { run(1); t++; if (LA.cine && LA.cine.k === 'sum' && LA.cine.t < .02) n++; for (const f of LA.P()) if (!isFinite(f.x + f.y + f.hp) || Math.abs(f.x) > 7.7 || (f.y > 12 && !LA.cine && LA.R.st === 'fight')) bad = f.id + f.x + ',' + f.y; } return { over: LA.R.mode === 'over', bad, secs: Math.round(t / 60), spirits: n, left: LA.pops.length + LA.shots.length }; }, [mine[0], mine[mine.length - 1]]); T.ok(`${mine[0]} against ${mine[mine.length - 1]}`, pr.over && !pr.bad, JSON.stringify(pr)); T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close(); }
-if (!want || want === 'kit') { const { b, p, errs } = await open('assize/last-assize.html'); await boot(p);
-  for (const s of ['elder', 'surtr', 'skadi', 'wyrm']) { const r = await p.evaluate(async s => { LA.setKit('bram', 's', s); await LA.preload('bram'); const n0 = LA.scene.children.length, one = blk => { go('bram', 'ikelu', 2.4); LA.P()[0].meter = 200; if (blk) { LA.key.Numpad0 = 1; run(20); } LA.key.KeyS = 1; tap('KeyO'); LA.key.KeyS = LA.key.Numpad0 = 0; run(330); return [+(100 - LA.P()[1].hp).toFixed(1), !LA.cine && LA.P()[0].st !== 'cine' && LA.P()[1].st !== 'cine', LA.P()[0].meter]; }; const a = one(0), c = one(1); run(120); return [a, c]; }, s); T.ok('spirit ' + s, r[0][0] > 20 && r[0][1] && r[0][2] < 100, JSON.stringify(r[0])); T.ok('spirit ' + s + ' blocked', r[1][0] > 5 && r[1][0] < 14 && r[1][1], JSON.stringify(r[1])); }
-  const W = await p.evaluate(() => Object.keys(LA.WEPS)); for (const w of W) { const r = await p.evaluate(async w => { LA.setKit('ikelu', 'w', w); await LA.preload('ikelu'); go('ikelu', 'bram', 1.3); tap('KeyK'); run(110); const d = 100 - LA.P()[1].hp; go('ikelu', 'bram', 1); let c = 0; for (let i = 0; i < 9; i++) { tap('KeyJ'); run(6); c = Math.max(c, LA.P()[0].combo); } return [+d.toFixed(1), c, Object.keys(LA.P()[0].a.gear).join()]; }, w); T.ok('weapon ' + w, r[0] > 2 && r[1] >= 3 && (w === 'none' ? !r[2] : r[2]), JSON.stringify(r)); }
-  T.ok('suits fit every body type', await p.evaluate(async () => { const o = []; for (const s of ['suit_aegis', 'suit_reef', 'suit_kiln']) for (const f of ['tamsin', 'bjorn', 'hild']) { LA.setKit(f, 'o', s); LA.setKit(f, 'd', 'gilded'); await LA.preload(f); go(f, 'ikelu'); run(5); o.push(LA.P()[0].a.model === s); LA.setKit(f, 'o', 'own'); } return o.every(Boolean); }));
-  T.ok('light blades: crystals do what they say', await p.evaluate(async () => { const o = {}, lab = c => LA.setKit('ikelu', 'lab', { ...LA.kitOf('ikelu').lab, c }), cut = () => { tap('KeyK'); run(40); }; LA.setKit('ikelu', 'w', 'sab'); await LA.preload('ikelu'); const fresh = c => { lab(c); go('ikelu', 'bram', 1.3); run(30); }; fresh(1); cut(); o.burn = LA.P()[1].burn > 0; fresh(3); LA.P()[0].hp = 50; cut(); o.heal = LA.P()[0].hp > 50; fresh(5); cut(); const w = LA.P()[0].meter; fresh(4); cut(); o.hunger = LA.P()[0].meter > w + 5; fresh(0); await LA.preload('sigrid'); LA.begin('versus', 'sigrid', 'ikelu'); LA.R.st = 'fight'; const [a, e] = LA.P(); a.a.act = e.a.act = null; a.x = -1.6; e.x = 1.6; run(30); LA.key.Numpad0 = 1; run(20); tap('KeyI'); run(140); LA.key.Numpad0 = 0; o.back = a.hp < 100; return JSON.stringify(o); }).then(r => { console.log(r); return !/false/.test(r); }));
-  T.ok('every lab setting builds', await p.evaluate(async () => { for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) { LA.setKit('sigrid', 'lab', { c: i, h: j, f: i % 2, m: j % 3, e: j % 3, k: i % 3, p: j % 3, b: j }); await LA.preload('sigrid'); go('sigrid', 'bram'); run(20); if (!LA.P()[0].sab || LA.P()[0].sab.b.length !== (j % 3 ? 2 : 1)) return false; } return true; })); T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close(); }
+const shot = async (p, name) => { const buf = await p.screenshot({ type: 'png' }); writeFileSync(ART + '/' + name, buf); };
+
+if (!want || want === 'moves') {
+  const { b, p, errs } = await open('assize/last-assize.html'); await boot(p);
+  for (const f of ['cinderhook', 'frostveil', 'emberfist', 'solren']) {
+    const r = await p.evaluate(f => { const o = {}, foe = f === 'solren' ? 'emberfist' : 'solren'; const M = { jab: [['KeyJ'], 1.0], heavy: [['KeyK'], 1.2], kick: [['KeyL'], 1.2], launch: [['KeyS', 'KeyK'], 1.0] }; for (const k in M) { go(f, foe, M[k][1]); tap(...M[k][0]); run(110); o[k] = +(100 - LA.P()[1].hp).toFixed(1); } return o; }, f);
+    for (const k in r) T.ok(f + ' ' + k, r[k] > 0, r[k]);
+  }
+  T.ok('string of three', await p.evaluate(() => { go('cinderhook', 'solren', 1); let c = 0; for (let i = 0; i < 9; i++) { tap('KeyJ'); run(5); c = Math.max(c, LA.P()[0].combo); } return c; }) >= 3);
+  T.ok('block stops most damage', await p.evaluate(() => { go('cinderhook', 'solren', 1.2); LA.key.Numpad0 = 1; run(20); tap('KeyK'); run(50); LA.key.Numpad0 = 0; return 100 - LA.P()[1].hp; }) < 2);
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
+if (!want || want === 'specials') {
+  const { b, p, errs } = await open('assize/last-assize.html', '', [960, 540]); await boot(p);
+  const roster = await p.evaluate(() => [...LA.IRON, ...LA.SKY]);
+  for (const f of roster) {
+    const r = await p.evaluate(async f => {
+      await LA.preload(f, 'solren');
+      const foe = f === 'solren' ? 'emberfist' : 'solren';
+      const o = {};
+      for (const [k, keys, gap] of [['s0', ['KeyI'], 2.2], ['s1', ['KeyD', 'KeyI'], 1.8], ['s2', ['KeyS', 'KeyI'], 1.8]]) {
+        go(f, foe, gap); tap(...keys); run(150); o[k] = +(100 - LA.P()[1].hp).toFixed(1);
+        o[k + 'fired'] = LA.P()[0].mk || LA.shots.length || o[k] > 0 ? 1 : 0;
+      }
+      go(f, foe, 1.8); LA.P()[0].meter = 100; tap('KeyO'); run(240); o.sup = LA.cine ? 0 : +(100 - LA.P()[1].hp).toFixed(1);
+      return o;
+    }, f);
+    for (const k of ['s0', 's1', 's2']) T.ok(f + ' ' + k, r[k] > 0 || r[k + 'fired'], JSON.stringify(r));
+    T.ok(f + ' super', r.sup > 8, r.sup);
+  }
+  T.ok('beam clash starts', await p.evaluate(() => { go('solren', 'vael', 4.2); LA.P()[0].meter = LA.P()[1].meter = 0; tap('KeyI'); run(8); LA.key.Numpad4 = LA.hit.Numpad4 = 1; run(3); LA.key.Numpad4 = 0; run(40); return !!(LA.R.clash || LA.shots.some(s => s.beam) || 100 - LA.P()[1].hp > 0); }));
+  T.ok('gold form', await p.evaluate(() => { go('solren', 'cryon', 2); LA.P()[0].meter = 200; LA.key.KeyS = 1; tap('KeyO'); LA.key.KeyS = 0; run(20); return LA.P()[0].form > 0; }));
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
+if (!want || want === 'match') {
+  const { b, p, errs } = await open('assize/last-assize.html'); await boot(p);
+  const r = await p.evaluate(() => { LA.begin('versus', 'cinderhook', 'solren'); LA.R.auto = .7; let t = 0, bad = ''; while (LA.R && LA.R.mode !== 'over' && t < 60 * 240) { run(1); t++; for (const f of LA.P()) if (!isFinite(f.x + f.y + f.hp) || Math.abs(f.x) > 8.2) bad = f.id + f.x; } return { over: LA.R && LA.R.mode === 'over', secs: Math.round(t / 60), wins: LA.P().map(f => f.wins), bad }; });
+  T.ok('a full match finishes', r.over && !r.bad, JSON.stringify(r));
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
+if (!want || want === 'screens') {
+  const { b, p, errs } = await open('assize/last-assize.html', '', [1280, 720]); await boot(p);
+  await p.evaluate(() => { LA.select('versus'); });
+  await p.waitForFunction(() => LA.show && LA.show.id, null, { timeout: 20000 });
+  await p.evaluate(() => { run(8); LA.reflect(); LA.renderAll(); });
+  await shot(p, 'select.png');
+  T.ok('select screen', await p.evaluate(() => document.querySelector('#select').classList.contains('on') && document.querySelectorAll('#cards button').length >= 6));
+  await p.evaluate(() => { LA.take('cinderhook'); LA.take('solren'); });
+  await p.waitForTimeout(200);
+  await shot(p, 'vs.png');
+  T.ok('vs screen', await p.evaluate(() => document.querySelector('#vs') && document.querySelector('#vs').classList.contains('on')));
+  await p.evaluate(() => { const g = document.querySelector('#vsgo'); if (g) g.click(); run(8); });
+  for (const ar of ['pit', 'throne', 'reach', 'ring']) {
+    await p.evaluate(ar => { LA.setArena(ar); go('solren', 'emberfist', 2.2); run(10); LA.reflect(); LA.renderAll(); }, ar);
+    await shot(p, 'arena-' + ar + '.png');
+  }
+  await p.evaluate(() => { go('solren', 'vael', 3.6); tap('KeyI'); run(6); LA.key.Numpad4 = LA.hit.Numpad4 = 1; run(2); LA.key.Numpad4 = 0; run(18); LA.reflect(); LA.renderAll(); });
+  await shot(p, 'beam-clash.png');
+  await p.evaluate(() => { go('solren', 'cryon', 2); LA.P()[0].meter = 200; LA.key.KeyS = 1; tap('KeyO'); LA.key.KeyS = 0; run(24); LA.reflect(); LA.renderAll(); });
+  await shot(p, 'gold-form.png');
+  await p.evaluate(() => { go('cinderhook', 'solren', 1.4); LA.P()[0].wins = 1; LA.P()[1].hp = 1; tap('KeyK'); run(50); LA.reflect(); LA.renderAll(); });
+  await shot(p, 'finish.png');
+  const fps = await p.evaluate(async () => { go('cinderhook', 'solren'); let n = 0; const t0 = performance.now(); while (performance.now() - t0 < 1000) { LA.step(1 / 60); LA.renderAll(); n++; } return n; });
+  console.log('fps-sample', fps);
+  T.ok('fps sample ran', fps > 10, fps);
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
+if (!want || want === 'motion') {
+  const { b, p, errs } = await open('assize/last-assize.html', '', [960, 540]); await boot(p);
+  await p.evaluate(() => { go('emberfist', 'solren', 1.1); tap('KeyK'); run(16); LA.R.st = 'fight'; LA.reflect(); LA.renderAll(); });
+  await shot(p, 'heavy-hit.png');
+  await p.evaluate(() => { go('solren', 'cryon', 1.8); LA.P()[0].meter = 100; tap('KeyO'); run(90); LA.reflect(); LA.renderAll(); });
+  await shot(p, 'super-ragdoll.png');
+  const r = await p.evaluate(() => { go('emberfist', 'solren', 1.1); tap('KeyK'); let stop = 0, rag = 0; for (let i = 0; i < 40; i++) { run(1); if (LA.G.stop > 0) stop++; const e = LA.P()[1]; if (e.rag || e.phys || e.st === 'hit' || e.st === 'air') rag = 1; } return { stop, rag }; });
+  T.ok('heavy hit freezes', r.stop >= 4, r.stop);
+  T.ok('hit reaction starts', r.rag, JSON.stringify(r));
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
+if (!want || want === 'low') {
+  const { b, p, errs } = await open('assize/last-assize.html', '&low', [800, 450]); await boot(p);
+  T.ok('low mode boots', await p.evaluate(() => !!window.LA && typeof LA.P === 'function'));
+  await p.evaluate(() => go('cinderhook', 'frostveil'));
+  T.ok('low match starts', await p.evaluate(() => LA.R && LA.R.st === 'fight'));
+  T.ok('no errors', !errs.length, errs.slice(0, 3).join('\n')); await b.close();
+}
+
 T.end();

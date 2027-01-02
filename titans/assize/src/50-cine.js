@@ -1,7 +1,7 @@
 // Closing statements (supers) and sentences (finishers), each a short scene with its own camera.
 let zoomK = 0; const zoomPunch = k => { zoomK = max(zoomK, k); };
 function closing(f) { if (f.C.form && f.st !== 'atk') return change(f); const e = foe(f); f.meter -= 100; f.go('cine'); f.vx = 0; cine = { k: 'sup', f, e, t: 0, n: 0, cam: 'face' }; f.a.play('roar', 1.1); say(f.i, f.C.sup, 'Closing statement'); SFX.super(f.id); return true; }
-function sentence(f) { const e = foe(f); f.go('cine'); e.go('cine'); e.a.act = null; cine = { k: 'sen', f, e, t: 0, n: 0, cam: 'wide' }; f.x = clamp(e.x - f.face * 2.2, -WALL, WALL); const c = { tamsin: [.32, .5, .52], ikelu: [.35, .95, .9], bram: [.9, .28, .06], sable: [.75, .66, .56], assize: [.35, .33, .36] }[f.id] || EL[f.C.el].t; e.a.mat.u.turnC.value.setRGB(...c); say(f.i, f.C.sen, 'Sentence'); R.st = 'sentence'; }
+function sentence(f) { const e = foe(f); f.go('cine'); e.go('cine'); e.a.act = null; cine = { k: 'sen', f, e, t: 0, n: 0, cam: 'wide' }; f.x = clamp(e.x - f.face * 2.2, -WALL, WALL); const c = { tamsin: [.32, .5, .52], ikelu: [.35, .95, .9], bram: [.9, .28, .06], sable: [.75, .66, .56], assize: [.35, .33, .36] }[f.id] || (EL[f.C.el] ? EL[f.C.el].t : [.6, .5, .4]); e.a.mat.u.turnC.value.setRGB(...c); say(f.i, f.C.sen, 'Finish'); R.st = 'sentence'; if (typeof clashAfterSentence === 'function') clashAfterSentence(f); }
 const at = (c, t, fn) => { if (c.t >= t && c.t - F60 < t) fn(); };
 function cineStep() {
   const c = cine, { f, e } = c; c.t += F60; const t = c.t, a = f.a, v = e.a, ec = V3(e.x, 1.1, 0); pOut.uniforms.bars.value = lerp(pOut.uniforms.bars.value, .1, .15); if (c.k === 'form') return formStep(c); if (c.k === 'sum') return summonStep(c);
