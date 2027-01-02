@@ -12427,6 +12427,8 @@ const _boomFlip = boom; boom = function (p, R, dmg, by) { _boomFlip(p, R, dmg, b
 const _wbFlip = worldBlast; worldBlast = function (hit, radius, dmg, opt = {}) { const r = _wbFlip(hit, radius, dmg, opt); if (hit && hit.p && dmg >= 30 && radius >= 2.6 && hit.kind !== 'foe') flipBoom(hit.p, radius); return r; };
 const _hudFlip = updateCombatHud; updateCombatHud = function (dt) { _hudFlip(dt); if (FLIPS) { FLIPS.lit.value = ENV && ENV.daylight !== undefined ? 0.35 + ENV.daylight : 1; FLIPS.tick(dt, camera); } };
 
+setTimeout(() => { if (window.__game) window.__game._flips = () => FLIPS; }, 0);
+
 // ---- 70-env.js ----
 // ===== Sky, sun & moon, day/night, rain, thunderstorms with lightning, fog, aurora, torch lights, sound =====
 const ENV = { hour: 17.3, day: 1, weather: 'rain', rain: 1, storm: 0, fog: 0, flash: 0, blackout: 0, aurora: 0, auroraUntil: 0, nextBolt: 6, daylight: 1, sunDir: new THREE.Vector3(), lastEnvHour: -99, lastEnvRain: -1, wind: new THREE.Vector3(1.2, 0, 0.6) };

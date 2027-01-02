@@ -4,3 +4,5 @@ const flipBoom = (p, R) => { FLIPS ||= _flipMake(THREE, scene, { max: 10 }); con
 const _boomFlip = boom; boom = function (p, R, dmg, by) { _boomFlip(p, R, dmg, by); flipBoom(p, R); };
 const _wbFlip = worldBlast; worldBlast = function (hit, radius, dmg, opt = {}) { const r = _wbFlip(hit, radius, dmg, opt); if (hit && hit.p && dmg >= 30 && radius >= 2.6 && hit.kind !== 'foe') flipBoom(hit.p, radius); return r; };
 const _hudFlip = updateCombatHud; updateCombatHud = function (dt) { _hudFlip(dt); if (FLIPS) { FLIPS.lit.value = ENV && ENV.daylight !== undefined ? 0.35 + ENV.daylight : 1; FLIPS.tick(dt, camera); } };
+
+setTimeout(() => { if (window.__game) window.__game._flips = () => FLIPS; }, 0);
