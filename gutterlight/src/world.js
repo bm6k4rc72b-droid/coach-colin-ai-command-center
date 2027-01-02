@@ -1,5 +1,6 @@
 // Solid things and loose things: collision, crates that fly, sparks, smoke, rope, arcs of light, rings of force.
 import { flipbooks } from '../../tools/mantaflow/flip.js'; import RAPIER from '@dimforge/rapier3d-compat'; import { THREE, V3, PI, TAU, sin, cos, abs, min, max, floor, sqrt, atan2, exp, hypot, random, clamp, lerp, sm, rnd, pick, damp, TIER, G, AIR, HAZE, SET } from './core.js'; import { scene, camera, City, slab, flare, WET } from './city.js'; import { snd } from './audio.js';
+export { FLIP };
 export const W = { foes: [], drones: [], bolts: [], hero: null, props: [], time: 0 }; let P, KC; const S = 0x00010007, C = 0x00020001, D = 0x00040007;
 export async function solid() {
   await RAPIER.init(); P = new RAPIER.World({ x: 0, y: -19, z: 0 }); W.P = P; for (const [x, y, z, hx, hy, hz, ry, tag] of City.col) { const c = P.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setRotation({ x: 0, y: sin(ry / 2), z: 0, w: cos(ry / 2) }).setCollisionGroups(S).setFriction(.7)); c.tag = tag; }
