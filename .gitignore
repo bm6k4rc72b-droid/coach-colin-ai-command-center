@@ -23,3 +23,4 @@ tools/angelo/vendor/
 
 # Ombra is too big to keep built: the Pages workflow builds it from titans/ (node build.mjs ombra)
 titans/ombra/ombra-protocol.html
+tools/repo-stack/vendor/

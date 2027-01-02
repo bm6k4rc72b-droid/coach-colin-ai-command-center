@@ -8,6 +8,7 @@ const dlgDir = join(here, '..', 'ravens-creed', 'Content', 'Data', 'Dialogue');
 const dlg = {};
 for (const f of readdirSync(dlgDir).filter((f) => f.endsWith('.json'))) { const g = JSON.parse(readFileSync(join(dlgDir, f), 'utf8')); dlg[g.Id] = g; }
 const code = readdirSync(join(here, 'src')).filter((f) => f.endsWith('.js')).sort().map((f) => `// ---- ${f} ----\n` + readFileSync(join(here, 'src', f), 'utf8')).join('\n')
+  .replace('/*__FLIP__*/ null', () => '(() => { ' + ['sheets', 'flip'].map((f) => readFileSync(join(here, '..', 'tools', 'mantaflow', f + '.js'), 'utf8')).join('\n').replace(/^import .*$/gm, '').replace(/^export /gm, '') + '\nreturn flipbooks; })()')
   .replace('/*__DLG__*/ {}', () => JSON.stringify(dlg))
   ;
 const tpl = readFileSync(join(here, 'template.html'), 'utf8');

@@ -923,3 +923,11 @@ On a slow machine the beam is dropped first, then the smear, then the shade. Pho
 | Fresnel rim | | A gold edge on the man you control |
 
 The last three are short rewrites of the idea in the game's own shaders, not copied files. The football title screen has a Bursts switch. Tests: `titans/tests/rime.mjs wonders`, `gridiron/tests/play.mjs bursts`.
+
+## The repositories from the photos (`tools/repo-stack/`)
+
+`tools/repo-stack/setup.sh` fetches 38 of them at fixed versions; its README says for each one whether it is used, kept for reference or waiting on a PC. New in the games:
+
+- **Real Manhattan roofs and sheds** (Ninth & Nowhere): roofs from the city's 3D building model, sidewalk sheds from live permits.
+- **Simulated explosions** (`tools/mantaflow`): a fireball and a dust ring solved as fluids in Blender, in ten games.
+- **Wild plants** (`tools/weeds`): fifteen WeedsJS plants in the meadows of four games.

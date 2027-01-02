@@ -52,6 +52,7 @@ def hood(i, j):
     if i < 3: return 'soho' if j < 9 else 'tri'
     return 'evil' if j < 9 else 'fidi'
 low = lambda h: h * .92 if h < 160 else 147 + (h - 160) * .36   # the game's own tower stays the tallest
+FRAMES = {}
 def build(D, dst):
     import numpy as np, shapely
     from shapely import wkb, affinity as af, STRtree
@@ -152,7 +153,7 @@ def build(D, dst):
                     F += [f, round(lo * 10)]
                 tiers.append([round(a * 10), round(t * 10), [round(float(v_) * 10) for xy in r for v_ in xy], F])
             L.append([round(max(top, h) * 10), {'brick': 1, 'glass': 2, 'stone': 3, 'concrete': 4, 'metal': 2, 'plaster': 5}.get(b['facade_material'], 0), {'apartments': 1, 'residential': 1, 'house': 1, 'office': 2, 'commercial': 2, 'retail': 2, 'hotel': 3, 'church': 4, 'school': 5}.get(b['class'], 0), tiers]); tot['walls'] += sum(len(t[3]) // 2 for t in tiers)
-        tot['buildings'] += len(L); tot['parts'] += sum(len(b[3]) > 1 for b in L); tot[src] += 1; ce = af.rotate(shapely.Point(v + W / 2, u + d / 2), -th, origin=c); out[f'{i},{j}'] = [src, L]
+        tot['buildings'] += len(L); tot['parts'] += sum(len(b[3]) > 1 for b in L); tot[src] += 1; FRAMES[f'{i},{j}'] = dict(th=th, c=c, v=v, u=u, sx=sx, sz=sz, x0=x0, x1=x1, z0=z0, z1=z1, foot=list(foot.exterior.coords)); ce = af.rotate(shapely.Point(v + W / 2, u + d / 2), -th, origin=c); out[f'{i},{j}'] = [src, L]
         print((i, j), src, 'at %.4f %.4f' % (ce.y / KY + LAT, ce.x / KX + LON), 'score %.2f' % sc, len(L), 'buildings, top %d m' % (max(b[0] for b in L) / 10), 'cover %.2f' % (sum(s[0].area for s in keep) / frame.area))
     # the rest of the island, as a skyline: every tall building in midtown and downtown, squared up
     sky = []
@@ -165,5 +166,6 @@ def build(D, dst):
             if max(w_, d_) < 140: q.append([round(X), round(Y), round(w_), round(d_), round(h)])
         sky.append(q)
     js = '// Real blocks of Manhattan, made by tools/manhattan.py from Overture Maps. (c) OpenStreetMap contributors, Overture Maps Foundation, ODbL 1.0 (opendatacommons.org/licenses/odbl). Lengths in tenths of a metre.\nexport const REAL = ' + json.dumps(out, separators=(',', ':')) + ';\nexport const SKY = ' + json.dumps(sky, separators=(',', ':')) + ';\n'
+    json.dump(FRAMES, open(D + '/frames.json', 'w'))
     open(dst, 'w').write(js); print(dict(tot), len(js), 'bytes', [len(s) for s in sky])
 {'fetch': lambda: fetch(sys.argv[2]), 'build': lambda: build(sys.argv[2], sys.argv[3])}[sys.argv[1]]()

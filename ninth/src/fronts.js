@@ -8,7 +8,7 @@ const avenueShops = { uws: 1, ues: 1 }, part = (k, x, y, z, ry, S, c, r2 = 60) =
 const clear = (x, z, r) => !M.nearProps(x, z, r).length;
 for (const l of M.LOTS) if (l.real) {
   const st = l.st, B = STY[st], [ww, wh, sill] = WIN[st], old = ![2, 3, 6].includes(st), old2 = old && st !== 8, trim = st === 9 || st === 3 ? l.col.map(v => v * .86) : st === 4 ? l.col.map(v => v * 1.08) : st === 7 ? l.col : TRIM[l.seed % TRIM.length], metal = st === 7 ? l.col : st === 4 || st === 9 || st === 1 && l.seed % 3 ? trim : METAL[l.seed % METAL.length], cloth = CLOTH[l.seed % CLOTH.length]; l.trim = trim; l.metal = metal;
-  const lay = st === 0 || st === 1 ? l.seed % 3 : st === 5 ? [0, 1, 0][l.seed % 3] : st === 8 ? 3 : st === 3 ? 9 : 4, top = max(...l.tiers.map(t => t.y1)); let shed = old && st !== 4 && l.h < 90 && R() < .16, doors = 0, awn = R() < .5 ? 1 : 0;
+  const lay = st === 0 || st === 1 ? l.seed % 3 : st === 5 ? [0, 1, 0][l.seed % 3] : st === 8 ? 3 : st === 3 ? 9 : 4, top = max(...l.tiers.map(t => t.y1)); let shed = old && st !== 4 && l.h < 90 && R() < .16; if (l.shed !== undefined) shed = l.shed; let doors = 0, awn = R() < .5 ? 1 : 0;
   l.tiers.forEach((t, ti) => {
     const n = t.r.length / 2, E = []; for (let m = 0; m < n; m++) { const x1 = t.r[m * 2], z1 = t.r[m * 2 + 1], x0 = t.r[(m * 2 + 2) % (n * 2)], z0 = t.r[(m * 2 + 3) % (n * 2)], W = hypot(x1 - x0, z1 - z0); E.push({ x0, z0, x1, z1, W, tx: (x1 - x0) / W, tz: (z1 - z0) / W, f: t.f[m], lo: t.lo[m] }); }   // 0 is the left end as you stand in front of it
     E.forEach((e, m) => {
