@@ -5,6 +5,7 @@
 # Downloads source only: it runs nobody's installer. Large example videos are left out. See README.md.
 set -uo pipefail
 cd "$(dirname "$0")"; mkdir -p vendor; export GIT_LFS_SKIP_SMUDGE=1
+echo '{"private":true}' > vendor/package.json  # keeps this project's "type": "module" from breaking the tools' own scripts
 REPOS=(
   "remi-kailli/blender-procedural-animation-skill 66dc2e977c1fe51909d8094ee3bf30cf3f02d93e"
   "Hash-7777/Opus-5.6_blender_motion_graphics_skill b207a9143e651bec52ce9b4399ba533d9136b594"
