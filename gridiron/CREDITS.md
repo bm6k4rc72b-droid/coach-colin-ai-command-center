@@ -10,6 +10,8 @@ Locomotion and action clips in `assets/m2m.bin` come from [Mesh2Motion](https://
 
 The bake in `tools/m2m_bake.py` retargets those clips onto this game's player rig. Some human animations in the Mesh2Motion library are from Quaternius, also released as CC0 through Mesh2Motion.
 
+Football stances, quarterback drops, blocks, catches and paired tackles in `src/keys.js` are original keyframes for this game.
+
 ## Other
 
 - Three.js
