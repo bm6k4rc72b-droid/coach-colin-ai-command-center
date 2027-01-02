@@ -1,40 +1,58 @@
 // What every job looks like. Hands are given from the shoulder: [out, up, forward]. h is how high the hips ride: 1 is standing straight.
 import { V3, sin, cos, abs, min, max, PI, clamp, lerp, step, ease, G } from './core.js'; import { Body } from './body.js';
-import { CL } from './clips.js';
+import { CL } from './clips.js'; import { sample as keyed, lay } from './keys.js';
 const set = (T, h, pitch, wide, stag, L, R, x) => { T.h = h; T.pitch = pitch; T.wide = wide; T.stag = stag; if (L) T.aL = L; if (R) T.aR = R; return x ? Object.assign(T, x) : T; }, W = V3(), W2 = V3(), W3 = V3(), MID = V3(-.01, -.10, .30);
 const key = (t, ...K) => { for (let i = 0; i < K.length - 1; i++) if (t < K[i + 1][0]) { const u = ease(clamp((t - K[i][0]) / (K[i + 1][0] - K[i][0]))); return K[i][1].map((v, j) => lerp(v, K[i + 1][1][j], u)); } return K.at(-1)[1]; };
 export const ACT = {
   idle(T, b, t) { const w = sin(G.t * 1.3 + b.row * 2.1); set(T, .975 + w * .004, .04, .17, .02, [.10, -.46, .06], [.10, -.46, .06]); T.sy = w * .04; if (b.row % 3 === 0) { T.aL = [.17, -.33, -.02]; T.aR = [.17, -.33, -.02]; T.eL = T.eR = 1.5; } },   // some stand hands on hips
   huddle(T, b) { set(T, .84, .55, .20, 0, [-.02, -.40, .20], [-.02, -.40, .20]); T.hp = -.35; },
-  three(T, b) { set(T, .74, 1.18, .25, .26, [.02, -.28, .26], null, { sp: .12, hp: -.95, snap: 9 }); b.P[10] && T.h; T.aR = [0, -.62, .10]; b.gnd(T, 'R', .34, -.06); },   // hand down, tail up, eyes up
-  two(T, b) { set(T, .76, .50, .24, .16, [.02, -.28, .30], [.02, -.28, .30], { hp: -.42 }); },
+  three(T, b) { lay(T, keyed('three', G.t + b.row)); T.aR = [0, -.62, .10]; b.gnd(T, 'R', .34, -.06); },   // hand down, tail up, eyes up
+  getoff(T, b, t) { lay(T, keyed('getoff', t)); if (t < .10) b.gnd(T, 'R', .28, -.04); },
+  two(T, b) { lay(T, keyed('two', G.t + b.row * .3)); },
   center(T, b) { set(T, .72, 1.12, .27, .04, null, null, { hp: -.9, sp: .1 }); b.gnd(T, 'R', .42, 0); b.gnd(T, 'L', .42, .06); },
-  under(T, b) { set(T, .85, .42, .20, .05, [-.10, -.44, .24], [-.10, -.44, .24], { hp: -.32 }); },
+  under(T, b) { lay(T, keyed('under', G.t + b.row)); },
   gun(T, b) { set(T, .92, .16, .20, .04, [-.02, -.24, .32], [-.02, -.24, .32]); },
+  exchange(T, b, t) { lay(T, keyed('exchange', t)); },
+  guncatch(T, b, t) { lay(T, keyed('guncatch', t)); },
+  pa(T, b, t) { lay(T, keyed('pa', t)); T.sy *= (b.side || 1); },
+  scramble(T, b, t) { lay(T, keyed('scramble', t)); b.tuck(T); },
+  mesh(T, b, t) { lay(T, keyed('mesh', t)); },
+  carry(T, b, t) { lay(T, keyed('carry', t + b.row * .07)); b.tuck(T); T.aL = [-.16, -.18, .24]; T.eL = 1.3; T.sp += .12; },
+  backpedal(T, b, t) { lay(T, keyed('backpedal', t + b.row * .05)); },
+  hipturn(T, b, t) { lay(T, keyed('hipturn', t, b.side || 1)); },
+  kickslide(T, b, t) { lay(T, keyed('kickslide', t + b.row * .04)); if (b.foe) b.grab(T, b.foe, t); },
+  engage(T, b, t) { lay(T, keyed('engage', t)); if (b.foe) b.grab(T, b.foe, t); },
+  form(T, b, t) { lay(T, keyed('form', t)); if (b.foe && t > .06) wrapHands(T, b); },
+  ankle(T, b, t) { lay(T, keyed('ankle', t)); if (b.foe && t > .08) { W.copy(b.foe.P[9]); W.y = .18; T.wL = W; W2.copy(b.foe.P[15]); W2.y = .18; T.wR = W2; } },
+  gang(T, b, t) { lay(T, keyed('gang', t)); if (b.foe && t > .06) wrapHands(T, b); },
+  bighit(T, b, t) { lay(T, keyed('bighit', t)); if (b.foe && t > .04) wrapHands(T, b); },
+  wrapped(T, b, t) { lay(T, keyed('wrapped', t)); b.tuck(T); },
+  ankled(T, b, t) { lay(T, keyed('ankled', t)); b.tuck(T); },
+  tuckin(T, b, t) { lay(T, keyed('tuck', t)); },
   split(T, b) { const m = b.side || 1; set(T, .88, .42, .09, .62, [.05, -.36, .20], [.10, -.42, -.10], { hp: -.3 }); T.sy = .12 * m; },   // weight on the front foot, ready to go
   back(T, b) { set(T, .84, .46, .20, .03, [-.02, -.42, .20], [-.02, -.42, .20], { hp: -.36 }); },
   lber(T, b) { const w = sin(G.t * 5 + b.row); set(T, .82 + w * .008, .42, .25, .02, [.06, -.30, .28], [.06, -.30, .28], { hp: -.34, heel: 1 }); T.roll = w * .025; },
-  corner(T, b) { const w = sin(G.t * 4 + b.row); set(T, .83 + w * .006, .50, .13, .20, [.05, -.36, .16], [.05, -.36, .16], { hp: -.42, heel: 1 }); },
+  corner(T, b) { lay(T, keyed('backpedal', G.t + b.row * .05)); },
   safety(T, b) { set(T, .92, .22, .17, .08, [.09, -.42, .12], [.09, -.42, .12]); },
   // pass protection: sit in a chair, back straight, hands inside, short kick steps
-  set(T, b, t, v) { set(T, .80, .16, .27, .10, [-.03, -.13, .34], [-.03, -.13, .34], { shuf: 1, hp: -.05 }); if (b.foe) b.grab(T, b.foe, t); else { const p = max(0, sin(G.t * 6 + b.row)) * .06; T.aL[2] += p; T.aR[2] += p; } T.roll = sin(b.ph * 2 * PI) * .03; },
-  drive(T, b, t, v) { set(T, .74, .66, .22, .10, [-.02, -.16, .42], [-.02, -.16, .42], { shuf: 1, hp: -.55 }); if (b.foe) b.grab(T, b.foe, t); T.h += sin(b.ph * 4 * PI) * .012; },   // low, hips under, short choppy steps
+  set(T, b, t, v) { lay(T, keyed('kickslide', t + b.row * .04)); if (b.foe) b.grab(T, b.foe, t); else { const p = max(0, sin(G.t * 6 + b.row)) * .06; T.aL[2] += p; T.aR[2] += p; } T.roll = (T.roll || 0) + sin(b.ph * 2 * PI) * .03; },
+  drive(T, b, t, v) { lay(T, keyed('drive', t + b.row * .03)); if (b.foe) b.grab(T, b.foe, t); T.h += sin(b.ph * 4 * PI) * .012; },   // low, hips under, short choppy steps
   bull(T, b, t) { ACT.drive(T, b, t); T.pitch = .58; T.h = .78; },
   swim(T, b, t) { const u = clamp(t / .55); set(T, .86, .34, .20, .2, [-.05, -.12, .30], null, { fast: 1 }); T.aR = key(u, [0, [.1, -.2, .2]], [.35, [.10, .38, .05]], [.65, [-.10, .15, .42]], [1, [0, -.3, .1]]); T.sr = sin(u * PI) * .35; T.sy = sin(u * PI) * .5; if (b.side < 0) { [T.aL, T.aR] = [T.aR, T.aL]; T.sr *= -1; T.sy *= -1; } },   // one arm over the top
   rip(T, b, t) { const u = clamp(t / .5); set(T, .74, .5, .2, .25, [.02, -.2, .25], null, { fast: 1 }); T.aR = key(u, [0, [.1, -.45, -.1]], [.45, [-.05, -.1, .4]], [1, [.05, .22, .3]]); T.sr = -sin(u * PI) * .4; if (b.side < 0) { [T.aL, T.aR] = [T.aR, T.aL]; T.sr *= -1; } },   // under and up
   shed(T, b, t) { set(T, .84, .3, .24, .1, [.32, -.16, .28], [.32, -.16, .28], { fast: 1 }); },
   jam(T, b, t) { set(T, .84, .35, .18, .1, [-.02, -.12, .46], [-.02, -.12, .46], { fast: 1 }); if (b.foe) b.grab(T, b.foe, t); },
-  drop(T, b, t, v) { set(T, .93, .08, .19, .02, [-.12, -.16, .24], [-.05, -.14, .22]); T.sr = -.03; T.carry2 = 1; },
+  drop(T, b, t, v) { const n = b.dropN === 3 ? 'drop3' : b.dropN === 7 ? 'drop7' : 'drop5'; lay(T, keyed(n, t)); T.sr = -.03; T.carry2 = 1; },
   pocket(T, b, t, v) { const w = sin(G.t * 7); set(T, .955 + w * .008, .06, .13, .46 + .05 * sin(G.t * 3.3), [-.12, -.12 + w * .012, .23], [-.06, -.08 + w * .012, .21]); T.heelK = .16 + .22 * max(0, w); T.yaw = -.95; T.hy = .95; },   // on his toes, shoulder to the target, ball at the chest
   // set, coil, step with the front foot, hips before shoulders, elbow up, gone high off the fingers, and the arm finishes across the body
   throw(T, b, t, v) { const n = b.style || 'throw', k = CL[n].k, R = b.rel || .36; if (!b.set) { b.set = 1; b.full = v < 1.6 ? 1 : 0; } set(T, .94, .04, .20, .30, null, null, { fast: 1, snap: 22 }); T.clip = { n, id: b.nth, row: k + (t - R) * 30 * (t < R ? 13 / (R * 30) : 1.05), face: b.ry, full: b.full, in: .11 }; { const c = T.clip, g = (a, z) => ease(clamp((t - a * R) / ((z - a) * R))), st = g(.18, .82), dr = g(1.12, 2.0); c.adv = .30 * g(.35, 1.35); c.ft = [[.46 * st, .10 * sin(PI * st), -.25 * sin(PI * st)], [.34 * dr, .05 * sin(PI * dr), .95 * g(.75, 1.15) * (1 - g(1.7, 2.1))]]; c.la = .85 * g(0, .3) * (1 - g(.62, 1.02)); T.aL = [.40, .06, .20]; T.eL = .6; } if (T.clip.row > CL[n].l - 6) b.do('watch'); },
   watch(T, b, t) { set(T, .97, .08, .16, .12, [.08, -.40, .10], [.08, -.40, .10]); },
   pitchout(T, b, t) { const u = clamp(t / .4); set(T, .86, .3, .2, .3, null, null, { fast: 1 }); T.aL = T.aR = key(u, [0, [-.1, -.4, .1]], [.6, [.1, -.25, .5]], [1, [.1, -.4, .2]]); },
   give(T, b, t) { set(T, .88, .25, .18, .2, [-.02, -.3, .42], [-.02, -.3, .42]); T.sy = (b.side || 1) * .5; },
-  fold(T, b) { T.aL = [-.16, -.14, .26]; T.aR = [-.16, -.38, .28]; T.eL = 1.4; T.sp += .12; },   // the back's pocket for a handoff
-  juke(T, b, t) { const u = clamp(t / .42), m = b.side || 1, k = sin(u * PI); T.h = .90 - k * .12; T.pitch = .2; T.roll = -m * k * .42; T.sr = m * k * .5; T.sy = m * k * .5; T.wide = .16 + k * .22; T.snap = 20; b.tuck(T); },
-  spin(T, b, t) { T.h = .86; T.pitch = .24; T.wide = .15; T.sr = .08; b.tuck(T); T.aL = [-.16, -.22, .22]; T.snap = 18; },
-  stiff(T, b, t) { b.tuck(T); T.aL = [.18, .02, .52]; if (b.foe) { W.copy(b.foe.P[2]); W.y += .12; T.wL = W; } T.sr = .12; T.sy = -.3; T.fast = 1; },
+  fold(T, b, t) { lay(T, keyed('mesh', t || 0)); T.aL = [-.16, -.14, .26]; T.aR = [-.16, -.38, .28]; T.eL = 1.4; T.sp += .12; },   // the back's pocket for a handoff
+  juke(T, b, t) { const m = b.side || 1; lay(T, keyed('juke', t, m)); T.roll = (T.roll || 0) * m; T.sy = (T.sy || 0) * m; T.sr = m * .4; b.tuck(T); },
+  spin(T, b, t) { lay(T, keyed('spin', t, b.side || 1)); b.tuck(T); T.aL = [-.16, -.22, .22]; },
+  stiff(T, b, t) { lay(T, keyed('stiff', t)); b.tuck(T); T.aL = [.18, .02, .52]; if (b.foe) { W.copy(b.foe.P[2]); W.y += .12; T.wL = W; } T.fast = 1; },
   truck(T, b, t) { b.tuck(T); T.h = .76; T.pitch = .72; T.sp = .2; T.hp = -.2; T.aL = [-.12, -.30, .20]; T.snap = 18; },
   hurdle(T, b, t) { b.tuck(T); const u = clamp((3.4 - (b.vy || 0)) / 6.8); T.pitch = key(u, [0, [.12]], [.5, [.42]], [1, [.10]])[0]; T.air = 1; T.legs = [key(u, [0, [0, -.52, .30]], [.35, [0, -.32, .50]], [.7, [0, -.50, .52]], [1, [0, -.86, .30]]), key(u, [0, [0, -.90, -.34]], [.35, [0, -.46, -.46]], [.7, [.06, -.34, -.10]], [1, [0, -.52, .06]])]; T.aL = key(u, [0, [.12, .06, .34]], [.5, [.38, .12, .06]], [1, [.34, -.05, .16]]); T.eL = 1; T.hp = -.25; T.snap = 18; },   // drive the knee, tuck and clear, reach for the grass
   slide(T, b, t) { T.h = lerp(.6, .24, clamp(t * 4)); T.pitch = -.75; T.air = 1; T.legs = [[0, .02, .82], [0, -.05, .45]]; T.aL = [.3, .1, -.1]; T.aR = [-.05, -.2, .2]; T.hp = .6; T.snap = 20; },
@@ -42,7 +60,7 @@ export const ACT = {
   // a form tackle: hips sink, head up and across, then shoot the arms and wrap
   gather(T, b, t) { set(T, .80, .44, .26, .06, [.22, -.22, .28], [.22, -.22, .28], { hp: -.34, heel: 1 }); },
   hit(T, b, t) { set(T, .72, .92, .18, .5, [.20, .02, .46], [.20, .02, .46], { hp: -.7, fast: 1, snap: 24 }); T.eL = T.eR = 1; if (b.foe) { for (const [n, k] of [['wL', 1], ['wR', -1]]) { const w = n === 'wL' ? W : W2; w.copy(b.foe.P[1]); w.x += cos(b.ry) * .17 * k + sin(b.ry) * .12; w.z += -sin(b.ry) * .17 * k + cos(b.ry) * .12; if (t > .06) T[n] = w; } } },
-  wrap(T, b, t) { ACT.hit(T, b, 1); T.h = .74 + sin(G.t * 12) * .01; T.pitch = .7; },
+  wrap(T, b, t) { lay(T, keyed('wrap', t)); T.h = (T.h || .74) + sin(G.t * 12) * .01; if (b.foe) wrapHands(T, b); },
   // The catch. He picks it by where the ball will be: chest, below the belt, over the shoulder, at the top of a jump, or one hand when it is wide. The hands go to the spot first, thumbs or little fingers together, then give with it
   reach(T, b, t) { T.fast = 1; const q = b.want, k = b.hands || '', left = b.left ?? 0, s = b.s; T.eL = T.eR = .9; if (!q) return; const v = b.bv, near = b.spot && left < .34 && left > -.1 ? b.spot : q, dx = (near.x - b.x) * cos(b.ry) - (near.z - b.z) * sin(b.ry), dz = (near.x - b.x) * sin(b.ry) + (near.z - b.z) * cos(b.ry), low = k === 'low', over = k === 'over', gap = .082 * s;
     if (k === 'chest' || k === 'high') T.clip = { n: k, id: 'c' + b.nc, row: CL[k].k - left * 30, face: b.ry, full: 0, in: .13 };
@@ -61,7 +79,7 @@ export const ACT = {
   situp(T, b, t) { const u = clamp(t / 1.05); T.h = key(u, [0, [.22]], [.38, [.34]], [.62, [.58]], [1, [.96]])[0]; T.pitch = key(u, [0, [-1.15]], [.36, [.18]], [.6, [.72]], [1, [.08]])[0]; T.sp = key(u, [0, [.25]], [.4, [.45]], [1, [.05]])[0]; T.wide = .22; T.stag = key(u, [0, [.1]], [.5, [.55]], [1, [0]])[0]; T.hp = -T.pitch * .4; T.snap = 12; if (u < .45) { b.gnd(T, 'L', -.30, .16); if (!b.ball) b.gnd(T, 'R', -.30, -.16); } else T.aL = [.06, -.34, .30]; },
   kneel(T, b, t) { set(T, .46, .2, .14, .55, [-.1, -.3, .25], [-.1, -.3, .25]); },
   spike(T, b, t) { const u = clamp(t / .6); T.fast = 1; T.aR = key(u, [0, [.1, .5, 0]], [.4, [.05, .55, .1]], [.62, [0, -.45, .38]], [1, [.1, -.4, .1]]); T.aL = [.35, .1, .2]; T.sp = key(u, [0, [-.15]], [.4, [-.2]], [.65, [.35]], [1, [0]])[0]; },
-  cheer(T, b, t) { const w = abs(sin(t * 5 + b.row)); set(T, .9 + w * .07, -.05, .2, .1, [.2, .46 + w * .08, .06], [.2, .46 + w * .08, .06], { fast: 1 }); T.eL = T.eR = 1.2; T.hp = -.25; },
+  cheer(T, b, t) { lay(T, keyed('cheer', t + b.row * .08)); T.hp = -.25; },
   flex(T, b, t) { const w = sin(t * 9) * .02; set(T, .84, .22, .30, .1, [.26 + w, .16, .16], [.26 + w, .16, .16], { fast: 1 }); T.eL = T.eR = 1.6; },
   down(T, b, t) { set(T, .97, .30, .18, 0, [.12, -.36, .02], [.12, -.36, .02]); T.hp = .5; T.eL = T.eR = 1.4; },   // head down, hands on hips
   point(T, b, t) { ACT.idle(T, b); T.aR = [.02, .02, .56]; },
@@ -91,4 +109,5 @@ Object.assign(Body.prototype, {
     if (T.snap) this.snap = T.snap;
   },
 });
-const STILL = new Set(['idle', 'three', 'two', 'center', 'under', 'gun', 'split', 'back', 'lber', 'corner', 'safety', 'huddle', 'pocket', 'tee', 'hold', 'kneel', 'down', 'cheer', 'flex', 'td', 'nogood', 'first', 'whistle', 'point', 'give', 'watch', 'sky']), NOTUCK = new Set(['drop', 'pocket', 'throw', 'under', 'gun', 'give', 'dive', 'spike', 'punt', 'hold', 'cheer', 'pitchout', 'center']);
+const wrapHands = (T, b) => { for (const [n, k] of [['wL', 1], ['wR', -1]]) { const w = n === 'wL' ? W : W2; w.copy(b.foe.P[1]); w.x += cos(b.ry) * .17 * k + sin(b.ry) * .12; w.z += -sin(b.ry) * .17 * k + cos(b.ry) * .12; T[n] = w; } };
+const STILL = new Set(['idle', 'three', 'two', 'center', 'under', 'gun', 'split', 'back', 'lber', 'corner', 'safety', 'huddle', 'pocket', 'tee', 'hold', 'kneel', 'down', 'cheer', 'flex', 'td', 'nogood', 'first', 'whistle', 'point', 'give', 'watch', 'sky', 'getoff', 'exchange', 'guncatch', 'pa', 'backpedal', 'hipturn', 'kickslide', 'engage', 'form', 'wrap', 'ankle', 'gang', 'bighit', 'wrapped', 'ankled', 'mesh', 'tuckin']), NOTUCK = new Set(['drop', 'pocket', 'throw', 'under', 'gun', 'give', 'dive', 'spike', 'punt', 'hold', 'cheer', 'pitchout', 'center', 'exchange', 'guncatch', 'pa']);

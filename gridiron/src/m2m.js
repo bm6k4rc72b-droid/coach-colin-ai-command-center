@@ -6,7 +6,7 @@ const UP = V3(0, 1, 0);
 
 export const BONES = ['hips', 'spine', 'chest', 'head', 'uaL', 'faL', 'hdL', 'thL', 'shL', 'ftL', 'uaR', 'faR', 'hdR', 'thR', 'shR', 'ftR'];
 const UPPER = [1, 2, 3, 4, 5, 6, 10, 11, 12];
-const KEEP = new Set(['throw', 'reach', 'leap', 'dive', 'hurdle', 'kick', 'punt', 'hold', 'spike', 'sky']);
+const KEEP = new Set(['throw', 'reach', 'leap', 'dive', 'hurdle', 'kick', 'punt', 'hold', 'spike', 'sky', 'three', 'two', 'center', 'under', 'gun', 'getoff', 'exchange', 'guncatch', 'drop', 'pocket', 'pa', 'scramble', 'mesh', 'fold', 'carry', 'set', 'kickslide', 'drive', 'engage', 'bull', 'form', 'wrap', 'ankle', 'gang', 'bighit', 'hit', 'wrapped', 'ankled', 'stiff', 'juke', 'spin', 'backpedal', 'hipturn', 'corner', 'tuckin', 'cheer', 'rise', 'situp']);
 let H = null, D = null, ready = 0;
 const STR = 16 * 4 + 1;
 
@@ -37,12 +37,13 @@ export function pick(b, v, fw, sd) {
   if (a === 'cheer' || a === 'td' || a === 'flex' || a === 'point') return ['cheer', 1];
   if (a === 'rise' || a === 'situp') return ['getup', 1];
   if (a === 'stiff') return ['push', 1];
-  if (a === 'set' || a === 'drive' || a === 'bull' || a === 'jam' || a === 'wrap' || a === 'hit') return ['push', 1];
-  if (a === 'three' || a === 'center') return ['crouch', 1];
-  if (a === 'two' || a === 'lber' || a === 'corner' || a === 'under') return ['fight', 1];
-  if (a === 'gun' || a === 'pocket') return ['idle', 1];
-  if (a === 'drop') return ['back', 1];
-  if (a === 'juke' || a === 'spin') return [b.side < 0 ? 'dodgeR' : 'dodgeL', 1];
+  if (a === 'set' || a === 'drive' || a === 'bull' || a === 'jam' || a === 'wrap' || a === 'hit' || a === 'form' || a === 'gang' || a === 'bighit' || a === 'engage' || a === 'kickslide') return ['push', 1];
+  if (a === 'three' || a === 'center' || a === 'getoff') return ['crouch', 1];
+  if (a === 'two' || a === 'lber' || a === 'corner' || a === 'under' || a === 'backpedal') return ['fight', 1];
+  if (a === 'gun' || a === 'pocket' || a === 'exchange' || a === 'guncatch') return ['idle', 1];
+  if (a === 'drop' || a === 'pa') return ['back', 1];
+  if (a === 'juke' || a === 'spin' || a === 'hipturn') return [b.side < 0 ? 'dodgeR' : 'dodgeL', 1];
+  if (a === 'scramble' || a === 'carry') return [v > 7.1 ? 'sprint' : 'jog', 1];
   if (fw < -1.1) return ['back', 1];
   if (Math.abs(sd) > Math.abs(fw) + .45 && v > .7) return [sd > 0 ? 'strafeL' : 'strafeR', 1];
   if (v > 7.1) return ['sprint', 1];
@@ -58,7 +59,7 @@ export function apply(b, dt) {
   const [name] = pick(b, v, fw, sd);
   if (b.m2n !== name) { b.m2p = b.m2n; b.m2n = name; b.m2f = 0; b.m2t = 0; }
   b.m2t = (b.m2t || 0) + dt;
-  b.m2f = Math.min(1, (b.m2f || 0) + dt / .16);
+  b.m2f = Math.min(1, (b.m2f || 0) + dt / .20);
   const want = /three|center|two|set|drive|idle|cheer|getup|push|fight/.test(name) || v < 8.5 ? .62 : .48;
   b.m2w = lerp(b.m2w || 0, want, 1 - Math.exp(-8 * dt));
   if (b.m2w < .02) return;
