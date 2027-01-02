@@ -22,6 +22,7 @@ function buildStage() {
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(clamp(.70 - .2 * n + .22 * rust + .16 * dirt, 0., 1.), .07, wet);')
       .replace('#include <opaque_fragment>', 'vec2 ru = vR.xy / vR.w; float fr = .20 + .7 * pow(1. - clamp(dot(normal, geometryViewDir), 0., 1.), 3.); vec3 rc = texture2D(refl, ru + rip * .45).rgb; if (wet < .9) rc = (rc + texture2D(refl, ru + vec2(.006, .004)).rgb + texture2D(refl, ru - vec2(.005, .007)).rgb) / 3.; outgoingLight += min(rc, vec3(6.)) * fr * mix(.16 * (1. - .7 * max(rust, dirt)), 1.0, wet) * rk * mix(.35, 1., under); outgoingLight *= mix(.55, 1., under);\n#include <opaque_fragment>'); };
   const f = new THREE.Mesh(g, floorM); f.receiveShadow = true; f.position.z = -6; f.name = 'floor'; scene.add(f); scene.userData.floor = f;
+  scene.userData.courtBits = scene.children.filter(o => o !== f && (o.isMesh || o.isGroup || o.isPoints));
 }
 function resetBenches() { for (const b of benches) scene.remove(b.m); benches = [[-8.7, -1.9, .35], [8.7, -1.9, -.35], [-8.9, 1.9, 2.7], [8.9, 1.9, -2.7]].map(([x, z, r]) => ({ m: put('bench', x, 0, z, r, .8), x, z })); }
 function crashWall(side, v) { const b = benches.filter(b => sign(b.x) === side && !b.off); if (!b.length) return; for (const q of b) { q.off = 1; q.m.visible = false; for (let i = 0; i < 12; i++) chunk('plank', V3(q.x + rnd(-1, 1), rnd(.2, 1), q.z + rnd(-.3, .3)), V3(side * rnd(1, 5), rnd(2, 6), rnd(-3, 3)), rnd(.5, 1.1), { l: 14 }); } SFX.wood(); }

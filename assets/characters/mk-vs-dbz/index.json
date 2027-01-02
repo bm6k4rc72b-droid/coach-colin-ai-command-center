@@ -1,18 +1,18 @@
 {
   "library": "mk-vs-dbz",
-  "note": "Original fighters. UE mannequin bone names. GLB for the web, FBX for Unreal Engine 5.",
   "fighters": [
-    "cinderhook",
-    "frostveil",
-    "stormcantor",
-    "emberfist",
-    "fanblade",
-    "ironcrown",
-    "solren",
-    "vael",
-    "greenreach",
-    "solan",
-    "cryon",
-    "perfected"
-  ]
+    "scorpion",
+    "subzero",
+    "raiden",
+    "liukang",
+    "kitana",
+    "shaokahn",
+    "goku",
+    "vegeta",
+    "piccolo",
+    "gohan",
+    "frieza",
+    "cell"
+  ],
+  "swap": "Replace <id>/<id>.glb with a skinned GLB using the same bone names, then rebuild the game. Runtime hook: LA.swapBody(id, arrayBuffer)."
 }

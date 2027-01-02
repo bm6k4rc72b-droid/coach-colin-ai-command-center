@@ -1,8 +1,8 @@
-# Clash of Realms character library
+# Mortal Kombat vs Dragon Ball character library
 
-Original fighters built in headless Blender for Last Assize and for Unreal Engine 5 projects in this repository.
+Fan-project fighters built in headless Blender for Last Assize and for Unreal Engine 5 projects in this repository. Personal fan use. Not affiliated with the rights holders.
 
-These are **not** Mortal Kombat or Dragon Ball characters. The public repo requires original names, art and likenesses, so the cast is an original roster with the same fighting roles: chain-hook ninja, ice ninja, storm monk, fire martial artist, fan fighter, iron emperor, star martial artist with a gold-hair form, armoured prince, green-skinned guardian, young star fighter, horned tyrant, and a perfected bio-warrior.
+Roster: Scorpion, Sub-Zero, Raiden, Liu Kang, Kitana, Shao Kahn, Goku, Vegeta, Piccolo, Gohan, Frieza, Cell.
 
 ## Layout
 
@@ -28,6 +28,6 @@ Bone names follow the UE Mannequin / Mesh2Motion human:
 
 Rest pose is a T-pose, metres, Blender Z-up. UE5 Manny is an A-pose, so use the IK Retargeter when you move clips across. Mesh2Motion locomotion, hit reacts and falls live in the bot store under `mesh2motion/ue_mannequin/`.
 
-## Quality
+## Swap-in
 
-These are stylized game meshes made from primitives: readable silhouettes, costumes and colours, automatic weights, no scanned faces, no film-quality topology. They are a reusable starting kit, not MK11 or Sparking Zero models.
+Replace `<id>/<id>.glb` with a skinned GLB that uses the same bone names, then run `node build.mjs assize`. At runtime, `LA.swapBody(id, arrayBuffer)` replaces one fighter without a rebuild. Hero meshes for Goku and Scorpion can drop in this way when they arrive.

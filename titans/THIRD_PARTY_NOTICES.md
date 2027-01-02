@@ -1,5 +1,10 @@
 # Third-party notices for the games in this folder
 
+## Last Assize fan use
+
+`last-assize/` is a personal fan project. It uses character names, likenesses and move names from Mortal Kombat and Dragon Ball. Mortal Kombat is owned by Warner Bros. Discovery. Dragon Ball is owned by Bird Studio, Shueisha and Toei Animation. This project is not affiliated with, endorsed by, or sponsored by those rights holders. The character meshes in `assets/characters/mk-vs-dbz/` were made for this fan project.
+
+
 ## GLSL Studies
 
 Rimebrand's cloth, leather and iron surface maps (`rime/assets/tex/wear.webp`) are baked from GLSL Studies by `tools/studies/bake.mjs`, and the blade trail and molten sparks in `rime/src/49-studies.js` follow two of its studies. Source: https://github.com/gokayfem/glsl-studies

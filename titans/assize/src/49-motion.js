@@ -1,5 +1,5 @@
 // Extra keyed clips: anticipation, a snappy active pose, follow-through, recovery.
-// Shared CL already has the court strings; these add the Clash of Realms moves and tighten a few attacks.
+// Shared CL already has the court strings; these add the Mortal Kombat and Dragon Ball moves and tighten a few attacks.
 Object.assign(CL, {
   spear: [[0, {}], [.22, { chest: [0, -.4, 0], uaR: [-.4, -.6, 0], faR: [-1.8, 0, 0], hips: [0, -.2, 0] }], [.4, { dz: .28, chest: [.15, .5, 0], uaR: [-1.55, .1, 0], faR: [0, 0, 0], thL: [-.7, 0, 0], shL: [.6, 0, 0] }], [.62, { dz: .22, uaR: [-1.4, .2, 0], faR: [-.2, 0, 0] }], [1, {}]],
   ice: [[0, {}], [.28, { y: -.08, uaR: [-2.2, -.3, 0], faR: [-1.1, 0, 0], uaL: [-1.2, .2, 0], chest: [-.1, -.3, 0] }], [.46, { dz: .16, uaR: [-1.35, .15, 0], faR: [-.05, 0, 0], chest: [.2, .35, 0] }], [.7, { uaR: [-1.1, .2, 0], chest: [.1, .2, 0] }], [1, {}]],
