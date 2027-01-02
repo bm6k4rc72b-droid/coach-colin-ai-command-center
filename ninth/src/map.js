@@ -1,5 +1,5 @@
 // The island as plain numbers: streets, lots, what is solid, how tall, and how to get from here to there. No graphics in this file.
-import { REAL } from './real.js';
+import { REAL } from './real.js'; import { TOPS } from './roofs.js';
 const { abs, min, max, floor, ceil, round, hypot, random, PI, atan2, sin, cos } = Math;
 export const AX = Array.from({ length: 7 }, (_, i) => -330 + 110 * i), SZ = Array.from({ length: 12 }, (_, j) => -396 + 72 * j), AW = 9, AS = 14.5, SW = 5.8, SS = 9.8, KERB = .15, EDGE = { x0: -376, x1: 376, z0: -412, z1: 446 };
 export const PARK = { x0: AX[2] + AS, x1: AX[4] - AS, z0: SZ[0] + SS, z1: SZ[3] - SS };
@@ -55,21 +55,29 @@ export function boxed(r, st = .5) {   // an outline as a few boxes the feet and 
   return out;
 }
 export function realBlock(key, i, j, keepOut) {
-  const [src, L] = REAL[key]; for (const [h10, mat, use, T] of L) {
+  const [src, L] = REAL[key], city = TOPS[key]; for (const [bi, [h10, mat, use, T]] of L.entries()) {
     const tiers = T.map(([a, b, r, f]) => ({ y0: a / 10, y1: b / 10, r: r.map(v => v / 10), f: f.filter((_, k) => !(k & 1)), lo: f.filter((_, k) => k & 1).map(v => v / 10) })); if (keepOut && tiers.some(t => t.r.some((v, k) => !(k & 1) && keepOut(v, t.r[k + 1])))) continue;
     const X = tiers.flatMap(t => t.r.filter((_, k) => !(k & 1))), Z = tiers.flatMap(t => t.r.filter((_, k) => k & 1)), x0 = min(...X), x1 = max(...X), z0 = min(...Z), z1 = max(...Z), h = h10 / 10, seed = floor(Q0() * 1e4), st = dress(src, h, min(x1 - x0, z1 - z0), mat), col = q1(PAINT[st]);
     if (tiers.length === 1 && h > 60 && (st === 9 || st === 1 || st === 8 && Q0() < .4)) step(tiers, h, st);
     for (const t of tiers) for (const b of boxed(t.r)) solid(b.x0, b.x1, b.z0, b.z1, t.y1, t.y0 > .6 ? { y0: t.y0 } : {});
-    const l = { real: 1, src, use, x0, x1, z0, z1, h, st, col, seed, tiers, i, j, t: [] }; LOTS.push(l); crown(l);
+    const l = { real: 1, src, use, x0, x1, z0, z1, h, st, col, seed, tiers, i, j, t: [] }; LOTS.push(l); crown(l); if (city) { l.shed = city[1].includes(bi); l.tops = []; if (city[0][bi]) summit(l, city[0][bi]); }
   }
 }
 function step(tiers, h) {   // the 1916 rule: a tall old building has to step back from the street as it climbs. The map gives only the outline, so the steps are ours
   const b = tiers[0], r = b.r; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let k = 0; k < r.length; k += 2) { a = min(a, r[k]); c = max(c, r[k]); d = min(d, r[k + 1]); e = max(e, r[k + 1]); } if (c - a < 13 || e - d < 13) return; const cx = (a + c) / 2, cz = (d + e) / 2, hs = [.62, .83, 1]; let y = 0; const n = [];
   hs.forEach((q, k) => { const s = 1 - k * .15, y1 = k === 2 ? h : round(h * q); n.push({ y0: y, y1, r: k ? r.map((v, m) => m & 1 ? round((cz + (v - cz) * s) * 4) / 4 : round((cx + (v - cx) * s) * 4) / 4) : r, f: k ? b.f.map(() => 0) : b.f, lo: k ? b.lo.map(() => 0) : b.lo.map(v => min(v, y1)) }); y = y1; }); tiers.splice(0, 1, ...n);
 }
+function summit(l, L) {   // the real top of the building (roofs.js): bulkheads, penthouses and slopes stand on the roof, and what crown() put there makes room or climbs up
+  for (const [a, h, o] of L) {
+    const y = a / 10, n = h < 0 ? 3 : 2, r = [], up = []; for (let k = 0; k < o.length; k += n) { r.push(o[k] / 10, o[k + 1] / 10); up.push(h < 0 ? o[k + 2] / 10 : h / 10); }
+    const t = l.tiers.find(t => abs(t.y1 - y) < .06); if (!t) continue; const cx = r.reduce((q, v, k) => q + (k & 1 ? 0 : v), 0) / up.length, cz = r.reduce((q, v, k) => q + (k & 1 ? v : 0), 0) / up.length; if (!up.every((_, k) => inside(t.r, r[k * 2] + (cx - r[k * 2]) * .06, r[k * 2 + 1] + (cz - r[k * 2 + 1]) * .06))) continue;
+    l.tops.push({ y, r, up }); if (h >= 0) for (const b of boxed(r, 1)) if (b.x1 - b.x0 > .4) solid(b.x0, b.x1, b.z0, b.z1, y + up[0], { y0: y - .2 });
+  }
+  const flat = l.tops.filter(t => t.up.every(u => u === t.up[0])); for (let q = ROOFS.length - 1; q >= 0 && ROOFS[q].l === l; q--) { const p = ROOFS[q], m = p.m, at = flat.map(t => [[m, m], [-m, m], [m, -m], [-m, -m], [0, 0]].filter(([u, v]) => inside(t.r, p.x + u, p.z + v)).length), full = flat.filter((_, k) => at[k] === 5).sort((a, b) => b.up[0] - a.up[0])[0]; if (l.tops.length && p.k === 'r_bulkhead' || !full && (at.some(v => v) || l.tops.some(t => !flat.includes(t) && inside(t.r, p.x, p.z)))) ROOFS.splice(q, 1); else if (full) p.y = full.y + full.up[0]; }
+}
 function crown(l) {   // what lives on the roof
   const t = l.tiers.reduce((a, b) => b.y1 >= a.y1 ? b : a), r = t.r, y = t.y1; let a = 1e9, c = -1e9, d = 1e9, e = -1e9; for (let k = 0; k < r.length; k += 2) { a = min(a, r[k]); c = max(c, r[k]); d = min(d, r[k + 1]); e = max(e, r[k + 1]); } const had = [];
-  const put = (k, m, s = 1, ry = q1([0, PI / 2, PI])) => { for (let q = 0; q < 14; q++) { const x = a + (c - a) * Q0(), z = d + (e - d) * Q0(); if ([[m, m], [-m, m], [m, -m], [-m, -m]].every(([u, v]) => inside(r, x + u, z + v)) && !had.some(o => hypot(o[0] - x, o[1] - z) < m + o[2])) { had.push([x, z, m]); ROOFS.push({ k, x, y, z, ry, s }); return; } } };
+  const put = (k, m, s = 1, ry = q1([0, PI / 2, PI])) => { for (let q = 0; q < 14; q++) { const x = a + (c - a) * Q0(), z = d + (e - d) * Q0(); if ([[m, m], [-m, m], [m, -m], [-m, -m]].every(([u, v]) => inside(r, x + u, z + v)) && !had.some(o => hypot(o[0] - x, o[1] - z) < m + o[2])) { had.push([x, z, m]); ROOFS.push({ k, x, y, z, ry, s, l, m }); return; } } };
   const old = ![2, 3, 6].includes(l.st); if (y > 60 && !old) { put('r_cooling_tower', 3.4); put('r_rtu', 2.6); put('r_rtu', 2.6); if (y > 110 && Q0() < .4) put('r_lattice_mast', 1.5, 1.3); return; } put('r_bulkhead', 1.7); if (old && y > 19 && y < 130 && Q0() < .62) put('r_tank_wood', 2.3, y > 50 ? 1.25 : 1, Q0() * 6);
   if (Q0() < .6) put('r_rtu', 2.4); if (Q0() < .55) put('r_condenser', 1); if (Q0() < .5) put('r_skylight_ridge', 1.6); if (Q0() < .4) put('r_sat_dish', .8, 1, Q0() * 6); if (Q0() < .7) put('r_vent_mushroom', .5); if (old && Q0() < .7) put('r_stack', .8); if (old && y < 30 && Q0() < .35) put('r_tv_aerial', .8, 1, Q0() * 6); if (Q0() < .5) put('r_vent_goose', .5);
 }
